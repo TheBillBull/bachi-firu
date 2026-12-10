@@ -100,14 +100,14 @@
     "<div class='formula-wrap'><div class='formula'><i>λ</i> = <i>h</i>/<i>p</i> = <i>h</i>/(<i>m</i>·<i>v</i>)</div></div>" +
     "<p>Es la <b>hipótesis de De Broglie</b>. Cuanto mayor es el momento, menor es <i>λ</i>. En 1927, Davisson y Germer (y G. P. Thomson) vieron que los electrones <b>difractan</b> al atravesar o rebotar en un cristal, igual que los rayos X: el comportamiento ondulatorio de la materia era real.</p>" +
     w("f2_debroglie") +
-    "<h5>Ordenes de magnitud: ¿por qué no ves la onda de una pelota?</h5>" +
+    "<h5>Órdenes de magnitud: ¿por qué no ves la onda de una pelota?</h5>" +
     tabla(["Objeto", "Momento (kg·m/s)", "<i>λ</i> de De Broglie"], [
       ["Pelota de tenis (0,057 kg, 40 m/s)", "2,28", "2,9·10<sup>−34</sup> m"],
       ["Electrón (v = 10<sup>6</sup> m/s)", "9,1·10<sup>−25</sup>", "7,3·10<sup>−10</sup> m (≈ tamaño de un átomo)"],
       ["Electrón acelerado con 150 V", "6,6·10<sup>−24</sup>", "1,0·10<sup>−10</sup> m (0,1 nm)"],
       ["Protón acelerado con 150 V", "2,8·10<sup>−22</sup>", "2,3·10<sup>−12</sup> m"]
     ], "q3t") +
-    "<p>Para ver los efectos ondulatorios, la <i>λ</i> debe ser comparable al tamaño de los obstáculos o rendijas (tema 5 y 6: difracción). Una pelota tiene una <i>λ</i> 10<sup>24</sup> veces menor que un átomo: no hay rendija en el universo tan estrecha. Un electrón sí: los espacios entre átomos de un cristal (≈ 0,1–0,3 nm) son perfectos. De ahí el <b>microscopio electrónico</b>: la resolución de un microscopio depende de <i>λ</i>, y los electrones rápidos tienen <i>λ</i> miles de veces menor que la luz visible (400–700 nm), así que ven detalles de átomos.</p>" +
+    "<p>Para ver los efectos ondulatorios, la <i>λ</i> debe ser comparable al tamaño de los obstáculos o rendijas (tema 5 y 6: difracción). Una pelota tiene una <i>λ</i> unas 10<sup>23</sup> veces menor que un átomo: no hay rendija en el universo tan estrecha. Un electrón sí: los espacios entre átomos de un cristal (≈ 0,1–0,3 nm) son perfectos. De ahí el <b>microscopio electrónico</b>: la resolución de un microscopio depende de <i>λ</i>, y los electrones rápidos tienen <i>λ</i> miles de veces menor que la luz visible (400–700 nm), así que ven detalles de átomos.</p>" +
     "<h5>Electrón acelerado por una diferencia de potencial</h5>" +
     "<p>Es <b>el cálculo más habitual</b>. Un electrón parte del reposo y se acelera con una tensión <i>V</i>: el campo eléctrico realiza un trabajo <i>e·V</i> que se convierte en energía cinética (si <i>v</i> ≪ <i>c</i>):</p>" +
     "<div class='formula-wrap'><div class='formula'><i>e</i>·<i>V</i> = ½<i>m</i><i>v</i>² &nbsp; ⇒ &nbsp; <i>v</i> = √(2<i>eV</i>/<i>m</i>) &nbsp; ⇒ &nbsp; <i>λ</i> = <i>h</i>/<i>p</i> = <i>h</i>/√(2·<i>m</i>·<i>e</i>·<i>V</i>)</div></div>" +
@@ -213,7 +213,7 @@
        "<b>b)</b> Pendiente = Δ<i>E</i><sub>c</sub>/Δ<i>f</i> = (2,65·10⁻¹⁹ − 0)/(9,0·10¹⁴ − 5,0·10¹⁴) = 2,65·10⁻¹⁹/4,0·10¹⁴ = <b>6,6·10⁻³⁴ J·s</b> ≈ <i>h</i> (la constante de Planck, igual para cualquier metal).",
        "<b>c)</b> <i>f</i> = <i>c</i>/<i>λ</i> = 3·10⁸/(400·10⁻⁹) = 7,5·10¹⁴ Hz &gt; <i>f</i><sub>0</sub>: hay emisión. <i>E</i><sub>c máx</sub> = <i>h</i>(<i>f</i> − <i>f</i><sub>0</sub>) = 6,63·10⁻³⁴·2,5·10¹⁴ = <b>1,66·10⁻¹⁹ J</b>; <i>V</i><sub>0</sub> = 1,66·10⁻¹⁹/1,6·10⁻¹⁹ = <b>1,04 V</b>.",
        "<b>d)</b> <i>λ</i><sub>0</sub> = <i>c</i>/<i>f</i><sub>0</sub> = 3·10⁸/5,0·10¹⁴ = <b>600 nm</b> (luz naranja): con luz más roja que ésta, nada.",
-       "<b>Interpretación:</b> la recta fija el metal (<i>f</i><sub>0</sub>, <i>W</i>) y la pendiente es una constante universal. Con otro metal de <i>W</i> mayor, la recta seria paralela pero más a la derecha."])
+       "<b>Interpretación:</b> la recta fija el metal (<i>f</i><sub>0</sub>, <i>W</i>) y la pendiente es una constante universal. Con otro metal de <i>W</i> mayor, la recta sería paralela pero más a la derecha."])
   ) });
 
   nuevas.push({ h: "11. Cómo se pregunta en la PAU y cómo responder", html: env(
