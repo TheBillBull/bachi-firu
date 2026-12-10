@@ -14291,6 +14291,182 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 3 · dos interactivos
+   hesp_reinados: barra proporcional de los reinados (1474-1700) + control deslizante por años: quién reina y qué hitos han pasado.
+   hesp_consejos: esquema del sistema polisinodial: pulsa un Consejo y lee qué hacía; modo «Pregúntame» para practicar.
+   Estilos inyectados desde aquí (no en estilos.css). Los datos se verifican con herramientas/verificar_historia_esp_t3.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".hm-barra { display: flex; gap: 2px; margin: 4px 0 6px; }",
+    ".hm-seg { flex: 0 0 auto; min-width: 18px; border: 1.5px solid var(--line); border-radius: 6px; height: 46px; padding: 0; cursor: pointer; background: var(--bg-soft, var(--sheet)); color: var(--ink); font: 700 11px/1 var(--body); overflow: hidden; }",
+    ".hm-seg:hover { border-color: var(--pen); }",
+    ".hm-seg.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hm-seg:focus-visible, .hm-op:focus-visible, .hm-ch:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".hm-eje { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); margin: 0 0 10px; }",
+    ".hm-det { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--sheet); margin-top: 8px; }",
+    ".hm-det h5 { margin: 0 0 4px; font: 700 16px/1.3 var(--body); color: var(--ink); }",
+    ".hm-det .hm-f { font-size: 12.5px; color: var(--pen); font-weight: 700; letter-spacing: .02em; }",
+    ".hm-det ul { margin: 6px 0 0 18px; padding: 0; } .hm-det li { margin: 3px 0; line-height: 1.45; }",
+    ".hm-sl { width: 100%; accent-color: var(--pen); }",
+    ".hm-ano { font: 700 22px/1.2 var(--body); color: var(--ink); margin-top: 8px; } .hm-ano small { font-size: 13px; color: var(--ink-faint); font-weight: 500; }",
+    ".hm-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".hm-lista li { padding: 6px 10px; margin: 4px 0; border-left: 3px solid var(--line); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }",
+    ".hm-lista li.ya { border-left-color: var(--ok); color: var(--ink); background: var(--sheet); }",
+    ".hm-lista li.ahora { border-left-color: var(--pen); font-weight: 600; }",
+    ".hm-lista b { margin-right: 6px; }",
+    ".hm-rey { text-align: center; font: 700 14px/1.3 var(--body); border: 2px solid var(--pen); color: var(--pen); border-radius: 10px; padding: 8px 10px; margin: 4px auto 10px; max-width: 320px; }",
+    ".hm-gr { margin: 8px 0 4px; font: 700 12px/1.3 var(--body); color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }",
+    ".hm-fich { display: flex; flex-wrap: wrap; gap: 6px; }",
+    ".hm-ch, .hm-op { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".hm-ch:hover, .hm-op:hover { border-color: var(--pen); }",
+    ".hm-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hm-op.ok { border-color: var(--ok); background: var(--ok); color: #fff; }",
+    ".hm-op.mal { border-color: var(--red, #c0392b); opacity: .6; }",
+    ".hm-q { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }",
+    ".hm-q p { margin: 0 0 8px; line-height: 1.45; }",
+    ".hm-res { margin-top: 8px; font-weight: 600; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("hm-css")) return;
+    var s = document.createElement("style"); s.id = "hm-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  // ---------------------------------------------------------------- reinados
+  var REINADOS = [
+    { n: "Reyes Católicos", c: "Isabel y Fernando", d: 1474, h: 1516,
+      l: ["Isabel, reina de Castilla desde 1474; Fernando, rey de Aragón desde 1479: unión dinástica.", "Inquisición (1478), Granada y la expulsión de los judíos (1492), Colón y Tordesillas (1494).", "Navarra se conquista en 1512; Fernando muere en 1516 y hereda su nieto Carlos."] },
+    { n: "Carlos I", c: "Carlos I (Carlos V del Imperio)", d: 1516, h: 1556,
+      l: ["Reúne la herencia de cuatro abuelos y es elegido emperador en 1519.", "Comunidades (derrota de Villalar, 1521) y Germanías: revueltas interiores.", "Guerras contra Francia, los protestantes y los turcos; abdica en 1556 y muere en Yuste en 1558."] },
+    { n: "Felipe II", c: "Felipe II", d: 1556, h: 1598,
+      l: ["Corte fija en Madrid (1561), El Escorial y sistema de Consejos (polisinodial).", "Lepanto (1571), rebelión de Flandes, anexión de Portugal (1580) y Armada (1588).", "Cuatro bancarrotas: el imperio cuesta más de lo que Castilla puede pagar."] },
+    { n: "Felipe III", c: "Felipe III", d: 1598, h: 1621,
+      l: ["Gobierna con un valido, el duque de Lerma.", "Paz con Inglaterra (1604), tregua de los Doce Años con Holanda (1609).", "Expulsión de los moriscos (1609-1614)."] },
+    { n: "Felipe IV", c: "Felipe IV", d: 1621, h: 1665,
+      l: ["Valido: el conde-duque de Olivares (1621-1643) y su Unión de Armas.", "Guerra de los Treinta Años; crisis de 1640 (Cataluña y Portugal).", "Westfalia (1648), Paz de los Pirineos (1659); Velázquez y Calderón."] },
+    { n: "Carlos II", c: "Carlos II «el Hechizado»", d: 1665, h: 1700,
+      l: ["Rey niño: regencia de su madre, Mariana de Austria, hasta 1675.", "Guerras perdidas contra Luis XIV; estabilización monetaria en 1680.", "Muere en 1700 sin hijos y sin que haya acuerdo sobre su sucesor: fin de los Austrias."] }
+  ];
+  var HITOS = [
+    { a: 1478, t: "Inquisición" }, { a: 1492, t: "Granada, expulsión de los judíos y llegada de Colón a América" },
+    { a: 1494, t: "Tratado de Tordesillas" }, { a: 1516, t: "Muere Fernando; hereda Carlos I" },
+    { a: 1519, t: "Carlos I, elegido emperador" }, { a: 1521, t: "Villalar: derrota de los comuneros" },
+    { a: 1556, t: "Abdica Carlos I; reina Felipe II" }, { a: 1571, t: "Batalla de Lepanto" },
+    { a: 1580, t: "Felipe II, rey de Portugal" }, { a: 1588, t: "Fracaso de la Armada «Invencible»" },
+    { a: 1609, t: "Expulsión de los moriscos y tregua de los Doce Años" }, { a: 1640, t: "Sublevaciones de Cataluña y Portugal" },
+    { a: 1648, t: "Paz de Westfalia: se reconoce Holanda" }, { a: 1659, t: "Paz de los Pirineos con Francia" },
+    { a: 1700, t: "Muere Carlos II sin hijos" }
+  ];
+  function reyEn(a) {
+    for (var i = REINADOS.length - 1; i >= 0; i--) if (a >= REINADOS[i].d) return REINADOS[i];
+    return REINADOS[0];
+  }
+  var TOTAL = 1700 - 1474;
+  var ETQ = ["RRCC", "CI", "FII", "FIII", "FIV", "CII"];   // etiquetas cortas de la barra (el título completo está en title)
+
+  B.w.hesp_reinados = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Los " + TOTAL + " años de 1474 a 1700, reinado a reinado");
+    cuerpo.innerHTML = '<p class="w-intro">La barra respeta la duración real de cada reinado. Pulsa uno para leer sus ideas clave o mueve el control para ver quién reina en cada año.</p>' +
+      '<div class="hm-barra">' + REINADOS.map(function (r, i) {
+        return '<button type="button" class="hm-seg" data-i="' + i + '" style="flex-grow:' + (r.h - r.d) + '" title="' + r.c + '">' + ETQ[i] + "</button>";
+      }).join("") + '</div><div class="hm-eje"><span>1474</span><span>1556</span><span>1700</span></div>' +
+      '<div class="hm-det" aria-live="polite"></div>' +
+      '<div class="hm-ano"><span data-a>1474</span> <small data-r></small></div>' +
+      '<input class="hm-sl" type="range" min="1474" max="1700" step="1" value="1474" aria-label="Año entre 1474 y 1700">' +
+      '<div class="lectura anch" data-z></div>' +
+      '<ul class="hm-lista">' + HITOS.map(function (h, i) { return '<li data-i="' + i + '"><b>' + h.a + "</b>" + h.t + "</li>"; }).join("") + "</ul>" +
+      '<p class="w-pie">Los Austrias mayores (Carlos I y Felipe II) suman 82 años; los menores, 102. Fíjate en que ¡reinan más tiempo los de la decadencia!</p>';
+    var det = cuerpo.querySelector(".hm-det"), segs = cuerpo.querySelectorAll(".hm-seg"), sl = cuerpo.querySelector(".hm-sl"), lis = cuerpo.querySelectorAll(".hm-lista li");
+    function ficha(r) {
+      Array.prototype.forEach.call(segs, function (s, k) { s.classList.toggle("sel", REINADOS[k] === r); });
+      det.innerHTML = "<h5>" + r.c + '</h5><div class="hm-f">' + r.d + " → " + r.h + " · " + (r.h - r.d) + " años</div><ul>" +
+        r.l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+    }
+    function pintar() {
+      var a = +sl.value, r = reyEn(a);
+      var pas = HITOS.filter(function (h) { return h.a <= a; }), ult = pas.length - 1;
+      cuerpo.querySelector("[data-a]").textContent = a;
+      cuerpo.querySelector("[data-r]").textContent = "· reina " + r.c + " (año " + (a - r.d + 1) + " de su reinado)";
+      cuerpo.querySelector("[data-z]").textContent = "Hitos cumplidos: " + pas.length + " de " + HITOS.length + " · han pasado " + (a - 1474) + " años desde 1474";
+      Array.prototype.forEach.call(lis, function (li, i) { li.classList.toggle("ya", i <= ult); li.classList.toggle("ahora", i === ult); });
+      ficha(r);
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var s = ev.target.closest(".hm-seg");
+      if (s) { var r = REINADOS[+s.getAttribute("data-i")]; sl.value = r.d; pintar(); }
+    });
+    sl.addEventListener("input", pintar);
+    pintar();
+  };
+
+  // ---------------------------------------------------------------- consejos (sistema polisinodial)
+  var CONSEJOS = [
+    { k: "Castilla", g: 0, c: "Consejo de Castilla", q: "Reyes Católicos (reorganizado en 1480)", f: "El más importante: gobierno, justicia y administración de la Corona de Castilla; propone cargos y asesora al rey." },
+    { k: "Aragón", g: 0, c: "Consejo de Aragón", q: "Reyes Católicos", f: "Gobierna los reinos de la Corona de Aragón (Aragón, Valencia, Cataluña), respetando sus leyes propias o fueros." },
+    { k: "Indias", g: 0, c: "Consejo de Indias", q: "Carlos I (1524)", f: "Gobierna y legisla para América: propone virreyes y gobernadores, y es el tribunal supremo de las Indias." },
+    { k: "Italia", g: 0, c: "Consejo de Italia", q: "Carlos I (1555)", f: "Se ocupa de los territorios italianos: Nápoles, Sicilia, Cerdeña y Milán." },
+    { k: "Portugal", g: 0, c: "Consejo de Portugal", q: "Felipe II (1582)", f: "Gobierna Portugal y su imperio tras la unión de 1580, que respeta sus leyes." },
+    { k: "Flandes", g: 0, c: "Consejo de Flandes", q: "Felipe II (1588)", f: "Se ocupa de los Países Bajos y del Franco Condado." },
+    { k: "Estado", g: 1, c: "Consejo de Estado", q: "Carlos I (1526)", f: "Política exterior: guerra, paz y diplomacia. Lo forman nobles y consejeros de confianza del rey." },
+    { k: "Guerra", g: 1, c: "Consejo de Guerra", q: "Carlos I", f: "Organiza el ejército y la defensa de la Monarquía." },
+    { k: "Hacienda", g: 1, c: "Consejo de Hacienda", q: "Carlos I (1523)", f: "Administra los ingresos y gastos de la Corona y negocia los préstamos con los banqueros." },
+    { k: "Inquisición", g: 1, c: "Consejo de la Suprema Inquisición", q: "Reyes Católicos (1483)", f: "Dirige la Inquisición, el único tribunal con jurisdicción en toda la Monarquía." },
+    { k: "Órdenes", g: 1, c: "Consejo de Órdenes", q: "Reyes Católicos", f: "Administra las Órdenes Militares (Santiago, Calatrava, Alcántara), cuyas tierras controla el rey." }
+  ];
+  B.hesp3 = { REINADOS: REINADOS, HITOS: HITOS, CONSEJOS: CONSEJOS };
+
+  B.w.hesp_consejos = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "El sistema polisinodial de Felipe II");
+    function fichas(g) {
+      return CONSEJOS.map(function (c, i) { return c.g === g ? '<button type="button" class="hm-ch" data-i="' + i + '">' + c.k + "</button>" : ""; }).join("");
+    }
+    cuerpo.innerHTML = '<p class="w-intro">Polisinodial = gobierno por muchos Consejos (<i>sínodos</i>). El rey decide, pero oye a sus Consejos y firma lo que le proponen. Pulsa uno para ver qué hacía.</p>' +
+      '<div class="hm-rey">EL REY (decide) · Secretarios y validos</div>' +
+      '<div class="hm-gr">Consejos territoriales (por lugar)</div><div class="hm-fich">' + fichas(0) + "</div>" +
+      '<div class="hm-gr">Consejos temáticos (por materia)</div><div class="hm-fich">' + fichas(1) + "</div>" +
+      '<div class="hm-det" aria-live="polite" data-det><p>Pulsa un Consejo.</p></div>' +
+      '<div class="hm-q"><button type="button" class="chip-btn" data-preg>Pregúntame</button> <span data-pt>Aciertos: 0 de 0</span><div data-qq></div></div>' +
+      '<p class="w-pie">Idea para la PAU: los Consejos dan unidad a la Monarquía sin uniformarla; cada territorio conserva sus leyes. Eso explica también las revueltas de 1640.</p>';
+    var det = cuerpo.querySelector("[data-det]"), btns = cuerpo.querySelectorAll(".hm-ch"), qq = cuerpo.querySelector("[data-qq]");
+    var ac = 0, n = 0, turno = 0, actual = -1, contada = false;
+    cuerpo.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".hm-ch");
+      if (b) {
+        var c = CONSEJOS[+b.getAttribute("data-i")];
+        Array.prototype.forEach.call(btns, function (x) { x.classList.toggle("sel", x === b); });
+        det.innerHTML = "<h5>" + c.c + '</h5><div class="hm-f">' + (c.g ? "Por materia" : "Por territorio") + " · creado por: " + c.q + "</div><p>" + c.f + "</p>";
+        return;
+      }
+      if (ev.target.closest("[data-preg]")) {
+        var orden = [3, 6, 9, 0, 8, 2, 7, 5, 1, 10, 4];   // un recorrido fijo: todos los Consejos salen una vez
+        actual = orden[turno % orden.length]; turno++; contada = false;
+        var ops = [actual], k = (actual + 3) % CONSEJOS.length;
+        while (ops.length < 4) { if (ops.indexOf(k) < 0) ops.push(k); k = (k + 2) % CONSEJOS.length; }
+        ops.sort(function (x, y) { return ((x * 7 + turno) % 11) - ((y * 7 + turno) % 11); });
+        qq.innerHTML = "<p><b>¿Qué Consejo es?</b> " + CONSEJOS[actual].f + '</p><div class="hm-fich">' +
+          ops.map(function (i) { return '<button type="button" class="hm-op" data-o="' + i + '">' + CONSEJOS[i].k + "</button>"; }).join("") + '</div><div class="hm-res" data-res></div>';
+        return;
+      }
+      var o = ev.target.closest(".hm-op");
+      if (o && actual >= 0 && !qq.querySelector(".hm-op.ok")) {
+        var i = +o.getAttribute("data-o"), res = qq.querySelector("[data-res]");
+        if (!contada) { contada = true; n++; if (i === actual) ac++; }
+        if (i === actual) {
+          o.classList.add("ok"); res.textContent = "Correcto: " + CONSEJOS[actual].c + ", creado por " + CONSEJOS[actual].q + ".";
+          cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n;
+        } else { o.classList.add("mal"); res.textContent = "No es ese; prueba otra vez."; cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n; }
+      }
+    });
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · laboratorio de límites y continuidad (Matemáticas I, tema 10)
    motor B.lab.lim (límites laterales, continuidad, asíntotas)
    + acercar · infinito · asintotas · bolzano · epsdelta · jerarquia
@@ -55878,6 +56054,760 @@
     vistazo: vistazo,
     secciones: B.parte.hesp2a.secciones,
     nuevas: B.parte.hesp2a.nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 3: La formación de la Monarquía Hispánica y su proyección mundial (1474-1700)
+   (parte A: teoría. Parte B, historia_esp_t03b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Unión dinástica de los Reyes Católicos (no unión territorial) y sus instituciones → tabla «qué se une / qué no» + V/F.
+   2. 1492: tres hechos distintos y bien fechados (Granada, judíos, Colón) y Tordesillas 1494 → tabla + ordenar.
+   3. Organización de América: Casa de Contratación, Consejo de Indias, virreyes, encomienda, Leyes Nuevas → tabla + emparejar.
+   4. Carlos I: herencia de cuatro abuelos, y diferencia entre Comunidades (Castilla) y Germanías (Valencia y Mallorca) → tabla comparativa.
+   5. Los frentes de Carlos I (Francia, protestantes, turcos) y por qué abdica → tabla + ejercicios.
+   6. Felipe II: sistema polisinodial, Portugal 1580, Flandes, Lepanto y Armada → interactivo hesp_consejos + clasificar.
+   7. El siglo XVII: validos, Unión de Armas y crisis de 1640 (Cataluña y Portugal); Westfalia 1648 y Pirineos 1659 → tabla comparativa.
+   8. Carlos II y el problema sucesorio (tres candidatos, testamento de 1700) → sección propia.
+   9. Hacienda, bancarrotas y «decadencia»: por qué el oro no bastó → sección propia.
+   10. Comentario de fuente: el «Gran Memorial» de Olivares (1624) → comentario resuelto paso a paso.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t3/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Reyes Católicos
+  secciones[0] =
+    "<h5>Los 226 años de este tema, de un vistazo</h5>" +
+    "<p>Este tema recorre desde que Isabel llega al trono (1474) hasta que muere Carlos II (1700). Son <b>226 años</b> y seis reinados. Fíjate en la proporción de la barra: los Austrias «menores» reinaron más tiempo (102 años) que los «mayores» (82), aunque se estudien con menos detalle.</p>" +
+    w("hesp_reinados") +
+    "<h5>Cómo llegan al trono: una guerra civil, no un paseo</h5>" +
+    "<p>Isabel se casó con Fernando de Aragón en <b>1469</b> sin permiso de su hermano, el rey Enrique IV de Castilla. Cuando Enrique murió, en <b>1474</b>, Isabel se proclamó reina; pero la nobleza y Portugal apoyaron a Juana, hija (discutida) de Enrique, a la que sus enemigos llamaban «la Beltraneja». La <b>guerra de sucesión castellana</b> (1475-1479) se decidió a favor de Isabel (batalla de Toro, 1476) y terminó con el tratado de <b>Alcáçovas (1479)</b>, que reconoció a Isabel y repartió entre Portugal y Castilla las zonas de expansión atlántica (Castilla se quedó con Canarias). En ese mismo 1479, Fernando heredó la Corona de Aragón.</p>" +
+    "<h5>Unión dinástica: qué se unió y qué no</h5>" +
+    "<p>La PAU insiste en este matiz. Isabel y Fernando gobernaron <b>juntos</b>, pero cada reino siguió siendo un Estado distinto. Se unían las personas de los reyes, no los territorios:</p>" +
+    tabla(["Qué se unió", "Qué NO se unió"], [
+      ["Los monarcas: ambos reinan en los dos reinos", "Cada reino conserva sus leyes, Cortes y fueros"],
+      ["La política exterior (alianzas, guerras, matrimonios)", "Fronteras interiores, aduanas y sistemas de monedas distintos"],
+      ["Una sola institución común: la Inquisición (1478)", "Los Consejos y la administración de cada Corona (Castilla y Aragón)"],
+      ["El proyecto religioso: «un rey, una fe»", "Los ejércitos y la Hacienda: Castilla paga la mayor parte"]
+    ]) +
+    "<p>Tampoco eran iguales los dos socios. <b>Castilla</b> era mucho mayor (aproximadamente tres cuartas partes de la población) y con una monarquía fuerte, mientras que la <b>Corona de Aragón</b> (Aragón, Valencia, Cataluña, Mallorca y los dominios italianos) era un conjunto de reinos con instituciones pactistas, donde el rey debía respetar las leyes y las Cortes (el rey gobierna «pactando»). Por eso, el centro de gravedad de la Monarquía será siempre Castilla.</p>" +
+    "<h5>Cómo reforzaron el poder real (la «monarquía autoritaria»)</h5>" +
+    "<p>Después de la anarquía nobiliaria del reinado anterior, los Reyes Católicos construyeron un poder real fuerte, usando instrumentos nuevos más que armas:</p>" +
+    "<ul><li><b>Una administración de letrados.</b> Reorganizaron el <b>Consejo Real</b> (Cortes de Toledo, 1480) con juristas, no con nobles; y crearon la <b>Santa Hermandad</b> (1476), una policía rural para perseguir el bandidaje.</li>" +
+    "<li><b>Justicia y control de las ciudades.</b> Las Chancillerías (Valladolid y, después, Granada) y los <b>corregidores</b> —delegados del rey en los concejos— hicieron llegar la autoridad real a todo el territorio.</li>" +
+    "<li><b>Control de la nobleza.</b> No se la eliminó: se le quitó poder político y militar (se derribaron castillos y los reyes se hicieron maestres de las <b>Órdenes Militares</b>), pero se le respetó la riqueza y los títulos.</li>" +
+    "<li><b>Hacienda y ejército</b> propios (y, tras Italia, los primeros tercios), así como la <b>Inquisición</b> y el patronato sobre la Iglesia (nombramientos de obispos).</li>" +
+    "<li><b>En Aragón</b>, sin cambiar las leyes, se nombraron <b>virreyes</b> para representar al rey ausente, y se creó el Consejo de Aragón. Fernando resolvió además el conflicto de los campesinos catalanes (remensas) con la Sentencia arbitral de Guadalupe (1486).</li></ul>" +
+    "<h5>La política religiosa: «un rey, una ley, una fe»</h5>" +
+    "<p>La Inquisición se creó en <b>1478</b> (con permiso del papa Sixto IV) y empezó a funcionar en Sevilla en 1480. A diferencia de la medieval, dependía <b>del rey</b>, no del papa. Su objetivo eran los <b>judeoconversos</b> sospechosos de seguir practicando el judaísmo; su primer inquisidor general fue el dominico Tomás de Torquemada (1483). Más tarde persiguió también protestantes, moriscos y otros «desviados». El papa Alejandro VI les concedió en 1496 el título de «<b>Reyes Católicos</b>». Con ellos se reforma además el clero (cardenal Cisneros) y se difunde el humanismo; en 1492 se publicó la primera <i>Gramática castellana</i> de Nebrija.</p>" +
+    "<h5>Política exterior: alianzas matrimoniales y Navarra</h5>" +
+    "<p>El objetivo era aislar a Francia, el gran rival. Para ello casaron a sus hijos con las casas de Portugal, Inglaterra (Catalina de Aragón, casada primero con Arturo y después con Enrique VIII) y los <b>Habsburgo</b>: <b>Juana</b> se casó en 1496 con Felipe el Hermoso, hijo del emperador Maximiliano. Esta jugada acabaría trayendo a Carlos I. En Italia, el <b>Gran Capitán</b> (Gonzalo Fernández de Córdoba) expulsó a los franceses de Nápoles (1503-1504) y creó un ejército moderno, precedente de los tercios. En el norte de África se ocupó Melilla (1497). Y en <b>1512</b> Fernando conquistó el reino de <b>Navarra</b>, que se incorporó a la Corona de Castilla (1515), aunque conservó sus leyes.</p>" +
+    "<h5>La sucesión: de Isabel a Carlos</h5>" +
+    "<p>Murieron el príncipe Juan (1497), la princesa Isabel (1498) y el pequeño Miguel (1500), nieto de los reyes. A la muerte de <b>Isabel (1504)</b>, la heredera de Castilla fue <b>Juana</b> (apodada «la Loca»); su marido, Felipe el Hermoso, murió en 1506, y Fernando gobernó como regente. Cuando Fernando murió, en <b>1516</b>, el heredero de ambas coronas fue su nieto <b>Carlos</b>, un joven flamenco que ni hablaba castellano. Por eso empieza una nueva dinastía, los Habsburgo o Austrias.</p>" +
+    tabla(["Fecha", "Hecho"], [
+      ["1469", "Matrimonio de Isabel y Fernando"],
+      ["1474", "Isabel, reina de Castilla"],
+      ["1478", "Creación de la Inquisición"],
+      ["1479", "Fernando, rey de Aragón; Alcáçovas"],
+      ["1492", "Granada, judíos, Colón"],
+      ["1504", "Muere Isabel"],
+      ["1512", "Conquista de Navarra"],
+      ["1516", "Muere Fernando; hereda Carlos"]
+    ]) +
+    ojo("«Unión dinástica» no es «unión de España». La palabra «España» designaba la Península como territorio; el Estado unificado, con leyes comunes, no llegará hasta los Borbones (tema 4). Evita escribir «los Reyes Católicos unificaron España».");
+
+  // ---------------------------------------------------------------- 2. 1492 y América
+  secciones[1] =
+    "<h5>Tres hechos que no hay que mezclar</h5>" +
+    tabla(["Hecho", "Fecha", "Qué ocurrió", "Por qué importa"], [
+      ["Conquista de Granada", "2 de enero de 1492", "Rendición de Boabdil, último rey nazarí, tras una guerra que empezó en 1482", "Fin de la Reconquista y de al-Ándalus (tema 2)"],
+      ["Decreto de la Alhambra", "31 de marzo de 1492", "Los judíos deben bautizarse o salir de los reinos en un plazo de cuatro meses", "Búsqueda de la unidad religiosa; pérdida de población"],
+      ["Llegada de Colón", "12 de octubre de 1492", "La expedición de Colón toca tierra en una isla de las Bahamas (Guanahaní)", "Comienzo de la colonización y del Imperio americano"]
+    ]) +
+    "<h5>Granada: la última guerra de la Reconquista</h5>" +
+    "<p>La conquista duró diez años (1482-1492) y fue una guerra lenta de asedios: los reyes aprovecharon las divisiones internas de los nazaríes (Boabdil contra su padre y su tío) y la artillería. Las <b>Capitulaciones de Granada</b> respetaron al principio la religión, las leyes y las propiedades de los musulmanes. Pero esa tolerancia duró poco: en 1499-1501 hubo sublevaciones y se impuso la conversión forzosa; en <b>1502</b> se obligó a convertirse a todos los mudéjares de Castilla. Nacen así los <b>moriscos</b> (musulmanes bautizados), que acabarán expulsados en 1609.</p>" +
+    "<h5>La expulsión de los judíos</h5>" +
+    "<p>El <b>Decreto de la Alhambra</b> (31 de marzo de 1492) obligó a los judíos a elegir entre el bautismo y el destierro. Causas: la idea de que la unidad religiosa era la base del poder real, la desconfianza hacia los conversos y el antijudaísmo popular. Se marcharon decenas de miles de personas (las cifras varían entre 50.000 y 100.000 según los historiadores), sobre todo a Portugal, el norte de África y el Imperio otomano: son los <b>sefardíes</b>, que conservaron durante siglos el castellano. Quienes se quedaron como conversos serían vigilados por la Inquisición, y se extenderá el requisito de la «limpieza de sangre» para acceder a cargos.</p>" +
+    "<h5>El «descubrimiento» y el Tratado de Tordesillas</h5>" +
+    "<p>Colón, un navegante genovés, propuso llegar a Asia (a las «Indias») navegando hacia el oeste. Tras ser rechazado en Portugal, convenció a Isabel y firmó las <b>Capitulaciones de Santa Fe</b> (17 de abril de 1492): título de almirante, virrey y un porcentaje de las riquezas. Partió de Palos el 3 de agosto y llegó el <b>12 de octubre de 1492</b>. Hizo cuatro viajes (1492, 1493, 1498 y 1502) y murió en 1506 convencido de haber llegado a Asia. Fue Américo Vespucio quien afirmó que era un «nuevo mundo» (de él viene el nombre «América»).</p>" +
+    "<p>Para evitar un conflicto con Portugal, que también navegaba hacia el Atlántico, los dos reinos firmaron en <b>1494 el Tratado de Tordesillas</b>, con mediación del papa. Se trazó una línea imaginaria a <b>370 leguas al oeste de las islas de Cabo Verde</b>: lo que quedaba al oeste sería de Castilla y lo del este de Portugal (por eso Brasil, descubierto en 1500, acabó siendo portugués). El tratado sustituyó al de Alcáçovas (1479), que repartía el Atlántico por un paralelo (Canarias para Castilla; el sur, para Portugal).</p>" +
+    ojo("El 12 de octubre de 1492 <b>no</b> es el «descubrimiento» de un territorio vacío: era un continente poblado por millones de personas y con civilizaciones complejas (mayas, aztecas e incas). En la PAU usa «llegada de Colón» o «descubrimiento europeo».") +
+    "<h5>La conquista: pocos hombres, muchas causas</h5>" +
+    "<p>Entre las islas del Caribe (La Española, Cuba) y el continente, la conquista fue obra de pequeñas expediciones privadas de «conquistadores» autorizadas por la Corona (mediante capitulaciones). Lo que explica que fueran tan pocos soldados los que derrotaran a imperios enormes: la <b>superioridad técnica</b> (caballos, armas de fuego, aceros), las <b>alianzas con pueblos indígenas</b> enemigos de aztecas e incas, las <b>divisiones internas</b> de esos imperios y, sobre todo, las <b>epidemias</b> (viruela, sarampión) para las que los indígenas no tenían defensas. Las motivaciones: oro, gloria, tierras y evangelización.</p>" +
+    tabla(["Conquistador", "Qué hizo", "Fecha"], [
+      ["Vasco Núñez de Balboa", "Cruza el istmo de Panamá y avista el océano Pacífico", "1513"],
+      ["Hernán Cortés", "Conquista el imperio azteca; cae Tenochtitlan", "1521"],
+      ["Magallanes y Elcano", "Primera vuelta al mundo; la termina Elcano", "1519-1522"],
+      ["Francisco Pizarro", "Captura al inca Atahualpa en Cajamarca y conquista el Perú", "1532"],
+      ["Pedro de Valdivia", "Inicia la conquista de Chile", "1541"]
+    ]) +
+    "<h5>Cómo se organizó América</h5>" +
+    "<p>Aunque la conquista la hicieron particulares, la Corona controló enseguida el territorio. Las Indias fueron <b>reinos de la Corona de Castilla</b>, no colonias en el sentido moderno, y se gobernaron desde España y con instituciones locales:</p>" +
+    tabla(["Institución", "Fecha", "Función"], [
+      ["Casa de Contratación (Sevilla)", "1503", "Monopolio del comercio con América: registra mercancías, cobra el «quinto real» y forma pilotos"],
+      ["Consejo de Indias", "1524", "Gobierna y legisla para América; propone virreyes y es el tribunal supremo"],
+      ["Virreinatos", "Nueva España (1535) y Perú (1542)", "El virrey representa al rey; gobierna un enorme territorio"],
+      ["Audiencias", "Desde el siglo XVI", "Tribunales que también gobiernan y vigilan al virrey"],
+      ["Cabildos (ayuntamientos)", "Desde la conquista", "Gobierno local, controlado sobre todo por los criollos"],
+      ["Flotas de Indias", "Siglo XVI en adelante", "Convoyes armados Sevilla–América para defender la plata de piratas"]
+    ]) +
+    "<p><b>Economía.</b> El oro y, sobre todo, la <b>plata</b> (Potosí, desde 1545, y Zacatecas) fueron el gran negocio: llegaban a Sevilla y de ahí pasaban al resto de Europa. Para trabajar la tierra y las minas se usó la <b>encomienda</b> (un indígena o una comunidad se «encomienda» a un colono, que debe protegerlos y evangelizarlos, pero que en la práctica los explota con tributo y trabajo) y, en los Andes, la <b>mita</b> (trabajo obligatorio por turnos en las minas). Se importaron esclavos africanos para plantaciones y minas.</p>" +
+    "<p><b>Sociedad.</b> Una sociedad jerárquica por orígenes: arriba, los peninsulares; después los <b>criollos</b> (hijos de españoles nacidos en América), los <b>mestizos</b> (mezcla de españoles e indígenas), los indígenas y los esclavos. La Iglesia evangelizó con misioneros (franciscanos, dominicos, jesuitas) y fundó escuelas y universidades.</p>" +
+    "<h5>El debate sobre los indios: Las Casas y las Leyes Nuevas</h5>" +
+    "<p>La explotación y las enfermedades provocaron un desplome demográfico en las Indias. En 1511, fray Antonio de Montesinos denunció los abusos en un sermón, y en 1512 las <b>Leyes de Burgos</b> regularon el trato (los indígenas son libres y súbditos de la Corona, pero seguían trabajando en encomiendas). El dominico <b>fray Bartolomé de las Casas</b> fue su gran defensor, y consiguió que Carlos I dictara las <b>Leyes Nuevas (1542)</b>: prohibían esclavizar a los indígenas y suprimían las encomiendas a la muerte de su titular. Hubo tal resistencia de los encomenderos (incluso una rebelión en el Perú) que se suavizaron. En 1550-1551, la <b>Junta de Valladolid</b> enfrentó a Las Casas con Ginés de Sepúlveda, que defendía la guerra justa contra los indígenas. Desde la Universidad de Salamanca, <b>Francisco de Vitoria</b> sentó las bases del derecho internacional al defender que los indios eran sujetos de derechos.</p>" +
+    ojo("No confundas: <b>Leyes de Burgos</b> (1512) = primera regulación del trato a los indígenas; <b>Leyes Nuevas</b> (1542) = reforma de Carlos I a petición de Las Casas, que quiere acabar con las encomiendas. Tampoco confundas Casa de Contratación (1503, comercio) con Consejo de Indias (1524, gobierno).") +
+    "<h5>Consecuencias</h5>" +
+    "<ul><li><b>Para América:</b> catástrofe demográfica, mestizaje, imposición del castellano y del catolicismo, y una nueva economía de exportación.</li>" +
+    "<li><b>Para España:</b> la plata financió las guerras de los Austrias, pero también provocó <b>inflación</b> (la «revolución de los precios») y no impulsó la industria castellana: se compraba fuera lo que no se fabricaba. Sevilla (con el monopolio) se enriqueció.</li>" +
+    "<li><b>Para Europa:</b> el Atlántico sustituye al Mediterráneo como eje comercial; llegan productos nuevos (maíz, patata, tomate, cacao, tabaco).</li></ul>" +
+    w("emparejar", "indias");
+
+  // ---------------------------------------------------------------- 3. Carlos I
+  secciones[2] =
+    "<h5>Una herencia de cuatro abuelos</h5>" +
+    "<p>Carlos nació en Gante (1500), se crió en Flandes y heredó territorios de sus cuatro abuelos. Por eso, cuando llegó a España en 1517 con consejeros flamencos, fue visto como un extranjero.</p>" +
+    tabla(["Abuelo", "Herencia"], [
+      ["Fernando de Aragón", "Corona de Aragón, Nápoles, Sicilia y Cerdeña"],
+      ["Isabel de Castilla", "Corona de Castilla y las Indias (América)"],
+      ["María de Borgoña", "Países Bajos y Franco Condado"],
+      ["Maximiliano de Austria", "Territorios austríacos y la candidatura al Imperio"]
+    ]) +
+    "<p>Su madre, Juana, seguía siendo reina titular (encerrada en Tordesillas), pero Carlos gobernó desde <b>1516</b>. En <b>1519</b> murió Maximiliano y Carlos, con enormes préstamos de los banqueros Fugger, compró los votos de los electores y fue elegido <b>emperador del Sacro Imperio Romano Germánico</b> (Carlos V de Alemania). Su canciller Gattinara le propuso una idea: la «<b>monarquía universal</b>», un imperio cristiano unido bajo un emperador para defender la fe. A Castilla le tocaba pagarlo: por eso se convirtió en el motivo de las revueltas.</p>" +
+    "<p><b>Ojo con el número.</b> Es Carlos <b>I</b> de España y Carlos <b>V</b> del Imperio: la misma persona.</p>" +
+    "<h5>Las revueltas interiores: Comunidades y Germanías</h5>" +
+    "<p>En la primavera de 1520, Carlos viajó a Alemania a ser coronado y pidió dinero a las Cortes (reunidas en La Coruña) para ese viaje. Dejó como regente al cardenal Adriano de Utrecht y a Castilla indignada. Estallaron dos revueltas distintas:</p>" +
+    tabla(["", "Comunidades (1520-1521)", "Germanías (1519-1523)"], [
+      ["Dónde", "Castilla: Toledo, Segovia, Valladolid…", "Valencia y Mallorca (Corona de Aragón)"],
+      ["Quiénes", "Ciudades y burguesía, con parte de la nobleza media y baja", "Gremios armados (las «germanías»: hermandades) y artesanos"],
+      ["Contra qué", "El gasto del Imperio, los impuestos, los flamencos en los cargos y la ausencia del rey", "La nobleza y los grandes propietarios, además de los mudéjares; la peste y la crisis"],
+      ["Jefes", "Juan de Padilla, Juan Bravo y Francisco Maldonado", "Joan Llorens (Valencia) y otros líderes; Joanot Colom (Mallorca)"],
+      ["Fin", "Derrota de Villalar, 23 de abril de 1521: los jefes son ejecutados", "Derrotadas hacia 1522-1523 por la nobleza y el rey"],
+      ["Consecuencia", "La nobleza apoya al rey; se refuerza la monarquía y las ciudades pierden peso político", "La nobleza sale reforzada, pero el rey respeta los fueros valencianos"]
+    ]) +
+    "<p>Las Comunidades empezaron como una protesta de las ciudades contra el gobierno de Carlos (la <b>Junta Santa de Ávila</b> exigió que el rey volviera, que gobernara con castellanos y bajara los impuestos), pero se radicalizaron con reivindicaciones sociales y antiseñoriales. Eso asustó a la nobleza, que se pasó al bando del rey. Carlos aprendió la lección: desde entonces gobernó con más castellanos y se «castellanizó» (aprendió el idioma, casó con Isabel de Portugal y fijó en Castilla su apoyo).</p>" +
+    ojo("Villalar (1521) es la derrota de las <b>Comunidades de Castilla</b>; las Germanías son de <b>Valencia y Mallorca</b> y van contra la nobleza. No las confundas ni las trates como una sola revuelta.") +
+    "<h5>Los tres frentes de la política exterior</h5>" +
+    tabla(["Frente", "Enemigo", "Hechos clave", "Resultado"], [
+      ["Europa occidental", "Francia (Francisco I), por Italia y Borgoña", "Pavía (1525), donde se captura a Francisco I; Saco de Roma (1527)", "Carlos domina Italia (incluido Milán); el conflicto sigue hasta 1559"],
+      ["Religioso", "Los príncipes protestantes alemanes (Reforma de Lutero)", "Dieta de Worms (1521); Liga de Esmalcalda; victoria de Mühlberg (1547)", "Paz de Augsburgo (1555): cada príncipe elige la religión de su territorio; fracasa la unidad religiosa"],
+      ["Mediterráneo", "El Imperio otomano y los piratas berberiscos", "Viena (1529); toma de Túnez (1535); fracaso en Argel (1541)", "Los turcos no avanzan, pero siguen siendo una amenaza"]
+    ]) +
+    "<p>Estas guerras costaron muchísimo: se pagaban con los impuestos de Castilla, el oro americano y préstamos de banqueros alemanes (Fugger y Welser) y genoveses, de modo que los ingresos nunca bastaron y se endeudó la Hacienda. Los territorios de Carlos eran un mosaico sin unidad: cada uno conservaba sus leyes (un «imperio de reinos»). Y el emperador viajó sin parar por Europa para mantenerlos unidos.</p>" +
+    "<h5>La abdicación y el reparto</h5>" +
+    "<p>Cansado y enfermo, Carlos abdicó entre 1555 y 1556. El reparto separó dos ramas Habsburgo: su hermano <b>Fernando</b> recibió el Imperio (y los territorios austríacos), y su hijo <b>Felipe</b> las coronas de Castilla y Aragón, los dominios italianos, los Países Bajos y las Indias. El emperador se retiró al monasterio de <b>Yuste</b> (Cáceres) y murió allí en 1558.</p>" +
+    "<h5>Balance: ¿éxito o fracaso?</h5>" +
+    "<p>Logró la mayor extensión conocida (con la incorporación de América) y la hegemonía en Europa, pero no consiguió su sueño de unidad cristiana ni la derrota de Francia. Dejó además una Hacienda quebrada y a Castilla agotada. Su reinado es el de la <b>proyección universal</b>: España pasa a ser potencia mundial.</p>" +
+    w("clasificar", "reinados");
+
+  // ---------------------------------------------------------------- 4. Felipe II
+  secciones[3] =
+    "<h5>Un rey de despacho para una monarquía mundial</h5>" +
+    "<p>Felipe II (nacido en Valladolid en 1527) fue el primer rey criado en Castilla y con el castellano como lengua propia. Gobernó desde un despacho, con papeles y secretarios, en vez de viajar por Europa como su padre. En <b>1561</b> fijó la Corte en <b>Madrid</b> (hasta entonces itinerante) y construyó el monasterio de <b>El Escorial</b> (1563-1584), a la vez palacio, panteón y centro religioso, un símbolo de su poder y de la fe católica.</p>" +
+    "<h5>El sistema polisinodial</h5>" +
+    "<p>Para gobernar territorios tan distintos, Felipe II consolidó el sistema de <b>Consejos</b> iniciado por los Reyes Católicos y Carlos I. En él, cada Consejo (formado por nobles y letrados) estudiaba los asuntos y proponía al rey una <i>consulta</i>; el rey decidía con ayuda de sus <b>secretarios</b>. Había Consejos <b>territoriales</b> (Castilla, Aragón, Indias, Italia, Portugal, Flandes) y <b>temáticos</b> (Estado, Guerra, Hacienda, Inquisición, Órdenes). Los territorios que no eran Castilla estaban dirigidos por <b>virreyes</b>. Este sistema permitía mantener las leyes propias de cada reino, pero también lo hacía lento y complicado, y el rey leía y anotaba todo (por eso se le llamó «el rey prudente»).</p>" +
+    w("hesp_consejos") +
+    "<h5>Los problemas religiosos: Trento, Inquisición y moriscos</h5>" +
+    "<p>Felipe II se vio como el defensor del catolicismo tras el <b>Concilio de Trento</b> (1545-1563), cuyas decisiones aplicó en sus reinos, y reforzó a la Inquisición contra los núcleos protestantes (Valladolid y Sevilla, hacia 1559) y contra los moriscos. Prohibió además que los estudiantes salieran a estudiar a universidades extranjeras. Los moriscos de Granada, sometidos a presiones para abandonar su lengua, vestimenta y costumbres (pragmática de 1567), se sublevaron en las <b>Alpujarras (1568-1571)</b>. Fue una guerra dura, dirigida por don Juan de Austria, tras la cual los moriscos granadinos fueron dispersados por Castilla.</p>" +
+    "<h5>Los frentes exteriores</h5>" +
+    tabla(["Frente", "Qué pasó", "Fecha"], [
+      ["Francia", "Victoria de San Quintín y Paz de Cateau-Cambrésis, que cierra las guerras de Italia con una España dominante", "1557 y 1559"],
+      ["Mediterráneo", "Victoria de la Liga Santa (España, Venecia y el papa) sobre los turcos en Lepanto, bajo el mando de don Juan de Austria", "7 de octubre de 1571"],
+      ["Portugal", "Felipe II hereda la Corona portuguesa (era nieto del rey Manuel I) y reúne las dos Coronas ibéricas y sus imperios", "1580-1581"],
+      ["Países Bajos", "Rebelión calvinista contra su gobierno: comienza la guerra de los Ochenta Años", "1568-1648"],
+      ["Inglaterra", "La Armada «Invencible» fracasa y Felipe II no logra derrocar a Isabel I", "1588"]
+    ]) +
+    "<h5>La rebelión de los Países Bajos</h5>" +
+    "<p>Los Países Bajos eran la región más rica del Imperio. Se sublevaron por <b>tres razones</b> combinadas: <b>religiosa</b> (el calvinismo se extendió y Felipe II quiso imponer el catolicismo), <b>política</b> (nobles como Guillermo de Orange o Egmont rechazaban la centralización y la presencia de tropas y consejeros españoles) y <b>fiscal</b> (los impuestos para sostener la guerra). En 1566, los calvinistas destruyeron imágenes en las iglesias (la «iconoclasia») y Felipe II envió al <b>duque de Alba</b> (1567), que creó el Tribunal de los Tumultos (el «de la Sangre») y ejecutó a Egmont y Horn en 1568. La dureza radicalizó la revuelta. En 1579, las provincias del sur (católicas) se unieron en la <b>Unión de Arrás</b> y las del norte (calvinistas) en la <b>Unión de Utrecht</b>; en <b>1581</b> estas proclamaron su independencia (futuras Provincias Unidas, Holanda). La guerra se alargó hasta la tregua de los Doce Años (1609); España reconoció su independencia definitiva en 1648.</p>" +
+    "<h5>Portugal (1580) y el máximo apogeo</h5>" +
+    "<p>El rey Sebastián de Portugal murió en 1578 en Alcazarquivir (Marruecos) sin hijos, y le sucedió su tío abuelo, el cardenal Enrique, que murió en 1580 sin heredero. Felipe II hizo valer sus derechos dinásticos (su madre era portuguesa), envió al duque de Alba y fue reconocido rey en las Cortes de Tomar (1581). Respetó las leyes, las instituciones y la lengua portuguesas: era otra unión dinástica. Con Portugal, la Monarquía de Felipe II llegó a su <b>máxima extensión</b>: Península entera, Italia, los Países Bajos, América, las Filipinas (conquistadas desde 1565) y las colonias portuguesas de África y Asia. Es el periodo que se llama la <b>Monarquía Hispánica</b> y que durará hasta la separación portuguesa de 1640.</p>" +
+    "<h5>La Armada «Invencible» (1588)</h5>" +
+    "<p>Isabel I de Inglaterra ayudaba a los rebeldes holandeses, sus corsarios (Drake) atacaban los barcos españoles, y había ejecutado en 1587 a la católica María Estuardo. Felipe II preparó una gran flota (la «Grande y Felicísima Armada», llamada «Invencible» por los ingleses con ironía) para llevar a los tercios de Flandes a Inglaterra. La Armada, mandada por el duque de Medina Sidonia, fue frenada por los ingleses y dispersada por tormentas en el Canal y regresó rodeando Escocia e Irlanda. Se perdió un buen número de naves, pero <b>no fue el fin del poder naval español</b>: en los años siguientes se reconstruyó la flota. Fue, más bien, un golpe de prestigio.</p>" +
+    ojo("No es cierto que la derrota de la Armada acabara con el imperio, ni que Felipe II «perdiera» la guerra contra Inglaterra de forma definitiva. La paz con Inglaterra se firmó en 1604 (Felipe III). Y la expresión «Invencible» no la usaba Felipe II.") +
+    "<h5>Aragón y Antonio Pérez (1591)</h5>" +
+    "<p>Antonio Pérez, secretario del rey, huyó a Aragón perseguido por el asesinato de un colaborador de don Juan de Austria. Los aragoneses lo defendieron apelando a los <b>fueros</b> (el Justicia de Aragón). Felipe II envió un ejército, restableció el orden y ejecutó al Justicia, Juan de Lanuza (1591), pero <b>no abolió los fueros</b>: solo los modificó (se pudo nombrar virrey no aragonés). Es otra muestra de que la unión era respetuosa con las leyes de cada reino.</p>" +
+    "<h5>Hacienda: el límite del imperio</h5>" +
+    "<p>Pese a la plata americana, Felipe II declaró <b>bancarrota</b> en 1557, 1575 y 1596 (y también en 1560). Los gastos militares eran mayores que los ingresos: Castilla soportaba impuestos muy altos y los banqueros acababan perdiendo sus préstamos. Esta es la razón principal por la que la hegemonía española no podía durar. Felipe II murió en El Escorial en <b>1598</b>.</p>" +
+    w("clasificar", "felipe2");
+
+  // ---------------------------------------------------------------- 5. Austrias menores
+  secciones[4] =
+    "<h5>Los tres reyes y sus validos</h5>" +
+    "<p>Los Austrias menores no eran reyes tontos ni pasivos, pero <b>delegaron el gobierno</b> en un <b>valido</b> (un noble de máxima confianza del rey que dirigía la política en su nombre). Esto tenía un riesgo: los validos formaban redes de clientes, favorecían a su familia y acumulaban enemigos.</p>" +
+    tabla(["Rey", "Reinado", "Valido", "Rasgos"], [
+      ["Felipe III", "1598-1621", "Duque de Lerma", "Paz con Inglaterra (1604) y tregua de los Doce Años (1609); expulsión de los moriscos (1609-1614); la Corte se traslada a Valladolid (1601-1606)"],
+      ["Felipe IV", "1621-1665", "Conde-duque de Olivares (1621-1643)", "Guerra de los Treinta Años; Unión de Armas; crisis de 1640; Paz de Westfalia (1648) y de los Pirineos (1659)"],
+      ["Carlos II", "1665-1700", "Varios (Nithard, Don Juan José de Austria, Medinaceli, Oropesa)", "Rey enfermizo; regencia hasta 1675; guerras contra Luis XIV; problema sucesorio"]
+    ]) +
+    "<h5>Felipe III (1598-1621): paz y expulsión de los moriscos</h5>" +
+    "<p>El duque de Lerma cambió la política de su predecesor: se buscó la paz para respirar (con Inglaterra en 1604 y con las Provincias Unidas en 1609, una <b>tregua de doce años</b>), aunque se mantuvo la alianza con los Habsburgo de Viena. La decisión más polémica fue la <b>expulsión de los moriscos</b> (decreto de 1609, aplicada hasta 1614): unas 300.000 personas (más de la mitad en el reino de Valencia y Aragón, donde eran mano de obra campesina). Se justificó por razones religiosas y de seguridad, pero hundió la economía de las zonas valencianas y de Aragón y dañó a la nobleza propietaria. Además, para pagar los gastos se acuñó moneda de <b>vellón</b> (casi sin plata), lo que provocó inflación.</p>" +
+    "<h5>Felipe IV y el conde-duque de Olivares (1621-1643)</h5>" +
+    "<p>Olivares quería devolver a la Monarquía su reputación y, para ello, <b>reformar</b>: repartir la carga de la guerra entre todos los reinos (hasta entonces la soportaba casi solo Castilla) y acabar con los privilegios. Su programa lo expuso en el <b>Gran Memorial</b> (1624, ver el comentario de texto más abajo) y lo concretó en la <b>Unión de Armas</b> (1626): cada reino aportaría soldados en proporción a su población. Pero eso chocaba con los <b>fueros</b> de los reinos de la Corona de Aragón, que solo pagaban si las Cortes lo aprobaban. Al reanudar la guerra con Holanda (1621) y entrar en la Guerra de los Treinta Años (1618-1648) del lado de los Habsburgo austríacos, la tensión se multiplicó: además Francia, aunque católica, se alió contra los Habsburgo y entró en guerra directa con España en 1635.</p>" +
+    "<h5>La crisis de 1640: Cataluña y Portugal</h5>" +
+    "<p>En <b>1640</b> estallaron dos grandes revueltas con causas similares: el rechazo a pagar una guerra ajena y la defensa de las leyes propias.</p>" +
+    tabla(["", "Cataluña (1640)", "Portugal (1640)"], [
+      ["Causas", "Guerra con Francia en el Rosellón, alojamiento de las tropas, Unión de Armas, ataques a las Constituciones catalanas", "Impuestos y reclutas, pérdida de colonias ante los holandeses, descontento de la nobleza, sentimiento de unión sin recompensa"],
+      ["Estallido", "<b>Corpus de Sangre</b> (7 de junio de 1640): los segadores matan al virrey en Barcelona", "1 de diciembre de 1640: los nobles aclaman rey a Juan IV, de la casa de Braganza"],
+      ["Desarrollo", "Pau Claris proclama la república catalana y se pone bajo la protección de Luis XIII de Francia (1641); victoria en Montjuïc", "Se alía con Francia, Holanda e Inglaterra; Felipe IV, ocupado en otros frentes, no puede reconquistarla"],
+      ["Final", "La guerra acaba en 1652 con la rendición de Barcelona; Felipe IV respeta las constituciones; Francia se queda el Rosellón en 1659", "Independencia de hecho; España la reconoce en <b>1668</b> (Tratado de Lisboa)"]
+    ]) +
+    "<p>Hubo también conspiraciones y revueltas en Andalucía (1641), Nápoles y Sicilia (1647) y Aragón (1648). Olivares cayó en <b>1643</b>. La crisis de 1640 es el momento en que se ve que la Monarquía Hispánica, un conjunto de reinos con leyes propias, no podía ser forzada a la uniformidad.</p>" +
+    "<h5>Las paces: Westfalia (1648) y los Pirineos (1659)</h5>" +
+    tabla(["", "Paz de Westfalia (1648)", "Paz de los Pirineos (1659)"], [
+      ["Qué cierra", "La Guerra de los Treinta Años (en Alemania) y la guerra de Holanda", "La guerra entre España y Francia (desde 1635)"],
+      ["Con quién", "España reconoce la independencia de las Provincias Unidas; Francia y Suecia salen reforzadas", "Francia (Luis XIV)"],
+      ["Cláusulas", "El Imperio se fragmenta en Alemania; la rama Habsburgo de Viena pierde poder", "España cede el Rosellón, parte de la Cerdaña y el Artois; matrimonio de la infanta María Teresa con Luis XIV"],
+      ["Significado", "Fin de la hegemonía de los Habsburgo en Europa", "Francia sustituye a España como potencia dominante"]
+    ]) +
+    ojo("España <b>no</b> firmó la paz con Francia en 1648: siguió en guerra hasta 1659. En Westfalia, España reconoce solo la independencia de Holanda. Las dos paces se confunden mucho: 1648 = Westfalia (Holanda); 1659 = Pirineos (Francia).") +
+    "<h5>Carlos II (1665-1700): el último Austria</h5>" +
+    "<p>Carlos II heredó el trono con cuatro años (había nacido en 1661), con una salud muy frágil y sin capacidad de gobernar. Su madre, <b>Mariana de Austria</b>, fue regente hasta 1675, y lo gobernaron validos y facciones enfrentadas; el hijo natural de Felipe IV, <b>don Juan José de Austria</b>, fue primer ministro entre 1677 y 1679. Francia, con Luis XIV, aprovechó la debilidad de España y le fue quitando territorios (Franco Condado en la Paz de Nimega, 1678; después, otros por la «política de reuniones») hasta la Paz de Ryswick (1697). </p>" +
+    "<p>Sin embargo, no todo fue ruina: tras la <b>reforma monetaria de 1680</b> (que estabilizó la moneda de vellón), los precios se frenaron y las periferias (Cataluña, Valencia) empezaron a recuperarse demográfica y económicamente. Por eso muchos historiadores hablan de una <b>recuperación</b> en la segunda mitad del siglo, más que de un hundimiento continuo.</p>" +
+    "<h5>El problema sucesorio y el testamento de 1700</h5>" +
+    "<p>Carlos II no tuvo hijos, y todos sabían que se iba a morir sin sucesor. Había <b>tres candidatos</b>: <b>Felipe de Anjou</b> (nieto de Luis XIV y de la infanta María Teresa, de la casa de Borbón), el <b>archiduque Carlos</b> (de la rama Habsburgo de Viena) y el príncipe José Fernando de Baviera (murió en 1699). Las potencias europeas (Francia, Inglaterra, Holanda) intentaron pactar repartos de la Monarquía sin consultar a España. Finalmente, en su testamento (octubre de 1700), Carlos II nombró heredero universal a <b>Felipe de Anjou</b>, con la condición de que se mantuviera unida la Monarquía; murió el 1 de noviembre de 1700. Su muerte inició la <b>Guerra de Sucesión</b> (1701-1714, tema 4), que acabó con los Austrias y trajo a los Borbones.</p>" +
+    "<h5>Conclusión: ¿decadencia?</h5>" +
+    "<p>El «declive» del siglo XVII es real en lo político y militar (pierde Portugal, Holanda y territorios ante Francia) y en lo económico en Castilla (despoblación, peste, inflación, impuestos). Pero fue un proceso lento y desigual. Las causas: guerras constantes, Hacienda en quiebra, expulsión de moriscos, epidemias (la peste de 1647-1652) y el peso del privilegio de la nobleza y la Iglesia. Cuando te lo pregunten, evita decir «España se hundió en 1588 o en 1640»: fue un proceso de más de un siglo.</p>" +
+    w("orden", "orden3");
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Economía, Hacienda y sociedad: por qué el oro no bastó", html:
+    "<p>En la PAU te pueden pedir por qué la Monarquía más poderosa de Europa estaba siempre endeudada. La clave está en cómo se financiaba y en cómo era la sociedad que la sostenía.</p>" +
+    "<h5>Economía de Castilla y de la periferia</h5>" +
+    "<ul><li><b>Agricultura y ganadería.</b> Castilla vivía de cereal y de la <b>lana</b> de la oveja merina, exportada por Burgos y Bilbao a Flandes. La <b>Mesta</b>, el gremio de grandes ganaderos, tenía privilegios para el paso de rebaños y perjudicaba la agricultura.</li>" +
+    "<li><b>Artesanía y comercio.</b> Hubo un crecimiento en el siglo XVI (Medina del Campo, ferias, Sevilla), pero la industria castellana no pudo competir con las mercancías extranjeras y la subida de precios la encareció.</li>" +
+    "<li><b>Corona de Aragón.</b> Más débil que Castilla durante el XVI y con recuperación a finales del XVII (Cataluña, Valencia).</li></ul>" +
+    "<h5>La Hacienda real</h5>" +
+    tabla(["Ingresos", "Cómo funcionaban"], [
+      ["Impuestos de Castilla", "Alcabala (impuesto sobre las ventas), servicios votados por las Cortes y, desde 1590, los «millones»; pagaban sobre todo los no privilegiados (los pecheros)"],
+      ["Rentas de la Iglesia", "Tercias, cruzada y excusado, concedidos por el papa para financiar la guerra contra los infieles"],
+      ["Plata de las Indias", "El «quinto real» (la quinta parte de los metales) y los impuestos sobre el comercio americano"],
+      ["Préstamos (asientos)", "Los banqueros (Fugger, Welser y, después, genoveses) adelantaban el dinero a cambio de pagos futuros"]
+    ]) +
+    "<p>Los gastos (guerras, ejército, Corte, deuda) crecían más que los ingresos. Cuando la Corona no podía devolver los préstamos, declaraba la <b>bancarrota</b>: suspendía pagos y renegociaba la deuda. Hubo bancarrotas en 1557, 1560, 1575 y 1596 (Felipe II), 1607 (Felipe III) y 1627 y 1647 (Felipe IV). La causa estructural: España gastaba su dinero en guerras fuera, y la nobleza y el clero (los que más tenían) no pagaban impuestos directos.</p>" +
+    "<h5>La inflación («revolución de los precios»)</h5>" +
+    "<p>Entre 1500 y 1600 los precios se multiplicaron en Castilla por tres o cuatro. Las causas: llegada de plata americana, más población y más gasto. Para la industria castellana esto fue fatal: producir en Castilla era más caro que importar. En el siglo XVII, el problema fue el contrario: la Corona acuñó moneda de vellón sin valor, con lo que hubo inflación y luego deflación, hasta la reforma de 1680.</p>" +
+    "<h5>Una sociedad estamental</h5>" +
+    "<ul><li><b>Nobleza.</b> Grandes de España y títulos (muy ricos, con tierras y señoríos) e <b>hidalgos</b> (nobleza menor, con privilegios pero sin riquezas). No pagaban impuestos directos.</li>" +
+    "<li><b>Clero.</b> Muy numeroso y rico, con tribunales propios; la Iglesia tenía enorme influencia social.</li>" +
+    "<li><b>Estado llano.</b> Campesinos, artesanos, comerciantes y, abajo, jornaleros, mendigos y esclavos. Eran los que pagaban (<i>pecheros</i>).</li></ul>" +
+    "<p>La mentalidad de la época valoraba la <b>honra</b> y la <b>limpieza de sangre</b> (no tener antepasados judíos o musulmanes) más que el trabajo: se desprestigió el trabajo manual y el comercio, y muchos comerciantes ricos compraban tierras y títulos para ser nobles. Los <b>arbitristas</b> (como González de Cellorigo) propusieron remedios a la crisis, aunque casi nunca se aplicaron.</p>" +
+    ojo("La «decadencia» no es una caída repentina ni uniforme. Un buen comentario distingue entre <b>Castilla</b> (la más castigada por los impuestos, las pestes y las guerras) y la <b>periferia</b> (Cataluña, Valencia), que se recuperó hacia 1680.") });
+
+  nuevas.push({ h: "7. El Siglo de Oro: cultura y arte", html:
+    "<p>El Siglo de Oro (de hacia 1492 a 1681, con la muerte de Calderón) es el periodo de mayor creatividad cultural de España, aunque la política y la economía empeoraran. La relación con el tema es esta: la riqueza de la Corte, los nobles y la Iglesia pagó el arte, y la época de crisis del XVII inspiró obras que reflexionan sobre el desengaño.</p>" +
+    "<h5>Siglo XVI: Renacimiento</h5>" +
+    "<ul><li><b>Humanismo.</b> Antonio de Nebrija (<i>Gramática castellana</i>, 1492), Luis Vives, Erasmo (admirado en la Corte de Carlos I). Con Felipe II y la Contrarreforma, el erasmismo fue perseguido.</li>" +
+    "<li><b>Poesía.</b> Garcilaso de la Vega (renovó la poesía con el endecasílabo italiano), fray Luis de León y los místicos <b>santa Teresa</b> y <b>san Juan de la Cruz</b>.</li>" +
+    "<li><b>Narrativa.</b> <i>El Lazarillo de Tormes</i> (1554, anónimo), primera novela picaresca.</li>" +
+    "<li><b>Pensamiento.</b> La <b>Escuela de Salamanca</b> (Francisco de Vitoria y otros): derecho internacional y reflexión sobre los derechos de los indios.</li>" +
+    "<li><b>Arte.</b> Estilo plateresco (fachada de la Universidad de Salamanca) y, con Felipe II, el estilo herreriano de El Escorial (Juan de Herrera: sobrio, geométrico). El Greco (<i>El entierro del conde de Orgaz</i>, 1586-1588) pinta con luz mística.</li></ul>" +
+    "<h5>Siglo XVII: Barroco</h5>" +
+    tabla(["Autor", "Obra o rasgo", "Fecha"], [
+      ["Cervantes", "<i>Don Quijote de la Mancha</i>, primera novela moderna", "1605 y 1615"],
+      ["Lope de Vega", "Creador de la «comedia nueva» (<i>Arte nuevo de hacer comedias</i>)", "1609"],
+      ["Calderón de la Barca", "<i>La vida es sueño</i>: drama filosófico", "h. 1635"],
+      ["Góngora y Quevedo", "Culteranismo (Góngora) y conceptismo (Quevedo)", "Siglo XVII"],
+      ["Velázquez", "<i>La rendición de Breda</i> («Las lanzas») y <i>Las Meninas</i>", "1635 y 1656"],
+      ["Murillo, Zurbarán y Ribera", "Pintura religiosa y realista", "Siglo XVII"]
+    ]) +
+    "<p>El arte barroco, más teatral y emocional, expresa también la sociedad de la Contrarreforma: la Iglesia utilizaba las imágenes para conmover y convencer. El tema del <b>desengaño</b> (la vida es ilusión, el poder es efímero) aparece en Quevedo y Calderón y refleja el ambiente de crisis.</p>" +
+    ojo("No confundas siglos: el Renacimiento (XVI) es Garcilaso, Lazarillo, El Escorial; el Barroco (XVII) es Cervantes, Lope, Calderón, Velázquez. Cervantes publicó el <i>Quijote</i> bajo Felipe III, no bajo Felipe II.") });
+
+  nuevas.push({ h: "8. Comentario de fuente resuelto: el «Gran Memorial» de Olivares (1624)", html:
+    "<p>Recuerda los cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>. Aquí tienes un texto muy típico de este tema.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (conde-duque de Olivares, «Gran Memorial» dirigido a Felipe IV, 25 de diciembre de 1624; <b>fragmento adaptado</b> a ortografía actual):<br><em>«Tenga Vuestra Majestad por el negocio más importante de su Monarquía el hacerse rey de España; quiero decir, Señor, que no se contente Vuestra Majestad con ser rey de Portugal, de Aragón, de Valencia, conde de Barcelona, sino que trabaje y piense, con consejo mudado y secreto, por reducir estos reinos de que se compone España al estilo y leyes de Castilla, sin ninguna diferencia; que si Vuestra Majestad lo alcanza, será el príncipe más poderoso del mundo.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>histórico-político</b>, de carácter <b>privado</b> (un memorial secreto) y de naturaleza <b>programática</b>: un consejo de gobierno. Autor: Gaspar de Guzmán, conde-duque de Olivares, valido de Felipe IV desde 1621. Destinatario: el rey. Finalidad: convencerle de unificar los reinos de la Monarquía bajo el modelo de Castilla.</li>" +
+    "<li><b>2. Contexto.</b> Hacia 1624 la Monarquía está en plena Guerra de los Treinta Años (1618-1648) y ha reanudado la guerra con Holanda (1621). Castilla, agotada por los impuestos y las epidemias, soporta casi sola los gastos, mientras que los reinos de la Corona de Aragón y Portugal aportan poco gracias a sus fueros. Olivares quiere repartir la carga y reforzar la autoridad del rey.</li>" +
+    "<li><b>3. Ideas.</b> (a) El objetivo más importante del rey es <b>convertirse en rey de España</b>, no de reinos separados. (b) Para ello hay que <b>reducir</b> los reinos «al estilo y leyes de Castilla»: uniformar leyes e instituciones. (c) Hay que hacerlo con <b>secreto y cautela</b> («consejo mudado y secreto»), porque los reinos no lo aceptarían. (d) El premio es el poder: «el príncipe más poderoso del mundo».</li>" +
+    "<li><b>4. Relación con el tema.</b> El texto resume el proyecto de la <b>Unión de Armas</b> (1626): que todos los reinos paguen y envíen soldados según su población. Es el contrapunto del modelo de los Austrias, que respetaban las leyes de cada reino. Chocaba con los fueros de la Corona de Aragón y provocó las revueltas de <b>Cataluña y Portugal en 1640</b>, que muestran el fracaso del intento.</li>" +
+    "<li><b>5. Conclusión.</b> Es una fuente clave para entender que la crisis de 1640 no fue un capricho, sino el choque entre el <b>centralismo</b> del valido y la tradición de reinos con leyes propias. Anticipa lo que harán los Borbones tras 1714 con los Decretos de Nueva Planta (tema 4), que sí lograron uniformar las leyes.</li></ol>" +
+    ojo("Errores típicos: (1) <b>copiar</b> el texto sin comentarlo; (2) olvidar que Olivares es un <b>valido</b>, no un rey; (3) no relacionar el texto con 1640; (4) llamar «España» a un Estado ya unificado: lo que Olivares propone es precisamente crearlo.") +
+    "<p><b>Y si el documento es otro.</b> Con el <b>Decreto de la Alhambra (1492)</b>: texto jurídico de los Reyes Católicos; contexto de unidad religiosa tras la conquista de Granada; ideas: los judíos deben bautizarse o salir; consecuencias: pérdida de población y refuerzo de la Inquisición. Con el <b>Tratado de Tordesillas (1494)</b>: acuerdo entre Castilla y Portugal; contexto de rivalidad atlántica; idea: línea a 370 leguas de Cabo Verde; consecuencias: Brasil para Portugal y el resto de América para Castilla. Con un <b>mapa</b> de los dominios de Carlos I o Felipe II: di qué representa, localiza los territorios (Península, Italia, Países Bajos, América, Portugal desde 1580) y explica su dispersión y el coste de defenderlos.</p>" });
+
+  nuevas.push({ h: "9. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Respuestas modelo en forma de esquema. Recuerda la estructura: <b>introducción (qué y cuándo) → desarrollo (apartados) → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. Los Reyes Católicos: unión dinástica e instituciones", "Respuesta modelo:", [
+      "<b>Introducción.</b> Matrimonio de 1469; reinan Isabel (Castilla, 1474) y Fernando (Aragón, 1479).",
+      "<b>Unión dinástica.</b> Solo se unen los reyes: cada reino conserva sus leyes, Cortes y fueros; la Inquisición (1478) es la única institución común.",
+      "<b>Autoridad real.</b> Consejo Real de letrados, Santa Hermandad, corregidores, control de las Órdenes Militares.",
+      "<b>Hechos de 1492.</b> Granada, expulsión de los judíos, Colón; Tordesillas (1494); Navarra (1512).",
+      "<b>Conclusión.</b> Construyen una monarquía autoritaria, base de la expansión posterior."
+    ]) +
+    ejemplo("Pregunta 2. La organización de América", "Respuesta modelo:", [
+      "<b>Gobierno.</b> Consejo de Indias (1524), virreinatos de Nueva España (1535) y Perú (1542), audiencias y cabildos.",
+      "<b>Comercio.</b> Monopolio de la Casa de Contratación (Sevilla, 1503) y flotas de Indias.",
+      "<b>Economía y trabajo.</b> Minería de plata, encomienda y mita; esclavos africanos.",
+      "<b>Debate.</b> Las Casas, Leyes de Burgos (1512), Leyes Nuevas (1542).",
+      "<b>Consecuencias.</b> Mestizaje y descenso de la población indígena; inflación y financiación de las guerras en España."
+    ]) +
+    ejemplo("Pregunta 3. Compara los reinados de Carlos I y Felipe II", "Respuesta modelo:", [
+      "<b>Carlos I.</b> Itinerante; herencia de cuatro abuelos; imperio universal; frentes en Francia, los protestantes y los turcos; Comunidades y Germanías.",
+      "<b>Felipe II.</b> Sedentario (Madrid, 1561); sistema de Consejos; defensa del catolicismo; Lepanto, Portugal (1580), Flandes y la Armada (1588).",
+      "<b>Común.</b> Hegemonía, guerras constantes y bancarrotas.",
+      "<b>Diferencia.</b> Carlos persigue la unidad de la cristiandad; Felipe defiende el catolicismo y la Monarquía Hispánica."
+    ]) +
+    ejemplo("Pregunta 4. La crisis de 1640 y el reinado de Carlos II", "Respuesta modelo:", [
+      "<b>Causas.</b> Guerra de los Treinta Años, Unión de Armas de Olivares, defensa de los fueros.",
+      "<b>Hechos.</b> Corpus de Sangre (Cataluña) y Juan IV de Braganza (Portugal), en 1640.",
+      "<b>Consecuencias.</b> Cae Olivares (1643); Portugal independiente de hecho (reconocida en 1668); Westfalia (1648) y Pirineos (1659).",
+      "<b>Carlos II.</b> Regencia, validos, reforma monetaria de 1680, testamento a favor de Felipe de Anjou (1700)."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz3") + w("orden", "orden3b") + w("quiz", "errores") + w("tarjetas", "tarjetas3") });
+
+  B.parte.hesp3a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 3 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta y todas las fechas se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t3.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+
+  var resumen = [
+    "Entre 1474 y 1700 la Península pasa de dos reinos unidos por un matrimonio (<b>Reyes Católicos</b>) a una <b>Monarquía Hispánica</b> con dominios en cuatro continentes.",
+    "1492 (Granada, expulsión de los judíos, Colón) y <b>Tordesillas (1494)</b> abren la etapa americana: Casa de Contratación (1503), Consejo de Indias (1524), virreinatos, encomienda y Leyes Nuevas (1542).",
+    "<b>Carlos I</b> (1516-1556) hereda cuatro coronas y es emperador desde 1519; vence a los comuneros en Villalar (1521) y lucha contra Francia, los protestantes y los turcos. <b>Felipe II</b> (1556-1598) gobierna con Consejos, gana Lepanto (1571), anexiona Portugal (1580) y fracasa con la Armada (1588).",
+    "En el siglo XVII, con los validos, la Hacienda quiebra y la Unión de Armas provoca la crisis de <b>1640</b>; Westfalia (1648) y los Pirineos (1659) cierran la hegemonía y <b>Carlos II</b> muere sin hijos en 1700."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "1474-1700 · de los Reyes Católicos al último Austria",
+    autores: [
+      { n: "Reyes Católicos", f: "1474-1516", l: "Unión dinástica de Castilla y Aragón" },
+      { n: "Carlos I", f: "1516-1556", l: "Emperador desde 1519 (Carlos V)" },
+      { n: "Felipe II", f: "1556-1598", l: "Apogeo: Portugal en 1580" },
+      { n: "Felipe III, Felipe IV, Carlos II", f: "1598-1700", l: "Validos, crisis de 1640 y fin de la dinastía" }
+    ],
+    obras: ["Gran Memorial (Olivares, 1624)", "Don Quijote (1605 y 1615)"],
+    bloques: [
+      { t: "Reyes Católicos (1474-1516)", frases: ["Unión dinástica: cada reino conserva sus leyes.", "Inquisición (1478): única institución común.", "Consejo Real de letrados, Santa Hermandad, corregidores."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1469", "Matrimonio de Isabel y Fernando"], ["1478", "Inquisición"], ["1512", "Conquista de Navarra"]] } },
+      { t: "1492 y América", frases: ["Granada (2 de enero), judíos (31 de marzo), Colón (12 de octubre).", "Tordesillas (1494): línea a 370 leguas de Cabo Verde.", "Casa de Contratación (1503), Consejo de Indias (1524), virreinatos."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1492", "Granada, judíos y Colón"], ["1494", "Tratado de Tordesillas"], ["1542", "Leyes Nuevas"]] } },
+      { t: "Carlos I (1516-1556)", frases: ["Hereda cuatro coronas; emperador en 1519.", "Comunidades (Villalar, 1521) y Germanías (Valencia y Mallorca).", "Guerras contra Francia, protestantes y turcos; abdica en 1556."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1519", "Elegido emperador"], ["1521", "Villalar"], ["1556", "Abdicación"]] } },
+      { t: "Felipe II (1556-1598)", frases: ["Corte en Madrid (1561); sistema de Consejos.", "Lepanto (1571); Portugal (1580); Armada (1588).", "Rebelión de Flandes y bancarrotas."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1571", "Lepanto"], ["1580", "Portugal"], ["1588", "Armada"]] } },
+      { t: "Siglo XVII (1598-1700)", frases: ["Validos: Lerma, Olivares; moriscos expulsados (1609).", "1640: Cataluña y Portugal; Westfalia (1648) y Pirineos (1659).", "Carlos II muere sin hijos (1700)."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1640", "Cataluña y Portugal"], ["1648", "Westfalia"], ["1700", "Muere Carlos II"]] } },
+      { t: "Economía, sociedad y cultura", frases: ["Plata americana, inflación y bancarrotas.", "Sociedad estamental: honra y limpieza de sangre.", "Siglo de Oro: Cervantes, Lope, Calderón, Velázquez."] }
+    ],
+    resumen: [
+      "De la <b>unión dinástica</b> (1469) a un imperio mundial: América, Italia, Flandes y, desde 1580, Portugal.",
+      "El imperio se sostiene con la plata de América y los impuestos de <b>Castilla</b>, pero la Hacienda quiebra una y otra vez.",
+      "El intento de uniformar los reinos (Olivares) provoca <b>1640</b>; con <b>Carlos II</b> (1700) acaba la dinastía y empieza la Guerra de Sucesión."
+    ],
+    conecta: [
+      { con: "Tema 2 (al-Ándalus y reinos cristianos):", rel: "Granada (1492) cierra la Reconquista." },
+      { con: "Tema 4 (siglo XVIII):", rel: "los Borbones llegan tras el testamento de 1700 y uniformarán las leyes." }
+    ],
+    claves: [
+      ["Unión dinástica", "Los reinos comparten monarcas pero conservan leyes e instituciones propias"],
+      ["Inquisición", "Tribunal de los Reyes Católicos (1478) para vigilar la ortodoxia religiosa"],
+      ["Encomienda", "Indígenas confiados a un colono que debía protegerlos y evangelizarlos"],
+      ["Casa de Contratación", "Organismo de Sevilla (1503) que controlaba el comercio con América"],
+      ["Sistema polisinodial", "Gobierno de la Monarquía mediante Consejos territoriales y temáticos"],
+      ["Comunidades", "Revuelta de las ciudades castellanas contra Carlos I, vencida en Villalar (1521)"],
+      ["Valido", "Noble de confianza del rey que gobierna en su nombre en el siglo XVII"],
+      ["Unión de Armas", "Proyecto de Olivares (1626): todos los reinos aportan hombres y dinero"],
+      ["Bancarrota", "Suspensión de pagos de la Hacienda real por no poder devolver los préstamos"]
+    ],
+    cita: { txt: "Que no se contente Vuestra Majestad con ser rey de Portugal, de Aragón, de Valencia, conde de Barcelona, sino que trabaje por reducir estos reinos al estilo y leyes de Castilla.", autor: "Conde-duque de Olivares", obra: "Gran Memorial, 1624 (fragmento adaptado)" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    indias: {
+      titulo: "Instituciones y conceptos de las Indias",
+      consigna: "Une cada institución o concepto con su definición.",
+      pares: [
+        ["Casa de Contratación (1503)", "Monopolio del comercio con América, en Sevilla"],
+        ["Consejo de Indias (1524)", "Gobierna y legisla para América"],
+        ["Encomienda", "Indígenas confiados a un colono que debe protegerlos y evangelizarlos"],
+        ["Mita", "Trabajo obligatorio por turnos en las minas andinas"],
+        ["Leyes Nuevas (1542)", "Prohíben esclavizar indios y limitan las encomiendas"],
+        ["Virreinato de Nueva España (1535)", "Primer virreinato americano, con capital en México"]
+      ]
+    },
+    reinados: {
+      titulo: "¿De qué reinado es?",
+      consigna: "Toca un hecho y después el reinado al que corresponde.",
+      categorias: ["Carlos I", "Felipe II", "Austrias menores"],
+      items: [
+        { t: "Derrota de los comuneros en Villalar (1521)", c: 0 },
+        { t: "Paz de Augsburgo (1555)", c: 0 },
+        { t: "Victoria de Pavía contra Francisco I (1525)", c: 0 },
+        { t: "Batalla naval de Lepanto (1571)", c: 1 },
+        { t: "Anexión de Portugal (1580)", c: 1 },
+        { t: "Fracaso de la Armada «Invencible» (1588)", c: 1 },
+        { t: "Expulsión de los moriscos (decreto de 1609)", c: 2 },
+        { t: "Corpus de Sangre en Barcelona (1640)", c: 2 },
+        { t: "Paz de los Pirineos con Francia (1659)", c: 2 },
+        { t: "Testamento a favor de Felipe de Anjou (1700)", c: 2 }
+      ]
+    },
+    felipe2: {
+      titulo: "El reinado de Felipe II por ámbitos",
+      consigna: "Clasifica cada hecho en su ámbito.",
+      categorias: ["Interior y Hacienda", "Religión", "Política exterior"],
+      items: [
+        { t: "La Corte se fija en Madrid (1561)", c: 0 },
+        { t: "Gobierno mediante Consejos y secretarios", c: 0 },
+        { t: "Bancarrota de 1575", c: 0 },
+        { t: "Aplicación del Concilio de Trento", c: 1 },
+        { t: "Guerra de las Alpujarras contra los moriscos (1568-1571)", c: 1 },
+        { t: "Persecución de los núcleos protestantes por la Inquisición", c: 1 },
+        { t: "Victoria de Lepanto contra los turcos (1571)", c: 2 },
+        { t: "Unión con Portugal (1580)", c: 2 },
+        { t: "El duque de Alba y la rebelión de los Países Bajos", c: 2 },
+        { t: "La Armada contra Inglaterra (1588)", c: 2 }
+      ]
+    },
+    orden3: {
+      titulo: "De Felipe III a Carlos II",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Expulsión de los moriscos (1609)" },
+        { t: "Sublevaciones de Cataluña y Portugal (1640)" },
+        { t: "Paz de Westfalia (1648)" },
+        { t: "Paz de los Pirineos (1659)" },
+        { t: "Paz de Nimega (1678)" },
+        { t: "Muerte de Carlos II (1700)" }
+      ]
+    },
+    orden3b: {
+      titulo: "De los Reyes Católicos a Felipe II",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Creación de la Inquisición (1478)" },
+        { t: "Llegada de Colón a América (1492)" },
+        { t: "Tratado de Tordesillas (1494)" },
+        { t: "Derrota de los comuneros en Villalar (1521)" },
+        { t: "Batalla de Lepanto (1571)" },
+        { t: "Fracaso de la Armada «Invencible» (1588)" }
+      ]
+    },
+    quiz3: {
+      titulo: "Test del tema 3",
+      preguntas: [
+        { q: "La unión de Castilla y Aragón con los Reyes Católicos fue…", op: ["dinástica: los reinos conservaron sus leyes", "territorial: un solo Estado con leyes comunes", "una unión con un único Parlamento", "una unión impuesta por el papa"], ok: 0, porque: "Solo se unían las personas de los reyes; cada reino mantuvo sus Cortes, leyes y fueros." },
+        { q: "¿Qué institución fue común a Castilla y Aragón?", op: ["La Inquisición (1478)", "Las Cortes", "La moneda", "Las Chancillerías"], ok: 0, porque: "La Inquisición, creada en 1478, fue la única institución común a ambas coronas." },
+        { q: "¿Qué ocurrió el 2 de enero de 1492?", op: ["Rendición de Granada", "Llegada de Colón", "Decreto de expulsión de los judíos", "Tratado de Tordesillas"], ok: 0, porque: "Boabdil entregó Granada; el decreto de la Alhambra es del 31 de marzo y Colón llegó el 12 de octubre." },
+        { q: "La línea del Tratado de Tordesillas (1494) estaba…", op: ["a 370 leguas al oeste de Cabo Verde", "en el ecuador", "en los Pirineos", "en el Estrecho de Gibraltar"], ok: 0, porque: "Lo situado al oeste de la línea era de Castilla; lo del este, de Portugal." },
+        { q: "¿Qué organismo controlaba el comercio con América desde Sevilla?", op: ["La Casa de Contratación", "El Consejo de Indias", "La Santa Hermandad", "La Mesta"], ok: 0, porque: "La Casa de Contratación (1503) tenía el monopolio comercial; el Consejo de Indias (1524) gobernaba." },
+        { q: "Las Leyes Nuevas de 1542 se dictaron…", op: ["a petición de Las Casas, para proteger a los indígenas", "para expulsar a los moriscos", "para crear el virreinato del Perú en 1492", "para castigar a los comuneros"], ok: 0, porque: "Limitaron la encomienda y prohibieron esclavizar a los indios; la reacción de los colonos obligó a suavizarlas." },
+        { q: "Las Comunidades de Castilla fueron derrotadas en…", op: ["Villalar (1521)", "Pavía (1525)", "Lepanto (1571)", "Mühlberg (1547)"], ok: 0, porque: "En Villalar fueron capturados y ejecutados Padilla, Bravo y Maldonado." },
+        { q: "¿Qué rey fijó la Corte en Madrid en 1561?", op: ["Felipe II", "Carlos I", "Felipe III", "Fernando el Católico"], ok: 0, porque: "Felipe II fijó la Corte en Madrid y construyó El Escorial." },
+        { q: "En Lepanto (1571) la Liga Santa derrotó a…", op: ["los turcos", "los ingleses", "los holandeses", "los franceses"], ok: 0, porque: "España, Venecia y el papado vencieron a la flota turca; la dirigió don Juan de Austria." },
+        { q: "El conde-duque de Olivares fue valido de…", op: ["Felipe IV", "Felipe III", "Carlos II", "Felipe II"], ok: 0, porque: "Fue valido de Felipe IV entre 1621 y 1643." },
+        { q: "La Paz de los Pirineos (1659) se firmó con…", op: ["Francia", "Holanda", "Inglaterra", "el Imperio otomano"], ok: 0, porque: "Con Francia; la independencia de Holanda se reconoció en Westfalia (1648)." },
+        { q: "¿A quién nombró heredero Carlos II en su testamento?", op: ["A Felipe de Anjou", "Al archiduque Carlos", "A José Fernando de Baviera", "A Luis XIV"], ok: 0, porque: "Nombró a Felipe de Anjou, nieto de Luis XIV; así empezó la Guerra de Sucesión." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["Con los Reyes Católicos Castilla y Aragón formaron un único Estado con las mismas leyes", "Los Reyes Católicos crearon la Inquisición en 1478", "Cada reino conservó sus Cortes", "La unión fue dinástica"], ok: 0, porque: "Fue una unión dinástica: cada reino mantuvo sus leyes e instituciones." },
+        { q: "¿Cuál es FALSA?", op: ["La expulsión de los judíos y la llegada de Colón ocurrieron el mismo día", "Granada se rindió el 2 de enero de 1492", "El decreto de la Alhambra es del 31 de marzo de 1492", "Colón llegó a América el 12 de octubre de 1492"], ok: 0, porque: "Son tres hechos distintos del mismo año: 2 de enero, 31 de marzo y 12 de octubre." },
+        { q: "¿Cuál es FALSA?", op: ["Las Germanías fueron una revuelta de Castilla contra los flamencos", "Las Comunidades fueron derrotadas en Villalar", "Las Germanías ocurrieron en Valencia y Mallorca", "Las Comunidades fueron una revuelta de ciudades castellanas"], ok: 0, porque: "Las Germanías (Valencia y Mallorca) fueron de gremios contra la nobleza; las Comunidades son las de Castilla." },
+        { q: "¿Cuál es FALSA?", op: ["Carlos I fue emperador con el nombre de Carlos IV", "Carlos I fue elegido emperador en 1519", "Fue Carlos V del Sacro Imperio", "Abdicó en 1556"], ok: 0, porque: "Fue Carlos I de España y Carlos V del Imperio." },
+        { q: "¿Cuál es FALSA?", op: ["Tras 1588 España perdió definitivamente su poder naval y su imperio", "La Armada fracasó por los ingleses y las tormentas", "España siguió siendo potencia tras la Armada", "Portugal se había anexionado en 1580"], ok: 0, porque: "La Armada fue un golpe de prestigio, pero España reconstruyó la flota y siguió siendo potencia." },
+        { q: "¿Cuál es FALSA?", op: ["La Paz de Westfalia (1648) puso fin a la guerra con Francia", "Westfalia reconoció la independencia de las Provincias Unidas", "La guerra con Francia terminó en 1659", "Los Pirineos supusieron la pérdida del Rosellón"], ok: 0, porque: "España siguió en guerra con Francia hasta la Paz de los Pirineos (1659)." },
+        { q: "¿Cuál es FALSA?", op: ["Portugal se independizó definitivamente con la Paz de Westfalia", "La revuelta portuguesa empezó el 1 de diciembre de 1640", "Juan IV fue de la casa de Braganza", "España reconoció la independencia en 1668"], ok: 0, porque: "Portugal se alzó en 1640 y España la reconoció en 1668; no tuvo que ver con Westfalia." },
+        { q: "¿Cuál es FALSA?", op: ["Cervantes publicó el Quijote bajo Felipe II", "Velázquez pintó Las Meninas en 1656", "Calderón escribió La vida es sueño", "Lope de Vega fue creador de la comedia nueva"], ok: 0, porque: "El Quijote es de 1605 y 1615, bajo Felipe III, no bajo Felipe II." }
+      ]
+    },
+    tarjetas3: {
+      titulo: "Tarjetas del tema 3",
+      cartas: [
+        { a: "Unión dinástica", b: "Isabel y Fernando reinan juntos, pero cada reino conserva sus leyes" },
+        { a: "Inquisición", b: "1478: tribunal dependiente del rey; única institución común a Castilla y Aragón" },
+        { a: "2 de enero de 1492", b: "Rendición de Granada (Boabdil)" },
+        { a: "31 de marzo de 1492", b: "Decreto de la Alhambra: expulsión de los judíos" },
+        { a: "12 de octubre de 1492", b: "Llegada de Colón a América" },
+        { a: "Tordesillas (1494)", b: "Reparto entre Castilla y Portugal: línea a 370 leguas de Cabo Verde" },
+        { a: "Casa de Contratación", b: "1503: monopolio del comercio con América, en Sevilla" },
+        { a: "Consejo de Indias", b: "1524: gobierna y legisla para América" },
+        { a: "Leyes Nuevas", b: "1542: limitan la encomienda; las impulsa Las Casas" },
+        { a: "Encomienda", b: "Indios confiados a un colono que debe protegerlos y evangelizarlos" },
+        { a: "Carlos I", b: "1516-1556: hereda cuatro coronas; emperador desde 1519" },
+        { a: "Villalar (1521)", b: "Derrota de las Comunidades de Castilla" },
+        { a: "Germanías", b: "Revuelta de gremios en Valencia y Mallorca contra la nobleza" },
+        { a: "Paz de Augsburgo (1555)", b: "Cada príncipe alemán elige la religión de su territorio" },
+        { a: "Felipe II", b: "1556-1598: Madrid (1561), Lepanto, Portugal, Armada" },
+        { a: "Sistema polisinodial", b: "Gobierno mediante Consejos territoriales y temáticos" },
+        { a: "Lepanto (1571)", b: "Victoria de la Liga Santa sobre los turcos; don Juan de Austria" },
+        { a: "1580", b: "Felipe II, rey de Portugal; unión dinástica" },
+        { a: "Armada (1588)", b: "Fracaso de la expedición contra Inglaterra" },
+        { a: "Valido", b: "Noble de confianza que gobierna por el rey (Lerma, Olivares)" },
+        { a: "Unión de Armas (1626)", b: "Plan de Olivares: todos los reinos aportan hombres y dinero" },
+        { a: "1640", b: "Corpus de Sangre (Cataluña) y Juan IV de Braganza (Portugal)" },
+        { a: "Westfalia (1648)", b: "Se reconoce la independencia de las Provincias Unidas" },
+        { a: "Pirineos (1659)", b: "Paz con Francia: cesión del Rosellón; boda de María Teresa con Luis XIV" },
+        { a: "Testamento de 1700", b: "Carlos II nombra heredero a Felipe de Anjou" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, enun, valor, pasos) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "num", etiqueta: "Años", valor: valor, unidad: "años" }, pasos: pasos, resultado: valor + " años" });
+  }
+
+  // ---- nivel 1
+  O("hm1", 1, "¿En qué año se casaron Isabel de Castilla y Fernando de Aragón?", ["1469", "1474", "1479", "1492"], 0, ["1469 es el matrimonio; 1474 es el inicio del reinado de Isabel y 1479 el de Fernando en Aragón."]);
+  O("hm2", 1, "¿Cuál fue la única institución común a las coronas de Castilla y Aragón con los Reyes Católicos?", ["La Inquisición", "Las Cortes", "El Consejo Real", "La Mesta"], 0, ["La Inquisición (1478) funcionaba en los dos reinos; lo demás era distinto en cada uno."]);
+  O("hm3", 1, "¿Cómo se llamaba el último rey nazarí de Granada, que se rindió el 2 de enero de 1492?", ["Boabdil", "Abderramán III", "Almanzor", "Tariq"], 0, ["Boabdil entregó Granada a los Reyes Católicos."]);
+  T("hm4", 1, "Completa: el decreto de 1492 que expulsó a los judíos se llama Decreto de la ______.", "Lugar =", ["Alhambra"], ["Se firmó el 31 de marzo de 1492 en el palacio de la Alhambra (Granada)."]);
+  M("hm5", 1, "Empareja cada personaje con su hazaña.", [
+    C("Cristóbal Colón", ["Llega a las Bahamas (1492)", "Avista el Pacífico (1513)", "Conquista el imperio azteca (1521)", "Captura al inca Atahualpa (1532)"], 0),
+    C("Vasco Núñez de Balboa", ["Llega a las Bahamas (1492)", "Avista el Pacífico (1513)", "Conquista el imperio azteca (1521)", "Captura al inca Atahualpa (1532)"], 1),
+    C("Hernán Cortés", ["Llega a las Bahamas (1492)", "Avista el Pacífico (1513)", "Conquista el imperio azteca (1521)", "Captura al inca Atahualpa (1532)"], 2),
+    C("Francisco Pizarro", ["Llega a las Bahamas (1492)", "Avista el Pacífico (1513)", "Conquista el imperio azteca (1521)", "Captura al inca Atahualpa (1532)"], 3)],
+    ["Colón, 1492; Balboa, 1513; Cortés, México, 1521; Pizarro, Perú, 1532."], "Colón–Bahamas; Balboa–Pacífico; Cortés–aztecas; Pizarro–Atahualpa");
+  O("hm6", 1, "¿Qué tratado repartió en 1494 el Atlántico entre Castilla y Portugal?", ["Tordesillas", "Alcáçovas", "Cateau-Cambrésis", "Westfalia"], 0, ["Tordesillas (1494): línea a 370 leguas al oeste de Cabo Verde. Alcáçovas (1479) fue anterior."]);
+  O("hm7", 1, "¿En qué ciudad tenía su sede la Casa de Contratación?", ["Sevilla", "Madrid", "Valladolid", "Cádiz"], 0, ["En Sevilla, que tenía el monopolio del comercio con América."]);
+  O("hm8", 1, "¿En qué año fue elegido emperador Carlos I?", ["1519", "1516", "1521", "1556"], 0, ["1516: hereda Castilla y Aragón; 1519: es elegido emperador; 1556: abdica."]);
+  O("hm9", 1, "¿En qué batalla fueron derrotados los comuneros castellanos?", ["Villalar", "Pavía", "Lepanto", "Mühlberg"], 0, ["Villalar, el 23 de abril de 1521."]);
+  T("hm10", 1, "Completa: en 1561 Felipe II fijó la Corte en ______.", "Ciudad =", ["Madrid"], ["Hasta entonces la Corte era itinerante."]);
+  O("hm11", 1, "¿Qué batalla naval ganó la Liga Santa a los turcos en 1571?", ["Lepanto", "Trafalgar", "Pavía", "San Quintín"], 0, ["Lepanto, 7 de octubre de 1571, con don Juan de Austria."]);
+  O("hm12", 1, "¿Qué corona pasó a Felipe II en 1580?", ["La de Portugal", "La de Navarra", "La de Francia", "La de Inglaterra"], 0, ["Por la muerte sin hijos del cardenal-rey Enrique; Felipe II era nieto de Manuel I."]);
+  O("hm13", 1, "¿Quién fue el valido de Felipe III?", ["El duque de Lerma", "El conde-duque de Olivares", "Don Juan José de Austria", "El cardenal Cisneros"], 0, ["Lerma con Felipe III; Olivares con Felipe IV."]);
+  O("hm14", 1, "¿Quién heredó el trono tras la muerte de Carlos II en 1700?", ["Felipe de Anjou", "Carlos de Austria", "Luis XIV", "José Fernando de Baviera"], 0, ["Felipe de Anjou, nombrado en el testamento, sería Felipe V."]);
+
+  // ---- nivel 2
+  V("hm15", 2, "«Con los Reyes Católicos, Castilla y Aragón formaron un único Estado con leyes comunes.»", false, [
+    "Falso: fue una unión dinástica; cada reino conservó sus leyes e instituciones",
+    "Verdadero: tenían las mismas Cortes",
+    "Verdadero: el Consejo Real gobernaba Aragón",
+    "Falso: Aragón no existía como reino"], 0,
+    ["Los reyes eran comunes; las leyes, Cortes y fueros no. Solo la Inquisición era común."], "Falso: unión dinástica, no territorial");
+  V("hm16", 2, "«La expulsión de los judíos (31 de marzo de 1492) se decretó antes de la llegada de Colón a América.»", true, [
+    "Verdadero: el decreto es de marzo y Colón llegó el 12 de octubre de ese año",
+    "Falso: Colón llegó antes, en enero",
+    "Falso: la expulsión fue en 1502",
+    "Verdadero: ocurrieron el mismo día"], 0,
+    ["31 de marzo < 12 de octubre de 1492."], "Verdadero: marzo antes que octubre de 1492");
+  M("hm17", 2, "Diferencia cada organismo de la política americana.", [
+    C("Casa de Contratación (1503)", ["Monopolio del comercio", "Gobierno y legislación"], 0),
+    C("Consejo de Indias (1524)", ["Monopolio del comercio", "Gobierno y legislación"], 1)],
+    ["La Casa de Contratación controlaba el comercio (Sevilla); el Consejo de Indias gobernaba desde España."], "Casa = comercio; Consejo = gobierno");
+  O("hm18", 2, "¿Cuál de estas características NO corresponde a la unión de los Reyes Católicos?", ["Leyes y Cortes comunes a los dos reinos", "Reyes comunes", "Inquisición común", "Cada reino con sus fueros"], 0, ["Las leyes y las Cortes seguían siendo distintas en cada reino."], "Leyes y Cortes comunes a los dos reinos");
+  O("hm19", 2, "¿Qué pretendían las Leyes Nuevas (1542)?", ["Proteger a los indígenas y limitar la encomienda", "Expulsar a los moriscos", "Crear la Casa de Contratación", "Permitir esclavizar a los indios"], 0, ["Las impulsó Las Casas; los encomenderos se resistieron y se suavizaron."]);
+  V("hm20", 2, "«Las Germanías fueron una revuelta de las ciudades de Castilla contra Carlos I.»", false, [
+    "Falso: fueron de Valencia y Mallorca y de gremios contra la nobleza",
+    "Verdadero: las dirigió Padilla",
+    "Verdadero: terminaron en Villalar",
+    "Falso: fueron de Cataluña en 1640"], 0,
+    ["Comunidades = Castilla (Villalar, 1521); Germanías = Valencia y Mallorca (1519-1523)."], "Falso: son de Valencia y Mallorca");
+  O("hm21", 2, "Ordena de más antiguo a más reciente: Inquisición, Granada, Tordesillas, Navarra.", [
+    "Inquisición → Granada → Tordesillas → Navarra",
+    "Granada → Inquisición → Navarra → Tordesillas",
+    "Tordesillas → Granada → Inquisición → Navarra",
+    "Inquisición → Tordesillas → Granada → Navarra"], 0,
+    ["Inquisición (1478), Granada (1492), Tordesillas (1494), Navarra (1512)."]);
+  O("hm22", 2, "Ordena de más antiguo a más reciente: Villalar, Pavía, Mühlberg, abdicación de Carlos I.", [
+    "Villalar → Pavía → Mühlberg → abdicación",
+    "Pavía → Villalar → Mühlberg → abdicación",
+    "Villalar → Mühlberg → Pavía → abdicación",
+    "Mühlberg → Pavía → Villalar → abdicación"], 0,
+    ["Villalar (1521), Pavía (1525), Mühlberg (1547), abdicación (1556)."]);
+  O("hm23", 2, "Ordena de más antiguo a más reciente: San Quintín, Lepanto, Portugal, Armada.", [
+    "San Quintín → Lepanto → Portugal → Armada",
+    "Lepanto → San Quintín → Portugal → Armada",
+    "San Quintín → Portugal → Lepanto → Armada",
+    "San Quintín → Lepanto → Armada → Portugal"], 0,
+    ["San Quintín (1557), Lepanto (1571), Portugal (1580), Armada (1588)."]);
+  M("hm24", 2, "Une cada rey con su hecho.", [
+    C("Felipe II", ["Gana Lepanto", "Expulsa a los moriscos", "Firma Westfalia", "Nombra a Felipe de Anjou en su testamento"], 0),
+    C("Felipe III", ["Gana Lepanto", "Expulsa a los moriscos", "Firma Westfalia", "Nombra a Felipe de Anjou en su testamento"], 1),
+    C("Felipe IV", ["Gana Lepanto", "Expulsa a los moriscos", "Firma Westfalia", "Nombra a Felipe de Anjou en su testamento"], 2),
+    C("Carlos II", ["Gana Lepanto", "Expulsa a los moriscos", "Firma Westfalia", "Nombra a Felipe de Anjou en su testamento"], 3)],
+    ["Lepanto (1571), moriscos (1609), Westfalia (1648), testamento (1700)."], "F. II–Lepanto; F. III–moriscos; F. IV–Westfalia; Carlos II–testamento");
+  O("hm25", 2, "¿Qué NO fue una causa de la rebelión de los Países Bajos?", ["El deseo de unirse a Francia", "El calvinismo", "Los impuestos para la guerra", "El rechazo a la centralización y a las tropas españolas"], 0, ["Fueron causas religiosas, fiscales y políticas; no buscaban unirse a Francia."], "El deseo de unirse a Francia");
+  V("hm26", 2, "«Felipe II respetó las leyes e instituciones de Portugal tras 1580.»", true, [
+    "Verdadero: fue otra unión dinástica y Portugal conservó sus leyes",
+    "Falso: las abolió en las Cortes de Tomar",
+    "Falso: Portugal pasó a gobernarse por el Consejo de Castilla",
+    "Verdadero: Portugal fue una colonia"], 0,
+    ["Cortes de Tomar (1581): Felipe II juró respetar leyes y lengua; creó el Consejo de Portugal."], "Verdadero: unión dinástica respetuosa");
+  O("hm27", 2, "¿En qué consistía la Unión de Armas de Olivares (1626)?", ["En que todos los reinos aportaran hombres y dinero según su población", "En unir los ejércitos de España y Francia", "En alistar solo a castellanos", "En crear una armada contra Inglaterra"], 0, ["Era repartir la carga de la guerra, que hasta entonces soportaba sobre todo Castilla."]);
+  O("hm28", 2, "El Corpus de Sangre (7 de junio de 1640) fue una revuelta de…", ["Cataluña", "Portugal", "Valencia", "Nápoles"], 0, ["Los segadores se alzaron en Barcelona y mataron al virrey."]);
+  V("hm29", 2, "«España firmó la paz con Francia en 1648, en Westfalia.»", false, [
+    "Falso: la paz con Francia fue en 1659, en los Pirineos",
+    "Verdadero: Westfalia puso fin a todas las guerras",
+    "Verdadero: Francia perdió el Rosellón",
+    "Falso: nunca hubo guerra con Francia"], 0,
+    ["En 1648 se reconoció a Holanda; con Francia la guerra siguió hasta 1659."], "Falso: fue en 1659");
+  T("hm30", 2, "Completa: Portugal se separó con el rey Juan IV, de la casa de ______.", "Casa =", ["Braganza"], ["Juan IV de Braganza, aclamado el 1 de diciembre de 1640."]);
+  O("hm31", 2, "¿Qué efecto tuvo la reforma monetaria de 1680?", ["Estabilizó la moneda de vellón y frenó la inflación", "Creó la Casa de Contratación", "Declaró la bancarrota", "Expulsó a los moriscos"], 0, ["Con Carlos II se estabilizó la moneda y empezó una recuperación, sobre todo en la periferia."]);
+  O("hm32", 2, "¿Cuál de los candidatos a la sucesión de Carlos II era de la casa de Borbón?", ["Felipe de Anjou", "El archiduque Carlos", "José Fernando de Baviera", "Don Juan José de Austria"], 0, ["Felipe de Anjou, nieto de Luis XIV; el archiduque Carlos era Habsburgo."]);
+
+  // ---- nivel 3
+  NU("hm33", "Los Austrias reinaron de 1516 a 1700. ¿Cuántos años duró su dinastía?", 184, ["1700 − 1516 = 184."]);
+  NU("hm34", "Felipe II reinó de 1556 a 1598. ¿Cuántos años duró su reinado?", 42, ["1598 − 1556 = 42."]);
+  NU("hm35", "¿Cuántos años pasaron entre la creación de la Casa de Contratación (1503) y la del Consejo de Indias (1524)?", 21, ["1524 − 1503 = 21."]);
+  NU("hm36", "¿Cuántos años pasaron entre la sublevación de Portugal (1640) y el reconocimiento de su independencia (1668)?", 28, ["1668 − 1640 = 28."]);
+  NU("hm37", "¿Cuántos años pasaron entre la Paz de Westfalia (1648) y la de los Pirineos (1659)?", 11, ["1659 − 1648 = 11."]);
+  O("hm38", 3, "¿Qué distingue a las Comunidades de las Germanías?", [
+    "Las Comunidades fueron de ciudades castellanas contra el gobierno del rey; las Germanías, de gremios valencianos y mallorquines contra la nobleza",
+    "Las Comunidades fueron de gremios contra la nobleza; las Germanías, de ciudades castellanas",
+    "Las dos fueron de Castilla y terminaron en Villalar",
+    "Las dos fueron revueltas de moriscos"], 0,
+    ["Dónde (Castilla / Valencia y Mallorca), quién y contra qué."], "Distinto lugar, protagonistas y enemigo");
+  O("hm39", 3, "El sistema de gobierno de Felipe II se llama «polisinodial» porque…", ["se basaba en muchos Consejos que asesoraban al rey", "el rey gobernaba sin consejeros", "las Cortes elegían al rey", "los virreyes gobernaban sin el rey"], 0, ["Polisinodial = gobierno por muchos sínodos o Consejos; la decisión final era del rey."]);
+  O("hm40", 3, "¿Por qué la plata americana no resolvió los problemas de la Hacienda?", [
+    "Porque los gastos de las guerras eran mayores y provocó inflación sin impulsar la industria",
+    "Porque nunca llegó a Sevilla",
+    "Porque Felipe II la entregaba a América",
+    "Porque la nobleza pagaba todos los impuestos"], 0,
+    ["Gastos > ingresos; los privilegiados no pagaban; la inflación encareció la producción castellana."], "Gastos mayores que ingresos e inflación");
+  O("hm41", 3, "Un mapa muestra bajo un mismo rey la Península entera, Nápoles, Sicilia, Milán, los Países Bajos, América y Filipinas. ¿De qué época es?", ["Felipe II, tras 1580", "Reyes Católicos, 1492", "Carlos II, 1700", "Felipe V"], 0, ["Con Portugal (1580) la Monarquía alcanzó su máxima extensión."], "Felipe II, tras 1580");
+  O("hm42", 3, "«Que no se contente Vuestra Majestad con ser rey de Portugal, de Aragón… sino que trabaje por reducir estos reinos al estilo y leyes de Castilla.» ¿De quién es y a qué proyecto responde?", [
+    "De Olivares; la Unión de Armas y la uniformización de los reinos",
+    "De Isabel la Católica; la unión dinástica",
+    "De Carlos I; la lucha contra los comuneros",
+    "De Carlos II; el testamento de 1700"], 0,
+    ["Es el Gran Memorial de Olivares a Felipe IV (1624)."], "Olivares y la Unión de Armas");
+  O("hm43", 3, "Texto: «Mandamos a todos los judíos y judías, de cualquier edad, que hasta fin de julio de este año de 1492 salgan de todos nuestros reinos y señoríos con sus hijos e hijas» (fragmento adaptado). ¿Qué es?", [
+    "Un texto jurídico de los Reyes Católicos: el Decreto de la Alhambra",
+    "Una carta privada de Colón",
+    "Una crónica de las Germanías",
+    "Una ley de Felipe II"], 0,
+    ["Texto jurídico, público, de los Reyes Católicos; contexto: Granada y unidad religiosa."], "El Decreto de la Alhambra");
+  O("hm44", 3, "Texto: «…una raya o línea derecha de polo a polo, a trescientas setenta leguas de las islas de Cabo Verde hacia poniente» (fragmento adaptado). ¿Qué trata?", [
+    "El reparto del Atlántico entre Castilla y Portugal (Tordesillas, 1494)",
+    "La paz con Francia (1659)",
+    "La independencia de Holanda (1648)",
+    "El reparto de la herencia de Carlos II"], 0,
+    ["Es Tordesillas: lo del oeste, para Castilla; lo del este, para Portugal."], "Tordesillas (1494)");
+  R("hm45", "Explica la unión dinástica de los Reyes Católicos y sus instituciones. (Pregunta tipo PAU)", 9, [
+    { t: "Matrimonio (1469) y reinados: Isabel (1474) y Fernando (1479)", p: 0.3 },
+    { t: "Explica que fue una unión dinástica y no territorial: cada reino conserva leyes, Cortes y fueros", p: 0.5 },
+    { t: "Instituciones: Consejo Real, Santa Hermandad, corregidores, Inquisición (1478)", p: 0.5 },
+    { t: "Política religiosa: Inquisición, Granada y expulsión de los judíos (1492)", p: 0.4 },
+    { t: "Conclusión: monarquía autoritaria y base de la expansión", p: 0.3 }],
+    ["Introducción con fechas.", "Dinástica, no territorial.", "Instituciones.", "Religión.", "Conclusión."], "Unión de personas, no de leyes; refuerzo del poder real con letrados, Hermandad e Inquisición");
+  R("hm46", "Explica la organización de los territorios americanos y sus consecuencias. (Pregunta tipo PAU)", 9, [
+    { t: "Tordesillas (1494) y la conquista: Cortés y Pizarro", p: 0.3 },
+    { t: "Instituciones: Casa de Contratación (1503), Consejo de Indias (1524), virreinatos y audiencias", p: 0.5 },
+    { t: "Economía: plata, encomienda, mita, monopolio y flotas", p: 0.4 },
+    { t: "Debate sobre los indios: Las Casas y Leyes Nuevas (1542)", p: 0.4 },
+    { t: "Consecuencias para América y para España (inflación)", p: 0.4 }],
+    ["Conquista.", "Instituciones.", "Economía.", "Debate.", "Consecuencias."], "Reinos de la Corona de Castilla gobernados por virreyes, con monopolio comercial y trabajo indígena");
+  R("hm47", "Explica el reinado de Carlos I: herencia, revueltas y política exterior. (Pregunta tipo PAU)", 9, [
+    { t: "Herencia de cuatro abuelos y elección imperial (1519)", p: 0.4 },
+    { t: "Comunidades (Villalar, 1521) y Germanías: causas y resultados", p: 0.5 },
+    { t: "Frentes: Francia, protestantes y turcos, con algún hecho", p: 0.5 },
+    { t: "Financiación y coste para Castilla", p: 0.2 },
+    { t: "Abdicación (1556) y reparto; balance", p: 0.4 }],
+    ["Herencia.", "Revueltas.", "Guerras.", "Coste.", "Abdicación y balance."], "Un imperio universal que Castilla pagó, con revueltas interiores y guerras en tres frentes");
+  R("hm48", "Explica el reinado de Felipe II: gobierno, política exterior y problemas. (Pregunta tipo PAU)", 9, [
+    { t: "Madrid (1561), Escorial y sistema polisinodial", p: 0.4 },
+    { t: "Religión: Trento, Inquisición y moriscos (Alpujarras)", p: 0.3 },
+    { t: "Exterior: Lepanto (1571), Portugal (1580), Armada (1588)", p: 0.5 },
+    { t: "Rebelión de los Países Bajos: causas y evolución", p: 0.5 },
+    { t: "Bancarrotas y límites del imperio", p: 0.3 }],
+    ["Gobierno.", "Religión.", "Exterior.", "Flandes.", "Hacienda."], "Apogeo territorial con una Hacienda que no podía sostenerlo");
+  R("hm49", "Explica la crisis del siglo XVII: validos, 1640, Westfalia y Pirineos, y el fin de los Austrias. (Pregunta tipo PAU)", 11, [
+    { t: "Validos (Lerma y Olivares) y la Unión de Armas", p: 0.4 },
+    { t: "Crisis de 1640: Cataluña (Corpus de Sangre) y Portugal (Braganza)", p: 0.5 },
+    { t: "Westfalia (1648) y Pirineos (1659): qué se pierde y con quién", p: 0.5 },
+    { t: "Carlos II, problema sucesorio y testamento de 1700", p: 0.4 },
+    { t: "Matiza el declive: Castilla y periferia", p: 0.2 }],
+    ["Validos.", "1640.", "Paces.", "Carlos II.", "Matiz."], "Guerras, quiebra y rechazo a la uniformización llevan a la pérdida de hegemonía");
+  R("hm50", "Comenta el «Gran Memorial» de Olivares: clasifica el texto, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: memorial político privado de Olivares, valido, a Felipe IV (1624)", p: 0.4 },
+    { t: "Contexto: guerra de los Treinta Años, agotamiento de Castilla", p: 0.4 },
+    { t: "Ideas: ser rey de España, uniformar leyes, secreto, poder", p: 0.5 },
+    { t: "Relación: Unión de Armas y revueltas de 1640", p: 0.4 },
+    { t: "Conclusión: centralismo frente a reinos con fueros; Nueva Planta", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Programa de uniformización que provoca la crisis de 1640");
+  R("hm51", "Comenta el Decreto de la Alhambra (1492): «Mandamos a todos los judíos y judías… que hasta fin de julio salgan de todos nuestros reinos» (fragmento adaptado).", 11, [
+    { t: "Clasifica: texto jurídico público de los Reyes Católicos (31 de marzo de 1492)", p: 0.4 },
+    { t: "Contexto: conquista de Granada, unidad religiosa y Inquisición", p: 0.4 },
+    { t: "Ideas: bautizarse o salir antes de fin de julio", p: 0.4 },
+    { t: "Relación: política de unidad religiosa, sefardíes, limpieza de sangre", p: 0.5 },
+    { t: "Conclusión: consecuencias demográficas y valoración", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Medida de unidad religiosa con destierro de decenas de miles de judíos");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Reyes Católicos y 1492", ancha: true,
+      tabla: { cab: ["Fecha", "Hecho"], filas: [
+        ["1469", "Matrimonio de Isabel y Fernando"],
+        ["1478", "Inquisición"],
+        ["2 de enero de 1492", "Rendición de Granada"],
+        ["31 de marzo de 1492", "Decreto de la Alhambra"],
+        ["12 de octubre de 1492", "Llegada de Colón"],
+        ["1494", "Tordesillas"],
+        ["1512", "Navarra"]
+      ] } },
+    { titulo: "La organización de América", ancha: true,
+      tabla: { cab: ["Institución", "Fecha", "Función"], filas: [
+        ["Casa de Contratación", "1503", "Comercio (Sevilla)"],
+        ["Consejo de Indias", "1524", "Gobierno y leyes"],
+        ["Virreinato de Nueva España", "1535", "México"],
+        ["Virreinato del Perú", "1542", "Lima"],
+        ["Leyes Nuevas", "1542", "Limitan la encomienda"]
+      ] } },
+    { titulo: "Carlos I frente a Felipe II", ancha: true,
+      tabla: { cab: ["", "Carlos I (1516-1556)", "Felipe II (1556-1598)"], filas: [
+        ["Capital", "Corte itinerante", "Madrid, 1561"],
+        ["Revueltas", "Comunidades y Germanías", "Alpujarras y Flandes"],
+        ["Frentes", "Francia, protestantes, turcos", "Turcos, Flandes, Inglaterra"],
+        ["Hitos", "Imperio (1519), Villalar (1521)", "Lepanto (1571), Portugal (1580), Armada (1588)"]
+      ] } },
+    { titulo: "La crisis de 1640",
+      pasos: ["Guerra de los Treinta Años: Castilla agotada.", "Olivares propone la Unión de Armas (1626).", "Cataluña se alza: Corpus de Sangre (1640).", "Portugal aclama a Juan IV (1640).", "Cae Olivares (1643); España reconoce Portugal en 1668."],
+      nota: "Guerra + impuestos + fueros = revuelta." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Los Reyes Católicos unificaron España con leyes comunes", bien: "Fue una unión dinástica", por: "Cada reino conservó sus leyes." },
+        { mal: "Villalar fue la derrota de las Germanías", bien: "Villalar (1521) fue la derrota de las Comunidades", por: "Las Germanías son de Valencia y Mallorca." },
+        { mal: "Westfalia (1648) cerró la guerra con Francia", bien: "La guerra con Francia acabó en 1659", por: "En 1648 se reconoce a Holanda." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t3", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.hesp3a.secciones,
+    nuevas: B.parte.hesp3a.nuevas,
     datos: datos,
     ejercicios: N,
     lamina: lamina
