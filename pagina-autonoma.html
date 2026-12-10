@@ -12776,6 +12776,244 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 6: ondas electromagnéticas (widgets nuevos)
+   f2_ondaem      → onda EM plana: E y B perpendiculares y en fase, E₀ = c·B₀, λ = c/f, S ∥ E×B
+   f2_espectro    → espectro electromagnético en escala logarítmica: banda, λ, f y energía del fotón E = h·f
+   f2_medio       → paso de la luz a un medio de índice n: f no cambia; v = c/n y λ = λ₀/n (incidencia normal)
+   f2_dispersion  → n depende de λ (ley de Cauchy): el violeta se frena más que el rojo
+   f2_young       → Young (dos rendijas) y difracción por una rendija: interfranja i = λD/d, mínimo y₁ = λD/a
+   Constantes de Madrid: c = 3·10⁸ m/s, ε₀ = 8,85·10⁻¹² C²/(N·m²), h = 6,63·10⁻³⁴ J·s, e = 1,6·10⁻¹⁹ C. Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var PI = Math.PI, C = 3e8, EPS0 = 8.85e-12, HP = 6.63e-34, QE = 1.6e-19;
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function ci(x, d) { if (x === 0) return "0"; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return fmt(m, d == null ? 2 : d) + "·10" + U.sup(e); }
+
+  // ============================================================
+  // F2_ONDAEM: campos E y B de una onda plana
+  // ============================================================
+  B.w.f2_ondaem = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Onda electromagnética plana: E y B");
+    cuerpo.innerHTML = '<div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { f: 100, E0: 30, t: 0 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -0.7, xmax: 3.3, ymin: -1.6, ymax: 1.6, w: 600, h: 300, limpio: true, etiqueta: "Campo eléctrico (vertical) y campo magnético (en profundidad) de una onda que avanza hacia +x" });
+    U.slider(ctl, { et: "f", etq: "Frecuencia", min: 10, max: 300, step: 10, val: st.f, on: function (v) { st.f = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " MHz"; } });
+    U.slider(ctl, { et: "Campo E₀", etq: "Amplitud del campo eléctrico", min: 10, max: 100, step: 5, val: st.E0, on: function (v) { st.E0 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " V/m"; } });
+    U.animar(ctl, function (t) { st.t = t; pinta(); }, { auto: true });
+    function pinta() {
+      var f = st.f * 1e6, lam = C / f, w = 2 * PI * f, k = 2 * PI / lam, B0 = st.E0 / C, I = 0.5 * EPS0 * C * st.E0 * st.E0;
+      var ph = 2 * PI * st.t / 4, i, n = 240, pe = [], pb = [], s = 0.35, X0 = 3;
+      g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      g.segmento(0, 0, -s * 1.3, -s * 1.3, { clase: "c-faint" });
+      for (i = 0; i <= n; i++) {
+        var x = X0 * i / n, a = Math.sin(ph - 2 * PI * x);
+        pe.push([x, a]); pb.push([x - s * a, -s * a]);
+      }
+      for (i = 0; i <= 18; i++) {
+        var xv = X0 * i / 18, av = Math.sin(ph - 2 * PI * xv);
+        if (Math.abs(av) > 0.04) {
+          g.segmento(xv, 0, xv, av, { clase: "c-red" }).setAttribute("stroke-width", 1.6);
+          g.segmento(xv, 0, xv - s * av, -s * av, { clase: "c-pen" }).setAttribute("stroke-width", 1.6);
+        }
+      }
+      g.polilinea(pe, { clase: "c-red" }).setAttribute("stroke-width", 3);
+      g.polilinea(pb, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      U.flecha(g, 0.1, 1.35, 0.9, 1.35, { clase: "c-ok", grosor: 3 });
+      g.texto(1.0, 1.35, "propagación (+x)", { clase: "ok", dy: 5 });
+      g.texto(3.2, 1.0, "E (eje y)", { clase: "red", ancla: "end" });
+      g.texto(3.2, 0.7, "B (eje z)", { clase: "pen", ancla: "end" });
+      g.texto(3.3, 0, "x", { ancla: "end", dy: -6 });
+      g.texto(-s * 1.3, -s * 1.3, "z", { dx: -10, dy: 14 });
+      lectura.innerHTML =
+        lec("λ = c/f · T = 1/f", fmt(lam, 2) + " m · " + ci(1 / f) + " s", "pen") +
+        lec("ω = 2πf · k = 2π/λ", ci(w) + " rad/s · " + fmt(k, 3) + " rad/m", "pen") +
+        lec("B₀ = E₀/c", ci(B0) + " T  (E₀ = " + fmt(st.E0, 0) + " V/m)", "red") +
+        lec("Ecuaciones", "E = E₀·sen(ωt − kx) ĵ · B = B₀·sen(ωt − kx) k̂", "ok") +
+        lec("Intensidad media ½ε₀·c·E₀²", fmt(I, 3) + " W/m²", "");
+      pie.innerHTML = "<b>Qué ver:</b> E (rojo) y B (azul) pasan por cero y por máximo <b>a la vez</b> (en fase) y son perpendiculares entre sí y a la propagación: el sentido de avance es el de <b>E × B</b>. Cambia f: sólo cambia λ; c y B₀ = E₀/c no dependen de f. La escala vertical está normalizada (E/E₀ y B/B₀).";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_ESPECTRO: banda, λ, f, E = hf
+  // ============================================================
+  var BANDAS = [
+    { n: "Radio", l0: 1, l1: 1e4, uso: "radio, TV, comunicaciones" },
+    { n: "Microondas", l0: 1e-3, l1: 1, uso: "horno, wifi, radar, móvil" },
+    { n: "Infrarrojo", l0: 750e-9, l1: 1e-3, uso: "mando a distancia, calor, visión nocturna" },
+    { n: "Visible", l0: 380e-9, l1: 750e-9, uso: "lo que ve el ojo" },
+    { n: "Ultravioleta", l0: 10e-9, l1: 380e-9, uso: "bronceado, esterilización" },
+    { n: "Rayos X", l0: 10e-12, l1: 10e-9, uso: "radiografías" },
+    { n: "Rayos γ", l0: 1e-15, l1: 10e-12, uso: "radioterapia, núcleos" }
+  ];
+  function banda(lam) { for (var i = 0; i < BANDAS.length; i++) if (lam >= BANDAS[i].l0 && lam < BANDAS[i].l1) return BANDAS[i]; return lam >= 1e4 ? BANDAS[0] : BANDAS[6]; }
+  function colorLuz(lamNm) { var h = 270 - 270 * (lamNm - 380) / (750 - 380); return "hsl(" + Math.max(0, Math.min(270, h)).toFixed(0) + ",90%,50%)"; }
+
+  B.w.f2_espectro = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Espectro electromagnético: f, λ y energía del fotón");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot" data-g1></div><div class="w-plot" data-g2></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { p: 14.7 }, sl, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector("[data-g1]"), { xmin: 3, xmax: 22, ymin: 0, ymax: 1, w: 600, h: 190, etx: "log₁₀ f (f en Hz)", sinY: true, etiqueta: "Espectro electromagnético completo en escala logarítmica" });
+    var g2 = new B.Plot(cuerpo.querySelector("[data-g2]"), { xmin: 380, xmax: 750, ymin: 0, ymax: 1, w: 600, h: 120, etx: "λ (nm): zoom a la luz visible", sinY: true, etiqueta: "Luz visible ampliada" });
+    var pre = [{ k: "8", t: "Radio FM (100 MHz)" }, { k: "9.39", t: "Wifi / horno (2,45 GHz)" }, { k: "14.63", t: "Rojo (700 nm)" }, { k: "14.74", t: "Verde (550 nm)" }, { k: "14.88", t: "Violeta (400 nm)" }, { k: "18.48", t: "Rayos X (0,1 nm)" }, { k: "20.5", t: "Rayos γ" }];
+    U.fichas(cuerpo.querySelector("[data-pre]"), pre, "", function (k) { st.p = +k; sl.set(st.p); pinta(); });
+    sl = U.slider(ctl, { et: "log₁₀ f", etq: "Logaritmo de la frecuencia", min: 3, max: 22, step: 0.01, val: st.p, on: function (v) { st.p = v; pinta(); }, fmt: function (v) { return ci(Math.pow(10, v), 1) + " Hz"; } });
+    var cols = ["z-pen", "z-ok", "z-pen", "z-ok", "z-pen", "z-ok", "z-pen"];
+    function pinta() {
+      var f = Math.pow(10, st.p), lam = C / f, E = HP * f, bd = banda(lam), i;
+      g.limpiar();
+      for (i = 0; i < BANDAS.length; i++) {
+        var a = Math.log10(C / BANDAS[i].l1), b = Math.log10(C / BANDAS[i].l0); if (i === 0) a = 3; if (i === 6) b = 22;
+        var r = g.rect(a, 0.12, b, 0.62, { clase: cols[i] });
+        if (BANDAS[i] === bd) { r.style.strokeWidth = 3; r.style.stroke = "currentColor"; }
+        var nom = ["Radio", "Micro", "IR", "Vis.", "UV", "X", "γ"][i];
+        g.texto((a + b) / 2, 0.37, i === 3 ? "" : nom, { ancla: "middle", dy: 4 });
+      }
+      g.vertical(st.p, { clase: "c-red" }).setAttribute("stroke-width", 3);
+      g.punto(st.p, 0.87, { r: 6, clase: "c-red" });
+      g2.limpiar();
+      for (i = 0; i < 74; i++) { var l = 380 + i * 5, rr = g2.rect(l, 0.15, l + 5, 0.85, { clase: "z-pen" }); rr.style.fill = colorLuz(l + 2.5); rr.style.fillOpacity = 0.9; rr.style.stroke = "none"; }
+      var lnm = lam * 1e9;
+      if (lnm >= 380 && lnm <= 750) { g2.vertical(lnm, { clase: "c-ink" }).setAttribute("stroke-width", 3); }
+      else g2.texto(565, 0.5, "(fuera del visible)", { ancla: "middle" });
+      var vis = lnm >= 380 && lnm < 750;
+      lectura.innerHTML =
+        lec("Banda", bd.n + " · " + bd.uso, "ok") +
+        lec("Frecuencia f", ci(f) + " Hz", "pen") +
+        lec("Longitud de onda λ = c/f", (lam >= 1e-3 ? fmt(lam, 3) + " m" : lam >= 1e-6 ? fmt(lam * 1e6, 3) + " µm" : lam >= 1e-9 ? fmt(lam * 1e9, vis ? 0 : 3) + " nm" : ci(lam) + " m"), "pen") +
+        lec("Energía del fotón E = h·f", ci(E) + " J = " + (E / QE >= 1e4 || E / QE < 0.01 ? ci(E / QE) : fmt(E / QE, 3)) + " eV", "red") +
+        lec("¿Puede ionizar / dañar tejidos?", E / QE < 3.3 ? "No: fotones de poca energía" : E / QE < 100 ? "UV: sí, daña la piel (cuidado con el sol)" : "Sí: radiación ionizante", "");
+      pie.innerHTML = "<b>Qué ver:</b> la escala es logarítmica (cada raya del eje es ×10). El ojo sólo ve una franja minúscula. A mayor f: menor λ y mayor energía por fotón (E = h·f). Los límites entre bandas son aproximados: cada libro los fija algo distinto.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_MEDIO: la luz entra en un medio de índice n
+  // ============================================================
+  B.w.f2_medio = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "La luz cambia de medio: f igual, λ y v menores");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { lam: 600, n: 1.5, t: 0 }, sn, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -3, xmax: 3, ymin: -1.5, ymax: 1.5, w: 600, h: 230, limpio: true, etiqueta: "Onda luminosa que pasa del vacío (izquierda) a un medio de índice n (derecha), incidencia normal" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "1", t: "Aire / vacío 1,00" }, { k: "1.33", t: "Agua 1,33" }, { k: "1.46", t: "Fibra óptica 1,46" }, { k: "1.5", t: "Vidrio 1,50" }, { k: "2.42", t: "Diamante 2,42" }], "1.5", function (k) { st.n = +k; sn.set(st.n); pinta(); });
+    U.slider(ctl, { et: "λ en el vacío", min: 400, max: 700, step: 10, val: st.lam, on: function (v) { st.lam = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " nm"; } });
+    sn = U.slider(ctl, { et: "Índice n", min: 1, max: 2.5, step: 0.01, val: st.n, on: function (v) { st.n = v; pinta(); }, fmt: function (v) { return fmt(v, 2); } });
+    U.animar(ctl, function (t) { st.t = t; pinta(); }, { auto: true });
+    function pinta() {
+      var n = st.n, ph = 2 * PI * st.t / 3, i, pts = [], N = 300, x, y;
+      var f = C / (st.lam * 1e-9), v = C / n, lamM = st.lam / n;
+      g.limpiar();
+      g.rect(0, -1.5, 3, 1.5, { clase: "z-pen" });
+      g.vertical(0, { clase: "c-ink", dash: "5 4" });
+      g.horizontal(0, { clase: "c-faint" });
+      for (i = 0; i <= N; i++) { x = -3 + 6 * i / N; y = Math.sin(ph - 2 * PI * (x < 0 ? x : n * x)); pts.push([x, y]); }
+      g.polilinea(pts, { clase: "c-red" }).setAttribute("stroke-width", 3);
+      g.texto(-2.9, 1.3, "vacío (n = 1)");
+      g.texto(2.9, 1.3, "medio (n = " + fmt(n, 2) + ")", { ancla: "end" });
+      lectura.innerHTML =
+        lec("Frecuencia f = c/λ₀", ci(f) + " Hz  (la misma en los dos medios)", "ok") +
+        lec("Velocidad v = c/n", ci(v) + " m/s  (c = 3·10⁸ m/s)", "pen") +
+        lec("Longitud de onda λ = λ₀/n", fmt(lamM, 1) + " nm  (en el vacío: " + fmt(st.lam, 0) + " nm)", "red") +
+        lec("Razón λ/λ₀ = v/c = 1/n", fmt(1 / n, 3), "");
+      pie.innerHTML = "<b>Qué ver:</b> la onda no se rompe al cruzar la frontera: en cada instante, cada punto vibra con el mismo ritmo (misma <b>f</b>). Pero en el medio avanza más despacio, así que en un mismo tiempo cabe más onda: <b>λ se acorta</b> en el factor n. (Aquí la luz entra perpendicular; la desviación de rayos con ángulo es del tema 7.)";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_DISPERSION: n(λ) con la ley de Cauchy
+  // ============================================================
+  var MAT = {
+    vidrio: { n: "vidrio crown", A: 1.5046, Bc: 4200, ymin: 1.505, ymax: 1.535 },
+    agua: { n: "agua", A: 1.3235, Bc: 3000, ymin: 1.325, ymax: 1.345 }
+  };
+  B.w.f2_dispersion = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Dispersión: el índice de refracción depende de λ");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { m: "vidrio", lam: 400 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 380, xmax: 750, ymin: 1.5, ymax: 1.54, w: 600, h: 250, etx: "λ en el vacío (nm)", ety: "n", etiqueta: "Índice de refracción frente a la longitud de onda" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "vidrio", t: "Vidrio crown" }, { k: "agua", t: "Agua" }], "vidrio", function (k) { st.m = k; pinta(); });
+    U.slider(ctl, { et: "λ en el vacío", min: 400, max: 700, step: 10, val: st.lam, on: function (v) { st.lam = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " nm"; } });
+    function nde(m, l) { return m.A + m.Bc / (l * l); }
+    function pinta() {
+      var m = MAT[st.m], i, pts = [], l = st.lam, nn = nde(m, l);
+      g.rango(380, 750, m.ymin, m.ymax);
+      g.limpiar();
+      for (i = 0; i <= 74; i++) { var x = 380 + i * 5; pts.push([x, nde(m, x)]); }
+      var r;
+      for (i = 0; i < 74; i++) { r = g.rect(380 + i * 5, m.ymin, 385 + i * 5, m.ymin + (m.ymax - m.ymin) * 0.06, { clase: "z-pen" }); r.style.fill = colorLuz(382.5 + i * 5); r.style.stroke = "none"; }
+      g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      g.punto(l, nn, { r: 7, clase: "c-red" });
+      g.segmento(l, m.ymin, l, nn, { clase: "c-red", dash: "4 4" });
+      lectura.innerHTML =
+        lec("Índice n(λ) del " + m.n, fmt(nn, 4) + "  (violeta 400 nm: " + fmt(nde(m, 400), 4) + " · rojo 700 nm: " + fmt(nde(m, 700), 4) + ")", "red") +
+        lec("Velocidad v = c/n", ci(C / nn) + " m/s", "pen") +
+        lec("λ dentro del material = λ₀/n", fmt(l / nn, 1) + " nm", "pen") +
+        lec("Diferencia violeta − rojo", fmt(nde(m, 400) - nde(m, 700), 4) + " en n", "ok");
+      pie.innerHTML = "<b>Qué ver:</b> en un medio material <b>n es algo mayor para el violeta que para el rojo</b> (ley de Cauchy, n = A + B/λ²): el violeta va más lento y se desvía más. Por eso un prisma o una gota de lluvia separan los colores (dispersión). En el vacío no hay dispersión: todos los colores van a c. Constantes de la gráfica (aproximadas): vidrio A = 1,5046, B = 4200 nm²; agua A = 1,3235, B = 3000 nm².";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_YOUNG: interferencia de Young y difracción por una rendija
+  // ============================================================
+  B.w.f2_young = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Dos rendijas (Young) y una rendija (difracción)");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { modo: "young", lam: 600, d: 0.3, a: 0.1, D: 2 }, sd, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -10, xmax: 10, ymin: -0.5, ymax: 1.15, w: 600, h: 260, etx: "posición en la pantalla y (mm)", sinY: true, etiqueta: "Intensidad en la pantalla y franjas" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "young", t: "Dos rendijas (Young)" }, { k: "una", t: "Una rendija (difracción)" }], "young", function (k) {
+      st.modo = k; sd.set(k === "young" ? st.d : st.a); sd.el.querySelector(".sl-et").innerHTML = k === "young" ? "Separación d" : "Anchura a"; pinta();
+    });
+    U.slider(ctl, { et: "λ", etq: "Longitud de onda", min: 400, max: 700, step: 10, val: st.lam, on: function (v) { st.lam = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " nm"; } });
+    sd = U.slider(ctl, { et: "Separación d", etq: "Separación o anchura de rendija", min: 0.05, max: 1, step: 0.05, val: st.d, on: function (v) { if (st.modo === "young") st.d = v; else st.a = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " mm"; } });
+    U.slider(ctl, { et: "Distancia D", etq: "Distancia a la pantalla", min: 0.5, max: 3, step: 0.5, val: st.D, on: function (v) { st.D = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    function pinta() {
+      var lam = st.lam * 1e-9, D = st.D, young = st.modo === "young", s = (young ? st.d : st.a) * 1e-3;
+      var esc = lam * D / s;                                    // interfranja (Young) o posición del 1.er mínimo (difracción), en m
+      var semi = young ? 6.5 * esc : 4.5 * esc, i, N = 700, pts = [], y, I, M = 160, r, col = colorLuz(Math.max(380, Math.min(750, st.lam)));
+      g.rango(-semi * 1e3, semi * 1e3, -0.5, 1.15);
+      g.limpiar();
+      for (i = 0; i <= N; i++) {
+        y = -semi + 2 * semi * i / N;
+        if (young) I = Math.pow(Math.cos(PI * y / esc), 2);
+        else { var b = PI * y / esc; I = Math.abs(b) < 1e-9 ? 1 : Math.pow(Math.sin(b) / b, 2); }
+        pts.push([y * 1e3, I]);
+      }
+      for (i = 0; i < M; i++) {
+        var y0 = -semi + 2 * semi * (i + 0.5) / M, Ii;
+        if (young) Ii = Math.pow(Math.cos(PI * y0 / esc), 2); else { var b2 = PI * y0 / esc; Ii = Math.abs(b2) < 1e-9 ? 1 : Math.pow(Math.sin(b2) / b2, 2); }
+        r = g.rect((-semi + 2 * semi * i / M) * 1e3, -0.42, (-semi + 2 * semi * (i + 1) / M) * 1e3, -0.06, { clase: "z-pen" });
+        r.style.fill = col; r.style.fillOpacity = Math.pow(Ii, 0.6).toFixed(3); r.style.stroke = "none";
+      }
+      g.horizontal(0, { clase: "c-faint" });
+      g.polilinea(pts, { clase: "c-red" }).setAttribute("stroke-width", 2.5);
+      if (young) {
+        lectura.innerHTML =
+          lec("Interfranja i = λ·D/d", fmt(esc * 1e3, 2) + " mm", "red") +
+          lec("Máximo de orden m: y = m·λ·D/d", "y₁ = " + fmt(esc * 1e3, 2) + " mm · y₂ = " + fmt(2 * esc * 1e3, 2) + " mm", "pen") +
+          lec("Mínimos (destructiva): y = (m + ½)·λD/d", "primero a " + fmt(esc * 500, 2) + " mm del centro", "pen") +
+          lec("Diferencia de caminos Δr = d·sen θ", "máximos si Δr = m·λ; mínimos si Δr = (m + ½)·λ", "ok");
+        pie.innerHTML = "<b>Qué ver:</b> franjas igual de brillantes y equiespaciadas. Más λ o más D: franjas más separadas. Más d: más juntas. Las rendijas se supone muy estrechas y se usa la aproximación sen θ ≈ tg θ ≈ y/D.";
+      } else {
+        lectura.innerHTML =
+          lec("Primer mínimo y₁ = λ·D/a", fmt(esc * 1e3, 2) + " mm", "red") +
+          lec("Anchura del máximo central 2·λ·D/a", fmt(2 * esc * 1e3, 2) + " mm", "pen") +
+          lec("Mínimos: a·sen θ = m·λ (m = ±1, ±2…)", "sen θ₁ ≈ λ/a = " + ci(lam / s, 2) + " rad", "ok");
+        pie.innerHTML = "<b>Qué ver:</b> la luz se «abre» al pasar por una rendija estrecha: <b>cuanto más estrecha la rendija (a menor), más ancho el máximo central</b>. La difracción es apreciable cuando a es del orden de λ. Los máximos laterales son muchísimo menos intensos que el central.";
+      }
+    }
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -46719,6 +46957,503 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis5a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 6: Ondas electromagnéticas
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t06b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t6.js: f2_ondaem, f2_espectro, f2_medio, f2_dispersion, f2_young.
+   Constantes (las de los exámenes de Madrid): c = 3·10⁸ m/s; μ₀ = 4π·10⁻⁷ T·m/A; ε₀ = 8,85·10⁻¹² C²/(N·m²); h = 6,63·10⁻³⁴ J·s; e = 1,6·10⁻¹⁹ C.
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. E y B perpendiculares entre sí y a la propagación, en fase; el sentido de avance es el de E×B → sección 1 + f2_ondaem + problema 1.
+   2. c = 1/√(μ₀ε₀) y E₀ = c·B₀ (de dónde sale c, y que no depende de f) → sección 1 + problema 1.
+   3. Ecuación de la onda EM: leer ω, k, f, λ, sentido y calcular B a partir de E → sección 1 + problema 1.
+   4. Espectro: orden de bandas y órdenes de magnitud de λ y f; qué es más energético → sección 2 + f2_espectro + problema 2.
+   5. Energía del fotón E = h·f (en J y en eV) como puente al tema 9 → sección 2 + problema 2.
+   6. Cambio de medio: f no cambia; v = c/n y λ = λ₀/n → sección 4 + f2_medio + problema 3.
+   7. Dispersión: n depende de λ; por qué el prisma separa colores → sección 5 + f2_dispersion.
+   8. Interferencia de Young: Δr = nλ / (n+½)λ, interfranja i = λD/d, y qué pasa en agua → sección 7 + f2_young + problema 4.
+   9. Difracción: se nota cuando la abertura es del orden de λ; el máximo central se ensancha al estrechar la rendija → sección 7 + f2_young.
+   10. Polarización (ampliación; prueba la transversalidad; ley de Malus) → sección 6.
+   Nota de alcance: la reflexión y refracción con ángulos (ley de Snell, ángulo límite, lentes) son del tema 7; aquí sólo incidencia normal.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t6/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Naturaleza
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Constante", "Valor (SI)"], [
+      ["Velocidad de la luz en el vacío, <i>c</i>", "3·10<sup>8</sup> m/s"],
+      ["Permeabilidad del vacío, <i>μ</i><sub>0</sub>", "4π·10<sup>−7</sup> T·m/A"],
+      ["Permitividad del vacío, <i>ε</i><sub>0</sub> (= 1/4π<i>k</i>)", "8,85·10<sup>−12</sup> C²/(N·m²)"],
+      ["Constante de Planck, <i>h</i>", "6,63·10<sup>−34</sup> J·s"],
+      ["Carga del electrón, <i>e</i> (1 eV = 1,6·10<sup>−19</sup> J)", "1,6·10<sup>−19</sup> C"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. Con ellos, 1/√(<i>μ</i><sub>0</sub><i>ε</i><sub>0</sub>) = 2,998·10<sup>8</sup> m/s ≈ 3·10<sup>8</sup> m/s: la diferencia es de un 0,05 %, dentro de la tolerancia de la corrección.</p>" +
+    "<h5>Cómo se llegó a la idea: Maxwell y Hertz</h5>" +
+    "<p>En los temas 3 y 4 viste dos hechos: una carga que se mueve crea un campo magnético, y un campo magnético que <b>varía</b> crea un campo eléctrico (inducción de Faraday). En 1865 <b>James Clerk Maxwell</b> añadió la pieza que faltaba: un campo eléctrico que <b>varía</b> crea un campo magnético. Con las dos «varía → crea» juntas, cada campo alimenta al otro y la perturbación puede <b>avanzar sola por el espacio vacío</b>, como una ola que se sostiene a sí misma. Maxwell calculó la velocidad de esa onda y obtuvo</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>c</i> = 1/√(<i>μ</i><sub>0</sub>·<i>ε</i><sub>0</sub>) = 1/√(4π·10<sup>−7</sup>·8,85·10<sup>−12</sup>) ≈ 3·10<sup>8</sup> m/s</div></div>" +
+    "<p>un número que ya se conocía por medidas astronómicas y de laboratorio… ¡como la velocidad de la <b>luz</b>! Concluyó que la luz es una onda electromagnética. En 1887 <b>Heinrich Hertz</b> generó y detectó ondas de radio en el laboratorio y comprobó que se reflejan, refractan e interfieren como la luz. Fíjate en lo importante: la velocidad de la onda sale sólo de dos constantes del vacío (<i>μ</i><sub>0</sub> y <i>ε</i><sub>0</sub>); por eso es la <b>misma para todas las frecuencias</b>.</p>" +
+    "<h5>Cómo es una onda electromagnética plana</h5>" +
+    "<ul>" +
+    "<li><b>Transversal</b>: <b>E</b> y <b>B</b> son perpendiculares entre sí y a la dirección de propagación.</li>" +
+    "<li><b>En fase</b>: E y B alcanzan sus máximos y se anulan <b>a la vez</b> (no hay desfase entre ellos).</li>" +
+    "<li>El sentido de avance es el del producto vectorial <b>E × B</b> (vector de Poynting). Si <b>E</b> apunta a +y y <b>B</b> a +z, la onda avanza hacia +x (ĵ × k̂ = î).</li>" +
+    "<li>Sus módulos están ligados: <b>E₀ = c·B₀</b>, y en cada instante <i>E</i> = <i>c</i>·<i>B</i>.</li>" +
+    "<li>No necesita medio: se propaga en el vacío (por eso nos llega el Sol). Es la gran diferencia con las ondas mecánicas del tema 5.</li>" +
+    "</ul>" +
+    "<p>Para una onda plana que avanza hacia +x, con <b>E</b> en el eje y y <b>B</b> en el eje z:</p>" +
+    "<div class='formula-wrap'><div class='formula'><b>E</b>(<i>x</i>,<i>t</i>) = <i>E</i><sub>0</sub>·sen(<i>ωt</i> − <i>kx</i>) <b>ĵ</b> &nbsp; · &nbsp; <b>B</b>(<i>x</i>,<i>t</i>) = <i>B</i><sub>0</sub>·sen(<i>ωt</i> − <i>kx</i>) <b>k̂</b> &nbsp; · &nbsp; <i>E</i><sub>0</sub> = <i>c</i>·<i>B</i><sub>0</sub></div></div>" +
+    "<p>Es la misma ecuación de onda armónica del tema 5, con <i>ω</i> = 2π<i>f</i>, <i>k</i> = 2π/<i>λ</i> y <i>v</i> = <i>ω</i>/<i>k</i> = <i>λf</i> = <i>c</i>. Si la fase fuera <i>ωt</i> + <i>kx</i>, la onda viajaría hacia −x. Mueve las frecuencias en el simulador y comprueba que cambia λ pero no c ni la relación entre E y B:</p>" +
+    w("f2_ondaem") +
+    ojo("La relación E₀ = c·B₀ no sale de pura casualidad de unidades: en una onda electromagnética <b>B es mucho más pequeño</b> que E en números (E = 30 V/m ⇒ B = 10<sup>−7</sup> T, una diezmillonésima de tesla; el campo magnético terrestre es de unos 5·10<sup>−5</sup> T). Por eso, a efectos de fuerza sobre una carga, domina casi siempre E.") +
+    "<h5>Energía que transporta</h5>" +
+    "<p>Una onda EM transporta <b>energía</b> (por eso el Sol calienta) y <b>cantidad de movimiento</b>, sin transportar materia. La <b>intensidad</b> es la potencia que atraviesa cada metro cuadrado perpendicular a la propagación. Su valor medio, en función de la amplitud del campo eléctrico, es</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>I</i> = ½·<i>ε</i><sub>0</sub>·<i>c</i>·<i>E</i><sub>0</sub>² &nbsp; (W/m²) &nbsp; · &nbsp; para una fuente puntual: <i>I</i> = <i>P</i>/(4π<i>r</i>²)</div></div>" +
+    "<p>Igual que con el sonido (tema 5): <b>la energía es proporcional al cuadrado de la amplitud</b> (<i>I</i> ∝ <i>E</i>₀²), así que doblar el campo eléctrico cuadruplica la intensidad; y al alejarse del foco <i>I</i> baja como 1/<i>r</i>² y <i>E</i>₀ como 1/<i>r</i>. (Esta fórmula de la intensidad en función de ε₀ es ampliación: en Madrid suele bastar con saber que <i>I</i> ∝ <i>E</i>₀².)</p>"
+  );
+
+  // ---------------------------------------------------------------- 2. Espectro
+  secciones[1] = env(
+    "<h5>Un solo fenómeno, muchos nombres</h5>" +
+    "<p>Radio, microondas, luz visible o rayos X son <b>lo mismo</b>: ondas electromagnéticas. Se distinguen sólo por su frecuencia (o λ). Como <i>c</i> es fija, <i>λ</i> = <i>c</i>/<i>f</i>: a más frecuencia, menos longitud de onda. Los órdenes de magnitud que conviene tener memorizados (los límites exactos cambian de un libro a otro):</p>" +
+    tabla(["Banda", "Longitud de onda λ", "Frecuencia f", "Ejemplo cotidiano"], [
+      ["Ondas de radio", "&gt; 1 m (hasta km)", "&lt; 3·10<sup>8</sup> Hz", "radio FM (100 MHz, λ = 3 m), AM"],
+      ["Microondas", "1 mm – 1 m", "3·10<sup>8</sup> – 3·10<sup>11</sup> Hz", "horno y wifi (2,45 GHz, λ = 12 cm), móvil, radar"],
+      ["Infrarrojo", "750 nm – 1 mm", "3·10<sup>11</sup> – 4·10<sup>14</sup> Hz", "calor de una estufa, mando de la tele"],
+      ["Luz visible", "380 – 750 nm", "4·10<sup>14</sup> – 8·10<sup>14</sup> Hz", "rojo (700 nm) a violeta (400 nm)"],
+      ["Ultravioleta", "10 – 380 nm", "8·10<sup>14</sup> – 3·10<sup>16</sup> Hz", "bronceado, esterilizar"],
+      ["Rayos X", "10 pm – 10 nm", "3·10<sup>16</sup> – 3·10<sup>19</sup> Hz", "radiografías"],
+      ["Rayos γ", "&lt; 10 pm", "&gt; 3·10<sup>19</sup> Hz", "núcleos radiactivos, radioterapia"]
+    ], "q3t") +
+    "<p>Fíjate en las escalas: del radio a los rayos γ la longitud de onda baja de kilómetros a una billonésima de metro (más de <b>15 órdenes de magnitud</b>), y la luz visible, lo único que ve el ojo, ocupa una franja minúscula (menos de una octava: de 380 a 750 nm). Explora el espectro completo en escala logarítmica:</p>" +
+    w("f2_espectro") +
+    "<h5>La energía depende de la frecuencia: E = h·f</h5>" +
+    "<p>La radiación electromagnética se emite y se absorbe en «paquetes» de energía llamados <b>fotones</b> (lo verás con detalle en el tema 9). La energía de cada fotón es proporcional a la frecuencia:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>E</i> = <i>h</i>·<i>f</i> = <i>h</i>·<i>c</i>/<i>λ</i> &nbsp; · &nbsp; <i>h</i> = 6,63·10<sup>−34</sup> J·s &nbsp; · &nbsp; 1 eV = 1,6·10<sup>−19</sup> J</div></div>" +
+    "<p>Conclusión que cae en el examen: <b>mayor frecuencia ⇒ menor λ ⇒ mayor energía por fotón</b>. Un fotón de luz verde (500 nm, 6·10<sup>14</sup> Hz) lleva 4,0·10<sup>−19</sup> J ≈ 2,5 eV; uno de radio FM, 6,6·10<sup>−26</sup> J, es unas 6·10<sup>6</sup> veces más pequeño. Por eso los rayos X y γ y la parte alta del ultravioleta (fotones de decenas o miles de eV, capaces de arrancar electrones de los átomos) son <b>ionizantes</b> y peligrosos, y las ondas de radio no. Ojo: la potencia total no es lo mismo que la energía de un fotón. Un horno de microondas calienta mucho con fotones poco energéticos porque lanza una cantidad enorme de ellos.</p>" +
+    ojo("Un truco para ordenar bandas: «<b>R</b>adio, <b>M</b>icroondas, <b>I</b>nfrarrojo, <b>V</b>isible, <b>U</b>ltravioleta, <b>X</b>, <b>G</b>amma» (de menor a mayor frecuencia y energía; de mayor a menor λ). Cuidado con el orden al revés: preguntan «de mayor a menor longitud de onda» tanto como «de menor a mayor energía».")
+  );
+
+  // ---------------------------------------------------------------- 3. Fenómenos (ampliación de la sección original)
+  secciones[2] = env(
+    "<p>Estos cuatro fenómenos son la prueba de que la luz se comporta como una onda. En las secciones siguientes los desarrollamos con números: <b>medios materiales e índice de refracción</b> (4), <b>dispersión</b> (5), <b>polarización</b> (6) e <b>interferencia y difracción</b> (7). Un resumen de lo que debes saber de cada uno:</p>" +
+    tabla(["Fenómeno", "Qué ocurre con la luz", "Qué hay que saber"], [
+      ["Reflexión", "rebota en una superficie", "ángulo de incidencia = de reflexión (con ángulos, tema 7)"],
+      ["Refracción", "pasa a otro medio y cambia de v y λ", "<i>f</i> no cambia; <i>n</i> = <i>c</i>/<i>v</i>; <i>λ</i> = <i>λ</i><sub>0</sub>/<i>n</i> (sección 4)"],
+      ["Interferencia", "dos ondas coherentes se suman", "constructiva si Δ<i>r</i> = <i>mλ</i>; destructiva si Δ<i>r</i> = (<i>m</i>+½)<i>λ</i> (sección 7)"],
+      ["Difracción", "se abre al pasar por una rendija u obstáculo", "notable si el tamaño ≈ <i>λ</i> (sección 7)"]
+    ], "q3t") +
+    "<p>Que la luz interfiera y se difracte fue la gran prueba de su naturaleza ondulatoria (Young, 1801); que arranque electrones de un metal con energía <i>hf</i> (tema 9) obligará a añadir la naturaleza corpuscular: la luz se comporta como onda al propagarse y como partículas (fotones) al interaccionar con la materia.</p>"
+  );
+
+  var nuevas = [];
+
+  // ---------------------------------------------------------------- 4. Medios
+  nuevas.push({ h: "4. La luz en un medio material: índice de refracción", html: env(
+    "<p>En el vacío todas las ondas electromagnéticas viajan a <i>c</i>. En un medio material (aire, agua, vidrio) la onda avanza <b>más despacio</b>: la luz hace vibrar los electrones del material y esa interacción la frena. Se mide con el <b>índice de refracción</b>:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>n</i> = <i>c</i>/<i>v</i> &nbsp; ≥ 1 &nbsp; · &nbsp; <i>v</i> = <i>c</i>/<i>n</i></div></div>" +
+    tabla(["Medio", "n (aprox.)", "v = c/n"], [
+      ["Vacío", "1 (exacto)", "3,00·10<sup>8</sup> m/s"],
+      ["Aire", "1,0003 ≈ 1", "≈ 3,00·10<sup>8</sup> m/s"],
+      ["Agua", "1,33", "2,26·10<sup>8</sup> m/s"],
+      ["Vidrio", "1,5", "2,0·10<sup>8</sup> m/s"],
+      ["Diamante", "2,42", "1,24·10<sup>8</sup> m/s"]
+    ], "q3t") +
+    "<h5>Lo que cambia y lo que no, al entrar en el medio</h5>" +
+    "<p>Imagina un tren de ondas que llega a una frontera. Los cambios de campo que llegan por un lado salen por el otro al mismo ritmo, así que <b>la frecuencia no cambia</b>: la fija la fuente. Lo que cambia es la velocidad y, como <i>v</i> = <i>λf</i> con <i>f</i> constante, también la longitud de onda:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>f</i> = constante &nbsp; · &nbsp; <i>v</i> = <i>c</i>/<i>n</i> &nbsp; · &nbsp; <i>λ</i> = <i>v</i>/<i>f</i> = <i>λ</i><sub>0</sub>/<i>n</i></div></div>" +
+    "<p>(λ₀ es la longitud de onda en el vacío.) Como <i>n</i> ≥ 1, en el medio la luz va más lenta y su λ es <b>menor</b>. Ejemplo: luz roja de 700 nm en agua tiene λ = 700/1,33 = 526 nm, pero sigue siendo <b>roja</b>, porque el color lo da la frecuencia (4,3·10<sup>14</sup> Hz), no la longitud de onda. Compruébalo:</p>" +
+    w("f2_medio") +
+    "<h5>Camino óptico (idea útil para interferencias)</h5>" +
+    "<p>Si la luz recorre una distancia <i>L</i> dentro de un material de índice <i>n</i>, en ella caben <i>L</i>/(<i>λ</i><sub>0</sub>/<i>n</i>) = <i>nL</i>/<i>λ</i><sub>0</sub> longitudes de onda: es como si hubiera recorrido <i>nL</i> en el vacío (<b>camino óptico</b>). Y tarda <i>t</i> = <i>L</i>/<i>v</i> = <i>nL</i>/<i>c</i>. Una lámina de vidrio de 2 mm contiene 5 000 longitudes de onda de 600 nm (<i>n</i> = 1,5; <i>λ</i> = 400 nm), frente a 3 333 en el vacío.</p>" +
+    ojo("Tres errores muy repetidos: (1) «al entrar en el agua cambia la frecuencia» (no: v y λ); (2) «la luz va más rápido en un medio más denso» (al revés: más lenta, <i>n</i> ≥ 1); (3) «λ aumenta» (disminuye en el factor <i>n</i>). Y el color <b>no</b> depende de λ en el medio, sino de <i>f</i>.") +
+    "<p><b>Convenios que verás en los libros</b>: algunos escriben la longitud de onda «en el aire» como si fuera la del vacío (vale, porque <i>n</i><sub>aire</sub> = 1,0003); otros usan 2,998·10<sup>8</sup> m/s. Con los datos del examen, <i>c</i> = 3·10<sup>8</sup> m/s.</p>"
+  ) });
+
+  // ---------------------------------------------------------------- 5. Dispersión
+  nuevas.push({ h: "5. Dispersión de la luz", html: env(
+    "<p>El índice de refracción de un material <b>depende de la longitud de onda</b>: <i>n</i> = <i>n</i>(<i>λ</i>). En el vidrio o el agua, el violeta (λ pequeña) tiene un <i>n</i> algo mayor que el rojo (λ grande). Es la <b>dispersión</b>. En el vacío no existe: todas las frecuencias van a <i>c</i>.</p>" +
+    w("f2_dispersion") +
+    "<p>Consecuencias:</p>" +
+    "<ul><li>Cada color tiene su <i>v</i> = <i>c</i>/<i>n</i> en el material: el violeta va un poquito más lento que el rojo, y por eso se <b>desvía más</b> al pasar de un medio a otro con ángulo (tema 7). Esa es la razón del <b>prisma</b> separando la luz blanca en colores y del <b>arco iris</b> (gotas de lluvia).</li>" +
+    "<li>La luz blanca es una mezcla de todas las frecuencias visibles; un prisma no «crea» los colores, los <b>separa</b>.</li>" +
+    "<li>Un láser (luz de una sola frecuencia) se llama <b>monocromática</b>; la luz del Sol, no.</li>" +
+    "<li>Al cambiar de medio, la que se conserva es la <b>frecuencia</b>; la dispersión explica que, para un mismo ángulo de entrada, cada frecuencia salga con distinto ángulo.</li></ul>" +
+    "<p>Una fórmula empírica sencilla (ley de Cauchy) describe el efecto en la zona visible: <i>n</i>(<i>λ</i>) = <i>A</i> + <i>B</i>/<i>λ</i>². Para el vidrio crown, <i>n</i> ≈ 1,531 a 400 nm y 1,513 a 700 nm: una diferencia del 1 %, suficiente para ver los colores. (No necesitas la fórmula para el examen: sólo la idea.)</p>"
+  ) });
+
+  // ---------------------------------------------------------------- 6. Polarización
+  nuevas.push({ h: "6. Polarización (ampliación)", html: env(
+    "<p><i>Esta sección es ampliación: en la PAU de Madrid casi nunca se pide cálculo con polarización, pero sirve para entender por qué la luz es una onda transversal.</i></p>" +
+    "<p>En una onda EM el campo <b>E</b> vibra siempre perpendicular a la propagación, pero puede hacerlo en cualquier dirección de ese plano. La luz del Sol o de una bombilla es <b>no polarizada</b>: E vibra en todas las direcciones a la vez. Un <b>polarizador</b> (filtro de las gafas de sol polarizadas) sólo deja pasar la componente de <b>E</b> paralela a su eje; la luz que sale está <b>polarizada linealmente</b>. Esto sólo es posible con ondas <b>transversales</b>: una onda longitudinal (el sonido) no se puede polarizar. Fue la prueba de que la luz es transversal.</p>" +
+    "<div class='formula-wrap'><div class='formula'>No polarizada → polarizador: <i>I</i> = <i>I</i><sub>0</sub>/2 &nbsp; · &nbsp; ley de Malus: <i>I</i> = <i>I</i><sub>pol</sub>·cos²<i>θ</i></div></div>" +
+    "<p>donde <i>θ</i> es el ángulo entre la dirección de polarización de la luz que llega y el eje del segundo polarizador (analizador). Con θ = 0 pasa todo; con θ = 90° (polarizadores cruzados) no pasa nada. Ejemplo: luz natural de intensidad 100 W/m² atraviesa un polarizador (queda 50 W/m²) y luego otro con el eje a 30°: <i>I</i> = 50·cos²30° = 37,5 W/m². <b>Cuidado:</b> la intensidad depende de cos²θ porque <i>I</i> ∝ <i>E</i>₀² y la componente de E que pasa es <i>E</i>₀cos θ.</p>" +
+    "<p>Aplicaciones: gafas de sol (la luz reflejada en el agua o la carretera está polarizada horizontalmente y se filtra con un polarizador vertical), pantallas LCD, fotografía.</p>"
+  ) });
+
+  // ---------------------------------------------------------------- 7. Interferencia y difracción
+  nuevas.push({ h: "7. Interferencia y difracción de la luz", html: env(
+    "<p>Las ondas luminosas cumplen el <b>principio de superposición</b>: donde coinciden dos ondas, el campo resultante es la suma. Si las dos ondas salen de la misma fuente y mantienen una diferencia de fase constante (son <b>coherentes</b>), aparece un patrón estable de zonas brillantes y oscuras. Dos bombillas distintas <b>no</b> interfieren de forma visible: sus fases cambian al azar muchísimas veces por segundo.</p>" +
+    "<h5>Experimento de Young (1801): dos rendijas</h5>" +
+    "<p>Una luz monocromática ilumina dos rendijas muy estrechas separadas una distancia <i>d</i>; las dos rendijas actúan como dos focos coherentes. A una distancia <i>D</i> ≫ <i>d</i> se coloca una pantalla. Un punto de la pantalla a una altura <i>y</i> del centro recibe las ondas de las dos rendijas con una diferencia de caminos Δ<i>r</i> = <i>d</i>·sen<i>θ</i> ≈ <i>d</i>·<i>y</i>/<i>D</i> (para ángulos pequeños, sen <i>θ</i> ≈ tg <i>θ</i> ≈ <i>y</i>/<i>D</i>).</p>" +
+    tabla(["Condición", "Diferencia de caminos", "Resultado", "Posición en la pantalla"], [
+      ["Interferencia constructiva", "Δ<i>r</i> = <i>m</i>·<i>λ</i> (<i>m</i> = 0, ±1, ±2…)", "máximo (franja brillante)", "<i>y</i><sub>m</sub> = <i>m</i>·<i>λD</i>/<i>d</i>"],
+      ["Interferencia destructiva", "Δ<i>r</i> = (<i>m</i> + ½)·<i>λ</i>", "mínimo (franja oscura)", "<i>y</i> = (<i>m</i> + ½)·<i>λD</i>/<i>d</i>"]
+    ], "q3t") +
+    "<p>La separación entre dos franjas brillantes consecutivas es la <b>interfranja</b>:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>i</i> = <i>λ</i>·<i>D</i>/<i>d</i></div></div>" +
+    "<p>Proporcional a λ y a D, inversamente proporcional a d. Si metes todo el montaje en agua, λ pasa a <i>λ</i><sub>0</sub>/<i>n</i> y la interfranja se reduce en el factor <i>n</i>. Con luz blanca, cada color da su patrón y las franjas salen coloreadas, salvo la central (Δ<i>r</i> = 0, brillante para todos los colores).</p>" +
+    "<h5>Difracción por una rendija</h5>" +
+    "<p>Si la luz atraviesa una rendija de anchura <i>a</i>, no forma una franja nítida del mismo ancho: se <b>abre</b> (difracta). El resultado es un máximo central ancho y brillante flanqueado de máximos laterales mucho más débiles. Los <b>mínimos</b> cumplen</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>a</i>·sen<i>θ</i> = <i>m</i>·<i>λ</i> (<i>m</i> = ±1, ±2…) &nbsp; ⇒ &nbsp; primer mínimo: <i>y</i><sub>1</sub> = <i>λD</i>/<i>a</i> &nbsp; · &nbsp; anchura del máximo central = 2<i>λD</i>/<i>a</i></div></div>" +
+    "<p><b>Cuanto más estrecha es la rendija, más se abre la luz</b>. La difracción es apreciable cuando el tamaño de la abertura es del orden de λ o menor: por eso oyes a alguien detrás de una esquina (sonido: λ ~ 1 m) pero no lo ves (luz: λ ~ 5·10<sup>−7</sup> m). Prueba los dos fenómenos en el simulador:</p>" +
+    w("f2_young") +
+    ojo("Dos fenómenos, no confundirlos: en Young, los <b>máximos</b> están en <i>m</i>·λD/d (interferencia entre dos rendijas); en una sola rendija, los <b>mínimos</b> están en <i>m</i>·λD/a (difracción). En una rendija ancha el primer mínimo está <i>cerca</i> del centro; en una estrecha, lejos.")
+  ) });
+
+  // ---------------------------------------------------------------- Problemas PAU
+  nuevas.push({ h: "8. Problema PAU 1: analizar una onda electromagnética", html: env(
+    ejemplo("De la ecuación del campo eléctrico a todo lo demás",
+      "El campo eléctrico de una onda electromagnética plana que se propaga en el vacío es <b>E</b>(<i>x</i>,<i>t</i>) = 30·sen(6π·10<sup>8</sup><i>t</i> − 2π<i>x</i>) <b>ĵ</b> (V/m, unidades del SI). Calcula: a) la frecuencia, el periodo, la longitud de onda y el sentido de propagación; b) la amplitud y la ecuación del campo magnético; c) la intensidad media de la onda (<i>ε</i><sub>0</sub> = 8,85·10<sup>−12</sup> C²/(N·m²)); d) comprueba con el resultado que la onda avanza a <i>c</i>.",
+      ["<b>Datos:</b> <i>E</i><sub>0</sub> = 30 V/m; <i>ω</i> = 6π·10<sup>8</sup> rad/s; <i>k</i> = 2π rad/m; <i>c</i> = 3·10<sup>8</sup> m/s. <b>Esquema:</b> E vibra en el eje y; la onda avanza por el eje x; B irá en el eje z.",
+       "<b>a)</b> <i>f</i> = <i>ω</i>/2π = 6π·10<sup>8</sup>/2π = <b>3·10<sup>8</sup> Hz</b> (300 MHz); <i>T</i> = 1/<i>f</i> = <b>3,33·10<sup>−9</sup> s</b>; <i>λ</i> = 2π/<i>k</i> = <b>1 m</b>. El signo «−» entre <i>ωt</i> y <i>kx</i> indica propagación hacia <b>+x</b>.",
+       "<b>b)</b> <i>B</i><sub>0</sub> = <i>E</i><sub>0</sub>/<i>c</i> = 30/(3·10<sup>8</sup>) = <b>1,0·10<sup>−7</sup> T</b>. Dirección: E en +y y avance en +x exigen que <b>E × B</b> apunte a +x: ĵ × k̂ = î, así que B va en el eje <b>z</b>, en fase con E: <b>B</b>(<i>x</i>,<i>t</i>) = 1,0·10<sup>−7</sup>·sen(6π·10<sup>8</sup><i>t</i> − 2π<i>x</i>) <b>k̂</b> (T).",
+       "<b>c)</b> <i>I</i> = ½·<i>ε</i><sub>0</sub>·<i>c</i>·<i>E</i><sub>0</sub>² = ½·8,85·10<sup>−12</sup>·3·10<sup>8</sup>·30² = 0,5·8,85·10<sup>−12</sup>·3·10<sup>8</sup>·900 ≈ <b>1,19 W/m²</b>.",
+       "<b>d)</b> <i>v</i> = <i>ω</i>/<i>k</i> = 6π·10<sup>8</sup>/2π = 3·10<sup>8</sup> m/s = <i>c</i> ✓ (también <i>λf</i> = 1·3·10<sup>8</sup>).",
+       "<b>Interpretación:</b> es una onda de radio de 300 MHz (λ = 1 m, en el límite entre radio y microondas), con un campo magnético minúsculo (10<sup>−7</sup> T) que acompaña siempre, y en fase, al eléctrico."])) });
+
+  nuevas.push({ h: "9. Problema PAU 2: espectro y energía del fotón", html: env(
+    ejemplo("Radio, luz y rayos X",
+      "Compara una emisora de radio FM de 100 MHz, un haz de luz verde de 500 nm y unos rayos X de 0,10 nm. Calcula, con <i>c</i> = 3·10<sup>8</sup> m/s y <i>h</i> = 6,63·10<sup>−34</sup> J·s: a) la longitud de onda de la radio y la frecuencia de la luz verde y de los rayos X; b) la energía de un fotón de cada uno, en J y en eV (e = 1,6·10<sup>−19</sup> C); c) cuántas veces es más energético un fotón X que uno de radio; ordénalos.",
+      ["<b>Datos:</b> <i>f</i><sub>R</sub> = 10<sup>8</sup> Hz; <i>λ</i><sub>V</sub> = 5·10<sup>−7</sup> m; <i>λ</i><sub>X</sub> = 10<sup>−10</sup> m. <b>Esquema:</b> una escala de frecuencias con las tres posiciones.",
+       "<b>a)</b> <i>λ</i><sub>R</sub> = <i>c</i>/<i>f</i> = 3·10<sup>8</sup>/10<sup>8</sup> = <b>3 m</b>. <i>f</i><sub>V</sub> = <i>c</i>/<i>λ</i> = 3·10<sup>8</sup>/5·10<sup>−7</sup> = <b>6·10<sup>14</sup> Hz</b>. <i>f</i><sub>X</sub> = 3·10<sup>8</sup>/10<sup>−10</sup> = <b>3·10<sup>18</sup> Hz</b>.",
+       "<b>b)</b> <i>E</i> = <i>h</i>·<i>f</i>. Radio: 6,63·10<sup>−34</sup>·10<sup>8</sup> = <b>6,63·10<sup>−26</sup> J</b> = 4,1·10<sup>−7</sup> eV. Verde: 6,63·10<sup>−34</sup>·6·10<sup>14</sup> = <b>3,98·10<sup>−19</sup> J</b> = 2,49 eV. Rayos X: 6,63·10<sup>−34</sup>·3·10<sup>18</sup> = <b>1,99·10<sup>−15</sup> J</b> = 1,24·10<sup>4</sup> eV (12,4 keV).",
+       "<b>c)</b> <i>E</i><sub>X</sub>/<i>E</i><sub>R</sub> = <i>f</i><sub>X</sub>/<i>f</i><sub>R</sub> = 3·10<sup>18</sup>/10<sup>8</sup> = <b>3·10<sup>10</sup></b>. Orden de menor a mayor energía: radio &lt; luz verde &lt; rayos X (y, al revés, de mayor a menor λ).",
+       "<b>Interpretación:</b> un fotón de rayos X tiene unas mil veces la energía necesaria para ionizar un átomo (del orden de 10 eV): por eso es ionizante y la radio no. La luz verde, con 2,5 eV, está justo en el rango de las reacciones químicas de la retina."])) });
+
+  nuevas.push({ h: "10. Problema PAU 3: la luz entra en el agua y en el vidrio", html: env(
+    ejemplo("Qué cambia y qué no al cambiar de medio",
+      "Una luz de longitud de onda 600 nm en el vacío incide perpendicularmente sobre agua (<i>n</i> = 1,33) y sobre una lámina de vidrio de 2,0 mm de espesor (<i>n</i> = 1,50). Calcula: a) la frecuencia de la luz; b) su velocidad y su longitud de onda en el agua; c) su velocidad y su longitud de onda en el vidrio; d) el tiempo que tarda en atravesar la lámina y cuántas longitudes de onda caben en ella.",
+      ["<b>Datos:</b> <i>λ</i><sub>0</sub> = 6,00·10<sup>−7</sup> m; <i>n</i><sub>a</sub> = 1,33; <i>n</i><sub>v</sub> = 1,50; <i>L</i> = 2,0·10<sup>−3</sup> m. <b>Esquema:</b> onda que pasa del vacío a un medio; lo que se conserva es <i>f</i>.",
+       "<b>a)</b> <i>f</i> = <i>c</i>/<i>λ</i><sub>0</sub> = 3·10<sup>8</sup>/6·10<sup>−7</sup> = <b>5,0·10<sup>14</sup> Hz</b> (naranja), la misma en los tres medios.",
+       "<b>b)</b> Agua: <i>v</i> = <i>c</i>/<i>n</i> = 3·10<sup>8</sup>/1,33 = <b>2,26·10<sup>8</sup> m/s</b>; <i>λ</i> = <i>λ</i><sub>0</sub>/<i>n</i> = 600/1,33 = <b>451 nm</b>.",
+       "<b>c)</b> Vidrio: <i>v</i> = 3·10<sup>8</sup>/1,50 = <b>2,0·10<sup>8</sup> m/s</b>; <i>λ</i> = 600/1,50 = <b>400 nm</b>. (Comprobación: <i>v</i> = <i>λf</i> = 4·10<sup>−7</sup>·5·10<sup>14</sup> = 2·10<sup>8</sup> ✓.)",
+       "<b>d)</b> <i>t</i> = <i>L</i>/<i>v</i> = 2,0·10<sup>−3</sup>/2,0·10<sup>8</sup> = <b>1,0·10<sup>−11</sup> s</b> (en el vacío tardaría 6,7·10<sup>−12</sup> s). Número de ondas: <i>L</i>/<i>λ</i> = 2,0·10<sup>−3</sup>/4,0·10<sup>−7</sup> = <b>5 000</b>.",
+       "<b>Interpretación:</b> el color (la frecuencia) no cambia: sigue siendo naranja. Lo que cambia es que en el medio la onda va más despacio y se «comprime»: en 2 mm caben 5 000 longitudes de onda, frente a 3 333 en el vacío."])) });
+
+  nuevas.push({ h: "11. Problema PAU 4: experimento de Young", html: env(
+    ejemplo("Franjas de interferencia",
+      "Una luz de 600 nm ilumina dos rendijas separadas 0,30 mm. La pantalla está a 2,0 m. Calcula: a) la interfranja; b) la posición del tercer máximo (<i>m</i> = 3) respecto al central; c) la diferencia de caminos en un punto a 6,0 mm del centro y si allí hay máximo o mínimo; d) la nueva interfranja si todo el montaje se sumerge en agua (<i>n</i> = 1,33).",
+      ["<b>Datos:</b> <i>λ</i> = 6,0·10<sup>−7</sup> m; <i>d</i> = 3,0·10<sup>−4</sup> m; <i>D</i> = 2,0 m. <b>Esquema:</b> dos rendijas, pantalla, franjas alternas; <i>d</i> ≪ <i>D</i>, así que sen <i>θ</i> ≈ <i>y</i>/<i>D</i>.",
+       "<b>a)</b> <i>i</i> = <i>λD</i>/<i>d</i> = 6,0·10<sup>−7</sup>·2,0/3,0·10<sup>−4</sup> = <b>4,0·10<sup>−3</sup> m = 4,0 mm</b>.",
+       "<b>b)</b> <i>y</i><sub>3</sub> = 3·<i>i</i> = <b>12 mm</b> (a un lado u otro del centro).",
+       "<b>c)</b> Δ<i>r</i> = <i>d</i>·<i>y</i>/<i>D</i> = 3,0·10<sup>−4</sup>·6,0·10<sup>−3</sup>/2,0 = 9,0·10<sup>−7</sup> m = 900 nm = 1,5·<i>λ</i>. Como Δ<i>r</i> = (<i>m</i> + ½)<i>λ</i> con <i>m</i> = 1: interferencia <b>destructiva</b> (mínimo, franja oscura). (Coherente con a): 6 mm = 1,5 interfranjas.)",
+       "<b>d)</b> En el agua <i>λ</i>′ = 600/1,33 = 451 nm, así que <i>i</i>′ = <i>i</i>/<i>n</i> = 4,0/1,33 = <b>3,0 mm</b>.",
+       "<b>Interpretación:</b> las franjas son de unos milímetros: se ven a simple vista porque <i>D</i> es grande y <i>d</i> pequeña. Al sumergir el montaje la longitud de onda se acorta y las franjas se aprietan un 25 %."])) });
+
+  nuevas.push({ h: "12. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid este tema aparece como cuestión teórica («razone») o como un problema corto con λ, f y energía. Patrones más repetidos:</p>" +
+    tabla(["Pregunta típica", "Lo que hay que decir"], [
+      ["Características de una onda EM", "Transversal; E y B perpendiculares entre sí y a v, en fase; E₀ = cB₀; se propaga en el vacío a c."],
+      ["Dada E(x,t), calcula f, λ, B, sentido", "Comparar con E₀·sen(ωt − kx); B₀ = E₀/c; dirección de B con E × B."],
+      ["Ordena por energía / frecuencia / λ", "Radio &lt; microondas &lt; IR &lt; visible &lt; UV &lt; X &lt; γ en f y E; al revés en λ."],
+      ["Energía de un fotón", "E = hf = hc/λ; pasar eV ↔ J con 1,6·10⁻¹⁹."],
+      ["Qué cambia al pasar de aire a agua/vidrio", "f no cambia; v = c/n y λ = λ₀/n disminuyen."],
+      ["¿Por qué un prisma separa colores?", "n depende de λ (dispersión): cada color tiene su v y se desvía distinto."],
+      ["Interferencia de Young", "Δr = mλ máx., (m+½)λ mín.; i = λD/d."],
+      ["¿Qué pasa con la difracción al estrechar la rendija?", "El máximo central se ensancha; es notable si a ≈ λ."],
+      ["¿La luz es onda o partícula?", "Ondulatoria al propagarse (interferencia, difracción); corpuscular al interaccionar (fotones, tema 9)."]
+    ], "q3t") +
+    "<h5>Plantilla para responder bien</h5>" +
+    "<ol><li><b>Datos y unidades</b> en el SI: nm → 10<sup>−9</sup> m; MHz → 10<sup>6</sup> Hz; eV → 1,6·10<sup>−19</sup> J.</li><li><b>Fórmula literal</b> (<i>c</i> = <i>λf</i>, <i>E</i> = <i>hf</i>, <i>n</i> = <i>c</i>/<i>v</i>, <i>i</i> = <i>λD</i>/<i>d</i>) y después los números.</li><li><b>Pregúntate qué se conserva</b>: al cambiar de medio, <i>f</i>; en el vacío, <i>c</i>.</li><li><b>Interpreta</b> en una frase («está en el ultravioleta, es ionizante»).</li></ol>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis6a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 6 (parte B): Ondas electromagnéticas
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (las de los exámenes de Madrid): c = 3·10⁸ m/s; ε₀ = 8,85·10⁻¹² C²/(N·m²); h = 6,63·10⁻³⁴ J·s; e = 1,6·10⁻¹⁹ C.
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t6.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t6/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "Onda EM: <b>E y B perpendiculares entre sí y a la propagación, en fase</b>; avanza en el sentido de <b>E × B</b>. En el vacío, <b>c = 1/√(μ₀ε₀) = 3·10⁸ m/s</b> para toda frecuencia, y <b>E₀ = c·B₀</b>. Ecuación: E = E₀·sen(ωt − kx).",
+    "<b>c = λ·f</b>. Espectro (de menor a mayor f y E): radio, microondas, infrarrojo, visible (380–750 nm), ultravioleta, rayos X, γ. <b>E = h·f = hc/λ</b>; más frecuencia ⇒ más energía por fotón (X y γ, ionizantes).",
+    "Cambio de medio: <b>f no cambia</b>; <b>n = c/v ≥ 1</b>, <b>v = c/n</b>, <b>λ = λ₀/n</b>. El color lo da f. La dispersión (n depende de λ) separa los colores en un prisma.",
+    "Interferencia: constructiva si <b>Δr = mλ</b>, destructiva si Δr = (m+½)λ. Young: <b>i = λD/d</b>. Difracción en una rendija: primer mínimo en <b>λD/a</b>; la luz se abre más cuanto más estrecha es la rendija.",
+    "Polarización (ampliación): sólo las ondas transversales se polarizan; ley de Malus I = I₀cos²θ."
+  ];
+
+  var vistazo = {
+    titulo: "Ondas electromagnéticas",
+    autores: [
+      { n: "Qué estudia", f: "ondas de campos eléctrico y magnético que se propagan, incluso en el vacío, y sus fenómenos ondulatorios", l: "E (V/m) · B (T) · c (m/s) · f (Hz) · λ (m) · n · E fotón (J, eV)" },
+      { n: "James C. Maxwell", f: "1865", l: "predice las ondas EM y calcula c = 1/√(μ₀ε₀)" },
+      { n: "Thomas Young", f: "1801", l: "interferencia de la luz con dos rendijas" },
+      { n: "Heinrich Hertz", f: "1887", l: "genera y detecta ondas de radio" }
+    ],
+    obras: ["c = 3·10⁸ m/s", "h = 6,63·10⁻³⁴ J·s", "ε₀ = 8,85·10⁻¹² C²/(N·m²)"],
+    bloques: [
+      { t: "Naturaleza", frases: ["<b>E ⟂ B ⟂ propagación</b>, en fase; avance según E × B.", "Se propaga en el vacío; <b>c = 1/√(μ₀ε₀) = 3·10⁸ m/s</b>.", "<b>E₀ = c·B₀</b>; ecuación: E = E₀·sen(ωt − kx)."],
+        tabla: { cab: ["Onda EM", "Onda sonora"], filas: [["transversal, sin medio", "longitudinal, con medio"], ["v = c en el vacío", "v = 340 m/s en el aire"]] } },
+      { t: "Espectro", frases: ["<b>c = λ·f</b>: más f ⇒ menos λ.", "Radio · micro · IR · visible · UV · X · γ.", "Visible: 380–750 nm (≈ 4–8·10¹⁴ Hz)."],
+        tabla: { cab: ["Banda", "λ típica"], filas: [["radio FM", "3 m"], ["microondas/wifi", "12 cm"], ["visible", "500 nm"], ["rayos X", "0,1 nm"]] } },
+      { t: "Energía", frases: ["<b>E = h·f = hc/λ</b> (por fotón).", "1 eV = 1,6·10⁻¹⁹ J.", "X y γ: ionizantes; la radio no.", "<b>I ∝ E₀²</b>."] },
+      { t: "Cambio de medio", frases: ["<b>f constante</b>; v y λ disminuyen.", "<b>n = c/v ≥ 1</b>; λ = λ₀/n.", "Dispersión: n depende de λ."],
+        tabla: { cab: ["Se conserva", "Cambia"], filas: [["f (y el color)", "v = c/n"], ["la fase en la frontera", "λ = λ₀/n"]] } },
+      { t: "Interferencia (Young)", frases: ["Máximo: Δr = mλ; mínimo: (m+½)λ.", "<b>Interfranja i = λD/d</b>.", "En agua, i se divide por n."],
+        tabla: { cab: ["Interferencia", "Difracción (1 rendija)"], filas: [["máximos en mλD/d", "mínimos en mλD/a"], ["2 focos coherentes", "a ≈ λ: se nota"]] } },
+      { t: "Polarización y fotón", frases: ["Sólo las ondas transversales se polarizan.", "Malus: <b>I = I₀·cos²θ</b> (ampliación).", "Onda al propagarse, fotones al interaccionar."] }
+    ],
+    resumen: [
+      "E y B <b>perpendiculares y en fase</b>; E₀ = c·B₀; avanza según E × B.",
+      "<b>c = λ·f</b> y <b>E = h·f</b>: más frecuencia, más energía.",
+      "Al cambiar de medio <b>f se conserva</b>; v = c/n y λ = λ₀/n.",
+      "Young: <b>i = λD/d</b>; difracción: se nota si a ≈ λ."
+    ],
+    conecta: [
+      { con: "Tema 5 (ondas y sonido):", rel: "misma ecuación de onda, c = λf; interferencia y difracción de las ondas mecánicas." },
+      { con: "Tema 9 (física cuántica):", rel: "E = h·f lleva al efecto fotoeléctrico y a los fotones." },
+      { con: "Tema 7 (óptica geométrica):", rel: "reflexión y refracción con ángulos, n = c/v, lentes y espejos." },
+      { con: "Temas 3 y 4 (campo magnético e inducción):", rel: "Faraday + Maxwell dan lugar a las ondas EM." },
+      { con: "Matemáticas II:", rel: "producto vectorial (E × B), trigonometría y potencias de 10." }
+    ],
+    claves: [
+      ["Onda electromagnética", "oscilación acoplada de E y B que se propaga, transversal, sin medio"],
+      ["Velocidad de la luz", "c = 1/√(μ₀ε₀) ≈ 3·10⁸ m/s en el vacío"],
+      ["Espectro EM", "ordenación de las ondas EM por f (o λ)"],
+      ["Fotón", "paquete de energía E = h·f de la radiación EM"],
+      ["Índice de refracción", "n = c/v ≥ 1; dice cuánto frena el medio la luz"],
+      ["Dispersión", "dependencia de n con λ; separa los colores"],
+      ["Interferencia", "suma de ondas coherentes; refuerzo o cancelación"],
+      ["Interfranja", "distancia entre dos máximos consecutivos: i = λD/d"],
+      ["Difracción", "la onda se abre al pasar por una abertura de tamaño ≈ λ"],
+      ["Polarización", "E vibra en una sola dirección; prueba de que la luz es transversal"]
+    ],
+    cita: { txt: "La luz es una onda electromagnética: lo único que cambia entre la radio y los rayos X es la frecuencia.", autor: "Dato para recordar", obra: "c = λ·f es igual para todas; E = h·f crece con f" }
+  };
+
+  var datos = {
+    quiz1: { titulo: "Test: ondas electromagnéticas", preguntas: [
+      { q: "En una onda electromagnética plana, E y B son…", op: ["perpendiculares entre sí y a la propagación, y en fase", "paralelos entre sí", "perpendiculares y con desfase de 90°", "paralelos a la propagación"], ok: 0, porque: "Es transversal: E ⟂ B ⟂ v, y E y B se anulan y son máximos a la vez." },
+      { q: "En el vacío, la velocidad de las ondas electromagnéticas…", op: ["es c para todas las frecuencias", "depende de la frecuencia", "es mayor para la luz violeta", "es menor para la radio"], ok: 0, porque: "c = 1/√(μ₀ε₀) sólo depende del vacío." },
+      { q: "Ordenadas de menor a mayor frecuencia: radio, microondas, …", op: ["infrarrojo, visible, ultravioleta, X, γ", "visible, infrarrojo, ultravioleta, X, γ", "infrarrojo, ultravioleta, visible, γ, X", "γ, X, ultravioleta, visible, infrarrojo"], ok: 0, porque: "Radio, micro, IR, visible, UV, X, γ." },
+      { q: "¿Qué fotón tiene más energía?", op: ["el de rayos X", "el de luz visible", "el de microondas", "el de radio FM"], ok: 0, porque: "E = h·f: mayor f, mayor energía." },
+      { q: "Al pasar la luz del aire al agua, ¿qué no cambia?", op: ["la frecuencia", "la longitud de onda", "la velocidad", "el índice de refracción"], ok: 0, porque: "La frecuencia la impone la fuente." },
+      { q: "Si n = 1,5, la velocidad de la luz en ese medio es…", op: ["2·10⁸ m/s", "4,5·10⁸ m/s", "3·10⁸ m/s", "1,5·10⁸ m/s"], ok: 0, porque: "v = c/n = 3·10⁸/1,5." },
+      { q: "Una luz de 600 nm en el vacío tiene en un vidrio de n = 1,5 una longitud de onda de…", op: ["400 nm", "900 nm", "600 nm", "300 nm"], ok: 0, porque: "λ = λ₀/n." },
+      { q: "En el experimento de Young, la interfranja aumenta si…", op: ["aumenta λ", "aumenta d", "disminuye D", "se sumerge en agua"], ok: 0, porque: "i = λD/d." },
+      { q: "Una onda EM se propaga hacia +x con E en +y. B apunta en…", op: ["+z", "−z", "+y", "−x"], ok: 0, porque: "ĵ × k̂ = î: el avance es E × B." },
+      { q: "¿Qué onda NO se puede polarizar?", op: ["el sonido en el aire", "la luz", "las ondas de radio", "los rayos X"], ok: 0, porque: "Sólo las transversales; el sonido es longitudinal." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«Al entrar en el agua, la luz cambia su frecuencia y por eso cambia de color».", op: ["La frecuencia (y el color) no cambia; cambian v y λ", "Es correcto", "Cambian f y λ, no v", "Cambia sólo la amplitud"], ok: 0, porque: "f la fija la fuente." },
+      { q: "«La luz va más rápido en el vidrio que en el aire porque es más denso».", op: ["Va más lenta: v = c/n con n ≥ 1", "Es correcto", "Va igual", "Depende del color únicamente"], ok: 0, porque: "n > 1 frena la luz." },
+      { q: "«En una onda EM, E y B están desfasados 90°».", op: ["Están en fase: máximos y ceros a la vez", "Es correcto", "Están en oposición de fase", "B está retrasado un periodo"], ok: 0, porque: "E = E₀sen(ωt − kx) y B = B₀sen(ωt − kx)." },
+      { q: "«Una radio de 100 MHz tiene λ = 3 000 m».", op: ["λ = c/f = 3 m", "Es correcto", "λ = 300 m", "λ = 0,3 m"], ok: 0, porque: "3·10⁸/10⁸ = 3 m (¡cuidado con M = 10⁶!)." },
+      { q: "«Los rayos X tienen menos energía que la luz visible porque su λ es menor».", op: ["Menor λ ⇒ mayor f ⇒ mayor energía", "Es correcto", "Tienen la misma", "Depende de la intensidad"], ok: 0, porque: "E = hc/λ." },
+      { q: "«B₀ = E₀·c».", op: ["B₀ = E₀/c", "Es correcto", "B₀ = E₀/c²", "B₀ = c/E₀"], ok: 0, porque: "E₀ = c·B₀." },
+      { q: "«En agua, la interfranja de Young crece porque λ aumenta».", op: ["λ disminuye en el agua y la interfranja se reduce un factor n", "Es correcto", "No cambia", "Crece un factor n"], ok: 0, porque: "i = λD/d con λ = λ₀/n." },
+      { q: "«Si estrecho la rendija, la mancha de luz se hace más estrecha».", op: ["Se ensancha (difracción)", "Es correcto", "No cambia", "Se hace más intensa y estrecha"], ok: 0, porque: "y₁ = λD/a crece al disminuir a." }
+    ] },
+    tj1: { titulo: "Tarjetas: ondas electromagnéticas", cartas: [
+      { a: "Velocidad de la luz en el vacío", b: "c = 1/√(μ₀ε₀) ≈ 3·10⁸ m/s" },
+      { a: "Relación entre campos", b: "E₀ = c·B₀" },
+      { a: "Onda EM hacia +x", b: "E = E₀·sen(ωt − kx) ĵ ; B = B₀·sen(ωt − kx) k̂" },
+      { a: "Sentido de propagación", b: "El de E × B" },
+      { a: "Relación λ, f", b: "c = λ·f" },
+      { a: "Energía de un fotón", b: "E = h·f = hc/λ" },
+      { a: "1 eV", b: "1,6·10⁻¹⁹ J" },
+      { a: "Orden del espectro (menor a mayor f)", b: "radio, micro, IR, visible, UV, X, γ" },
+      { a: "Visible", b: "380–750 nm; 4–8·10¹⁴ Hz" },
+      { a: "Índice de refracción", b: "n = c/v ≥ 1" },
+      { a: "Al cambiar de medio", b: "f constante; v = c/n; λ = λ₀/n" },
+      { a: "Dispersión", b: "n depende de λ; el violeta se desvía más" },
+      { a: "Young: interfranja", b: "i = λD/d" },
+      { a: "Difracción por una rendija", b: "mínimos: a·sen θ = mλ; y₁ = λD/a" }
+    ] },
+    emp1: { titulo: "Banda y ejemplo", consigna: "Une cada banda del espectro con un ejemplo típico.", pares: [
+      ["Ondas de radio", "emisora FM, λ ≈ 3 m"],
+      ["Microondas", "horno y wifi, λ ≈ 12 cm"],
+      ["Infrarrojo", "mando a distancia"],
+      ["Luz visible", "λ entre 380 y 750 nm"],
+      ["Ultravioleta", "bronceado y esterilización"],
+      ["Rayos X", "radiografía, λ ≈ 0,1 nm"]
+    ] },
+    cla1: { titulo: "¿Electromagnética o mecánica?", consigna: "Clasifica cada afirmación según el tipo de onda.", categorias: ["Onda electromagnética", "Onda sonora (mecánica)"], items: [
+      { t: "Se propaga en el vacío", c: 0 }, { t: "E y B perpendiculares", c: 0 }, { t: "Velocidad 3·10⁸ m/s en el vacío", c: 0 },
+      { t: "Es longitudinal", c: 1 }, { t: "Necesita un medio material", c: 1 }, { t: "Velocidad 340 m/s en el aire", c: 1 }
+    ] },
+    orden1: { titulo: "Espectro: de menor a mayor energía", consigna: "Ordena de menor a mayor energía por fotón.", items: [
+      { t: "Ondas de radio" }, { t: "Microondas" }, { t: "Infrarrojo" }, { t: "Luz visible" }, { t: "Ultravioleta" }, { t: "Rayos X" }, { t: "Rayos γ" }
+    ] },
+    orden2: { titulo: "Problema de fotones: los pasos", consigna: "Ordena el método.", items: [
+      { t: "Pasa λ al SI (nm → 10⁻⁹ m)." },
+      { t: "Calcula la frecuencia f = c/λ." },
+      { t: "Calcula E = h·f en julios." },
+      { t: "Si piden eV, divide entre 1,6·10⁻¹⁹." },
+      { t: "Interpreta: ¿banda del espectro?, ¿ionizante?" }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTE = " (<i>c</i> = 3·10<sup>8</sup> m/s)";
+  var CTH = " (<i>c</i> = 3·10<sup>8</sup> m/s; <i>h</i> = 6,63·10<sup>−34</sup> J·s; 1 eV = 1,6·10<sup>−19</sup> J)";
+
+  // ---- nivel 1
+  X("a1", 1, "El horno de microondas y el wifi usan 2,45 GHz." + CTE + " Calcula la longitud de onda.", "λ =", 0.12244898, "m", ["λ = c/f.", "= 3·10⁸/2,45·10⁹."], "λ ≈ 0,122 m", { ph: "0,122" });
+  X("a2", 1, "Una luz naranja tiene λ = 600 nm en el vacío." + CTE + " Calcula su frecuencia.", "f =", 5e14, "Hz", ["600 nm = 6·10⁻⁷ m.", "f = c/λ = 3·10⁸/6·10⁻⁷."], "f = 5·10¹⁴ Hz", { ph: "5*10^14" });
+  X("a3", 1, "Un radar emite ondas de 3 cm de longitud de onda." + CTE + " Calcula su frecuencia.", "f =", 1e10, "Hz", ["3 cm = 0,03 m.", "f = 3·10⁸/0,03."], "f = 10¹⁰ Hz (10 GHz)", { ph: "10^10" });
+  X("a4", 1, "El campo eléctrico de una onda EM tiene amplitud 60 V/m." + CTE + " Calcula la amplitud del campo magnético.", "B₀ =", 2e-7, "T", ["B₀ = E₀/c.", "= 60/3·10⁸."], "B₀ = 2·10⁻⁷ T", { ph: "2*10^-7" });
+  X("a5", 1, "Una onda EM tiene B₀ = 1,5·10⁻⁷ T." + CTE + " Calcula E₀.", "E₀ =", 45, "V/m", ["E₀ = c·B₀.", "= 3·10⁸·1,5·10⁻⁷."], "E₀ = 45 V/m", { ph: "45" });
+  X("a6", 1, "Una luz tiene f = 5·10¹⁴ Hz. Calcula su periodo.", "T =", 2e-15, "s", ["T = 1/f = 1/5·10¹⁴."], "T = 2·10⁻¹⁵ s", { ph: "2*10^-15" });
+  X("a7", 1, "Calcula la energía de un fotón de frecuencia 5·10¹⁴ Hz (<i>h</i> = 6,63·10<sup>−34</sup> J·s).", "E =", 3.315e-19, "J", ["E = h·f.", "= 6,63·10⁻³⁴·5·10¹⁴."], "E = 3,32·10⁻¹⁹ J", { ph: "3,32*10^-19" });
+  X("a8", 1, "Expresa en eV la energía del fotón del ejercicio anterior (3,315·10⁻¹⁹ J; 1 eV = 1,6·10⁻¹⁹ J).", "E =", 2.071875, "eV", ["E(eV) = E(J)/1,6·10⁻¹⁹.", "= 3,315·10⁻¹⁹/1,6·10⁻¹⁹."], "E ≈ 2,07 eV", { ph: "2,07" });
+  X("a9", 1, "La luz del Sol tarda en llegar a la Tierra, a 1,5·10¹¹ m." + CTE + " ¿Cuántos segundos tarda?", "t =", 500, "s", ["t = d/c.", "= 1,5·10¹¹/3·10⁸."], "t = 500 s (≈ 8 min 20 s)", { ph: "500" });
+  X("a10", 1, "Calcula la velocidad de la luz en un vidrio de índice de refracción 1,5." + CTE, "v =", 2e8, "m/s", ["v = c/n.", "= 3·10⁸/1,5."], "v = 2·10⁸ m/s", { ph: "2*10^8" });
+  X("a11", 1, "Una luz de 600 nm en el vacío entra en un vidrio de n = 1,5. Calcula su longitud de onda en el vidrio.", "λ =", 400, "nm", ["λ = λ₀/n.", "= 600/1,5."], "λ = 400 nm", { ph: "400" });
+  X("a12", 1, "La luz viaja a 2,25·10⁸ m/s en cierto líquido." + CTE + " Calcula su índice de refracción.", "n =", 1.333333, undefined, ["n = c/v.", "= 3·10⁸/2,25·10⁸."], "n = 1,33 (agua)", { ph: "1,33" });
+  O("b1", 1, "Una onda electromagnética es…", ["transversal y no necesita medio", "longitudinal y necesita medio", "transversal y necesita medio", "longitudinal y no necesita medio"], 0, ["E y B vibran perpendiculares a la propagación; se propaga en el vacío."]);
+  O("b2", 1, "¿Cuál de estas radiaciones tiene mayor longitud de onda?", ["ondas de radio", "luz visible", "rayos X", "ultravioleta"], 0, ["λ = c/f: la de menor frecuencia."]);
+  O("b3", 1, "Al pasar la luz del aire al vidrio, permanece constante…", ["la frecuencia", "la velocidad", "la longitud de onda", "el índice de refracción"], 0, ["La fija la fuente."]);
+  V("v1", 1, "Los rayos X tienen más energía por fotón que la luz visible.", true, ["mayor frecuencia ⇒ E = h·f mayor", "tienen mayor longitud de onda", "viajan más rápido", "tienen más amplitud siempre"], 0, ["E = h·f."]);
+  V("v2", 1, "Las ondas de radio viajan en el vacío más rápido que la luz visible.", false, ["todas las ondas EM van a c en el vacío", "tienen mayor frecuencia", "son mecánicas", "sólo viajan por el aire"], 0, ["c = 1/√(μ₀ε₀) no depende de f."]);
+  V("v3", 1, "La luz necesita un medio material para propagarse.", false, ["llega del Sol a través del vacío", "es una onda longitudinal", "sólo viaja por el aire", "es una onda mecánica"], 0, ["Es una onda EM."]);
+
+  // ---- nivel 2
+  M("p1", 2, "El campo eléctrico de una onda EM en el vacío es E = 90·sen(10⁹π·t − (10π/3)·x) ĵ (SI)." + CTE + " Calcula: a) la frecuencia; b) la longitud de onda; c) la amplitud del campo magnético.",
+    [Nn("a) f =", 5e8, "Hz", { ph: "5*10^8" }), Nn("b) λ =", 0.6, "m", { ph: "0,6" }), Nn("c) B₀ =", 3e-7, "T", { ph: "3*10^-7" })],
+    ["f = ω/2π = 10⁹π/2π.", "λ = 2π/k = 2π/(10π/3) = 0,6 m (o c/f).", "B₀ = E₀/c = 90/3·10⁸."], "f = 5·10⁸ Hz · λ = 0,6 m · B₀ = 3·10⁻⁷ T");
+  X("p2", 2, "Un pulso láser enviado a la Luna vuelve tras 2,56 s." + CTE + " Calcula la distancia a la Luna.", "d =", 3.84e8, "m", ["Ida y vuelta: 2d = c·t.", "d = 3·10⁸·2,56/2."], "d = 3,84·10⁸ m", { ph: "3,84*10^8" });
+  X("p3", 2, "Unos rayos X tienen λ = 0,10 nm." + CTH + " Calcula la energía de un fotón en keV.", "E =", 12.43125, "keV", ["E = hc/λ = 6,63·10⁻³⁴·3·10⁸/10⁻¹⁰ = 1,989·10⁻¹⁵ J.", "÷1,6·10⁻¹⁹ = 12 431 eV."], "E ≈ 12,4 keV", { ph: "12,4" });
+  M("p4", 2, "Una luz de 500 nm (vacío) entra en agua (n = 1,33)." + CTE + " Calcula en el agua: a) la longitud de onda; b) la velocidad.",
+    [Nn("a) λ =", 375.94, "nm", { ph: "376" }), Nn("b) v =", 2.2556e8, "m/s", { ph: "2,26*10^8" })],
+    ["λ = λ₀/n = 500/1,33.", "v = c/n = 3·10⁸/1,33."], "λ ≈ 376 nm · v ≈ 2,26·10⁸ m/s");
+  X("p5", 2, "El campo eléctrico de una onda EM tiene amplitud 100 V/m. Calcula su intensidad media <i>I</i> = ½·<i>ε</i><sub>0</sub>·<i>c</i>·<i>E</i><sub>0</sub>² (<i>ε</i><sub>0</sub> = 8,85·10<sup>−12</sup> C²/N·m²; <i>c</i> = 3·10<sup>8</sup> m/s).", "I =", 13.275, "W/m²", ["I = ½·8,85·10⁻¹²·3·10⁸·100².", "= 0,5·8,85·10⁻¹²·3·10⁸·10⁴."], "I ≈ 13,3 W/m²", { ph: "13,3" });
+  M("p6", 2, "En un experimento de Young se usa luz de 500 nm, rendijas separadas 0,50 mm y una pantalla a 1,5 m. Calcula: a) la interfranja; b) la posición del cuarto máximo respecto al central.",
+    [Nn("a) i =", 1.5e-3, "m", { ph: "1,5*10^-3" }), Nn("b) y₄ =", 6e-3, "m", { ph: "6*10^-3" })],
+    ["i = λD/d = 5·10⁻⁷·1,5/5·10⁻⁴.", "y₄ = 4·i."], "i = 1,5 mm · y₄ = 6 mm");
+  X("p7", 2, "Un puntero láser de 5,0 mW emite luz de 633 nm." + CTH + " ¿Cuántos fotones emite por segundo?", "N =", 1.5912519e16, "fotones/s", ["Energía de un fotón: hc/λ = 3,14·10⁻¹⁹ J.", "N = P/E = 5·10⁻³/3,14·10⁻¹⁹."], "N ≈ 1,6·10¹⁶ fotones/s", { ph: "1,59*10^16" });
+  X("p8", 2, "¿Qué longitud de onda tiene un fotón de energía 2,0 eV?" + CTH, "λ =", 621.5625, "nm", ["E = 3,2·10⁻¹⁹ J.", "λ = hc/E = 6,63·10⁻³⁴·3·10⁸/3,2·10⁻¹⁹ = 6,22·10⁻⁷ m."], "λ ≈ 622 nm (rojo-naranja)", { ph: "622" });
+  M("p9", 2, "Luz de 500 nm incide sobre una rendija de 0,10 mm de anchura; la pantalla está a 2,0 m. Calcula: a) la posición del primer mínimo; b) la anchura del máximo central.",
+    [Nn("a) y₁ =", 0.01, "m", { ph: "0,01" }), Nn("b) anchura =", 0.02, "m", { ph: "0,02" })],
+    ["y₁ = λD/a = 5·10⁻⁷·2/10⁻⁴ = 10⁻² m.", "Anchura = 2y₁."], "y₁ = 10 mm · anchura = 20 mm");
+  M("p10", 2, "Una emisora de radio FM emite a 98,8 MHz." + CTE + " Calcula: a) su longitud de onda; b) su periodo.",
+    [Nn("a) λ =", 3.0364372, "m", { ph: "3,04" }), Nn("b) T =", 1.0121457e-8, "s", { ph: "1,01*10^-8" })],
+    ["λ = c/f = 3·10⁸/9,88·10⁷.", "T = 1/f."], "λ ≈ 3,04 m · T ≈ 1,01·10⁻⁸ s");
+  X("p11", 2, "En una onda EM, ω = 6π·10⁸ rad/s." + CTE + " Calcula el número de ondas <i>k</i>.", "k =", 6.2831853, "rad/m", ["k = ω/c.", "= 6π·10⁸/3·10⁸ = 2π."], "k = 2π ≈ 6,28 rad/m", { ph: "6,28" });
+  X("p12", 2, "Calcula la longitud de onda del wifi de 5 GHz." + CTE, "λ =", 0.06, "m", ["λ = c/f = 3·10⁸/5·10⁹."], "λ = 0,06 m = 6 cm", { ph: "0,06" });
+  X("p13", 2, "¿Cuántas longitudes de onda caben en una lámina de vidrio (n = 1,52) de 1,0 mm de espesor para luz de 550 nm (en el vacío)?", "N =", 2763.6364, undefined, ["N = nL/λ₀.", "= 1,52·10⁻³/5,5·10⁻⁷."], "N ≈ 2 764 longitudes de onda", { ph: "2764" });
+  X("p14", 2, "(Ampliación) Luz natural de 100 W/m² atraviesa un polarizador y después otro con el eje a 30° del primero. Calcula la intensidad final.", "I =", 37.5, "W/m²", ["Tras el primero: 100/2 = 50 W/m².", "Malus: 50·cos²30° = 50·0,75."], "I = 37,5 W/m²", { ph: "37,5" });
+  O("o1", 2, "E apunta a +y y B a −z. La onda se propaga hacia…", ["−x", "+x", "+z", "−y"], 0, ["ĵ × (−k̂) = −î."]);
+  O("o2", 2, "Luz roja (700 nm) y violeta (400 nm) en el vacío. ¿Cuál tiene fotones más energéticos?", ["el violeta", "el rojo", "los dos igual", "depende de la intensidad"], 0, ["E = hc/λ: menor λ, mayor E."]);
+  V("v4", 2, "Si se duplica la frecuencia de una onda EM en el vacío, su longitud de onda se reduce a la mitad.", true, ["c = λ·f con c constante", "c se duplica", "λ no cambia", "la amplitud se reduce"], 0, ["λ = c/f."]);
+  V("v5", 2, "Un fotón de luz roja tiene más energía que uno de luz violeta.", false, ["el violeta tiene mayor f y por tanto mayor E", "el rojo tiene mayor f", "tienen igual E", "depende del medio"], 0, ["E = h·f."]);
+
+  // ---- nivel 3
+  M("q1", 3, "El campo magnético de una onda EM en el vacío es B = 2,0·10⁻⁷·sen(3π·10⁸·t − π·x) k̂ (SI)." + CTE + " Calcula: a) la amplitud del campo eléctrico; b) la longitud de onda; c) la intensidad media (<i>ε</i><sub>0</sub> = 8,85·10<sup>−12</sup> C²/N·m²).",
+    [Nn("a) E₀ =", 60, "V/m", { ph: "60" }), Nn("b) λ =", 2, "m", { ph: "2" }), Nn("c) I =", 4.7790, "W/m²", { ph: "4,78" })],
+    ["E₀ = c·B₀ = 3·10⁸·2·10⁻⁷ = 60 V/m.", "k = π ⇒ λ = 2π/k = 2 m (y f = 1,5·10⁸ Hz).", "I = ½·8,85·10⁻¹²·3·10⁸·60² = 4,78 W/m²."], "E₀ = 60 V/m · λ = 2 m · I ≈ 4,78 W/m²");
+  X("q2", 3, "En un montaje de Young la interfranja en el aire es 4,0 mm. Al sumergirlo en un líquido pasa a 3,0 mm. Calcula el índice de refracción del líquido.", "n =", 1.3333333, undefined, ["En el líquido λ = λ₀/n ⇒ i′ = i/n.", "n = i/i′ = 4/3."], "n ≈ 1,33 (agua)", { ph: "1,33" });
+  M("q3", 3, "En un experimento de Young (λ = 600 nm, d = 0,30 mm, D = 2,0 m) se coloca delante de una rendija una lámina transparente de 12 µm de espesor e índice 1,5. El camino óptico de esa rendija aumenta en (n − 1)·e. Calcula: a) el número de franjas que se desplaza el patrón; b) el desplazamiento de la franja central.",
+    [Nn("a) N =", 10, undefined, { ph: "10" }), Nn("b) Δy =", 0.04, "m", { ph: "0,04" })],
+    ["Δr extra = (n − 1)e = 0,5·12·10⁻⁶ = 6·10⁻⁶ m.", "N = Δr/λ = 6·10⁻⁶/6·10⁻⁷ = 10 franjas.", "Δy = N·i = 10·4 mm = 40 mm (i = λD/d = 4 mm)."], "10 franjas · Δy = 4,0 cm");
+  X("q4", 3, "Un fotón tiene λ₁ = 300 nm y otro λ₂ = 600 nm. ¿Cuánto vale E₁/E₂?", "E₁/E₂ =", 2, undefined, ["E = hc/λ ⇒ E₁/E₂ = λ₂/λ₁.", "= 600/300."], "E₁/E₂ = 2", { ph: "2" });
+  M("q5", 3, "La intensidad de la radiación solar sobre la Tierra es 1 361 W/m² (suponla una onda plana)." + CTE + " Con I = ½·ε₀·c·E₀² (ε₀ = 8,85·10⁻¹²) calcula: a) la amplitud del campo eléctrico; b) la del campo magnético.",
+    [Nn("a) E₀ =", 1012.54, "V/m", { ph: "1,01*10^3" }), Nn("b) B₀ =", 3.3751e-6, "T", { ph: "3,38*10^-6" })],
+    ["E₀ = √(2I/(ε₀c)) = √(2·1361/(8,85·10⁻¹²·3·10⁸)).", "B₀ = E₀/c."], "E₀ ≈ 1,0·10³ V/m · B₀ ≈ 3,4·10⁻⁶ T");
+  M("q6", 3, "Una bombilla radia 100 W de forma isótropa como ondas EM." + CTE + " (ε₀ = 8,85·10⁻¹²) A 2,0 m de ella, calcula: a) la intensidad; b) la amplitud del campo eléctrico.",
+    [Nn("a) I =", 1.9894368, "W/m²", { ph: "1,99" }), Nn("b) E₀ =", 38.712, "V/m", { ph: "38,7" })],
+    ["I = P/(4πr²) = 100/(4π·4).", "E₀ = √(2I/(ε₀c))."], "I ≈ 1,99 W/m² · E₀ ≈ 38,7 V/m");
+  M("q7", 3, "La luz ultravioleta de 300 nm tiene una frecuencia y una energía por fotón que quieres conocer." + CTH + " Calcula: a) la frecuencia; b) la energía en eV.",
+    [Nn("a) f =", 1e15, "Hz", { ph: "10^15" }), Nn("b) E =", 4.14375, "eV", { ph: "4,14" })],
+    ["f = c/λ = 3·10⁸/3·10⁻⁷.", "E = hf = 6,63·10⁻¹⁹ J ÷ 1,6·10⁻¹⁹."], "f = 10¹⁵ Hz · E ≈ 4,14 eV");
+  X("q8", 3, "Luz de 600 nm atraviesa una rendija de 0,20 mm y la pantalla está a 3,0 m. Calcula la posición del segundo mínimo respecto al centro.", "y₂ =", 0.018, "m", ["y_m = m·λD/a con m = 2.", "= 2·6·10⁻⁷·3/2·10⁻⁴."], "y₂ = 18 mm", { ph: "0,018" });
+  R("c1", "Describa las características de una onda electromagnética plana: dirección de los campos, relación entre sus amplitudes y velocidad en el vacío.",
+    [{ t: "E y B perpendiculares entre sí y a la propagación (transversal)", p: 0.25 }, { t: "En fase; avance en el sentido de E × B", p: 0.25 }, { t: "E₀ = c·B₀", p: 0.25 }, { t: "c = 1/√(μ₀ε₀) ≈ 3·10⁸ m/s en el vacío, para toda frecuencia; no necesita medio", p: 0.25 }],
+    ["Piensa en E, B y v como un triedro."], "La onda EM es transversal: E y B son perpendiculares entre sí y a la propagación, oscilan en fase y la onda avanza en el sentido de E × B. Sus amplitudes cumplen E₀ = c·B₀. Se propaga en el vacío a c = 1/√(μ₀ε₀) ≈ 3·10⁸ m/s, igual para todas las frecuencias.");
+  R("c2", "Ordene las regiones del espectro electromagnético por energía de sus fotones y explique por qué los rayos X son más peligrosos que las ondas de radio.",
+    [{ t: "Radio < microondas < IR < visible < UV < X < γ por f y E", p: 0.25 }, { t: "E = h·f (o hc/λ)", p: 0.25 }, { t: "Rayos X: f muy alta, fotones de miles de eV", p: 0.25 }, { t: "Ionizan átomos y moléculas (dañan tejidos); la radio no", p: 0.25 }],
+    ["Relaciona f, λ y E."], "De menor a mayor energía: radio, microondas, infrarrojo, visible, ultravioleta, X y γ, porque E = h·f crece con f. Un fotón X (≈ 10⁴ eV) tiene energía de sobra para ionizar átomos y romper moléculas de los tejidos; un fotón de radio (≈ 10⁻⁷ eV) no.");
+  R("c3", "Una luz monocromática pasa del aire al vidrio. Explique qué ocurre con su frecuencia, velocidad y longitud de onda, y justifique si cambia su color.",
+    [{ t: "La frecuencia no cambia (la fija la fuente)", p: 0.25 }, { t: "n = c/v > 1: la velocidad disminuye, v = c/n", p: 0.25 }, { t: "λ = v/f = λ₀/n disminuye", p: 0.25 }, { t: "El color depende de f: no cambia", p: 0.25 }],
+    ["Usa v = λ·f."], "La frecuencia se mantiene. La velocidad baja a v = c/n y, como v = λf, la longitud de onda también: λ = λ₀/n. El color lo determina la frecuencia, así que sigue siendo el mismo.");
+  R("c4", "Explique en qué consiste el experimento de Young y qué ocurre con las franjas si se aumenta la separación entre las rendijas o se sumerge todo en agua.",
+    [{ t: "Dos focos coherentes que interfieren en una pantalla", p: 0.25 }, { t: "Máximos si Δr = mλ, mínimos si (m+½)λ", p: 0.25 }, { t: "i = λD/d: al aumentar d las franjas se acercan", p: 0.25 }, { t: "En agua λ = λ₀/n: i disminuye en el factor n", p: 0.25 }],
+    ["Escribe i = λD/d."], "Dos rendijas iluminadas por la misma luz actúan como focos coherentes; en la pantalla hay máximos donde Δr = mλ y mínimos donde Δr = (m+½)λ. La interfranja es i = λD/d: aumentar d la reduce; en agua, λ = λ₀/n y i también se divide por n.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Ondas electromagnéticas: las fórmulas", ancha: true,
+      tabla: { cab: ["Situación", "Expresión"], filas: [
+        ["Velocidad en el vacío", "c = 1/√(μ₀ε₀) = 3·10⁸ m/s"], ["Relación c, λ, f", "c = λ·f"], ["Campos", "E₀ = c·B₀"],
+        ["Ecuación de onda", "E = E₀·sen(ωt − kx)"], ["Energía del fotón", "E = h·f = hc/λ"], ["Índice de refracción", "n = c/v"],
+        ["Cambio de medio", "f igual; v = c/n; λ = λ₀/n"], ["Young: interfranja", "i = λD/d"], ["Difracción (1 rendija)", "y₁ = λD/a"]
+      ] } },
+    { titulo: "Espectro electromagnético", ancha: true,
+      tabla: { cab: ["Banda", "λ típica"], filas: [["Radio", "> 1 m"], ["Microondas", "1 mm – 1 m"], ["Infrarrojo", "750 nm – 1 mm"], ["Visible", "380 – 750 nm"], ["Ultravioleta", "10 – 380 nm"], ["Rayos X", "10 pm – 10 nm"], ["Rayos γ", "< 10 pm"]] },
+      nota: "De radio a γ aumentan f y E, y disminuye λ." },
+    { titulo: "Problema típico de fotón",
+      pasos: ["λ al SI.", "f = c/λ.", "E = h·f (J).", "E/1,6·10⁻¹⁹ para eV.", "Identifica la banda."],
+      nota: "Mayor energía = mayor f = menor λ." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Al entrar en el agua cambia f", bien: "cambian v y λ; f es constante", por: "La fija la fuente." },
+        { mal: "En el vidrio la luz va más rápido", bien: "más lenta: v = c/n", por: "n ≥ 1." },
+        { mal: "B₀ = c·E₀", bien: "B₀ = E₀/c", por: "E₀ = c·B₀." },
+        { mal: "100 MHz = 100·10³ Hz", bien: "100·10⁶ Hz", por: "M = mega." },
+        { mal: "E y B desfasados 90°", bien: "en fase", por: "Ambos con sen(ωt − kx)." },
+        { mal: "La rendija estrecha da una franja más estrecha", bien: "más ancha", por: "y₁ = λD/a." }
+      ] }
+  ];
+
+  var nuevas = B.parte.fis6a.nuevas;
+  nuevas.push({ h: "13. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para recordar las bandas del espectro, distinguir onda EM y mecánica, y ordenarlas por energía.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1") + w("orden", "orden2")) });
+
+  B.registrar("fisica2", "t6", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis6a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
