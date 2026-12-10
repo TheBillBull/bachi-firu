@@ -11396,6 +11396,356 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 7: óptica geométrica (widgets nuevos)
+   f2_snell     → reflexión y refracción (ley de Snell), ángulo límite y reflexión total
+   f2_lamina    → lámina de caras paralelas: ángulo refractado y desplazamiento lateral
+   f2_dioptrio  → dioptrio plano y esférico (n′/s′ − n/s = (n′ − n)/R) con trazado de rayos
+   f2_lente     → trazador de rayos de una lente delgada (1/s′ − 1/s = 1/f′), objeto arrastrable
+   f2_espejo    → trazador de rayos de un espejo plano o esférico (1/s′ + 1/s = 1/f), objeto arrastrable
+   f2_ojo       → ojo reducido: acomodación, miopía, hipermetropía y lente correctora
+   Criterio de signos: normas DIN (luz de izquierda a derecha, origen en el elemento, distancias en cm).
+   Constantes: c = 3·10⁸ m/s; ojo reducido: potencia relajada 1000/17 D, acomodación máx. 4 D.
+   Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var PI = Math.PI, RAD = PI / 180;
+  var PREL = 1000 / 17, ACOM = 4;       // ojo reducido: potencia relajada (D) y acomodación máxima (D)
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function f1(x) { return fmt(x, 1); }
+  function f2(x) { return fmt(x, 2); }
+  function sg(x, d) { return (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), d == null ? 1 : d); }   // número con signo explícito (criterio DIN)
+  function deg(x) { return fmt(x / RAD, 1) + "°"; }
+
+  // recorta el segmento al marco del dibujo (Liang-Barsky) y lo dibuja
+  function seg(g, x1, y1, x2, y2, o) {
+    var c = g.c, dx = x2 - x1, dy = y2 - y1, t0 = 0, t1 = 1, p = [-dx, dx, -dy, dy], q = [x1 - c.xmin, c.xmax - x1, y1 - c.ymin, c.ymax - y1], i;
+    for (i = 0; i < 4; i++) {
+      if (p[i] === 0) { if (q[i] < 0) return null; }
+      else { var r = q[i] / p[i]; if (p[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; } }
+    }
+    if (t1 <= t0) return null;
+    return g.segmento(x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy, o);
+  }
+  function grosor(e, w) { if (e) e.setAttribute("stroke-width", w); return e; }
+  function flecha(g, x, y0, y1, clase, punteada) {
+    var c = g.c, yy = Math.max(c.ymin * 0.96, Math.min(c.ymax * 0.96, y1));
+    var l = U.flecha(g, x, y0, x, yy, { clase: clase, grosor: 4 });
+    if (punteada) l.setAttribute("stroke-dasharray", "5 4");
+    return l;
+  }
+
+  // ============================================================
+  // F2_SNELL: reflexión y refracción
+  // ============================================================
+  B.w.f2_snell = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Reflexión y refracción: ley de Snell");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { n1: 1, n2: 1.5, th: 40 }, sl = {};
+    var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { w: 600, h: 300, xmin: -2.4, xmax: 2.4, ymin: -1.2, ymax: 1.2, sinEjes: true, etiqueta: "Rayo incidente, reflejado y refractado en la superficie entre dos medios" });
+    var PRE = {
+      av: { t: "aire → vidrio", a: 1, b: 1.5 }, aa: { t: "aire → agua", a: 1, b: 1.33 },
+      wa: { t: "agua → aire", a: 1.33, b: 1 }, va: { t: "vidrio → aire", a: 1.5, b: 1 }, vd: { t: "vidrio → diamante", a: 1.5, b: 2.42 }
+    };
+    U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(PRE).map(function (k) { return { k: k, t: PRE[k].t }; }), "av", function (k) {
+      st.n1 = PRE[k].a; st.n2 = PRE[k].b; sl.n1.set(st.n1); sl.n2.set(st.n2); pinta();
+    });
+    sl.n1 = U.slider(ctl, { et: "Índice n₁", min: 1, max: 2.5, step: 0.01, val: st.n1, on: function (v) { st.n1 = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.n2 = U.slider(ctl, { et: "Índice n₂", min: 1, max: 2.5, step: 0.01, val: st.n2, on: function (v) { st.n2 = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.th = U.slider(ctl, { et: "Ángulo θ₁", min: 0, max: 89, step: 1, val: st.th, on: function (v) { st.th = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "°"; } });
+    function pinta() {
+      var t1 = st.th * RAD, s2 = st.n1 * Math.sin(t1) / st.n2, total = s2 > 1 + 1e-12, t2 = total ? null : Math.asin(Math.min(1, s2)), L = 1.1;
+      var lim = st.n1 > st.n2 ? Math.asin(st.n2 / st.n1) : null;
+      g.limpiar();
+      g.rect(-2.4, -1.2, 2.4, 0, { clase: "z-pen" });
+      g.segmento(-2.4, 0, 2.4, 0, { clase: "c-ink" });
+      g.segmento(0, -1.1, 0, 1.1, { clase: "c-faint", dash: "4 4" });
+      g.texto(2.35, 0.1, "n₁ = " + f2(st.n1), { ancla: "end", clase: "faint" });
+      g.texto(2.35, -0.18, "n₂ = " + f2(st.n2), { ancla: "end", clase: "faint" });
+      grosor(g.segmento(-L * Math.sin(t1), L * Math.cos(t1), 0, 0, { clase: "c-pen" }), 3.5);
+      grosor(g.segmento(0, 0, L * Math.sin(t1), L * Math.cos(t1), { clase: total ? "c-red" : "c-faint", dash: total ? null : "6 4" }), total ? 3.5 : 2);
+      if (!total) grosor(g.segmento(0, 0, L * Math.sin(t2), -L * Math.cos(t2), { clase: "c-ok" }), 3.5);
+      g.texto(-0.1, 0.62, "θ₁", { ancla: "end", clase: "pen" });
+      if (!total) g.texto(0.1, -0.62, "θ₂", { clase: "ok" });
+      g.texto(0.1, 0.62, "θ₁′", { clase: "faint" });
+      var sentido = total ? "no hay rayo refractado" : (st.n2 > st.n1 ? "se acerca a la normal (θ₂ < θ₁)" : st.n2 < st.n1 ? "se aleja de la normal (θ₂ > θ₁)" : "no se desvía");
+      lectura.innerHTML =
+        lec("Velocidades v = c/n", f2(3 / st.n1) + " y " + f2(3 / st.n2) + " ·10⁸ m/s", "pen") +
+        lec("n₁·sen θ₁", fmt(st.n1 * Math.sin(t1), 3), "pen") +
+        lec("Reflejado θ₁′ = θ₁", deg(t1), "faint") +
+        lec("Refractado θ₂ (n₁ sen θ₁ = n₂ sen θ₂)", total ? "no existe" : deg(t2), total ? "red" : "ok") +
+        lec("Ángulo límite θ_L = arcsen(n₂/n₁)", lim == null ? "no existe (n₁ ≤ n₂)" : deg(lim), "") +
+        lec("Qué ocurre", total ? "REFLEXIÓN TOTAL: toda la luz se refleja" : sentido, total ? "red" : "ok");
+      pie.innerHTML = "Los ángulos se miden <b>respecto a la normal</b> (línea discontinua), nunca respecto a la superficie. El rayo reflejado (gris) siempre existe y cumple θ₁′ = θ₁; el refractado (verde) solo si n₁·sen θ₁ ≤ n₂. Prueba «vidrio → aire» y sube el ángulo por encima de 41,8°.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_LAMINA: lámina de caras paralelas
+  // ============================================================
+  B.w.f2_lamina = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Lámina de caras paralelas: el rayo sale paralelo, pero desplazado");
+    cuerpo.innerHTML = '<div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { n: 1.5, e: 4, th: 45 };
+    var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { w: 600, h: 300, xmin: -9, xmax: 9, ymin: -8.5, ymax: 3.5, sinEjes: true, etiqueta: "Rayo que atraviesa una lámina de caras paralelas en el aire" });
+    U.slider(ctl, { et: "Índice n", min: 1.1, max: 2.4, step: 0.01, val: st.n, on: function (v) { st.n = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    U.slider(ctl, { et: "Espesor e", min: 1, max: 6, step: 0.5, val: st.e, on: function (v) { st.e = v; pinta(); }, fmt: function (v) { return f1(v) + " cm"; } });
+    U.slider(ctl, { et: "Ángulo θ₁", min: 0, max: 80, step: 1, val: st.th, on: function (v) { st.th = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "°"; } });
+    function pinta() {
+      var t1 = st.th * RAD, t2 = Math.asin(Math.sin(t1) / st.n), e = st.e, d = e * Math.sin(t1 - t2) / Math.cos(t2), xe = e * Math.tan(t2), xo = e * Math.tan(t1);
+      g.limpiar();
+      g.rect(-9, -e, 9, 0, { clase: "z-pen" });
+      g.segmento(-9, 0, 9, 0, { clase: "c-ink" }); g.segmento(-9, -e, 9, -e, { clase: "c-ink" });
+      g.segmento(0, -e - 1.5, 0, 1.5, { clase: "c-faint", dash: "4 4" });
+      g.segmento(xe, -e - 1.5, xe, 1.5 - e, { clase: "c-faint", dash: "4 4" });
+      var a = 3.2, b = 4;
+      grosor(g.segmento(-a * Math.sin(t1), a * Math.cos(t1), 0, 0, { clase: "c-pen" }), 3.5);
+      grosor(g.segmento(0, 0, xe, -e, { clase: "c-ok" }), 3.5);
+      grosor(g.segmento(xe, -e, xe + b * Math.sin(t1), -e - b * Math.cos(t1), { clase: "c-pen" }), 3.5);
+      g.segmento(0, 0, xo + b * Math.sin(t1), -e - b * Math.cos(t1) + (xe - xo) * 0, { clase: "c-faint", dash: "5 5" });
+      g.punto(xo, -e, { r: 4, clase: "c-faint" }); g.punto(xe, -e, { r: 4, clase: "c-red" });
+      g.texto(-0.3, 1.3, "θ₁", { ancla: "end", clase: "pen" }); g.texto(0.2, -1.4, "θ₂", { clase: "ok" });
+      g.texto(8.8, -e / 2, "n = " + f2(st.n), { ancla: "end", clase: "faint" });
+      lectura.innerHTML =
+        lec("θ₂ (sen θ₂ = sen θ₁ / n)", deg(t2), "ok") +
+        lec("Ángulo de salida", deg(t1) + " (igual que θ₁: rayo paralelo)", "pen") +
+        lec("Camino dentro de la lámina e/cos θ₂", f2(e / Math.cos(t2)) + " cm", "") +
+        lec("Desplazamiento d = e·sen(θ₁ − θ₂)/cos θ₂", f2(d) + " cm", "red") +
+        lec("Reflexión total en la 2.ª cara", "imposible: el ángulo allí es θ₂ < θ_L", "");
+      pie.innerHTML = "La lámina <b>no cambia la dirección</b> del rayo (sale paralelo al incidente), solo lo <b>desplaza</b> lateralmente la distancia d (entre la línea discontinua y el rayo de salida). Con incidencia normal (0°) no hay desplazamiento.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // Trazado de rayos: lente, espejo y dioptrio (óptica paraxial, normas DIN)
+  // ============================================================
+  var XM = 64, YM = 16;
+  function plotTraza(cuerpo, etq) {
+    return new B.Plot(cuerpo.querySelector(".w-plot"), { w: 640, h: 320, xmin: -XM, xmax: XM, ymin: -YM, ymax: YM, etx: "x (cm)", ety: "y (cm)", etiqueta: etq });
+  }
+  // dibuja los rayos: cada rayo parte de la punta del objeto, llega al elemento (x = 0) a la altura h y sale hacia la punta de la imagen
+  function rayos(g, o) {
+    var cls = ["c-red", "c-pen", "c-hl"], i, h, m, ext = o.espejo ? -XM : XM;
+    for (i = 0; i < o.hits.length; i++) {
+      h = o.hits[i]; if (h == null) continue;
+      grosor(seg(g, o.s, o.y, 0, h, { clase: cls[i] }), 2.4);
+      if (o.inf) { m = o.mInf; grosor(seg(g, 0, h, ext, h + m * ext, { clase: cls[i] }), 2.4); continue; }
+      m = (o.yp - h) / o.sp;                      // pendiente del rayo saliente: pasa por (0, h) y por la punta de la imagen
+      var visibleReal = o.espejo ? o.sp < 0 : o.sp > 0;
+      if (visibleReal) {
+        grosor(seg(g, 0, h, o.sp, o.yp, { clase: cls[i] }), 2.4);
+        seg(g, o.sp, o.yp, ext, h + m * ext, { clase: cls[i], dash: "2 5" });
+      } else {
+        grosor(seg(g, 0, h, ext, h + m * ext, { clase: cls[i] }), 2.4);
+        seg(g, 0, h, o.sp, o.yp, { clase: cls[i], dash: "5 4" });
+      }
+    }
+  }
+  function clasifica(real, ML) {
+    var tam = Math.abs(Math.abs(ML) - 1) < 0.005 ? "igual" : Math.abs(ML) > 1 ? "mayor" : "menor";
+    return (real ? "real" : "virtual") + " · " + (ML < 0 ? "invertida" : "derecha") + " · " + tam;
+  }
+
+  function trazador(host, modo) {
+    var esp = modo === "espejo";
+    var cuerpo = B.caja(host, "Simulador", esp ? "Trazador de rayos: espejo plano y esférico" : "Trazador de rayos: lente delgada");
+    cuerpo.innerHTML = '<div data-tipo></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = esp ? { tipo: "conc", F: 10, d: 30, y: 3 } : { tipo: "conv", F: 10, d: 30, y: 3 }, sl = {};
+    var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = plotTraza(cuerpo, esp ? "Objeto, espejo, rayos notables e imagen" : "Objeto, lente, rayos notables e imagen");
+    var tipos = esp ? [{ k: "conc", t: "Cóncavo (f < 0)" }, { k: "conv", t: "Convexo (f > 0)" }, { k: "plano", t: "Plano" }] : [{ k: "conv", t: "Convergente (f′ > 0)" }, { k: "div", t: "Divergente (f′ < 0)" }];
+    U.fichas(cuerpo.querySelector("[data-tipo]"), tipos, st.tipo, function (k) { st.tipo = k; if (sl.F) sl.F.input.disabled = k === "plano"; pinta(); });
+    sl.d = U.slider(ctl, { et: "Objeto |s|", min: 2, max: 60, step: 1, val: st.d, on: function (v) { st.d = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
+    sl.F = U.slider(ctl, { et: esp ? "Focal |f|" : "Focal |f′|", min: 5, max: 30, step: 1, val: st.F, on: function (v) { st.F = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
+    var asa = g.punto(-st.d, st.y, { r: 9, clase: "c-red", capa: "top" });
+    g.arrastrar(asa, function (x) { st.d = Math.max(2, Math.min(60, Math.round(-x))); sl.d.set(st.d); pinta(); }, { get: function () { return -st.d; }, paso: 1, etiqueta: "Posición del objeto (arrastra o usa las flechas)" });
+
+    function pinta() {
+      var y = st.y, s = -st.d, F = st.F, plano = st.tipo === "plano", f, invf, den, sp, inf, ML, yp, hits, mInf = 0, real, real0;
+      if (esp) { f = plano ? Infinity : (st.tipo === "conc" ? -F : F); invf = plano ? 0 : 1 / f; den = invf - 1 / s; }
+      else { f = st.tipo === "conv" ? F : -F; invf = 1 / f; den = invf + 1 / s; }
+      inf = Math.abs(den) < 1e-9;
+      sp = inf ? Infinity : 1 / den;
+      ML = inf ? Infinity : (esp ? -sp / s : sp / s);
+      yp = ML * y;
+      real = esp ? sp < 0 : sp > 0;
+      g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      // elemento óptico
+      if (esp) {
+        var Rr = plano ? Infinity : 2 * f, pts = [], yy;
+        for (yy = -14; yy <= 14; yy += 1) pts.push([plano ? 0 : yy * yy / (2 * Rr), yy]);
+        grosor(g.polilinea(pts, { clase: "c-ink" }), 4);
+        for (yy = -13; yy <= 13; yy += 2.6) g.segmento(plano ? 0 : yy * yy / (2 * Rr), yy, (plano ? 0 : yy * yy / (2 * Rr)) + 2.6, yy - 1.6, { clase: "c-faint" });
+      } else {
+        var conv = f > 0, p = conv ? 1 : -1;
+        grosor(g.segmento(0, -14, 0, 14, { clase: "c-ink" }), 3);
+        [[-14, 1], [14, -1]].forEach(function (a) {
+          g.segmento(0, a[0], -2.6, a[0] + a[1] * 2.4 * p, { clase: "c-ink" }); g.segmento(0, a[0], 2.6, a[0] + a[1] * 2.4 * p, { clase: "c-ink" });
+        });
+      }
+      // focos y centro
+      function marca(x, t) { if (Math.abs(x) < XM) { g.punto(x, 0, { r: 3.5, clase: "c-ink" }); g.texto(x, 0, t, { ancla: "middle", dy: 17 }); } }
+      if (esp) { if (!plano) { marca(f, "F"); marca(2 * f, "C"); } }
+      else { marca(f, "F′"); marca(-f, "F"); }
+      // objeto
+      var fo = U.flecha(g, s, 0, s, y, { clase: "c-ink", grosor: 4 });
+      g.texto(s, 0, "O", { ancla: "middle", dy: 17 });
+      g.mover(asa, s, y);
+      // rayos notables
+      var inf3 = null;
+      if (esp) {
+        var hF = plano ? -y / 2 : (Math.abs(s - f) < 1e-9 ? null : -f * y / (s - f));
+        hits = [y, 0, hF];
+        mInf = y / s;
+      } else {
+        hits = [y, 0, Math.abs(s + f) < 1e-9 ? null : y * f / (s + f)];
+        mInf = y / s;
+      }
+      if (esp && plano) { /* el plano: tres rayos a tres alturas distintas, todos reflejados como si vinieran de la imagen */ }
+      rayos(g, { s: s, y: y, sp: sp, yp: yp, hits: hits, espejo: esp, inf: inf, mInf: esp ? -y / s : mInf });
+      // imagen
+      if (!inf && Math.abs(sp) < XM) {
+        var fi = flecha(g, sp, 0, yp, "c-ok", !real);
+        g.texto(sp, 0, "I", { ancla: "middle", dy: yp > 0 ? 17 : -8, clase: "ok" });
+      }
+      // lectura
+      var lectS = lec("Objeto: s (DIN, negativa a la izquierda)", sg(s, 0) + " cm", "pen");
+      var lectF = esp ? lec("Distancia focal f = R/2", plano ? "∞ (espejo plano)" : sg(f, 0) + " cm (" + (f < 0 ? "cóncavo" : "convexo") + ")", "") : lec("Distancia focal f′ · potencia P = 1/f′", sg(f, 0) + " cm · " + sg(100 / f, 1) + " D", "");
+      var info;
+      if (inf) info = lec("Imagen", "en el infinito (el objeto está en el foco: rayos salientes paralelos)", "red");
+      else info =
+        lec("Imagen: s′ (" + (esp ? "1/s′ + 1/s = 1/f" : "1/s′ − 1/s = 1/f′") + ")", sg(sp, 2) + " cm", "ok") +
+        lec("Aumento lateral ML = " + (esp ? "−s′/s" : "s′/s"), sg(ML, 2), "ok") +
+        lec("Tamaño de la imagen y′ = ML·y", sg(yp, 2) + " cm (objeto: +" + f1(y) + " cm)", "") +
+        lec("La imagen es", clasifica(real, ML), "red") +
+        lec("Con los símbolos del libro (p = −s, q = " + (esp ? "−s′" : "s′") + ")", "p = " + f1(-s) + " cm · q = " + sg(esp ? -sp : sp, 2) + " cm", "faint");
+      lectura.innerHTML = lectS + lectF + info;
+      var pista = esp
+        ? "Rayos: <span style='color:var(--red)'>paralelo al eje → pasa por F</span>, <span style='color:var(--pen)'>al vértice → sale simétrico</span>, <b>por F → sale paralelo</b>. Línea discontinua = prolongación (imagen virtual, detrás del espejo, x &gt; 0)."
+        : "Rayos: <span style='color:var(--red)'>paralelo al eje → pasa por F′</span>, <span style='color:var(--pen)'>por el centro → no se desvía</span>, <b>por F → sale paralelo</b>. Línea discontinua = prolongación (imagen virtual, en el lado del objeto).";
+      pie.innerHTML = pista + " Arrastra la bola roja (o usa las flechas del teclado) para mover el objeto.";
+    }
+    pinta();
+  }
+  B.w.f2_lente = function (host) { trazador(host, "lente"); };
+  B.w.f2_espejo = function (host) { trazador(host, "espejo"); };
+
+  // ============================================================
+  // F2_DIOPTRIO: dioptrio plano y esférico
+  // ============================================================
+  B.w.f2_dioptrio = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Dioptrio plano y esférico: n′/s′ − n/s = (n′ − n)/R");
+    cuerpo.innerHTML = '<div data-tipo></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { tipo: "conv", n: 1, np: 1.5, R: 10, d: 60 }, sl = {};
+    var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = plotTraza(cuerpo, "Dioptrio entre dos medios, objeto, rayos paraxiales e imagen");
+    U.fichas(cuerpo.querySelector("[data-tipo]"), [{ k: "conv", t: "Convexo (R > 0)" }, { k: "conc", t: "Cóncavo (R < 0)" }, { k: "plano", t: "Plano (R = ∞)" }], "conv", function (k) { st.tipo = k; sl.R.input.disabled = k === "plano"; pinta(); });
+    sl.n = U.slider(ctl, { et: "Medio n", min: 1, max: 2, step: 0.01, val: st.n, on: function (v) { st.n = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.np = U.slider(ctl, { et: "Medio n′", min: 1, max: 2, step: 0.01, val: st.np, on: function (v) { st.np = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.R = U.slider(ctl, { et: "Radio |R|", min: 5, max: 30, step: 1, val: st.R, on: function (v) { st.R = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
+    sl.d = U.slider(ctl, { et: "Objeto |s|", min: 5, max: 60, step: 1, val: st.d, on: function (v) { st.d = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
+    function pinta() {
+      var n = st.n, np = st.np, s = -st.d, y = 3, plano = st.tipo === "plano", R = plano ? Infinity : (st.tipo === "conv" ? st.R : -st.R);
+      var pot = plano ? 0 : (np - n) / R, den = np / s * 0 + n / s + pot, inf = Math.abs(den) < 1e-9, sp = inf ? Infinity : np / den;
+      var ML = inf ? Infinity : n * sp / (np * s), yp = ML * y, hits = [y, 0];
+      g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      var pts = [], yy, a = plano ? 14 : Math.min(14, Math.abs(R) * 0.9);
+      for (yy = -a; yy <= a; yy += 0.7) pts.push([plano ? 0 : yy * yy / (2 * R), yy]);
+      var zona = pts.concat([[XM, a], [XM, -a]]);
+      g.poligono(zona.slice().reverse(), { clase: "z-pen" });
+      grosor(g.polilinea(pts, { clase: "c-ink" }), 3.5);
+      g.texto(-XM + 1, YM - 2, "n = " + f2(n), { clase: "faint" }); g.texto(XM - 1, YM - 2, "n′ = " + f2(np), { ancla: "end", clase: "faint" });
+      if (!plano) { g.punto(R, 0, { r: 3.5, clase: "c-ink" }); g.texto(R, 0, "C", { ancla: "middle", dy: 17 }); }
+      U.flecha(g, s, 0, s, y, { clase: "c-ink", grosor: 4 }); g.texto(s, 0, "O", { ancla: "middle", dy: 17 });
+      // rayo 1: paralelo al eje; rayo 2: al vértice. Ambos se refractan hacia la punta de la imagen
+      var mInf = np > 0 ? (n / np) * y / s : 0;
+      var cls = ["c-red", "c-pen"], real = !inf && sp > 0, i, h, m;
+      for (i = 0; i < 2; i++) {
+        h = hits[i];
+        grosor(seg(g, s, y, 0, h, { clase: cls[i] }), 2.4);
+        if (inf) { grosor(seg(g, 0, h, XM, h + mInf * XM, { clase: cls[i] }), 2.4); continue; }
+        m = (yp - h) / sp;
+        if (real) { grosor(seg(g, 0, h, sp, yp, { clase: cls[i] }), 2.4); seg(g, sp, yp, XM, h + m * XM, { clase: cls[i], dash: "2 5" }); }
+        else { grosor(seg(g, 0, h, XM, h + m * XM, { clase: cls[i] }), 2.4); seg(g, 0, h, sp, yp, { clase: cls[i], dash: "5 4" }); }
+      }
+      if (!inf && Math.abs(sp) < XM) { flecha(g, sp, 0, yp, "c-ok", !real); g.texto(sp, 0, "I", { ancla: "middle", dy: yp > 0 ? 17 : -8, clase: "ok" }); }
+      lectura.innerHTML =
+        lec("Objeto s (DIN) · radio R", sg(s, 0) + " cm · " + (plano ? "∞" : sg(R, 0) + " cm"), "pen") +
+        lec("Potencia del dioptrio (n′ − n)/R", plano ? "0 D" : sg(100 * pot, 1) + " D", "") +
+        (inf ? lec("Imagen", "en el infinito", "red") :
+          lec("Imagen s′ = n′/[n/s + (n′ − n)/R]", sg(sp, 2) + " cm", "ok") +
+          lec("Aumento lateral ML = n·s′/(n′·s)", sg(ML, 3), "ok") +
+          lec("La imagen es", real ? clasifica(true, ML) : clasifica(false, ML), "red"));
+      pie.innerHTML = "Con «Plano» y n = 1,33, n′ = 1: <b>profundidad aparente</b> (s′ = s·n′/n, siempre virtual y derecha, ML = 1). Rayos en rojo (paralelo al eje) y azul (al vértice); la imagen está donde se cortan ellos o sus prolongaciones.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_OJO: ojo reducido y su corrección
+  // ============================================================
+  B.w.f2_ojo = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "El ojo: acomodación, miopía, hipermetropía y lente correctora");
+    cuerpo.innerHTML = '<div data-obj></div><div data-cor></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { L: 18, inv: 0, cor: 0 }, sl = {};
+    var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { w: 640, h: 300, xmin: -14, xmax: 30, ymin: -13, ymax: 13, sinEjes: true, etiqueta: "Ojo reducido: lente, retina y punto donde converge la luz" });
+    U.fichas(cuerpo.querySelector("[data-obj]"), [{ k: "0", t: "Objeto lejano (∞)" }, { k: "0.5", t: "a 2 m" }, { k: "2", t: "a 50 cm" }, { k: "4", t: "a 25 cm" }, { k: "10", t: "a 10 cm" }], "0", function (k) { st.inv = +k; pinta(); });
+    U.fichas(cuerpo.querySelector("[data-cor]"), [{ k: "0", t: "Sin lente correctora" }, { k: "1", t: "Con lente correctora" }], "0", function (k) { st.cor = +k; pinta(); });
+    sl.L = U.slider(ctl, { et: "Largo del ojo", min: 16, max: 19, step: 0.5, val: st.L, on: function (v) { st.L = v; pinta(); }, fmt: function (v) { return f1(v) + " mm"; } });
+    function pinta() {
+      var L = st.L, Pc = st.cor ? 1000 / L - PREL : 0, inv = st.inv, base = 1000 / L + inv - Pc - PREL;    // base = acomodación necesaria (D)
+      var A = Math.max(0, Math.min(ACOM, base)), Pt = PREL + A + Pc, v = 1000 / (Pt - inv);
+      var nitido = base >= -1e-9 && base <= ACOM + 1e-9, i;
+      var inRem = PREL + Pc - 1000 / L, inPro = PREL + ACOM + Pc - 1000 / L;
+      var pr = inRem > 1e-9 ? 100 / inRem : Infinity, pp = inPro > 1e-9 ? 100 / inPro : Infinity;
+      g.limpiar();
+      // retina y córnea-cristalino
+      var ret = [], yy;
+      for (yy = -11; yy <= 11; yy += 1) ret.push([L - 12 + Math.sqrt(144 - yy * yy), yy]);
+      grosor(g.polilinea(ret, { clase: "c-red" }), 5);
+      g.texto(L + 0.6, 10.5, "retina", { clase: "red" });
+      grosor(g.segmento(0, -11, 0, 11, { clase: "c-ink" }), 3);
+      [[-11, 1], [11, -1]].forEach(function (a) { g.segmento(0, a[0], -1.6, a[0] + a[1] * 1.6, { clase: "c-ink" }); g.segmento(0, a[0], 1.6, a[0] + a[1] * 1.6, { clase: "c-ink" }); });
+      if (st.cor) {
+        var div = Pc < 0, xc = -3;
+        grosor(g.segmento(xc, -10, xc, 10, { clase: "c-pen" }), 3);
+        [[-10, 1], [10, -1]].forEach(function (a) { var q = div ? -1 : 1; g.segmento(xc, a[0], xc - 1.6, a[0] + a[1] * 1.6 * q, { clase: "c-pen" }); g.segmento(xc, a[0], xc + 1.6, a[0] + a[1] * 1.6 * q, { clase: "c-pen" }); });
+        g.texto(xc, 11.5, "lente " + (div ? "divergente" : "convergente"), { ancla: "middle", clase: "pen" });
+      }
+      g.texto(-1, -8.5, "cristalino", { ancla: "end", clase: "faint" });
+      // rayos
+      [-6, 0, 6].forEach(function (h) {
+        grosor(g.segmento(-14, h, 0, h, { clase: "c-faint" }), 2);
+        var m = -h / v;
+        grosor(seg(g, 0, h, v, 0, { clase: nitido ? "c-ok" : "c-red" }), 3);
+        if (Math.abs(v - L) > 0.05) seg(g, v, 0, v + (v > L ? 4 : 5) * 1, m * (v > L ? 4 : 5), { clase: nitido ? "c-ok" : "c-red", dash: "3 4" });
+      });
+      g.punto(v, 0, { r: 5.5, clase: nitido ? "c-ok" : "c-red" });
+      var d = inv === 0 ? "∞" : fmt(100 / inv, 0) + " cm";
+      var estado = nitido ? "nítida" + (A > 0.05 ? " (acomodando " + f1(A) + " D)" : " (ojo relajado)") : (base < 0 ? "borrosa: la luz converge ANTES de la retina" : "borrosa: la luz convergería DESPUÉS de la retina");
+      var tipoOjo = Math.abs(L - 17) < 1e-9 ? "normal" : L > 17 ? "miope" : "hipermétrope";
+      lectura.innerHTML =
+        lec("Ojo (sin corregir) y objeto", tipoOjo + " · objeto a " + d, "pen") +
+        lec("Acomodación necesaria (de 0 a " + ACOM + " D)", sg(base, 2) + " D", "") +
+        lec("Imagen del objeto", estado, nitido ? "ok" : "red") +
+        lec("Converge a " + f1(v) + " mm del cristalino", "retina a " + f1(L) + " mm", "") +
+        lec("Lente para ver bien de lejos: P = " + "1000/L − 1000/17", sg(1000 / L - PREL, 2) + " D" + (Math.abs(1000 / L - PREL) < 0.005 ? " (no necesita)" : 1000 / L - PREL < 0 ? " (divergente)" : " (convergente)"), "red") +
+        lec("Punto remoto · punto próximo" + (st.cor ? " (con la lente)" : ""), (pr === Infinity ? "∞" : f1(pr) + " cm") + " · " + (pp === Infinity ? "∞" : f1(pp) + " cm"), "ok");
+      pie.innerHTML = "Modelo muy simplificado: el ojo es una lente de <b>potencia variable</b> (58,8 D relajado, hasta +4 D acomodando) y una pantalla (la retina) a L mm. <b>Miopía</b>: ojo largo (L &gt; 17 mm), el foco cae antes de la retina; se corrige con lente <b>divergente</b>. <b>Hipermetropía</b>: ojo corto, el foco cae detrás; lente <b>convergente</b>.";
+    }
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -45836,6 +46186,541 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis6a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 7: Óptica geométrica
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t07b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t7.js: f2_snell, f2_lamina, f2_dioptrio, f2_lente, f2_espejo, f2_ojo.
+   Constantes: c = 3·10⁸ m/s; n(aire) = 1; n(agua) = 1,33; n(vidrio) = 1,5; n(diamante) = 2,42.
+   CRITERIO DE SIGNOS: normas DIN (el que usan los exámenes de Madrid). El texto original usa p, q con «real = positivo»;
+   la sección 2 incluye la tabla de traducción p = −s, q = s′ (lentes) o q = −s′ (espejos).
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Criterio de signos DIN (s < 0 el objeto real; f′ > 0 convergente; f < 0 espejo cóncavo; R > 0 centro a la derecha) → sección 2 + tabla de traducción.
+   2. Ley de Snell: ángulos respecto a la NORMAL, acercarse o alejarse según n → sección 1 + f2_snell.
+   3. Ángulo límite y reflexión total (solo de mayor a menor n); fibra óptica → sección 1 + f2_snell + problema 1.
+   4. Lámina de caras paralelas: sale paralelo pero desplazado; prisma → sección 5 + f2_lamina.
+   5. Dioptrio plano (profundidad aparente) y esférico → sección 6 + f2_dioptrio.
+   6. Ecuación de espejos y de lentes con signos, aumento lateral → secciones 2, 3 + f2_espejo/f2_lente + problemas 2 y 3.
+   7. Trazado de rayos: los tres rayos notables y leer si la imagen es real/virtual, derecha/invertida, mayor/menor → secciones 2–4.
+   8. Potencia de una lente (dioptrías) y fórmula del constructor de lentes → sección 3.
+   9. El ojo: miopía e hipermetropía y la lente que las corrige → sección 7 + f2_ojo + problema 4.
+   10. Lupa y sistemas de dos lentes (aumento total = producto) → sección 8.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t7/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Rayos, reflexión y refracción
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Magnitud", "Valor"], [
+      ["Velocidad de la luz en el vacío, <i>c</i>", "3·10<sup>8</sup> m/s"],
+      ["Índice del aire (y del vacío)", "<i>n</i> = 1"],
+      ["Índice del agua", "<i>n</i> = 1,33"],
+      ["Índice del vidrio (crown)", "<i>n</i> = 1,5"],
+      ["Índice del diamante", "<i>n</i> = 2,42"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. Algunos libros dan 1,33 para el agua y 1,52 para el vidrio: los resultados cambian en la tercera cifra, y la corrección acepta pequeñas diferencias por redondeo.</p>" +
+    "<h5>Qué es un rayo y por qué podemos usarlo</h5>" +
+    "<p>Una linterna ilumina un pasillo en línea recta: la luz parece viajar por «caminos» que no se doblan. Esa idea es el <b>rayo de luz</b>: una línea que indica la dirección en que se propaga la energía luminosa (en el tema 6 verás que es perpendicular a los frentes de onda). El modelo funciona mientras los objetos que la luz encuentra (espejos, lentes, gotas, ojos) sean <b>mucho mayores que la longitud de onda</b> (≈ 500 nm). Cuando no lo son, aparecen la difracción y la interferencia, que la óptica geométrica no explica.</p>" +
+    "<p>En un medio transparente, homogéneo e isótropo los rayos son rectas. Solo cambian de dirección al llegar a una <b>superficie de separación</b> entre dos medios, donde ocurren a la vez <b>reflexión</b> (parte de la luz vuelve) y <b>refracción</b> (parte pasa al otro medio con otra dirección).</p>" +
+    "<h5>Índice de refracción</h5>" +
+    "<p>La luz no va igual de rápido en todos los medios: en el vacío a <i>c</i> = 3·10<sup>8</sup> m/s, y más despacio en el agua o en el vidrio. El <b>índice de refracción</b> mide cuánto más lenta es:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>n</i> = <i>c</i>/<i>v</i> &nbsp; (<i>n</i> ≥ 1, sin unidades) &nbsp; ⇒ &nbsp; <i>v</i> = <i>c</i>/<i>n</i></div></div>" +
+    "<p>En el vidrio, <i>v</i> = 3·10<sup>8</sup>/1,5 = 2·10<sup>8</sup> m/s. Al cambiar de medio la <b>frecuencia no cambia</b> (la fija la fuente), de modo que <b>la longitud de onda sí</b>: <i>λ</i> = <i>λ</i><sub>0</sub>/<i>n</i>. Una luz roja de 700 nm en el vacío tiene 700/1,5 = 467 nm dentro del vidrio, y sigue viéndose roja porque el color depende de la frecuencia. Un medio con mayor <i>n</i> se llama <b>más refringente</b> (o «más denso ópticamente»; no confundas con más denso en kg/m³).</p>" +
+    "<h5>Cómo se miden los ángulos: respecto a la normal</h5>" +
+    "<p>La <b>normal</b> es la recta perpendicular a la superficie en el punto de incidencia. Todos los ángulos de óptica (incidencia, reflexión, refracción) se miden <b>desde la normal</b>, nunca desde la superficie. Un rayo que «roza» el espejo formando 20° con él tiene un ángulo de incidencia de 70°. Es el error de lectura más repetido del tema.</p>" +
+    "<h5>Leyes de la reflexión y de la refracción</h5>" +
+    "<ul><li><b>Reflexión:</b> el rayo incidente, la normal y el rayo reflejado están en un mismo plano y <i>θ</i><sub>1</sub>′ = <i>θ</i><sub>1</sub>. En una superficie lisa (espejo) la reflexión es <b>especular</b>: rayos paralelos salen paralelos y se forma imagen. En una superficie rugosa (una pared, un folio) es <b>difusa</b>: cada rayo cumple la ley, pero las normales apuntan a todas partes y por eso vemos el objeto desde cualquier sitio.</li>" +
+    "<li><b>Refracción (ley de Snell):</b> el rayo refractado también está en el plano de incidencia y <div class='formula-wrap'><div class='formula'><i>n</i><sub>1</sub>·sen <i>θ</i><sub>1</sub> = <i>n</i><sub>2</sub>·sen <i>θ</i><sub>2</sub> &nbsp; ⇔ &nbsp; sen <i>θ</i><sub>1</sub>/sen <i>θ</i><sub>2</sub> = <i>v</i><sub>1</sub>/<i>v</i><sub>2</sub> = <i>n</i><sub>2</sub>/<i>n</i><sub>1</sub></div></div></li></ul>" +
+    "<p>Para recordar el sentido: <b>al entrar en un medio con mayor <i>n</i> el rayo se acerca a la normal</b> (aire → agua: el rayo se «endereza»); al pasar a un medio con menor <i>n</i> se <b>aleja</b> de la normal. Con incidencia normal (<i>θ</i><sub>1</sub> = 0) no hay desvío en ningún caso. Piensa en un carrito que pasa del asfalto al barro: la rueda que entra primero frena y el carrito gira hacia el lado lento.</p>" +
+    w("f2_snell") +
+    "<h5>Ángulo límite y reflexión total</h5>" +
+    "<p>Si la luz va de un medio con <i>n</i> grande a otro con <i>n</i> pequeño (vidrio → aire), <i>θ</i><sub>2</sub> es mayor que <i>θ</i><sub>1</sub>. Hay un ángulo de incidencia en el que el refractado sale rasante (<i>θ</i><sub>2</sub> = 90°): es el <b>ángulo límite</b>. Con <i>n</i><sub>2</sub>·sen 90° = <i>n</i><sub>2</sub>:</p>" +
+    "<div class='formula-wrap'><div class='formula'>sen <i>θ</i><sub>L</sub> = <i>n</i><sub>2</sub>/<i>n</i><sub>1</sub> &nbsp; (solo si <i>n</i><sub>1</sub> &gt; <i>n</i><sub>2</sub>)</div></div>" +
+    "<p>Para incidencias <b>mayores que <i>θ</i><sub>L</sub></b> no hay rayo refractado (la ecuación pediría un seno mayor que 1): toda la luz se refleja. Es la <b>reflexión total</b>. Las dos condiciones son: (1) la luz va de un medio más refringente a uno menos; (2) <i>θ</i><sub>1</sub> &gt; <i>θ</i><sub>L</sub>. Vidrio → aire: <i>θ</i><sub>L</sub> = arcsen(1/1,5) = 41,8°. Agua → aire: 48,8°. Diamante → aire: 24,4° (por eso un diamante tallado «atrapa» la luz y brilla tanto).</p>" +
+    ojo("La reflexión total <b>nunca</b> ocurre del aire al agua o al vidrio (de menor a mayor <i>n</i>): ahí siempre hay refracción, porque sen <i>θ</i><sub>2</sub> = (<i>n</i><sub>1</sub>/<i>n</i><sub>2</sub>)·sen <i>θ</i><sub>1</sub> &lt; 1. Y el ángulo límite se mide, como todos, respecto a la normal.") +
+    "<h5>Fibra óptica y otras aplicaciones</h5>" +
+    "<p>Una <b>fibra óptica</b> es un hilo de vidrio (<b>núcleo</b>, <i>n</i><sub>1</sub>) rodeado de otro vidrio (<b>cubierta</b>, <i>n</i><sub>2</sub> &lt; <i>n</i><sub>1</sub>). La luz que entra con poca inclinación llega a la pared con un ángulo mayor que el límite y se refleja totalmente una y otra vez, sin pérdida apreciable, aunque la fibra se curve. Así viajan internet y las llamadas entre continentes. Con <i>n</i><sub>1</sub> = 1,50 y <i>n</i><sub>2</sub> = 1,45, el ángulo límite núcleo-cubierta es arcsen(1,45/1,50) = 75,2°. Otras aplicaciones: los prismas de los prismáticos (reflexión total a 45° en vidrio, mejor que un espejo porque no se empaña ni absorbe), los catadióptricos de bicicletas y el endoscopio médico.</p>" +
+    "<h5>Dispersión: por qué hay arco iris</h5>" +
+    "<p>El índice de refracción depende un poco de la longitud de onda: en el vidrio, <i>n</i> es algo mayor para el violeta (≈ 1,53) que para el rojo (≈ 1,51). Al refractarse, la luz blanca se abre en colores: el violeta se desvía más. Un prisma lo muestra; el arco iris es lo mismo en gotas de lluvia (refracción, reflexión interior y refracción). En los problemas, salvo que digan lo contrario, <i>n</i> es un solo número.</p>"
+  );
+
+  // ---------------------------------------------------------------- 2. Espejos y criterio DIN
+  secciones[1] = env(
+    "<h5>Antes de nada: el criterio de signos (normas DIN)</h5>" +
+    "<p>El texto de arriba usa unas letras <i>p</i>, <i>q</i> y «imagen real = positiva». Es un criterio válido y sencillo, pero <b>los exámenes de Madrid usan el criterio DIN</b> (el de las normas alemanas, el de la mayoría de libros españoles), y es el que usaremos en el resto del tema. Hay que declararlo y mantenerlo en todo el problema. Las reglas:</p>" +
+    "<ol><li>La luz viaja <b>de izquierda a derecha</b>.</li><li>El <b>origen</b> está en el elemento óptico: vértice del espejo, centro de la lente o vértice del dioptrio.</li><li>Distancias horizontales: <b>positivas a la derecha, negativas a la izquierda</b>. Alturas: positivas hacia arriba.</li><li>Un <b>objeto real</b> está a la izquierda: <b>s &lt; 0</b>. Se escribe <i>s</i> = −30 cm, no 30 cm.</li><li>Radios de curvatura: <i>R</i> &gt; 0 si el centro de curvatura está a la derecha; <i>R</i> &lt; 0 si está a la izquierda.</li></ol>" +
+    "<p>Las letras: <i>s</i> (objeto), <i>s</i>′ (imagen), <i>f</i> y <i>f</i>′ (focos objeto e imagen), <i>y</i> e <i>y</i>′ (alturas). La tabla traduce el criterio «del libro» (<i>p</i>, <i>q</i>) al DIN. <b>Si te dan datos con un criterio, contesta con el mismo.</b></p>" +
+    tabla(["Qué", "Criterio del texto (p, q)", "Criterio DIN (s, s′)"], [
+      ["Objeto real a 30 cm", "<i>p</i> = +30 cm", "<i>s</i> = −30 cm"],
+      ["Imagen real de una lente", "<i>q</i> &gt; 0", "<i>s</i>′ &gt; 0 (a la derecha)"],
+      ["Imagen real de un espejo", "<i>q</i> &gt; 0", "<i>s</i>′ &lt; 0 (delante del espejo)"],
+      ["Lente convergente", "<i>f</i> &gt; 0", "<i>f</i>′ &gt; 0"],
+      ["Espejo cóncavo", "<i>f</i> &gt; 0", "<i>f</i> = <i>R</i>/2 &lt; 0 (centro a la izquierda)"],
+      ["Ecuación de la lente", "1/<i>p</i> + 1/<i>q</i> = 1/<i>f</i>", "1/<i>s</i>′ − 1/<i>s</i> = 1/<i>f</i>′"],
+      ["Ecuación del espejo", "1/<i>p</i> + 1/<i>q</i> = 1/<i>f</i>", "1/<i>s</i>′ + 1/<i>s</i> = 1/<i>f</i> = 2/<i>R</i>"],
+      ["Aumento lateral", "<i>m</i> = −<i>q</i>/<i>p</i>", "lente: <i>M</i><sub>L</sub> = <i>s</i>′/<i>s</i>; espejo: <i>M</i><sub>L</sub> = −<i>s</i>′/<i>s</i>"]
+    ], "q3t") +
+    "<p>La conversión: lente → <i>p</i> = −<i>s</i>, <i>q</i> = <i>s</i>′, <i>f</i> = <i>f</i>′; espejo → <i>p</i> = −<i>s</i>, <i>q</i> = −<i>s</i>′, <i>f</i><sub>texto</sub> = −<i>f</i><sub>DIN</sub>. Con las dos se llega al mismo resultado físico (misma imagen en el mismo sitio): lo que cambia es el signo con que se escribe. Los simuladores de este tema muestran siempre las dos lecturas.</p>" +
+    "<h5>Espejos planos</h5>" +
+    "<p>Un espejo plano forma una imagen <b>virtual</b> (los rayos no pasan por ella, solo sus prolongaciones), <b>derecha</b>, del <b>mismo tamaño</b> y a la <b>misma distancia detrás</b> del espejo que el objeto delante: <i>s</i>′ = −<i>s</i> (en DIN, <i>s</i> = −1,5 m da <i>s</i>′ = +1,5 m) y <i>M</i><sub>L</sub> = +1. Está «invertida» solo en el sentido izquierda-derecha (la imagen es de una mano derecha que parece izquierda), no arriba-abajo. Para verte entero basta un espejo de media altura, y no depende de cuánto te alejes.</p>" +
+    "<h5>Espejos esféricos</h5>" +
+    "<p>Un espejo esférico es un casquete de esfera de radio <i>R</i>. Es <b>cóncavo</b> si la luz llega por el lado interior (el centro de curvatura <i>C</i> queda delante, a la izquierda: <i>R</i> &lt; 0) y <b>convexo</b> si llega por el exterior (<i>R</i> &gt; 0). Para rayos poco inclinados y cerca del eje (<b>aproximación paraxial</b>; fuera de ella hay aberración esférica y la imagen se emborrona) todos los rayos paralelos al eje se reflejan pasando por un punto, el <b>foco</b> <i>F</i>, a mitad de camino del centro:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>f</i> = <i>R</i>/2 &nbsp; · &nbsp; 1/<i>s</i>′ + 1/<i>s</i> = 1/<i>f</i> = 2/<i>R</i> &nbsp; · &nbsp; <i>M</i><sub>L</sub> = <i>y</i>′/<i>y</i> = −<i>s</i>′/<i>s</i></div></div>" +
+    "<p>Ejemplo de signos: un cóncavo de <i>R</i> = −40 cm tiene <i>f</i> = −20 cm (el foco real está delante). Un convexo de <i>R</i> = +40 cm tiene <i>f</i> = +20 cm (foco virtual, detrás). En el cóncavo, un objeto muy alejado forma su imagen real en el foco, y de ahí los espejos de telescopio y de los hornos solares.</p>" +
+    "<h5>Los tres rayos notables (espejo)</h5>" +
+    "<ol><li>Rayo <b>paralelo al eje</b> → se refleja pasando por <i>F</i> (o su prolongación).</li><li>Rayo que <b>pasa por <i>F</i></b> → se refleja <b>paralelo</b> al eje.</li><li>Rayo que llega al <b>vértice</b> → se refleja simétrico respecto al eje (ángulo de salida = de entrada). (Otro posible: el que apunta al centro <i>C</i> vuelve por el mismo camino.)</li></ol>" +
+    "<p>La imagen del punto superior del objeto está donde <b>se cruzan</b> los rayos reflejados (imagen real) o sus prolongaciones por detrás del espejo (imagen virtual). Dos rayos bastan; el tercero comprueba.</p>" +
+    w("f2_espejo") +
+    "<h5>Qué esperar según el tipo de espejo</h5>" +
+    tabla(["Espejo", "Objeto", "Imagen"], [
+      ["Cóncavo", "más allá de <i>C</i> (|<i>s</i>| &gt; 2|<i>f</i>|)", "real, invertida, menor, entre <i>F</i> y <i>C</i>"],
+      ["Cóncavo", "en <i>C</i>", "real, invertida, igual, en <i>C</i>"],
+      ["Cóncavo", "entre <i>C</i> y <i>F</i>", "real, invertida, mayor, más allá de <i>C</i>"],
+      ["Cóncavo", "en <i>F</i>", "en el infinito (rayos paralelos: faros, linternas)"],
+      ["Cóncavo", "entre <i>F</i> y el espejo", "<b>virtual, derecha, mayor</b> (espejo de afeitar o de maquillaje)"],
+      ["Convexo", "cualquiera (real)", "<b>virtual, derecha, menor</b>, entre el vértice y <i>F</i> (retrovisor, espejos de seguridad: gran campo de visión)"],
+      ["Plano", "cualquiera", "virtual, derecha, igual, simétrica"]
+    ], "q3t") +
+    ojo("En un espejo, <b>real significa <i>s</i>′ &lt; 0</b> (delante, donde está la luz) y virtual <i>s</i>′ &gt; 0. En una lente es al revés: real es <i>s</i>′ &gt; 0 (detrás, donde llega la luz). Un truco: la imagen real está siempre del lado por el que sale la luz del elemento (espejo: izquierda; lente: derecha).")
+  );
+
+  // ---------------------------------------------------------------- 3. Lentes
+  secciones[2] = env(
+    "<h5>Lentes delgadas con el criterio DIN</h5>" +
+    "<p>Una lente es un trozo de material transparente limitado por dos superficies curvas. La lente es <b>delgada</b> si su grosor es despreciable frente a los radios y las distancias: se supone que la desviación ocurre en un solo plano, el de la lente. Los <b>focos</b> son dos: el <b>foco imagen</b> <i>F</i>′ (a donde convergen los rayos paralelos al eje; a la derecha si converge) y el <b>foco objeto</b> <i>F</i> (simétrico, a la izquierda). Con el criterio DIN, <i>f</i> = −<i>f</i>′. Atención: <b>las lentes y los espejos tienen ecuaciones distintas en DIN</b> (el original las daba iguales porque usaba otro criterio).</p>" +
+    "<div class='formula-wrap'><div class='formula'>1/<i>s</i>′ − 1/<i>s</i> = 1/<i>f</i>′ &nbsp; · &nbsp; <i>M</i><sub>L</sub> = <i>y</i>′/<i>y</i> = <i>s</i>′/<i>s</i> &nbsp; · &nbsp; <i>P</i> = 1/<i>f</i>′ (en dioptrías si <i>f</i>′ va en metros)</div></div>" +
+    "<ul><li><b>Convergente</b> (más gruesa en el centro, lupa): <i>f</i>′ &gt; 0, <i>P</i> &gt; 0.</li><li><b>Divergente</b> (más fina en el centro): <i>f</i>′ &lt; 0, <i>P</i> &lt; 0.</li><li>Una lente de <i>f</i>′ = +25 cm tiene <i>P</i> = 1/0,25 = +4 D. Una de −50 cm, −2 D. Las dioptrías <b>se suman</b> si se pegan dos lentes: <i>P</i> = <i>P</i><sub>1</sub> + <i>P</i><sub>2</sub> (las gafas de lejos y el cristal de contacto, por ejemplo).</li></ul>" +
+    "<h5>De qué depende la potencia: la fórmula del constructor de lentes</h5>" +
+    "<p>Una lente de índice <i>n</i> en el aire, con radios <i>R</i><sub>1</sub> (primera cara) y <i>R</i><sub>2</sub> (segunda cara), cumple <b>1/<i>f</i>′ = (<i>n</i> − 1)·(1/<i>R</i><sub>1</sub> − 1/<i>R</i><sub>2</sub>)</b>. Una lente biconvexa tiene <i>R</i><sub>1</sub> &gt; 0 y <i>R</i><sub>2</sub> &lt; 0 (en DIN), así que el paréntesis es positivo: converge. Más curvatura (<i>R</i> pequeños) y mayor <i>n</i> dan más potencia: por eso las gafas para graduaciones altas se hacen con plásticos de índice alto, para que no sean tan gruesas. La misma lente metida en agua (más <i>n</i> exterior) converge menos: por eso ves borroso bajo el agua sin gafas de buceo, ya que la córnea pierde casi toda su potencia.</p>" +
+    "<h5>Los tres rayos notables (lente)</h5>" +
+    "<ol><li>Rayo <b>paralelo al eje</b> → sale pasando por <i>F</i>′ (si diverge, parece venir de <i>F</i>′).</li><li>Rayo que <b>pasa por el centro óptico</b> → <b>no se desvía</b>.</li><li>Rayo que <b>pasa por <i>F</i></b> (o apunta a él) → sale <b>paralelo</b> al eje.</li></ol>" +
+    "<p>La imagen del extremo del objeto está donde <b>se cruzan</b> los rayos que salen de la lente (real, a la derecha) o sus prolongaciones hacia atrás (virtual). Con dos rayos basta; es útil dibujar el tercero para comprobar.</p>" +
+    w("f2_lente") +
+    "<h5>Un ejemplo para leer el resultado</h5>" +
+    "<p>Lente convergente de <i>f</i>′ = +10 cm y un objeto de 3 cm a 30 cm: <i>s</i> = −30 cm. 1/<i>s</i>′ = 1/<i>f</i>′ + 1/<i>s</i> = 1/10 − 1/30 = 2/30 ⇒ <b><i>s</i>′ = +15 cm</b> (a la derecha: <b>real</b>). <i>M</i><sub>L</sub> = <i>s</i>′/<i>s</i> = 15/(−30) = <b>−0,5</b> (negativo: <b>invertida</b>; módulo menor que 1: <b>menor</b>), de modo que <i>y</i>′ = −1,5 cm. Es el ejemplo del texto original con otro criterio: allí <i>p</i> = 30, <i>q</i> = 15, <i>m</i> = −0,5. El resultado físico es el mismo.</p>"
+  );
+
+  // ---------------------------------------------------------------- 4. Leer la imagen
+  secciones[3] = env(
+    "<h5>Leer la imagen en cuatro preguntas (criterio DIN)</h5>" +
+    tabla(["Pregunta", "Mira…", "Si el resultado es…"], [
+      ["¿Real o virtual?", "el signo de <i>s</i>′", "<b>lente</b>: <i>s</i>′ &gt; 0 real, &lt; 0 virtual · <b>espejo</b>: <i>s</i>′ &lt; 0 real, &gt; 0 virtual"],
+      ["¿Derecha o invertida?", "el signo de <i>M</i><sub>L</sub>", "<i>M</i><sub>L</sub> &gt; 0 derecha · <i>M</i><sub>L</sub> &lt; 0 invertida"],
+      ["¿Mayor o menor?", "|<i>M</i><sub>L</sub>|", "&gt; 1 mayor · &lt; 1 menor · = 1 igual"],
+      ["¿Dónde está?", "<i>s</i>′ (con su signo)", "a la derecha o a la izquierda del elemento, a |<i>s</i>′| cm"]
+    ], "q3t") +
+    "<p>Un truco útil: <b>real e invertida van juntas, virtual y derecha van juntas</b> (con un solo elemento, lente o espejo, y objeto real). Si te sale «real y derecha», has cometido un error de signo.</p>" +
+    "<h5>Lente convergente: la imagen según dónde pongas el objeto</h5>" +
+    tabla(["Objeto", "Imagen"], [
+      ["más allá de 2<i>F</i> (|<i>s</i>| &gt; 2<i>f</i>′)", "real, invertida, menor, entre <i>F</i>′ y 2<i>F</i>′ (cámara de fotos, ojo)"],
+      ["en 2<i>F</i>", "real, invertida, igual, en 2<i>F</i>′"],
+      ["entre 2<i>F</i> y <i>F</i>", "real, invertida, mayor, más allá de 2<i>F</i>′ (proyector)"],
+      ["en <i>F</i>", "en el infinito"],
+      ["entre <i>F</i> y la lente", "<b>virtual, derecha, mayor</b> (lupa)"]
+    ], "q3t") +
+    "<p>Una <b>lente divergente</b> con objeto real da siempre imagen virtual, derecha y menor, entre la lente y <i>F</i>′ (por eso se usa en gafas de miopía y en las «mirillas» de las puertas).</p>" +
+    ojo("Una imagen <b>real</b> se puede recoger en una pantalla (la luz pasa de verdad por ella: cine, cámara, retina). Una <b>virtual</b> solo se ve mirando a través del sistema, porque los rayos no pasan por ella, solo sus prolongaciones (espejo del baño, lupa). Que sea virtual no significa que «no exista»: tu ojo la ve y el cerebro la sitúa donde parecen cortarse los rayos.") +
+    "<p>Si el objeto está <b>delante de un sistema</b> pero los rayos que le llegan ya convergen (objeto virtual, por ejemplo la imagen de otra lente), la ecuación sigue valiendo con <i>s</i> &gt; 0. Lo verás en la sección 8.</p>"
+  );
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "5. Lámina de caras paralelas y prisma", html: env(
+    "<p>Una <b>lámina de caras paralelas</b> (un cristal de ventana, una cubeta de acuario) tiene dos refracciones seguidas. Al entrar, <i>n</i><sub>1</sub> sen <i>θ</i><sub>1</sub> = <i>n</i> sen <i>θ</i><sub>2</sub>; en la segunda cara, el ángulo de incidencia es de nuevo <i>θ</i><sub>2</sub> (las normales son paralelas), y al salir <i>n</i> sen <i>θ</i><sub>2</sub> = <i>n</i><sub>1</sub> sen <i>θ</i><sub>3</sub>. Resulta <b><i>θ</i><sub>3</sub> = <i>θ</i><sub>1</sub></b>: el rayo sale <b>paralelo</b> al incidente, pero <b>desplazado</b> lateralmente una distancia</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>d</i> = <i>e</i>·sen(<i>θ</i><sub>1</sub> − <i>θ</i><sub>2</sub>)/cos <i>θ</i><sub>2</sub></div></div>" +
+    "<p>donde <i>e</i> es el espesor. Se deduce con geometría: dentro de la lámina el rayo recorre <i>e</i>/cos <i>θ</i><sub>2</sub>, y <i>d</i> es la proyección perpendicular a la dirección original. Con incidencia normal, <i>d</i> = 0. Observa dos cosas: el desplazamiento crece con el espesor, con el ángulo y con <i>n</i>; y no puede haber reflexión total en la segunda cara, porque allí el ángulo es <i>θ</i><sub>2</sub>, siempre menor que el ángulo límite vidrio-aire (si no, el rayo no habría podido entrar). Por eso ves a través de una ventana, aunque algo desplazado el paisaje.</p>" +
+    w("f2_lamina") +
+    "<h5>Prisma</h5>" +
+    "<p>Un <b>prisma</b> es un medio transparente limitado por dos caras planas que forman un ángulo <i>A</i> (ángulo del prisma). Las dos refracciones desvían el rayo hacia la <b>base</b> (la parte más gruesa), formando un ángulo de <b>desviación</b> <i>δ</i> = <i>θ</i><sub>1</sub> + <i>θ</i><sub>4</sub> − <i>A</i> (<i>θ</i><sub>4</sub> es el ángulo de salida). La desviación es <b>mínima</b> cuando el rayo atraviesa el prisma simétricamente (<i>θ</i><sub>1</sub> = <i>θ</i><sub>4</sub>), y entonces <i>n</i> = sen[(<i>A</i> + <i>δ</i><sub>mín</sub>)/2]/sen(<i>A</i>/2). Como <i>n</i> depende del color, el prisma abre la luz blanca en un espectro; el violeta se desvía más que el rojo. Un prisma rectángulo isósceles (45°-45°-90°) de vidrio, con la luz entrando por una cara perpendicular, la refleja <b>totalmente</b> en la hipotenusa (incidencia 45° &gt; 41,8°): así funcionan los prismáticos.</p>")
+  });
+
+  nuevas.push({ h: "6. Dioptrio plano y esférico", html: env(
+    "<p>Un <b>dioptrio</b> es una superficie que separa dos medios de índices distintos, <i>n</i> (el del objeto) y <i>n</i>′ (el de la imagen). Es la pieza elemental de la que están hechas las lentes, y el ojo (la córnea es un dioptrio). Para rayos paraxiales y con el criterio DIN:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>n</i>′/<i>s</i>′ − <i>n</i>/<i>s</i> = (<i>n</i>′ − <i>n</i>)/<i>R</i> &nbsp; · &nbsp; <i>M</i><sub>L</sub> = <i>n</i>·<i>s</i>′/(<i>n</i>′·<i>s</i>)</div></div>" +
+    "<p>(<i>s</i> y <i>s</i>′ son las distancias al vértice; <i>R</i> &gt; 0 si el centro de curvatura está a la derecha). En un <b>dioptrio plano</b> <i>R</i> → ∞, el segundo miembro es 0 y queda <b><i>s</i>′ = <i>s</i>·<i>n</i>′/<i>n</i></b>, con <i>M</i><sub>L</sub> = +1: imagen virtual, derecha, del mismo tamaño y <b>a distinta profundidad</b>.</p>" +
+    "<p><b>Profundidad aparente.</b> Un pez a 1,2 m bajo la superficie (<i>n</i> = 1,33) visto desde arriba (<i>n</i>′ = 1): <i>s</i> = −1,2 m, <i>s</i>′ = −1,2·1/1,33 = −0,90 m. Lo ves a 90 cm. Por eso una piscina parece menos honda de lo que es, y un palo metido en el agua parece «quebrado».</p>" +
+    w("f2_dioptrio") +
+    ejemplo("Dioptrio esférico",
+      "Una superficie esférica de vidrio (<i>n</i>′ = 1,5), convexa hacia el objeto, de radio 20 cm, separa el vidrio del aire. Un objeto en el aire está a 60 cm del vértice. ¿Dónde se forma la imagen y con qué aumento?",
+      ["<b>Datos (DIN):</b> <i>n</i> = 1, <i>n</i>′ = 1,5, <i>R</i> = +20 cm (centro a la derecha), <i>s</i> = −60 cm.",
+       "<i>n</i>′/<i>s</i>′ = <i>n</i>/<i>s</i> + (<i>n</i>′ − <i>n</i>)/<i>R</i> = 1/(−60) + 0,5/20 = −0,01667 + 0,025 = 0,00833 cm<sup>−1</sup>.",
+       "<i>s</i>′ = 1,5/0,00833 = <b>+180 cm</b>: imagen real, a la derecha, dentro del vidrio.",
+       "<i>M</i><sub>L</sub> = <i>n</i>·<i>s</i>′/(<i>n</i>′·<i>s</i>) = 1·180/(1,5·(−60)) = <b>−2</b>: invertida y doble.",
+       "<b>Interpretación:</b> una sola superficie curva ya forma imágenes; una lente es la suma de dos de ellas."]) +
+    "<p>Una <b>lente delgada</b> es dos dioptrios seguidos con el grosor despreciable: aplicando la fórmula a cada superficie se obtiene la ecuación de la lente y la fórmula del constructor de la sección 3.</p>")
+  });
+
+  nuevas.push({ h: "7. El ojo humano y sus defectos", html: env(
+    "<p>El ojo es un sistema óptico convergente: la <b>córnea</b> (dioptrio, ≈ 43 D, hace el 70 % del trabajo) y el <b>cristalino</b> (lente de potencia variable) forman sobre la <b>retina</b> una imagen <b>real, invertida y menor</b>; el cerebro la «endereza». Para un objeto lejano el cristalino está relajado; para uno cercano, los músculos ciliares lo abomban y aumenta su potencia: es la <b>acomodación</b>. Usaremos un <b>ojo reducido</b> (modelo simplificado): una lente de 58,8 D relajada (la retina está a 17 mm), que puede subir hasta +4 D.</p>" +
+    tabla(["Ojo normal", "Valor"], [
+      ["Punto remoto (el más lejano que se ve nítido)", "infinito"],
+      ["Punto próximo (el más cercano)", "≈ 25 cm (distancia de lectura)"],
+      ["Acomodación disponible", "≈ 4 D (disminuye con la edad: presbicia)"]
+    ], "q3t") +
+    w("f2_ojo") +
+    "<h5>Miopía</h5>" +
+    "<p>El ojo es demasiado potente (o demasiado largo): la imagen de los objetos lejanos se forma <b>delante de la retina</b>. El miope ve bien de cerca, pero su <b>punto remoto está a distancia finita</b>. Se corrige con una lente <b>divergente</b> que haga que un objeto en el infinito forme su imagen virtual en el punto remoto: <i>s</i> = −∞, <i>s</i>′ = −<i>d</i><sub>R</sub> ⇒ 1/<i>f</i>′ = 1/<i>s</i>′ − 1/<i>s</i> = −1/<i>d</i><sub>R</sub>. <b>Potencia: <i>P</i> = −1/<i>d</i><sub>R</sub></b> (negativa). Con <i>d</i><sub>R</sub> = 80 cm: <i>P</i> = −1,25 D.</p>" +
+    "<h5>Hipermetropía</h5>" +
+    "<p>El ojo es demasiado poco potente (o demasiado corto): el foco cae <b>detrás de la retina</b>. El hipermétrope acomoda de más hasta para lejos (cansancio, dolor de cabeza) y no ve nada cerca: su <b>punto próximo está lejos</b>. Se corrige con lente <b>convergente</b> que haga que un objeto a la distancia de lectura (25 cm) forme su imagen virtual en su punto próximo <i>d</i><sub>P</sub>: <i>s</i> = −0,25 m, <i>s</i>′ = −<i>d</i><sub>P</sub> ⇒ <b><i>P</i> = −1/<i>d</i><sub>P</sub> + 1/0,25 = 4 − 1/<i>d</i><sub>P</sub></b>. Con <i>d</i><sub>P</sub> = 75 cm: <i>P</i> = 4 − 1,33 = +2,67 D.</p>" +
+    ojo("La lente correctora <b>no</b> forma la imagen en la retina: forma una imagen <b>virtual</b> en el punto remoto (miopía) o próximo (hipermetropía) del ojo, y es el ojo quien hace el resto. Y en problemas: ¿es lejos o cerca? Miope → objeto en ∞ ⇒ <i>s</i>′ = −<i>d</i><sub>R</sub>. Hipermétrope → objeto a 25 cm ⇒ <i>s</i>′ = −<i>d</i><sub>P</sub>. Las gafas se suponen pegadas al ojo; con distancia al ojo, se resta.") +
+    "<p>Otros defectos: el <b>astigmatismo</b> (córnea con curvaturas distintas en cada eje; se corrige con lentes cilíndricas) y la <b>presbicia</b> o «vista cansada» (el cristalino pierde acomodación con la edad: gafas de cerca, o progresivas).</p>")
+  });
+
+  nuevas.push({ h: "8. Lupa y sistemas de dos lentes", html: env(
+    "<h5>La lupa</h5>" +
+    "<p>El tamaño con que vemos algo depende del <b>ángulo</b> que subtiende en el ojo. Sin ayuda, lo más grande que vemos un objeto es acercándolo al punto próximo, 25 cm. Una lupa es una lente convergente que se usa con el objeto <b>entre <i>F</i> y la lente</b>: forma una imagen virtual, derecha y mayor. El <b>aumento angular</b> compara el ángulo con lupa y el ángulo sin ella a 25 cm:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>M</i> = 25 cm/<i>f</i>′ (imagen en el infinito, ojo relajado) &nbsp; · &nbsp; <i>M</i> = 1 + 25 cm/<i>f</i>′ (imagen en el punto próximo, 25 cm)</div></div>" +
+    "<p>Una lupa de <i>f</i>′ = 5 cm da <i>M</i> = 5 (o 6 acomodando al máximo). Cuanto menor sea <i>f</i>′, más aumenta. Los microscopios y telescopios combinan dos lentes (objetivo y ocular): el primero forma una imagen real; el segundo actúa de lupa sobre ella.</p>" +
+    "<h5>Sistemas de dos lentes</h5>" +
+    "<p>Se resuelve <b>lente a lente</b>: la imagen de la primera es el <b>objeto</b> de la segunda, y se mide su posición desde la segunda lente. El aumento total es el <b>producto</b>: <i>M</i><sub>L</sub> = <i>M</i><sub>1</sub>·<i>M</i><sub>2</sub>. Si la imagen de la primera cae más allá de la segunda lente (a su derecha), actúa como <b>objeto virtual</b> y <i>s</i><sub>2</sub> &gt; 0.</p>" +
+    ejemplo("Dos lentes",
+      "Una lente convergente de <i>f</i>′<sub>1</sub> = 10 cm y una divergente de <i>f</i>′<sub>2</sub> = −20 cm están separadas 40 cm. Un objeto de 2 cm está a 15 cm delante de la primera. Halla la imagen final.",
+      ["<b>Primera lente:</b> <i>s</i><sub>1</sub> = −15 cm. 1/<i>s</i>′<sub>1</sub> = 1/10 − 1/15 = 1/30 ⇒ <i>s</i>′<sub>1</sub> = +30 cm; <i>M</i><sub>1</sub> = 30/(−15) = −2 (imagen de −4 cm).",
+       "<b>Segunda lente:</b> la imagen está a 30 cm de la 1.ª, o sea a 40 − 30 = 10 cm <b>antes</b> de la 2.ª: <i>s</i><sub>2</sub> = −10 cm. 1/<i>s</i>′<sub>2</sub> = 1/(−20) + 1/(−10) = −3/20 ⇒ <i>s</i>′<sub>2</sub> = −6,67 cm; <i>M</i><sub>2</sub> = (−6,67)/(−10) = +0,667.",
+       "<b>Total:</b> <i>M</i><sub>L</sub> = (−2)·(0,667) = <b>−1,33</b>; <i>y</i>′ = −1,33·2 = <b>−2,67 cm</b>. La imagen final es <b>virtual</b> (<i>s</i>′<sub>2</sub> &lt; 0), a 6,67 cm a la izquierda de la 2.ª lente, e invertida respecto al objeto original."]))
+  });
+
+  // ---------------------------------------------------------------- problemas PAU
+  nuevas.push({ h: "9. Problema PAU 1: refracción, ángulo límite y lámina", html: env(
+    ejemplo("Un rayo atraviesa un cristal",
+      "Un rayo de luz que viaja por el aire incide con un ángulo de 40° sobre una lámina de vidrio de caras paralelas (<i>n</i> = 1,5) de 5 cm de espesor. Calcula: a) el ángulo de refracción y la velocidad de la luz en el vidrio; b) el desplazamiento lateral del rayo al salir; c) el ángulo límite vidrio-aire y si puede haber reflexión total en la segunda cara.",
+      ["<b>Datos:</b> <i>n</i><sub>1</sub> = 1; <i>n</i> = 1,5; <i>θ</i><sub>1</sub> = 40°; <i>e</i> = 5 cm. <b>Esquema:</b> un rayo que baja inclinado, se acerca a la normal dentro del vidrio y sale paralelo.",
+       "<b>a)</b> Snell: sen <i>θ</i><sub>2</sub> = sen 40°/1,5 = 0,6428/1,5 = 0,4285 ⇒ <i>θ</i><sub>2</sub> = <b>25,4°</b> (menor que 40°: se acerca a la normal, como debe al entrar en un medio con mayor <i>n</i>). <i>v</i> = <i>c</i>/<i>n</i> = 3·10<sup>8</sup>/1,5 = <b>2,0·10<sup>8</sup> m/s</b>.",
+       "<b>b)</b> <i>d</i> = <i>e</i>·sen(<i>θ</i><sub>1</sub> − <i>θ</i><sub>2</sub>)/cos <i>θ</i><sub>2</sub> = 5·sen(14,6°)/cos(25,4°) = 5·0,2525/0,9035 = <b>1,40 cm</b>.",
+       "<b>c)</b> sen <i>θ</i><sub>L</sub> = 1/1,5 ⇒ <i>θ</i><sub>L</sub> = <b>41,8°</b>. En la segunda cara el ángulo de incidencia es <i>θ</i><sub>2</sub> = 25,4° &lt; 41,8°: <b>no hay reflexión total</b>; el rayo sale con <i>θ</i><sub>3</sub> = 40°.",
+       "<b>Interpretación:</b> el rayo se desplaza algo más de un centímetro pero conserva su dirección; por eso una ventana no deforma lo que ves, solo lo mueve un poco."])) });
+
+  nuevas.push({ h: "10. Problema PAU 2: espejo cóncavo", html: env(
+    ejemplo("Imágenes en un espejo de afeitar",
+      "Un espejo esférico cóncavo tiene 40 cm de radio. Un objeto de 2 cm de altura se coloca a 30 cm del espejo. a) Calcula la posición, el tamaño y la naturaleza de la imagen y haz el diagrama de rayos. b) Repite el cálculo con el objeto a 10 cm. Criterio DIN.",
+      ["<b>Datos:</b> <i>R</i> = −40 cm (cóncavo: centro a la izquierda) ⇒ <i>f</i> = <i>R</i>/2 = −20 cm; <i>y</i> = +2 cm. <b>Esquema:</b> espejo en el origen, <i>F</i> en −20 cm, <i>C</i> en −40 cm, objeto entre <i>C</i> y <i>F</i> (a 30 cm).",
+       "<b>a)</b> <i>s</i> = −30 cm. 1/<i>s</i>′ = 1/<i>f</i> − 1/<i>s</i> = −1/20 + 1/30 = −1/60 ⇒ <b><i>s</i>′ = −60 cm</b> (delante del espejo: <b>real</b>). <i>M</i><sub>L</sub> = −<i>s</i>′/<i>s</i> = −(−60)/(−30) = <b>−2</b> ⇒ <i>y</i>′ = −4 cm: <b>invertida y mayor</b>. Diagrama: rayo paralelo → refleja por <i>F</i>; rayo por <i>F</i> → refleja paralelo; se cruzan a 60 cm, debajo del eje.",
+       "<b>b)</b> <i>s</i> = −10 cm (entre <i>F</i> y el espejo). 1/<i>s</i>′ = −1/20 + 1/10 = +1/20 ⇒ <b><i>s</i>′ = +20 cm</b> (detrás del espejo: <b>virtual</b>). <i>M</i><sub>L</sub> = −20/(−10) = <b>+2</b> ⇒ <i>y</i>′ = +4 cm: <b>derecha y mayor</b>.",
+       "<b>Interpretación:</b> el mismo espejo da una imagen real invertida (a) o una virtual derecha (b) según la distancia. Por eso un espejo de afeitar o de maquillaje agranda tu cara solo si te acercas dentro del foco; más lejos te ves del revés."])) });
+
+  nuevas.push({ h: "11. Problema PAU 3: lente convergente", html: env(
+    ejemplo("Una lente de 5 dioptrías",
+      "Una lente delgada convergente tiene una potencia de 5 D. Se coloca un objeto de 3 cm de altura a 30 cm de la lente. a) Calcula la distancia focal y la posición, tamaño y naturaleza de la imagen. b) Repite con el objeto a 10 cm. Criterio DIN.",
+      ["<b>Datos:</b> <i>P</i> = +5 D ⇒ <i>f</i>′ = 1/5 = 0,20 m = +20 cm; <i>y</i> = 3 cm.",
+       "<b>a)</b> <i>s</i> = −30 cm. 1/<i>s</i>′ = 1/<i>f</i>′ + 1/<i>s</i> = 1/20 − 1/30 = 1/60 ⇒ <b><i>s</i>′ = +60 cm</b> (derecha: <b>real</b>). <i>M</i><sub>L</sub> = <i>s</i>′/<i>s</i> = 60/(−30) = <b>−2</b> ⇒ <i>y</i>′ = −6 cm: invertida y mayor (objeto entre <i>F</i> y 2<i>F</i>: caso del proyector).",
+       "<b>b)</b> <i>s</i> = −10 cm. 1/<i>s</i>′ = 1/20 − 1/10 = −1/20 ⇒ <b><i>s</i>′ = −20 cm</b> (izquierda, mismo lado que el objeto: <b>virtual</b>). <i>M</i><sub>L</sub> = −20/(−10) = <b>+2</b> ⇒ <i>y</i>′ = +6 cm: derecha y mayor. Es la lupa (objeto dentro del foco).",
+       "<b>Interpretación:</b> un solo número, la posición del objeto respecto al foco, decide si la lente proyecta (real) o amplía (lupa)."])) });
+
+  nuevas.push({ h: "12. Problema PAU 4: miopía, hipermetropía y lupa", html: env(
+    ejemplo("Gafas y lupa",
+      "a) Un miope no ve con nitidez los objetos situados a más de 80 cm. Calcula la potencia de la lente que le corrige la visión lejana. b) Un hipermétrope tiene el punto próximo a 75 cm. Calcula la potencia de la lente para que lea a 25 cm. c) ¿Qué aumento da una lupa de 4 cm de distancia focal? Criterio DIN, gafas pegadas al ojo.",
+      ["<b>a)</b> Objeto en el infinito (<i>s</i> = −∞) con imagen virtual en el punto remoto: <i>s</i>′ = −0,80 m. 1/<i>f</i>′ = 1/<i>s</i>′ − 1/<i>s</i> = −1/0,80 − 0 = −1,25 D ⇒ <b><i>P</i> = −1,25 D</b> (divergente: <i>f</i>′ = −0,80 m).",
+       "<b>b)</b> Objeto a <i>s</i> = −0,25 m con imagen virtual en el punto próximo: <i>s</i>′ = −0,75 m. 1/<i>f</i>′ = 1/<i>s</i>′ − 1/<i>s</i> = −1/0,75 + 1/0,25 = −1,333 + 4 = <b>+2,67 D</b> (convergente: <i>f</i>′ = 37,5 cm).",
+       "<b>c)</b> Con la imagen en el infinito: <i>M</i> = 25/<i>f</i>′ = 25/4 = <b>6,25</b>. Con la imagen en el punto próximo (25 cm): <i>M</i> = 1 + 25/4 = 7,25.",
+       "<b>Interpretación:</b> el miope necesita una lente divergente y el hipermétrope una convergente; la potencia, en valor absoluto, mide lo desenfocado que está el ojo. Cuidado: «lejos» o «cerca» decide qué punto del ojo se usa."])) });
+
+  // ---------------------------------------------------------------- cómo se pregunta
+  nuevas.push({ h: "13. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid, óptica geométrica aparece como una <b>cuestión</b> «razone» (¿qué imagen da? ¿es posible la reflexión total?) o como un <b>problema</b> con lente, espejo o ángulo límite, casi siempre pidiendo <b>diagrama de rayos</b>. Patrones más repetidos:</p>" +
+    tabla(["Pregunta típica", "Lo que hay que decir"], [
+      ["Calcula el ángulo refractado o el límite", "Snell con ángulos respecto a la <b>normal</b>; el límite solo si va de mayor a menor <i>n</i>."],
+      ["¿Es posible la reflexión total?", "Solo de mayor a menor <i>n</i> <b>y</b> ángulo mayor que <i>θ</i><sub>L</sub>."],
+      ["Posición y tamaño de la imagen (lente o espejo)", "Declara el criterio (DIN); ecuación con signos; <i>M</i><sub>L</sub>; interpreta."],
+      ["Dibuja la formación de la imagen", "Al menos <b>dos rayos notables</b>, el eje, <i>F</i> y <i>F</i>′ marcados, flechas y la naturaleza de la imagen."],
+      ["¿Real o virtual? ¿Derecha o invertida?", "Signo de <i>s</i>′ (según elemento) y de <i>M</i><sub>L</sub>."],
+      ["Potencia de una lente o de unas gafas", "<i>P</i> = 1/<i>f</i>′ en metros; miope divergente, hipermétrope convergente."],
+      ["Lámina de caras paralelas", "Sale paralelo; desplazamiento <i>d</i> = <i>e</i>·sen(<i>θ</i><sub>1</sub> − <i>θ</i><sub>2</sub>)/cos <i>θ</i><sub>2</sub>."],
+      ["Dos lentes", "Una por una; imagen 1 = objeto 2; <i>M</i> total = producto."]
+    ], "q3t") +
+    "<h5>Plantilla para responder bien</h5>" +
+    "<ol><li><b>Declara el criterio de signos</b> (DIN) y escribe los datos con signo (<i>s</i> = −30 cm).</li><li><b>Unidades coherentes</b>: cm con cm, o m con m; dioptrías exigen metros.</li><li><b>Ecuación literal</b> adecuada (lente ≠ espejo), luego números.</li><li><b>Interpreta</b> con las cuatro preguntas (real/virtual, derecha/invertida, mayor/menor, dónde).</li><li><b>Dibuja</b> con regla: dos rayos notables como mínimo, y comprueba que concuerda con el cálculo.</li></ol>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis7a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 7 (parte B): Óptica geométrica
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (Madrid): c = 3·10⁸ m/s; n(aire) = 1; n(agua) = 1,33; n(vidrio) = 1,5; n(diamante) = 2,42.
+   Criterio de signos: DIN (s < 0 objeto real; f′ > 0 lente convergente; f < 0 espejo cóncavo; R > 0 centro a la derecha).
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t7.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t7/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "Rayo = dirección de propagación. <b>Reflexión:</b> θ′ = θ. <b>Snell:</b> n₁·sen θ₁ = n₂·sen θ₂, ángulos respecto a la <b>normal</b>; al entrar en mayor n el rayo se acerca a la normal. n = c/v; la frecuencia no cambia.",
+    "<b>Reflexión total:</b> solo de mayor a menor n y con θ &gt; θ_L, sen θ_L = n₂/n₁ (vidrio–aire 41,8°; agua–aire 48,8°). Fibra óptica, prismáticos. Lámina de caras paralelas: el rayo sale paralelo pero desplazado.",
+    "<b>Criterio DIN:</b> luz de izquierda a derecha, origen en el elemento; objeto real s &lt; 0; lente convergente f′ &gt; 0; espejo cóncavo f = R/2 &lt; 0. Lente: <b>1/s′ − 1/s = 1/f′</b>, M_L = s′/s. Espejo: <b>1/s′ + 1/s = 1/f</b>, M_L = −s′/s. Potencia P = 1/f′ (D).",
+    "Leer la imagen: real = s′ &gt; 0 en lente y s′ &lt; 0 en espejo; M_L &lt; 0 invertida; |M_L| &gt; 1 mayor. Real e invertida van juntas; virtual y derecha, juntas. Dos rayos notables bastan para dibujarla.",
+    "Dioptrio: n′/s′ − n/s = (n′ − n)/R (plano: profundidad aparente s′ = s·n′/n). Ojo: miope → divergente (P &lt; 0), hipermétrope → convergente (P &gt; 0); lupa M = 25/f′. Dos lentes: lente a lente, M total = M₁·M₂."
+  ];
+
+  var vistazo = {
+    titulo: "Óptica geométrica",
+    autores: [
+      { n: "Qué estudia", f: "cómo se propagan, se reflejan y se refractan los rayos de luz y cómo forman imágenes espejos, lentes y ojo", l: "n (sin unidades) · θ (°) · s, s′, f, f′, R (m, cm) · P (D = m⁻¹) · M_L" },
+      { n: "Alhazen", f: "s. XI", l: "Libro de óptica: la visión es luz que entra en el ojo" },
+      { n: "Willebrord Snell", f: "≈ 1621", l: "ley de la refracción" },
+      { n: "Isaac Newton", f: "1666", l: "descompone la luz blanca con un prisma" }
+    ],
+    obras: ["c = 3·10⁸ m/s", "n(agua) = 1,33", "n(vidrio) = 1,5"],
+    bloques: [
+      { t: "Reflexión y refracción", frases: ["Ángulos siempre respecto a la <b>normal</b>.", "Reflexión: <b>θ′ = θ</b>. Snell: <b>n₁·sen θ₁ = n₂·sen θ₂</b>.", "n = c/v; la frecuencia no cambia, λ sí."],
+        tabla: { cab: ["Entra en mayor n", "Entra en menor n"], filas: [["se acerca a la normal", "se aleja de la normal"], ["v menor", "v mayor"]] } },
+      { t: "Reflexión total", frases: ["Solo de mayor a menor n.", "<b>sen θ_L = n₂/n₁</b>; para θ &gt; θ_L no hay refractado.", "Fibra óptica, prismáticos, catadióptricos."],
+        tabla: { cab: ["Paso", "Ángulo límite"], filas: [["vidrio → aire", "41,8°"], ["agua → aire", "48,8°"], ["diamante → aire", "24,4°"]] } },
+      { t: "Criterio de signos DIN", frases: ["La luz viaja de izquierda a derecha; origen en el elemento.", "Objeto real: <b>s &lt; 0</b>. Distancias a la derecha: +.", "Lente convergente: f′ &gt; 0. Espejo cóncavo: f = R/2 &lt; 0."],
+        tabla: { cab: ["Lente", "Espejo"], filas: [["s′ &gt; 0: real", "s′ &lt; 0: real"], ["s′ &lt; 0: virtual", "s′ &gt; 0: virtual"]] } },
+      { t: "Ecuaciones de espejos y lentes", frases: ["Lente: <b>1/s′ − 1/s = 1/f′</b>, M_L = s′/s.", "Espejo: <b>1/s′ + 1/s = 1/f</b>, M_L = −s′/s.", "Potencia <b>P = 1/f′</b> en dioptrías (f′ en m)."],
+        tabla: { cab: ["M_L &lt; 0", "M_L &gt; 0"], filas: [["invertida", "derecha"], ["|M_L| &gt; 1: mayor", "|M_L| &lt; 1: menor"]] } },
+      { t: "Trazado de rayos", frases: ["Paralelo al eje → pasa por el foco.", "Por el centro de la lente: no se desvía.", "Por el foco → sale paralelo. Con dos rayos basta."] },
+      { t: "Dioptrio, ojo y lupa", frases: ["Dioptrio: n′/s′ − n/s = (n′ − n)/R.", "Miope: lente divergente. Hipermétrope: convergente.", "Lupa: <b>M = 25/f′</b>. Dos lentes: M = M₁·M₂."] }
+    ],
+    resumen: [
+      "Con <b>un solo criterio de signos</b> (DIN) y la ecuación del elemento correcto, todo sale igual.",
+      "Real e invertida van juntas; virtual y derecha van juntas.",
+      "La <b>reflexión total</b> exige mayor → menor n y ángulo mayor que el límite.",
+      "Miope: divergente (P &lt; 0). Hipermétrope: convergente (P &gt; 0)."
+    ],
+    conecta: [
+      { con: "Tema 6 (óptica física):", rel: "la luz como onda; la refracción cambia v y λ pero no f." },
+      { con: "Tema 5 (ondas):", rel: "refracción y reflexión de cualquier onda; n = c/v." },
+      { con: "Matemáticas II (trigonometría y funciones):", rel: "ley de los senos, arcsen y ecuaciones con fracciones." },
+      { con: "Física y Química I (rectas y vectores):", rel: "ángulos con la normal y descomposición de direcciones." }
+    ],
+    claves: [
+      ["Índice de refracción", "n = c/v ≥ 1; mide cuánto más lenta es la luz en el medio"],
+      ["Ley de Snell", "n₁·sen θ₁ = n₂·sen θ₂, ángulos respecto a la normal"],
+      ["Ángulo límite", "θ_L con sen θ_L = n₂/n₁ (solo si n₁ &gt; n₂)"],
+      ["Reflexión total", "toda la luz se refleja cuando θ &gt; θ_L"],
+      ["Foco", "punto donde convergen los rayos paralelos al eje (o sus prolongaciones)"],
+      ["Distancia focal", "f′ de la lente, f = R/2 del espejo; P = 1/f′"],
+      ["Aumento lateral", "M_L = y′/y: signo ⇒ derecha/invertida; módulo ⇒ tamaño"],
+      ["Imagen real / virtual", "real: los rayos pasan por ella (se proyecta); virtual: sus prolongaciones"],
+      ["Miopía / hipermetropía", "foco antes / después de la retina; divergente / convergente"],
+      ["Aumento de la lupa", "M = 25 cm/f′, imagen en el infinito"]
+    ],
+    cita: { txt: "El signo de s′ dice si la imagen es real o virtual; el de M_L, si está derecha o invertida.", autor: "Dato para recordar", obra: "en lente real es s′ > 0; en espejo real es s′ < 0" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    quiz1: { titulo: "Test: óptica geométrica", preguntas: [
+      { q: "Un rayo pasa del aire al agua con incidencia oblicua. El rayo refractado…", op: ["se acerca a la normal", "se aleja de la normal", "no se desvía", "se refleja totalmente"], ok: 0, porque: "Entra en un medio de mayor n: sen θ₂ = sen θ₁/1,33 &lt; sen θ₁." },
+      { q: "La reflexión total puede ocurrir al pasar la luz de…", op: ["vidrio a aire, con ángulo mayor que el límite", "aire a vidrio con ángulo grande", "agua a vidrio", "aire a agua con incidencia rasante"], ok: 0, porque: "Solo de mayor a menor n y para θ &gt; θ_L." },
+      { q: "Al pasar la luz del aire al vidrio, lo que no cambia es…", op: ["la frecuencia", "la longitud de onda", "la velocidad", "el ángulo con la normal"], ok: 0, porque: "La frecuencia la fija la fuente; v = c/n y λ = λ₀/n cambian." },
+      { q: "Con el criterio DIN, un objeto real situado a 30 cm de una lente tiene…", op: ["s = −30 cm", "s = +30 cm", "s′ = −30 cm", "f′ = −30 cm"], ok: 0, porque: "La luz viaja hacia la derecha: el objeto real está a la izquierda, s &lt; 0." },
+      { q: "Un espejo cóncavo de R = −40 cm tiene una focal…", op: ["f = −20 cm", "f = +20 cm", "f = −40 cm", "f = +40 cm"], ok: 0, porque: "f = R/2 y el centro está a la izquierda: f &lt; 0." },
+      { q: "Una lente convergente da una imagen real, invertida y menor cuando el objeto está…", op: ["más allá de 2F", "entre F y la lente", "en F", "entre F y 2F"], ok: 0, porque: "|s| &gt; 2f′ ⇒ imagen entre F′ y 2F′ (cámara)." },
+      { q: "Para ver una imagen derecha y mayor con una lupa, el objeto debe estar…", op: ["entre el foco y la lente", "más allá de 2F", "en 2F", "a cualquier distancia"], ok: 0, porque: "Con |s| &lt; f′ la imagen es virtual, derecha y mayor." },
+      { q: "Un espejo convexo, con un objeto real, forma siempre una imagen…", op: ["virtual, derecha y menor", "real, invertida y menor", "virtual, invertida y mayor", "real y derecha"], ok: 0, porque: "Por eso se usa de retrovisor: gran campo de visión." },
+      { q: "Un miope se corrige con una lente…", op: ["divergente", "convergente", "plano-paralela", "cilíndrica"], ok: 0, porque: "Su ojo converge demasiado; una lente con P &lt; 0 retrasa el foco hasta la retina." },
+      { q: "Un rayo atraviesa una lámina de caras paralelas. A la salida…", op: ["es paralelo al incidente, pero desplazado", "se acerca a la normal", "cambia de dirección", "no se desplaza"], ok: 0, porque: "Las dos refracciones se compensan: dirección igual, desplazamiento d &gt; 0." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«Aire → vidrio, θ₁ = 30°: sen θ₂ = 1,5·sen 30° = 0,75; θ₂ = 48,6°».", op: ["n₁ sen θ₁ = n₂ sen θ₂ ⇒ sen θ₂ = sen 30°/1,5; θ₂ = 19,5°", "Es correcto", "θ₂ = 30°·1,5 = 45°", "θ₂ = 30°/1,5 = 20°"], ok: 0, porque: "Se había puesto n₂ en el numerador; al entrar en vidrio el rayo se acerca a la normal." },
+      { q: "«El ángulo límite del agua al aire es arcsen(1,33/1) = 71°».", op: ["θ_L = arcsen(n₂/n₁) = arcsen(1/1,33) = 48,8°", "Es correcto", "θ_L = arcsen(1,33·1) = 90°", "No existe para el agua"], ok: 0, porque: "Es n menor entre n mayor; si sale más de 1 no existe." },
+      { q: "«Un rayo de aire a vidrio con 80° sufre reflexión total».", op: ["Es imposible: de menor a mayor n siempre hay refracción", "Es correcto", "Sí, porque 80° &gt; 41,8°", "Sí, solo si el vidrio es muy grueso"], ok: 0, porque: "La reflexión total solo va de mayor a menor n." },
+      { q: "«Lente divergente de f′ = −20 cm, objeto a 30 cm: 1/s′ = 1/20 + 1/30 ⇒ s′ = 12 cm, imagen real».", op: ["Con f′ = −20 y s = −30: 1/s′ = −1/20 − 1/30 ⇒ s′ = −12 cm, virtual", "Es correcto", "s′ = −50 cm", "s′ = +60 cm"], ok: 0, porque: "Hay que usar los signos DIN: f′ &lt; 0 y s &lt; 0." },
+      { q: "«Espejo cóncavo, objeto a 10 cm, f = −20 cm: 1/s′ = −1/20 + 1/10 ⇒ s′ = +20 cm, imagen real».", op: ["s′ &gt; 0 en un espejo es virtual (detrás del espejo)", "Es correcto", "s′ = −20 cm real", "No hay imagen"], ok: 0, porque: "En el espejo, real ⇒ s′ &lt; 0. Aquí el objeto está dentro del foco." },
+      { q: "«Una lente de f′ = 25 cm tiene P = 25 D».", op: ["P = 1/0,25 m = 4 D", "Es correcto", "P = 0,25 D", "P = 2,5 D"], ok: 0, porque: "Las dioptrías exigen la focal en metros." },
+      { q: "«Una imagen real y derecha de una lente»", op: ["Imposible con un solo elemento y objeto real: real ⇒ invertida", "Es lo habitual en la lupa", "Es lo típico del espejo plano", "Siempre se da con las divergentes"], ok: 0, porque: "Real e invertida van juntas; virtual y derecha, juntas." },
+      { q: "«Al pasar del aire al agua el color rojo cambia de frecuencia y por eso se ve más oscuro».", op: ["La frecuencia no cambia; cambian v y λ", "Es correcto", "Cambia la frecuencia pero no la longitud de onda", "Cambia solo la amplitud"], ok: 0, porque: "La frecuencia la fija el emisor." }
+    ] },
+    tj1: { titulo: "Tarjetas: óptica geométrica", cartas: [
+      { a: "Índice de refracción", b: "n = c/v ≥ 1 (aire 1; agua 1,33; vidrio 1,5; diamante 2,42)" },
+      { a: "Ley de la reflexión", b: "θ′ = θ, ángulos respecto a la normal" },
+      { a: "Ley de Snell", b: "n₁·sen θ₁ = n₂·sen θ₂" },
+      { a: "Ángulo límite", b: "sen θ_L = n₂/n₁ (n₁ &gt; n₂); vidrio–aire 41,8°" },
+      { a: "Criterio DIN: objeto real", b: "s &lt; 0 (a la izquierda del elemento)" },
+      { a: "Ecuación de la lente (DIN)", b: "1/s′ − 1/s = 1/f′; M_L = s′/s" },
+      { a: "Ecuación del espejo (DIN)", b: "1/s′ + 1/s = 1/f = 2/R; M_L = −s′/s" },
+      { a: "Potencia de una lente", b: "P = 1/f′ (dioptrías, f′ en metros)" },
+      { a: "Constructor de lentes", b: "1/f′ = (n − 1)(1/R₁ − 1/R₂)" },
+      { a: "Imagen real en una lente / en un espejo", b: "s′ &gt; 0 / s′ &lt; 0" },
+      { a: "Espejo plano", b: "virtual, derecha, igual; s′ = −s" },
+      { a: "Dioptrio plano (profundidad aparente)", b: "s′ = s·n′/n" },
+      { a: "Miopía / hipermetropía", b: "lente divergente (P &lt; 0) / convergente (P &gt; 0)" },
+      { a: "Lupa", b: "M = 25 cm/f′ (imagen en el infinito)" }
+    ] },
+    emp1: { titulo: "Situación y tipo de imagen", consigna: "Une cada situación con la imagen que se forma.", pares: [
+      ["Lente convergente, objeto más allá de 2F", "real, invertida, menor"],
+      ["Lente convergente, objeto entre F y la lente", "virtual, derecha, mayor (lupa)"],
+      ["Lente divergente, objeto real", "virtual, derecha, menor, entre la lente y F′"],
+      ["Espejo cóncavo, objeto entre C y F", "real, invertida, mayor"],
+      ["Espejo convexo, objeto real", "virtual, derecha, menor, entre el vértice y F"],
+      ["Espejo plano", "virtual, derecha, del mismo tamaño"]
+    ] },
+    cla1: { titulo: "¿Reflexión o refracción?", consigna: "Clasifica cada afirmación según el fenómeno al que corresponde.", categorias: ["Reflexión", "Refracción"], items: [
+      { t: "θ′ = θ", c: 0 }, { t: "El rayo vuelve al mismo medio", c: 0 }, { t: "Es lo que hace un espejo", c: 0 },
+      { t: "n₁·sen θ₁ = n₂·sen θ₂", c: 1 }, { t: "Cambia la velocidad de la luz", c: 1 }, { t: "Explica la profundidad aparente de una piscina", c: 1 }
+    ] },
+    orden1: { titulo: "Problema de lente o espejo: los pasos", consigna: "Ordena el método.", items: [
+      { t: "Declara el criterio de signos (DIN) y escribe los datos con signo." },
+      { t: "Pon todo en las mismas unidades (cm o m)." },
+      { t: "Escribe la ecuación del elemento correcto (lente ≠ espejo)." },
+      { t: "Despeja s′ y calcula el aumento lateral M_L." },
+      { t: "Interpreta: real o virtual, derecha o invertida, mayor o menor." },
+      { t: "Dibuja con dos rayos notables y comprueba que coincide." }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTE = " (c = 3·10<sup>8</sup> m/s; n<sub>agua</sub> = 1,33; n<sub>vidrio</sub> = 1,5)";
+  var DIN = " Criterio DIN.";
+
+  // ---- nivel 1
+  X("a1", 1, "Calcula la velocidad de la luz en un vidrio de índice 1,5." + CTE, "v =", 2e8, "m/s", ["v = c/n.", "= 3·10⁸/1,5."], "v = 2,0·10⁸ m/s", { ph: "2*10^8" });
+  X("a2", 1, "Calcula la velocidad de la luz en el agua." + CTE, "v =", 3e8 / 1.33, "m/s", ["v = c/n = 3·10⁸/1,33."], "v ≈ 2,26·10⁸ m/s", { ph: "2,26*10^8" });
+  X("a3", 1, "En cierto medio la luz va a 2,5·10⁸ m/s. Calcula su índice de refracción (c = 3·10<sup>8</sup> m/s).", "n =", 1.2, "", ["n = c/v = 3·10⁸/2,5·10⁸."], "n = 1,2", { ph: "1,2" });
+  X("a4", 1, "Un rayo pasa del aire al vidrio (n = 1,5) con ángulo de incidencia de 30°. Calcula el ángulo de refracción.", "θ₂ =", 19.4712206, "°", ["n₁ sen θ₁ = n₂ sen θ₂ ⇒ sen θ₂ = 1·sen 30°/1,5 = 0,3333.", "θ₂ = arcsen(0,3333)."], "θ₂ ≈ 19,5° (se acerca a la normal)", { ph: "19,5" });
+  X("a5", 1, "Calcula el ángulo límite para un rayo que va del vidrio (n = 1,5) al aire.", "θ_L =", 41.8103149, "°", ["sen θ_L = n₂/n₁ = 1/1,5 = 0,6667.", "θ_L = arcsen(0,6667)."], "θ_L ≈ 41,8°", { ph: "41,8" });
+  X("a6", 1, "Calcula el ángulo límite para un rayo que va del agua (n = 1,33) al aire.", "θ_L =", 48.7534666, "°", ["sen θ_L = 1/1,33 = 0,7519.", "θ_L = arcsen(0,7519)."], "θ_L ≈ 48,8°", { ph: "48,8" });
+  X("a7", 1, "Una luz roja de 700 nm de longitud de onda en el aire entra en un vidrio de n = 1,5. Calcula su longitud de onda en el vidrio.", "λ =", 466.666667, "nm", ["La frecuencia no cambia: λ = λ₀/n.", "= 700/1,5."], "λ ≈ 467 nm", { ph: "467" });
+  X("a8", 1, "Te miras en un espejo plano a 2 m de distancia. ¿A qué distancia de ti está tu imagen?", "d =", 4, "m", ["Imagen virtual simétrica: s′ = −s, a 2 m detrás del espejo.", "Distancia total = 2 + 2."], "d = 4 m", { ph: "4" });
+  X("a9", 1, "Una lente tiene una potencia de +4 D. Calcula su distancia focal imagen en centímetros.", "f′ =", 25, "cm", ["f′ = 1/P = 1/4 m = 0,25 m."], "f′ = +25 cm (convergente)", { ph: "25" });
+  X("a10", 1, "Una lente divergente tiene f′ = −50 cm. Calcula su potencia en dioptrías.", "P =", -2, "D", ["f′ = −0,50 m.", "P = 1/f′ = 1/(−0,5)."], "P = −2 D", { ph: "-2" });
+  X("a11", 1, "Un espejo cóncavo tiene 60 cm de radio. Calcula su distancia focal f = R/2." + DIN, "f =", -30, "cm", ["Cóncavo: R = −60 cm (centro a la izquierda).", "f = R/2 = −30 cm."], "f = −30 cm", { ph: "-30" });
+  M("a12", 1, "Una lente convergente de f′ = 10 cm forma la imagen de un objeto situado a 30 cm. Calcula la posición de la imagen y el aumento lateral." + DIN,
+    [Nn("s′ =", 15, "cm", { ph: "15" }), Nn("M_L =", -0.5, "", { ph: "-0,5" })],
+    ["s = −30 cm. 1/s′ = 1/f′ + 1/s = 1/10 − 1/30 = 2/30 ⇒ s′ = +15 cm.", "M_L = s′/s = 15/(−30) = −0,5."], "s′ = +15 cm (real) · M_L = −0,5 (invertida, mitad)");
+  X("a13", 1, "Calcula el aumento de una lupa de distancia focal 5 cm (imagen en el infinito).", "M =", 5, "", ["M = 25 cm/f′ = 25/5."], "M = 5", { ph: "5" });
+  O("b1", 1, "Un rayo pasa del aire al agua con incidencia oblicua. El rayo refractado…", ["se acerca a la normal", "se aleja de la normal", "no se desvía", "se refleja totalmente"], 0, ["Entra en un medio con mayor n: θ₂ &lt; θ₁."]);
+  O("b2", 1, "La reflexión total puede ocurrir cuando la luz pasa de…", ["vidrio a aire con un ángulo mayor que el límite", "aire a vidrio con ángulo grande", "aire a agua", "agua a vidrio"], 0, ["Solo de mayor a menor n y con θ &gt; θ_L."]);
+  O("b3", 1, "Una lente convergente, con el objeto más allá de 2F, forma una imagen…", ["real, invertida y menor", "virtual, derecha y mayor", "real, derecha y menor", "virtual, invertida y mayor"], 0, ["|s| &gt; 2f′ ⇒ entre F′ y 2F′."]);
+  O("b4", 1, "Una persona miope se corrige con una lente…", ["divergente", "convergente", "con P &gt; 0", "plano-paralela"], 0, ["P &lt; 0 retrasa el foco hasta la retina."]);
+  V("v1", 1, "La imagen que forma un espejo plano es real.", false, ["es virtual: los rayos no pasan por ella", "es real porque está a la misma distancia", "es real si el espejo es grande", "depende del objeto"], 0, ["s′ = −s, detrás del espejo."]);
+  V("v2", 1, "La frecuencia de la luz cambia al pasar del aire al vidrio.", false, ["la frecuencia no cambia; cambian v y λ", "cambia porque cambia v", "cambia solo la amplitud", "cambia el color"], 0, ["La fija la fuente."]);
+  V("v3", 1, "Una lente divergente puede formar una imagen real de un objeto real.", false, ["siempre da imagen virtual, derecha y menor", "sí, si el objeto está lejos", "sí, si el objeto está en el foco", "sí, con un objeto grande"], 0, ["s′ &lt; 0 siempre."]);
+
+  // ---- nivel 2
+  X("p1", 2, "Un rayo sale del agua (n = 1,33) al aire con ángulo de incidencia de 30°. Calcula el ángulo de refracción.", "θ₂ =", 41.6823254, "°", ["sen θ₂ = 1,33·sen 30° = 0,665.", "Como 30° &lt; θ_L = 48,8°, hay refracción: θ₂ = arcsen(0,665)."], "θ₂ ≈ 41,7° (se aleja de la normal)", { ph: "41,7" });
+  X("p2", 2, "Un pez está a 1,2 m bajo la superficie de un estanque (n = 1,33). ¿A qué profundidad lo ve una persona que mira desde arriba en vertical?", "profundidad =", 1.2 / 1.33, "m", ["Dioptrio plano: s′ = s·n′/n con n = 1,33, n′ = 1.", "s′ = −1,2/1,33."], "Lo ve a 0,90 m (más cerca de la superficie)", { ph: "0,90" });
+  X("p3", 2, "Una fibra óptica tiene un núcleo de n = 1,48 y una cubierta de n = 1,46. Calcula el ángulo límite núcleo-cubierta.", "θ_L =", 80.5699921, "°", ["sen θ_L = n₂/n₁ = 1,46/1,48 = 0,9865.", "θ_L = arcsen(0,9865)."], "θ_L ≈ 80,6°: la luz debe llegar muy rasante a la pared", { ph: "80,6" });
+  X("p4", 2, "Un rayo incide con 50° sobre una lámina de vidrio (n = 1,5) de 3 cm de espesor, rodeada de aire. Calcula el desplazamiento lateral del rayo al salir.", "d =", 1.15268995, "cm", ["sen θ₂ = sen 50°/1,5 = 0,5107 ⇒ θ₂ = 30,71°.", "d = e·sen(θ₁ − θ₂)/cos θ₂ = 3·sen(19,29°)/cos(30,71°)."], "d ≈ 1,15 cm", { ph: "1,15" });
+  M("p5", 2, "Un espejo cóncavo de 40 cm de radio forma la imagen de un objeto situado a 60 cm. Calcula la posición de la imagen y el aumento lateral." + DIN,
+    [Nn("s′ =", -30, "cm", { ph: "-30" }), Nn("M_L =", -0.5, "", { ph: "-0,5" })],
+    ["R = −40 ⇒ f = −20 cm; s = −60 cm.", "1/s′ = 1/f − 1/s = −1/20 + 1/60 = −2/60 ⇒ s′ = −30 cm (real).", "M_L = −s′/s = −(−30)/(−60) = −0,5."], "s′ = −30 cm (real, delante del espejo) · M_L = −0,5 (invertida, menor)");
+  M("p6", 2, "Un espejo convexo de 30 cm de radio forma la imagen de un objeto a 45 cm. Calcula la posición de la imagen y el aumento lateral." + DIN,
+    [Nn("s′ =", 11.25, "cm", { ph: "11,25" }), Nn("M_L =", 0.25, "", { ph: "0,25" })],
+    ["R = +30 ⇒ f = +15 cm; s = −45 cm.", "1/s′ = 1/f − 1/s = 1/15 + 1/45 = 4/45 ⇒ s′ = +11,25 cm (virtual).", "M_L = −s′/s = −11,25/(−45) = +0,25."], "s′ = +11,25 cm (virtual, detrás) · M_L = +0,25 (derecha, cuarta parte)");
+  M("p7", 2, "Una lente convergente de f′ = 20 cm forma la imagen de un objeto a 50 cm. Calcula s′ y el aumento lateral." + DIN,
+    [Nn("s′ =", 100 / 3, "cm", { ph: "33,3" }), Nn("M_L =", -2 / 3, "", { ph: "-0,667" })],
+    ["s = −50 cm. 1/s′ = 1/20 − 1/50 = 3/100 ⇒ s′ = +33,3 cm.", "M_L = 33,3/(−50) = −0,667."], "s′ = +33,3 cm (real) · M_L = −0,667 (invertida, menor)");
+  M("p8", 2, "Una lente divergente de f′ = −15 cm forma la imagen de un objeto a 30 cm. Calcula s′ y el aumento lateral." + DIN,
+    [Nn("s′ =", -10, "cm", { ph: "-10" }), Nn("M_L =", 1 / 3, "", { ph: "0,333" })],
+    ["s = −30 cm. 1/s′ = −1/15 − 1/30 = −3/30 ⇒ s′ = −10 cm.", "M_L = −10/(−30) = +1/3."], "s′ = −10 cm (virtual, delante de la lente) · M_L = +0,333 (derecha, menor)");
+  X("p9", 2, "Un objeto de 4 cm de altura está a 15 cm de una lente convergente de f′ = 10 cm. Calcula la altura de la imagen (con su signo)." + DIN, "y′ =", -8, "cm", ["s = −15: 1/s′ = 1/10 − 1/15 = 1/30 ⇒ s′ = +30 cm.", "M_L = 30/(−15) = −2.", "y′ = M_L·y = −2·4."], "y′ = −8 cm (real, invertida, doble)", { ph: "-8" });
+  X("p10", 2, "Una lente biconvexa de vidrio (n = 1,5) tiene radios R₁ = +20 cm y R₂ = −20 cm. Calcula su potencia.", "P =", 5, "D", ["1/f′ = (n − 1)(1/R₁ − 1/R₂) = 0,5·(1/0,20 + 1/0,20) = 0,5·10 = 5 m⁻¹."], "P = +5 D (f′ = 20 cm)", { ph: "5" });
+  X("p11", 2, "Un miope no ve nítidamente nada más allá de 50 cm. Calcula la potencia de la lente (pegada al ojo) que le corrige la visión lejana." + DIN, "P =", -2, "D", ["Objeto en el infinito ⇒ imagen virtual en el punto remoto: s′ = −0,50 m.", "1/f′ = 1/s′ − 1/s = −1/0,50 − 0 = −2 D."], "P = −2 D (divergente)", { ph: "-2" });
+  X("p12", 2, "Un hipermétrope tiene el punto próximo a 100 cm. Calcula la potencia de la lente (pegada al ojo) para que pueda leer a 25 cm." + DIN, "P =", 3, "D", ["s = −0,25 m; imagen virtual en el punto próximo: s′ = −1,00 m.", "1/f′ = 1/s′ − 1/s = −1 + 4 = +3 D."], "P = +3 D (convergente)", { ph: "3" });
+  X("p13", 2, "Calcula el aumento de una lupa de 2,5 cm de distancia focal con la imagen en el infinito.", "M =", 10, "", ["M = 25 cm/f′ = 25/2,5."], "M = 10", { ph: "10" });
+  X("p14", 2, "Una superficie esférica de agua (n = 1,33), de radio +10 cm (convexa hacia el aire), separa el aire del agua. Un objeto en el aire está a 40 cm del vértice. Calcula la posición de la imagen." + DIN, "s′ =", 166.25, "cm", ["n = 1, n′ = 1,33, R = +10 cm, s = −40 cm.", "n′/s′ = n/s + (n′ − n)/R = −1/40 + 0,33/10 = 0,008.", "s′ = 1,33/0,008."], "s′ = +166 cm (real, dentro del agua)", { ph: "166,25" });
+  X("p15", 2, "Un rayo incide desde el aire con 45° y se refracta con 30°. Calcula el índice de refracción del segundo medio.", "n =", Math.SQRT2, "", ["n₂ = n₁ sen θ₁/sen θ₂ = sen 45°/sen 30°.", "= 0,7071/0,5."], "n ≈ 1,41", { ph: "1,41" });
+  O("q1", 2, "Un espejo cóncavo forma una imagen real e invertida de un objeto real cuando este está…", ["más allá del foco", "entre el foco y el espejo", "en el vértice", "en cualquier posición"], 0, ["Solo si |s| &gt; |f| se cumple s′ &lt; 0 (real)."]);
+  O("q2", 2, "En una lente, M_L = −2 significa que la imagen es…", ["invertida y de doble tamaño", "derecha y de doble tamaño", "invertida y de mitad de tamaño", "derecha y de mitad de tamaño"], 0, ["El signo − es invertida; |M_L| = 2 es doble."]);
+  V("v4", 2, "El ángulo límite agua–aire es mayor que el vidrio–aire.", true, ["48,8° &gt; 41,8°, porque n del agua es menor", "porque el agua tiene mayor n", "porque el agua es más densa", "son iguales"], 0, ["θ_L = arcsen(1/n): menor n, mayor ángulo."]);
+  V("v5", 2, "Si un rayo incide perpendicularmente a la superficie de separación, se desvía al entrar en otro medio.", false, ["θ₁ = 0° ⇒ θ₂ = 0°: no se desvía, aunque cambie v", "se desvía hacia la normal", "se desvía más cuanto mayor es n", "se refleja totalmente"], 0, ["sen 0° = 0."]);
+  V("v6", 2, "Un espejo convexo forma, de un objeto real, una imagen virtual, derecha y menor.", true, ["con f &gt; 0, s′ &gt; 0 y 0 &lt; M_L &lt; 1 siempre", "real e invertida", "mayor y derecha", "depende de la distancia"], 0, ["Retrovisores y espejos de seguridad."]);
+
+  // ---- nivel 3
+  M("r1", 3, "Se usa una lente convergente de f′ = 12 cm como lupa: un objeto de 3 cm se coloca a 8 cm de la lente. Calcula la posición y el tamaño de la imagen (con su signo)." + DIN,
+    [Nn("s′ =", -24, "cm", { ph: "-24" }), Nn("y′ =", 9, "cm", { ph: "9" })],
+    ["s = −8 cm. 1/s′ = 1/12 − 1/8 = −1/24 ⇒ s′ = −24 cm (virtual).", "M_L = s′/s = −24/(−8) = +3 ⇒ y′ = 3·3 = +9 cm."], "s′ = −24 cm (virtual, del mismo lado que el objeto) · y′ = +9 cm (derecha, triple)");
+  M("r2", 3, "Una lente convergente de f′₁ = 20 cm y otra de f′₂ = 10 cm están separadas 50 cm. Un objeto está a 30 cm delante de la primera. Calcula la posición de la imagen final respecto a la segunda lente y el aumento lateral total." + DIN,
+    [Nn("s′₂ =", 5, "cm", { ph: "5" }), Nn("M_L =", -1, "", { ph: "-1" })],
+    ["Lente 1: s₁ = −30. 1/s′₁ = 1/20 − 1/30 = 1/60 ⇒ s′₁ = +60 cm; M₁ = 60/(−30) = −2.", "La imagen está a 60 cm de L₁, o sea 10 cm <b>detrás</b> de L₂: es objeto virtual, s₂ = +10 cm.", "1/s′₂ = 1/10 + 1/10 = 1/5 ⇒ s′₂ = +5 cm; M₂ = 5/10 = +0,5.", "M_L = M₁·M₂ = −2·0,5 = −1."], "s′₂ = +5 cm (real) · M_L = −1 (invertida, mismo tamaño)");
+  M("r3", 3, "Un espejo cóncavo forma una imagen real e invertida tres veces mayor que un objeto situado a 20 cm del espejo. Calcula la posición de la imagen y el radio de curvatura." + DIN,
+    [Nn("s′ =", -60, "cm", { ph: "-60" }), Nn("R =", -30, "cm", { ph: "-30" })],
+    ["M_L = −3 = −s′/s ⇒ s′ = 3s = 3·(−20) = −60 cm (real).", "1/f = 1/s′ + 1/s = −1/60 − 1/20 = −4/60 ⇒ f = −15 cm.", "R = 2f = −30 cm."], "s′ = −60 cm · f = −15 cm · R = −30 cm (cóncavo)");
+  X("r4", 3, "Una fibra óptica tiene un núcleo de n = 1,50 y una cubierta de n = 1,40. Calcula el ángulo límite y razona si una luz que llega a la pared con 75° queda guiada.", "θ_L =", 68.9605302, "°", ["sen θ_L = 1,40/1,50 = 0,9333 ⇒ θ_L = 69,0°.", "75° &gt; 69,0° y n₁ &gt; n₂: hay reflexión total y la luz queda guiada."], "θ_L ≈ 69,0°: con 75° sí hay reflexión total", { ph: "69,0" });
+  M("r5", 3, "Una lente plano-convexa de vidrio (n = 1,5) tiene una cara de radio R₁ = +15 cm y la otra plana. Calcula su distancia focal y su potencia.",
+    [Nn("f′ =", 30, "cm", { ph: "30" }), Nn("P =", 10 / 3, "D", { ph: "3,33" })],
+    ["R₂ = ∞ ⇒ 1/R₂ = 0.", "1/f′ = (n − 1)/R₁ = 0,5/0,15 = 3,333 m⁻¹ ⇒ f′ = 0,30 m.", "P = 1/f′ = 3,33 D."], "f′ = +30 cm · P = +3,33 D");
+  M("r6", 3, "Calcula los ángulos límite del diamante (n = 2,42) al aire y al agua (n = 1,33).",
+    [Nn("θ_L(aire) =", 24.4074689, "°", { ph: "24,4" }), Nn("θ_L(agua) =", 33.3386688, "°", { ph: "33,3" })],
+    ["Al aire: sen θ_L = 1/2,42 = 0,4132.", "Al agua: sen θ_L = 1,33/2,42 = 0,5496."], "24,4° (aire) y 33,3° (agua): el diamante «atrapa» la luz y por eso brilla");
+  M("r7", 3, "Un haz pasa del agua (n = 1,33) al vidrio (n = 1,5) con 30° de incidencia, y después el vidrio sale al aire. Calcula el ángulo de refracción en el vidrio y el que forma el rayo al salir al aire (lámina plana, caras paralelas).",
+    [Nn("θ_vidrio =", 26.3167551, "°", { ph: "26,3" }), Nn("θ_aire =", 41.6823254, "°", { ph: "41,7" })],
+    ["En el vidrio: sen θ₂ = 1,33·sen 30°/1,5 = 0,4433 ⇒ θ₂ = 26,3°.", "Al aire: 1,5·sen 26,3° = 1·sen θ₃ ⇒ sen θ₃ = 0,665 ⇒ θ₃ = 41,7°.", "Es el mismo que si pasara del agua al aire directamente: la lámina intermedia no importa."], "26,3° en el vidrio y 41,7° en el aire");
+  R("c1", "Razone en qué condiciones se produce la reflexión total y calcule el ángulo límite para un rayo que pasa del vidrio (n = 1,5) al aire. Dé una aplicación.",
+    [{ t: "Solo si la luz va de un medio de mayor n a uno de menor n", p: 0.25 }, { t: "Y el ángulo de incidencia supera el límite: sen θ_L = n₂/n₁", p: 0.25 }, { t: "θ_L = arcsen(1/1,5) = 41,8°; para θ mayor no hay refractado", p: 0.25 }, { t: "Aplicación: fibra óptica, prismáticos o catadióptricos", p: 0.25 }],
+    ["Aplica Snell con θ₂ = 90°."], "La reflexión total exige n₁ &gt; n₂ y θ &gt; θ_L, con sen θ_L = n₂/n₁. Vidrio–aire: θ_L = arcsen(1/1,5) = 41,8°. Con incidencias mayores no hay rayo refractado y toda la luz se refleja. Se usa en fibras ópticas y en los prismas de los prismáticos.");
+  R("c2", "Una lente convergente forma imágenes distintas según la posición del objeto. Describa, con ayuda de un esquema de rayos, la imagen para un objeto situado más allá de 2F y para uno situado entre F y la lente. ¿Qué aplicación tiene cada caso?",
+    [{ t: "Declara el criterio de signos y los rayos notables (paralelo, centro, foco)", p: 0.25 }, { t: "Más allá de 2F: imagen real, invertida y menor, entre F′ y 2F′", p: 0.25 }, { t: "Entre F y la lente: virtual, derecha y mayor, del mismo lado que el objeto", p: 0.25 }, { t: "Aplicaciones: cámara/ojo (real) y lupa (virtual)", p: 0.25 }],
+    ["Dibuja el eje, F y F′."], "Con |s| &gt; 2f′ la imagen es real, invertida y menor (cámara, ojo). Con |s| &lt; f′ los rayos salen divergentes y sus prolongaciones forman una imagen virtual, derecha y mayor: la lupa. La ecuación 1/s′ − 1/s = 1/f′ lo confirma con los signos de s′ y M_L.");
+  R("c3", "Explique en qué consisten la miopía y la hipermetropía, dónde se forma la imagen en cada caso y con qué tipo de lente se corrige.",
+    [{ t: "Miopía: imagen de objetos lejanos delante de la retina; punto remoto a distancia finita", p: 0.25 }, { t: "Hipermetropía: foco detrás de la retina; punto próximo lejano", p: 0.25 }, { t: "Miopía: lente divergente (P &lt; 0); hipermetropía: convergente (P &gt; 0)", p: 0.25 }, { t: "La lente forma una imagen virtual en el punto remoto o próximo, y el ojo la enfoca", p: 0.25 }],
+    ["Piensa dónde cae el foco respecto a la retina."], "El miope converge demasiado: el foco cae antes de la retina; se corrige con una lente divergente que forme la imagen virtual en su punto remoto. El hipermétrope converge poco: el foco cae tras la retina; se corrige con una lente convergente que acerque la imagen virtual a su punto próximo.");
+  R("c4", "Explique la diferencia entre imagen real y virtual y cómo se distingue en una lente y en un espejo con el criterio de signos DIN. Cite un ejemplo de cada una.",
+    [{ t: "Real: los rayos pasan por ella (se puede proyectar); virtual: solo sus prolongaciones", p: 0.25 }, { t: "Lente: real si s′ &gt; 0 (a la derecha)", p: 0.25 }, { t: "Espejo: real si s′ &lt; 0 (delante); virtual si s′ &gt; 0", p: 0.25 }, { t: "Ejemplos: cine o retina (real); espejo del baño o lupa (virtual)", p: 0.25 }],
+    ["Piensa a qué lado llega la luz."], "Una imagen real se forma donde se cruzan los rayos y puede recogerse en una pantalla (cine, retina). Una virtual está donde se cruzan sus prolongaciones (espejo plano, lupa). En DIN: lente real si s′ &gt; 0; espejo real si s′ &lt; 0, porque la luz llega a la izquierda.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Óptica geométrica: las fórmulas", ancha: true,
+      tabla: { cab: ["Situación", "Expresión"], filas: [
+        ["Índice de refracción", "n = c/v"], ["Reflexión", "θ′ = θ"], ["Snell", "n₁ sen θ₁ = n₂ sen θ₂"],
+        ["Ángulo límite", "sen θ_L = n₂/n₁ (n₁ > n₂)"], ["Lente (DIN)", "1/s′ − 1/s = 1/f′ ; M_L = s′/s"], ["Espejo (DIN)", "1/s′ + 1/s = 1/f = 2/R ; M_L = −s′/s"],
+        ["Potencia", "P = 1/f′ (D)"], ["Constructor de lentes", "1/f′ = (n − 1)(1/R₁ − 1/R₂)"], ["Dioptrio", "n′/s′ − n/s = (n′ − n)/R"], ["Lupa", "M = 25 cm/f′"]
+      ] } },
+    { titulo: "Cómo leer la imagen (DIN)", ancha: true,
+      tabla: { cab: ["Pregunta", "Respuesta"], filas: [["¿Real? (lente)", "s′ > 0"], ["¿Real? (espejo)", "s′ < 0"], ["¿Derecha?", "M_L > 0"], ["¿Mayor?", "|M_L| > 1"]] } },
+    { titulo: "Resolver un problema de lente o espejo",
+      pasos: ["Declara el criterio (DIN) y los datos con signo.", "Mismas unidades (cm o m).", "Ecuación del elemento (lente ≠ espejo).", "Despeja s′ y calcula M_L.", "Interpreta con las cuatro preguntas.", "Dibuja dos rayos notables."],
+      nota: "Real e invertida van juntas; virtual y derecha, juntas." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Medir los ángulos desde la superficie", bien: "Desde la normal", por: "Snell lo exige." },
+        { mal: "Reflexión total del aire al vidrio", bien: "Solo de mayor a menor n", por: "Si no, sen θ₂ < 1 siempre." },
+        { mal: "Objeto real con s > 0", bien: "s < 0 en DIN", por: "Está a la izquierda." },
+        { mal: "Potencia de f′ = 25 cm: 25 D", bien: "4 D", por: "f′ en metros." },
+        { mal: "Espejo: imagen real con s′ > 0", bien: "s′ < 0", por: "La luz vuelve a la izquierda." },
+        { mal: "Miope con lente convergente", bien: "Divergente (P < 0)", por: "Su ojo converge de más." }
+      ] }
+  ];
+
+  var nuevas = B.parte.fis7a.nuevas;
+  nuevas.push({ h: "14. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para fijar qué imagen da cada situación, distinguir reflexión de refracción y recordar el método de los problemas.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t7", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis7a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
