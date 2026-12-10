@@ -12671,6 +12671,141 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 11 · un interactivo
+   hesp11_linea: hitos de la Dictadura franquista (1938-1975) con filtro por tipo
+   y modo «Pregúntame: ¿cuándo?» (opciones cercanas en el tiempo, para entrenar el orden).
+   Estilos inyectados desde aquí (no en estilos.css). Datos verificados con herramientas/verificar_historia_esp_t11.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".h11-fich { display: flex; flex-wrap: wrap; gap: 6px; }",
+    ".h11-ch, .h11-op { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".h11-ch:hover, .h11-op:hover { border-color: var(--pen); }",
+    ".h11-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".h11-op.ok { border-color: var(--ok); background: var(--ok); color: #fff; }",
+    ".h11-op.mal { border-color: var(--red, #c0392b); opacity: .6; }",
+    ".h11-ch:focus-visible, .h11-op:focus-visible, .h11-it:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".h11-q { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }",
+    ".h11-q p { margin: 0 0 8px; line-height: 1.45; }",
+    ".h11-res { margin-top: 8px; font-weight: 600; }",
+    ".h11-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".h11-it { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--line); background: none; color: var(--ink); font: 14px/1.4 var(--body); padding: 6px 10px; margin: 2px 0; cursor: pointer; }",
+    ".h11-it:hover { background: var(--sheet); }",
+    ".h11-it.sel { background: var(--sheet); font-weight: 600; }",
+    ".h11-it[data-t=l] { border-left-color: var(--pen); }",
+    ".h11-it[data-t=r] { border-left-color: var(--red, #c0392b); }",
+    ".h11-it[data-t=e] { border-left-color: var(--ok); }",
+    ".h11-it b { margin-right: 6px; }",
+    ".h11-d { margin: 2px 0 6px 14px; font-size: 13.5px; color: var(--ink); line-height: 1.5; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("h11-css")) return;
+    var s = document.createElement("style"); s.id = "h11-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  // t: l = régimen y leyes, r = represión y oposición, e = política exterior
+  // k = fecha ISO (o año-mes) para ordenar y verificar; f = fecha que se muestra
+  var HITOS = [
+    { k: "1938-03-09", f: "9 de marzo de 1938", t: "l", n: "Fuero del Trabajo", d: "Primera Ley Fundamental: sindicato único y vertical, inspirado en la Carta del Lavoro italiana." },
+    { k: "1939-02-09", f: "9 de febrero de 1939", t: "r", n: "Ley de Responsabilidades Políticas", d: "Castiga con efecto retroactivo a quienes habían apoyado a la República: multas, pérdida de bienes e inhabilitación." },
+    { k: "1939-04-01", f: "1 de abril de 1939", t: "l", n: "Fin de la guerra y comienzo de la dictadura", d: "Franco firma el último parte de guerra y concentra todo el poder, sin constitución ni partidos." },
+    { k: "1940-03-01", f: "1 de marzo de 1940", t: "r", n: "Ley de Represión de la Masonería y el Comunismo", d: "Persigue con penas de prisión la pertenencia a esas organizaciones." },
+    { k: "1940-06-12", f: "12 de junio de 1940", t: "e", n: "No beligerancia", d: "España abandona la neutralidad y se declara no beligerante, favorable al Eje sin combatir." },
+    { k: "1940-10-15", f: "15 de octubre de 1940", t: "r", n: "Fusilamiento de Companys", d: "El presidente de la Generalitat, entregado por la Gestapo, es fusilado en Barcelona." },
+    { k: "1940-10-23", f: "23 de octubre de 1940", t: "e", n: "Entrevista de Hendaya", d: "Franco y Hitler se reúnen; Franco pide mucho a cambio de entrar en la guerra y no hay acuerdo." },
+    { k: "1941-07", f: "Julio de 1941", t: "e", n: "La División Azul parte hacia Rusia", d: "Voluntarios españoles combaten junto a Alemania contra la URSS; la división sería retirada en octubre de 1943." },
+    { k: "1942-07-17", f: "17 de julio de 1942", t: "l", n: "Ley Constitutiva de las Cortes", d: "Cortes de procuradores no elegidos libremente; no controlan al Gobierno." },
+    { k: "1943-10", f: "Octubre de 1943", t: "e", n: "Vuelta a la neutralidad", d: "Con el Eje en retirada, Franco abandona la no beligerancia y retira la División Azul." },
+    { k: "1944-10", f: "Octubre de 1944", t: "r", n: "Invasión del Valle de Arán", d: "Guerrilleros comunistas entran desde Francia; fracasa porque no hay levantamiento popular." },
+    { k: "1945-03-19", f: "19 de marzo de 1945", t: "r", n: "Manifiesto de Lausana", d: "Don Juan de Borbón pide a Franco que se retire y se restaure la monarquía." },
+    { k: "1945-07-17", f: "17 de julio de 1945", t: "l", n: "Fuero de los Españoles", d: "Declaración de derechos y deberes, limitados por los principios del régimen." },
+    { k: "1945-10-22", f: "22 de octubre de 1945", t: "l", n: "Ley del Referéndum Nacional", d: "Permite consultar a los españoles sobre leyes importantes cuando lo decida Franco." },
+    { k: "1946-12-12", f: "12 de diciembre de 1946", t: "e", n: "La ONU condena al régimen", d: "La Asamblea General recomienda retirar a los embajadores; comienza el aislamiento más duro." },
+    { k: "1947-07-06", f: "6 de julio de 1947", t: "l", n: "Referéndum de la Ley de Sucesión", d: "Aprobado oficialmente por una gran mayoría; declara a España Reino, con Franco Jefe del Estado vitalicio. Se promulga el 26 de julio." },
+    { k: "1948-08-25", f: "25 de agosto de 1948", t: "l", n: "Entrevista del Azor", d: "Franco y Don Juan acuerdan que el príncipe Juan Carlos se eduque en España." },
+    { k: "1950-11-04", f: "4 de noviembre de 1950", t: "e", n: "La ONU revoca la condena", d: "Vuelven los embajadores: primer paso del fin del aislamiento, en plena Guerra Fría." },
+    { k: "1953-08-27", f: "27 de agosto de 1953", t: "e", n: "Concordato con la Santa Sede", d: "Reconoce el catolicismo como religión oficial y da privilegios a la Iglesia." },
+    { k: "1953-09-26", f: "26 de septiembre de 1953", t: "e", n: "Pactos de Madrid con EE. UU.", d: "Bases militares estadounidenses a cambio de ayuda económica y militar." },
+    { k: "1955-12-14", f: "14 de diciembre de 1955", t: "e", n: "Ingreso en la ONU", d: "Fin formal del aislamiento diplomático." },
+    { k: "1957-02-25", f: "25 de febrero de 1957", t: "l", n: "Gobierno de los tecnócratas", d: "Entran ministros vinculados al Opus Dei; modernizar la economía sin abrir la política." },
+    { k: "1958-05-17", f: "17 de mayo de 1958", t: "l", n: "Principios del Movimiento Nacional", d: "Doctrina del régimen: «permanentes e inalterables»; monarquía tradicional, católica, social y representativa." },
+    { k: "1959-07-31", f: "31 de julio de 1959", t: "r", n: "Nace ETA", d: "Organización nacionalista vasca que desde 1968 cometerá atentados mortales." },
+    { k: "1962-06-05", f: "5 de junio de 1962", t: "r", n: "Reunión de Múnich", d: "Opositores del interior y del exilio piden democracia; el régimen la llama «contubernio»." },
+    { k: "1963-04-20", f: "20 de abril de 1963", t: "r", n: "Fusilamiento de Julián Grimau", d: "Dirigente comunista condenado por un consejo de guerra; la protesta internacional fue muy amplia." },
+    { k: "1963-12-02", f: "2 de diciembre de 1963", t: "r", n: "Tribunal de Orden Público", d: "Tribunal especial para delitos políticos, que sustituye en parte a la justicia militar." },
+    { k: "1966-03-18", f: "18 de marzo de 1966", t: "l", n: "Ley de Prensa e Imprenta", d: "Fraga suprime la censura previa, pero se mantienen sanciones y secuestros." },
+    { k: "1966-12-14", f: "14 de diciembre de 1966", t: "l", n: "Referéndum de la Ley Orgánica del Estado", d: "Consulta sin libertad de campaña; la ley se promulga el 10 de enero de 1967 y separa Jefe del Estado y Presidente del Gobierno." },
+    { k: "1969-01-24", f: "24 de enero de 1969", t: "r", n: "Estado de excepción", d: "Respuesta a las protestas estudiantiles y obreras de aquel invierno." },
+    { k: "1969-07-22", f: "22 de julio de 1969", t: "l", n: "Juan Carlos, sucesor a título de rey", d: "Las Cortes aceptan la propuesta de Franco, saltándose a Don Juan." },
+    { k: "1970-12-03", f: "3 de diciembre de 1970", t: "r", n: "Proceso de Burgos", d: "Consejo de guerra contra miembros de ETA; las penas de muerte se conmutan el 30 de diciembre." },
+    { k: "1973-06-08", f: "8 de junio de 1973", t: "l", n: "Carrero Blanco, presidente del Gobierno", d: "Por primera vez Franco separa la Jefatura del Estado de la Presidencia del Gobierno." },
+    { k: "1973-12-20", f: "20 de diciembre de 1973", t: "r", n: "Asesinato de Carrero Blanco", d: "ETA asesina al presidente del Gobierno en Madrid (Operación Ogro)." },
+    { k: "1974-02-12", f: "12 de febrero de 1974", t: "l", n: "Espíritu del 12 de febrero", d: "Arias Navarro promete una apertura que el «búnker» frena." },
+    { k: "1974-03-02", f: "2 de marzo de 1974", t: "r", n: "Ejecución de Puig Antich", d: "Anarquista catalán ejecutado a garrote vil." },
+    { k: "1975-09-27", f: "27 de septiembre de 1975", t: "r", n: "Últimas ejecuciones", d: "Cinco fusilados (tres del FRAP y dos de ETA); Europa retira embajadores." },
+    { k: "1975-11-06", f: "6 de noviembre de 1975", t: "e", n: "Marcha Verde", d: "Marruecos organiza una marcha civil hacia el Sáhara; el 14 de noviembre, Acuerdos de Madrid." },
+    { k: "1975-11-20", f: "20 de noviembre de 1975", t: "l", n: "Muere Franco", d: "Dos días después, las Cortes proclaman rey a Juan Carlos I." }
+  ];
+  var NOM = { l: "Régimen y leyes", r: "Represión y oposición", e: "Política exterior" };
+
+  B.w.hesp11_linea = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "El franquismo, hito a hito");
+    cuerpo.innerHTML = '<p class="w-intro">Filtra por tipo y pulsa un hito para leerlo. Luego prueba el modo «Pregúntame».</p>' +
+      '<div class="h11-fich">' + [["", "Todos"], ["l", "Régimen y leyes"], ["r", "Represión y oposición"], ["e", "Política exterior"]].map(function (f, i) {
+        return '<button type="button" class="h11-ch' + (i ? "" : " sel") + '" data-f="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      '<ul class="h11-lista" data-l></ul>' +
+      '<div class="h11-q"><button type="button" class="chip-btn" data-preg>Pregúntame: ¿cuándo?</button> <span data-pt>Aciertos: 0 de 0</span><div data-qq></div></div>' +
+      '<p class="w-pie">Truco: 1953 (Concordato y Pactos) y 1955 (ONU) rompen el aislamiento; 1969 (Juan Carlos) abre el final del régimen.</p>';
+    var filtro = "", abierto = -1, ac = 0, n = 0, turno = 0, actual = -1, contada = false;
+    var qq = cuerpo.querySelector("[data-qq]");
+    function lista() {
+      cuerpo.querySelector("[data-l]").innerHTML = HITOS.map(function (h, i) {
+        if (filtro && h.t !== filtro) return "";
+        return '<li><button type="button" class="h11-it' + (i === abierto ? " sel" : "") + '" data-t="' + h.t + '" data-i="' + i + '"><b>' + h.f + "</b>" + h.n + "</button>" +
+          (i === abierto ? '<div class="h11-d"><i>' + NOM[h.t] + ".</i> " + h.d + "</div>" : "") + "</li>";
+      }).join("");
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var f = ev.target.closest("[data-f]");
+      if (f) {
+        filtro = f.getAttribute("data-f"); abierto = -1;
+        Array.prototype.forEach.call(cuerpo.querySelectorAll("[data-f]"), function (x) { x.classList.toggle("sel", x === f); });
+        lista(); return;
+      }
+      var it = ev.target.closest(".h11-it");
+      if (it) { var i = +it.getAttribute("data-i"); abierto = abierto === i ? -1 : i; lista(); return; }
+      if (ev.target.closest("[data-preg]")) {
+        actual = (turno * 7 + 3) % HITOS.length; turno++; contada = false;
+        var ops = [actual], d = 1;
+        while (ops.length < 4 && d < HITOS.length) {
+          [actual + d, actual - d].forEach(function (j) { if (ops.length < 4 && j >= 0 && j < HITOS.length && ops.indexOf(j) < 0) ops.push(j); });
+          d++;
+        }
+        ops.sort(function (x, y) { return x - y; });
+        qq.innerHTML = "<p><b>¿Cuándo?</b> " + HITOS[actual].n + '</p><div class="h11-fich">' +
+          ops.map(function (j) { return '<button type="button" class="h11-op" data-o="' + j + '">' + HITOS[j].f + "</button>"; }).join("") + '</div><div class="h11-res" data-res></div>';
+        return;
+      }
+      var o = ev.target.closest(".h11-op");
+      if (o && actual >= 0 && !qq.querySelector(".h11-op.ok")) {
+        var a = +o.getAttribute("data-o"), res = qq.querySelector("[data-res]");
+        if (!contada) { contada = true; n++; if (a === actual) ac++; }
+        if (a === actual) { o.classList.add("ok"); res.textContent = "Correcto: " + HITOS[actual].d; }
+        else { o.classList.add("mal"); res.textContent = "No es esa fecha; prueba otra vez."; }
+        cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n;
+      }
+    });
+    lista();
+  };
+  B.hesp11 = { HITOS: HITOS };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Historia de España · tema 2 · dos interactivos
    hesp_reconquista: control deslizante 711 → 1492; muestra la etapa de Al-Ándalus, la situación de los reinos cristianos y qué hitos han ocurrido ya.
    hesp_repoblacion: cuatro fichas (presura, concejos, órdenes militares, repartimientos) con cuándo, dónde, quién y resultado.
@@ -60803,6 +60938,654 @@
   ];
 
   B.registrar("historia_esp", "t10", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: S,
+    nuevas: NU_,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 11: La Dictadura franquista: política y represión (1939-1975)
+   (parte A: teoría. Parte B, historia_esp_t11b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+   La economía y la sociedad del franquismo son del tema 12: aquí solo aparecen como contexto breve.
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Naturaleza del régimen y bases de apoyo (familias políticas) → tabla de familias y sección de interpretaciones.
+   2. Leyes Fundamentales (qué dice cada una y en qué año) → tabla ordenada, orden cronológico y emparejar.
+   3. Etapas del régimen (fascistización, nacionalcatolicismo, tecnócratas, tardofranquismo) → tabla comparativa.
+   4. Represión (leyes, cifras con cautela, cárceles, exilio, maquis, TOP) → sección con hechos frente a estimaciones.
+   5. Política exterior (II Guerra Mundial, aislamiento, 1953, ONU 1955, descolonización) → secuencia + línea del tiempo interactiva hesp11_linea.
+   6. Oposición interior y exterior (monárquicos, PCE, PSOE, CC. OO., universidad, Iglesia, ETA, Múnich 1962) → tabla de la oposición.
+   7. Apertura limitada de los 60 (Ley de Prensa, LOE) y por qué no fue democratización → contraste en tabla.
+   8. Final del régimen (sucesión, Carrero, Arias Navarro, 1975) → cronología fina y relación con la Transición.
+   9. Hechos frente a interpretaciones (¿fascismo?, ¿autoritarismo?, víctimas) → sección de método.
+   10. Comentario de texto: Ley de Sucesión (1947) y Fuero de los Españoles → comentario resuelto paso a paso.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t11/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Consolidación, apoyos y Leyes Fundamentales
+  secciones[0] =
+    "<h5>Un poder personal, sin límites ni plazos</h5>" +
+    "<p>Con el último parte de guerra (1 de abril de 1939) empezó oficialmente la dictadura, pero Franco ya era desde octubre de 1936 Generalísimo y Jefe del Estado en la zona sublevada y, desde el 30 de enero de 1938, también Jefe del Gobierno. Las leyes le dieron el título de <b>Caudillo</b> y la facultad de dictar normas sin pasar por ninguna cámara: la ley de 1938 y la de <b>8 de agosto de 1939</b> le reconocían el poder de aprobar leyes y decretos directamente, y, como él mismo repetía, solo <i>respondía ante Dios y ante la Historia</i>. Ahí está la clave: no había separación de poderes, ni elecciones libres, ni partidos, ni libertad de prensa. Franco era a la vez jefe del Estado, del Gobierno, del partido único y de las Fuerzas Armadas.</p>" +
+    "<p>Eso no significa que el régimen fuera una pieza sin matices. Franco gobernó como un <b>árbitro</b> entre grupos con intereses distintos: les daba cargos, los enfrentaba y los sustituía cuando convenía, y así evitaba que ninguno se hiciera con todo el poder. Se llama a este grupo de apoyos las <b>«familias» del régimen</b>.</p>" +
+    tabla(["Familia", "Qué quería", "Peso en el régimen"], [
+      ["<b>Falange</b> (FET y de las JONS, el «Movimiento»)", "Estado fuerte, sindicato único («vertical»), idea de imperio y movilización de la juventud", "Muy fuerte en los primeros años (Serrano Suñer); controla el partido, los sindicatos, la prensa y la Sección Femenina. Pierde peso desde 1945"],
+      ["<b>Católicos</b> (Iglesia y Asociación Católica Nacional de Propagandistas)", "Una sociedad cristiana: educación, moral y matrimonio bajo control eclesiástico", "Dominan la política desde 1945 (Martín Artajo, ministro de Asuntos Exteriores) y la educación; el Concordato de 1953 les da un lugar privilegiado"],
+      ["<b>Monárquicos</b>", "Restaurar la monarquía; unos con Don Juan (heredero de Alfonso XIII) y otros con Franco", "Franco les promete la monarquía pero sin fecha. La Ley de Sucesión (1947) y la designación de Juan Carlos (1969) resuelven el asunto a su manera"],
+      ["<b>Carlistas y tradicionalistas</b>", "Monarquía tradicional y foral, religión y orden", "Aportaron los requetés a la guerra; en 1937 se fusionan con Falange, pero siempre fueron una minoría molesta"],
+      ["<b>Ejército</b>", "Orden público, unidad de España y respeto a su papel", "Garante último del régimen: ministros militares, jurisdicción militar y Capitanes Generales con gran poder"],
+      ["<b>Tecnócratas</b> (muchos vinculados al Opus Dei)", "Modernizar la economía sin abrir la política", "Entran en 1957 (López Rodó, Navarro Rubio, Ullastres) y dominan los años 60; los apoya Carrero Blanco"]
+    ]) +
+    "<p>Además de las familias hubo apoyos sociales: propietarios agrarios, buena parte de la burguesía industrial y financiera, muchos pequeños propietarios y gente que, tras la guerra, prefería el orden a la incertidumbre. Y, no hay que olvidarlo, muchos otros aceptaron el régimen por <b>miedo</b> o por necesidad (conservar el trabajo, evitar problemas). En los años 60 aparece también un apoyo por <b>desarrollo</b>: el nivel de vida mejora y se asocia a «la paz».</p>" +
+    "<h5>Cuatro etapas</h5>" +
+    "<p>Para ordenarte, divide el régimen en cuatro momentos (la tabla completa está en la sección 7): <b>1939-1945</b>, años de fascistización, autarquía y simpatía hacia el Eje; <b>1945-1957</b>, aislamiento, nacionalcatolicismo y salida del aislamiento; <b>1957-1969</b>, los tecnócratas y el desarrollo, con una apertura limitada; y <b>1969-1975</b>, crisis y tardofranquismo.</p>" +
+    ojo("«Dictadura» y «régimen» no se explican solo por Franco: se sostiene en <b>apoyos</b> (familias, Ejército, Iglesia) y en <b>represión</b>. Si en el examen solo dices «Franco mandaba», te falta la mitad de la respuesta.") +
+    "<h5>Practica: protagonistas del tema</h5>" + w("emparejar", "personajes");
+
+  // ---------------------------------------------------------------- 2. Política exterior
+  secciones[1] =
+    "<h5>La II Guerra Mundial: del apoyo al Eje a la neutralidad</h5>" +
+    "<p>El franquismo debía mucho a Alemania e Italia, y en 1939 se acercó a ellas: en marzo de 1939 se adhirió al <b>Pacto Antikomintern</b>. Pero España estaba arruinada y no podía entrar en una guerra. Al estallar la contienda, en septiembre de 1939, Franco declaró la <b>neutralidad</b>. Cuando Alemania parecía ganar, el 12 de junio de 1940 la cambió por la <b>no beligerancia</b>: una postura que no era neutral, pues favorecía al Eje, pero sin entrar en combate. España ocupó Tánger (junio de 1940) y facilitó apoyo a submarinos alemanes.</p>" +
+    "<p>El momento clave fue la <b>entrevista de Hendaya</b> entre Franco y Hitler (23 de octubre de 1940). Franco pidió a cambio de entrar en la guerra Gibraltar, Orán y territorios en África, además de alimentos y armas; Hitler no quiso ceder y no hubo acuerdo. Es un dato que a veces se usa para decir que Franco «salvó» a España, pero en realidad pesó la debilidad española y la ambición de sus peticiones. En julio de 1941 España envió la <b>División Azul</b> (unos 45.000 voluntarios a lo largo de la guerra, bajo mando alemán) a combatir contra la URSS, un gesto simbólico: el régimen no entraba en la guerra, pero participaba en la cruzada anticomunista. Cuando el Eje empezó a perder, en octubre de 1943 Franco volvió a la <b>neutralidad</b> y retiró la División Azul.</p>" +
+    "<h5>1945-1950: el aislamiento</h5>" +
+    "<p>Con la victoria aliada (1945) el régimen quedó solo. Los aliados no olvidaban su cercanía al Eje: en la conferencia de Potsdam (verano de 1945) se vetó el ingreso de España en la ONU. Franco reaccionó con una <b>operación de imagen</b>: aprobó el Fuero de los Españoles (julio de 1945), nombró a un católico, Martín Artajo, ministro de Exteriores y habló de «democracia orgánica». La <b>declaración tripartita</b> de Estados Unidos, Reino Unido y Francia (4 de marzo de 1946) condenó el régimen y la Asamblea General de la ONU recomendó el 12 de diciembre de 1946 la retirada de los embajadores. España quedó excluida del <b>Plan Marshall</b> (1947) y de los organismos internacionales. Los años 40 fueron de hambre y racionamiento (mira el tema 12), agravados por ese cerco. El régimen se presentó como víctima de una «conspiración judeomasónica y comunista» e hizo del aislamiento una bandera. Solo la <b>Argentina de Perón</b> (trigo y créditos), algunos países árabes y otros regímenes hispanoamericanos mantuvieron lazos.</p>" +
+    "<h5>1950-1955: la salida del aislamiento</h5>" +
+    "<p>La <b>Guerra Fría</b> cambió el panorama: tras la guerra de Corea (1950) a Estados Unidos le interesaba tener un aliado anticomunista en el sur de Europa. El 4 de noviembre de 1950 la ONU revocó la condena de 1946 y los embajadores volvieron. La normalización se firmó en 1953:</p>" +
+    "<ul><li><b>Concordato con la Santa Sede</b> (27 de agosto de 1953): reconoce a la católica como religión oficial, da privilegios a la Iglesia (enseñanza, exenciones, matrimonio canónico) y concede a Franco el derecho de presentación de obispos.</li>" +
+    "<li><b>Pactos de Madrid con Estados Unidos</b> (26 de septiembre de 1953): bases militares norteamericanas en Torrejón, Zaragoza, Morón y Rota, a cambio de ayuda económica y militar. Se renovaron después, en 1963 y 1970.</li>" +
+    "<li><b>Ingreso en la ONU</b> (14 de diciembre de 1955), dentro de un paquete de admisiones. Fue una victoria diplomática, aunque el régimen siguió sin entrar en la OTAN ni en la Comunidad Europea.</li></ul>" +
+    "<h5>1956-1975: descolonización y Europa</h5>" +
+    "<p>El Protectorado de Marruecos terminó en 1956; después, España cedió Ifni (1969), concedió la independencia a <b>Guinea Ecuatorial</b> (1968) y se mantuvo en el Sáhara hasta 1975. En 1962 el Gobierno pidió la asociación a la Comunidad Económica Europea, pero la respuesta fue negativa: sin democracia no había entrada. Solo se logró un <b>Acuerdo Preferencial</b> comercial (1970). En lo que sí hubo sintonía fue en lo económico, con las visitas de turistas y los créditos. La política exterior fue una de las cartas con las que el régimen se mantuvo, y con ella se explica por qué Franco aceptó un «cambio de piel» sin cambiar de naturaleza.</p>" +
+    ojo("Cuidado con la secuencia: <b>neutralidad</b> (1939) → <b>no beligerancia</b> (1940) → <b>neutralidad</b> otra vez (1943). Y con las fechas de 1953: el Concordato es de agosto y los Pactos de Madrid de septiembre.");
+
+  // ---------------------------------------------------------------- 3. Represión
+  secciones[2] =
+    "<h5>Una dictadura que se pensó como «victoria», no como reconciliación</h5>" +
+    "<p>Terminada la guerra, el régimen no buscó reconciliar, sino <b>castigar a los vencidos y asegurar el control</b>. Franco repetía que había que «redimir» a los «rojos» por el trabajo o el castigo. La represión fue sistemática, organizada desde el Estado, y se apoyó en una legislación específica:</p>" +
+    tabla(["Medida", "Fecha", "Qué hacía"], [
+      ["Ley de Responsabilidades Políticas", "9 de febrero de 1939", "Castigaba, con efecto retroactivo desde octubre de 1934, a quienes hubieran apoyado al Frente Popular: multas, pérdida de bienes, inhabilitación"],
+      ["Ley de Represión de la Masonería y el Comunismo", "1 de marzo de 1940", "Perseguía la pertenencia a la masonería y al comunismo, con penas de prisión"],
+      ["Consejos de guerra sumarísimos", "1939 en adelante", "La justicia militar juzgaba a civiles con pocas garantías: acusaciones de «adhesión a la rebelión» y condenas a muerte"],
+      ["Depuración de funcionarios y maestros", "1939 en adelante", "Miles de empleados públicos fueron expulsados o sancionados; en la enseñanza se prohibió lo laico"],
+      ["Redención de penas por el trabajo", "1938-1939", "Los presos reducían condena trabajando en obras públicas o en el Valle de los Caídos (inaugurado en 1959)"],
+      ["Ley de Seguridad del Estado", "1941", "Ampliaba el castigo de la oposición política"],
+      ["Tribunal de Orden Público (TOP)", "2 de diciembre de 1963", "Tribunal civil para delitos políticos, que sustituyó a la jurisdicción militar en muchos casos, pero siguió condenando por actividades sindicales y de oposición"]
+    ]) +
+    "<p>Los instrumentos fueron: los <b>consejos de guerra</b>, las <b>cárceles y campos de concentración</b> (donde llegó a haber unos 270.000 presos en 1940, según cifras oficiales), los <b>batallones de trabajadores</b>, la depuración y el <b>miedo</b> (denuncias, delaciones, control vecinal). El fusilamiento del presidente de la Generalitat, <b>Lluís Companys</b> (15 de octubre de 1940), entregado por la Gestapo, fue un símbolo de esta política. Se reprimió también la <b>cultura</b>: se prohibieron las lenguas distintas del castellano en el ámbito público (catalán, gallego y euskera), se quemaron libros y se impuso la <b>censura previa</b> (Ley de Prensa de 1938).</p>" +
+    "<h5>¿Cuántas víctimas? Lo que se sabe y lo que se discute</h5>" +
+    "<p>Es un dato histórico que hubo decenas de miles de ejecuciones tras la guerra. Las <b>cifras exactas</b> se discuten, porque muchos registros desaparecieron o eran incompletos: se suelen manejar estimaciones de en torno a <b>50.000 fusilados</b> por sentencia entre 1939 y los años 40, a lo que se suman muertos en cárceles por hambre y enfermedad. Unos 15.000 republicanos españoles fueron deportados a campos nazis (cerca de 9.000 murieron en Mauthausen y otros). Sobre el total de víctimas de toda la dictadura hay estimaciones muy diversas; por eso conviene escribir «según las estimaciones…», no una cifra cerrada.</p>" +
+    "<h5>Exilio y maquis</h5>" +
+    "<p>Unas <b>450.000 personas</b> huyeron en 1939 (ver tema 10): intelectuales, políticos, obreros y militares, hacia Francia, México, la URSS, Argentina y otros destinos. El Gobierno republicano continuó en el exilio (México, después París). El <b>maquis</b> fue la resistencia armada en las montañas: guerrilleros, a menudo con apoyo del PCE. Su momento álgido fue la <b>invasión del Valle de Arán</b> (octubre de 1944), que fracasó porque no hubo levantamiento popular. Tras la derrota y el cambio de estrategia del PCE (hacia 1948) quedaron grupos aislados; entre los últimos guerrilleros urbanos estuvo <b>Quico Sabaté</b>, muerto en 1960.</p>" +
+    "<h5>Una represión que cambia de forma</h5>" +
+    "<p>Con el tiempo el terror de la posguerra dejó paso a una represión más selectiva: control de la prensa, estados de excepción (1956, 1962, 1969), tribunales militares para delitos políticos (como el consejo de guerra que condenó a muerte al dirigente comunista <b>Julián Grimau</b>, fusilado el 20 de abril de 1963) y la actuación de la policía política. En 1970 la Ley de Peligrosidad y Rehabilitación Social sustituyó a la de Vagos y Maleantes y se aplicó también a homosexuales y a otros colectivos. En el tardofranquismo la represión volvió a endurecerse contra ETA, el movimiento obrero y la oposición (apartados 5 y 9).</p>" +
+    ojo("Distingue: <b>Responsabilidades Políticas</b> (1939; castiga a quien apoyó a la República) y <b>Represión de la Masonería y el Comunismo</b> (1940; castiga la pertenencia a esas organizaciones). Las dos son de los primeros años y se confunden mucho.");
+
+  // ---------------------------------------------------------------- 4. Apertura limitada de los años 60
+  secciones[3] =
+    "<h5>El contexto: los tecnócratas y el desarrollo</h5>" +
+    "<p>El 25 de febrero de 1957 Franco formó un Gobierno con ministros <b>tecnócratas</b> (muchos del Opus Dei) tras los sucesos universitarios de 1956 y la inflación. Su proyecto era modernizar la economía sin tocar la política. Con el <b>Plan de Estabilización (1959)</b> comenzó el crecimiento (tema 12). Era un modelo sencillo: <i>prosperidad a cambio de obediencia</i>. Se cumplía en parte porque la emigración, el turismo y la industria mejoraban la vida, pero las reformas políticas fueron escasas.</p>" +
+    "<h5>Qué cambió y qué no</h5>" +
+    tabla(["Medida", "Qué supuso", "Por qué es limitada"], [
+      ["Ley de Convenios Colectivos (24 de abril de 1958)", "Permitía negociar salarios entre empresarios y trabajadores en cada empresa", "Dentro del sindicato vertical; sin derecho de huelga ni sindicatos libres"],
+      ["Ley de Principios del Movimiento Nacional (17 de mayo de 1958)", "Fijó los principios «permanentes e inalterables» del régimen", "Definía una monarquía «tradicional, católica, social y representativa» sin partidos"],
+      ["Ley de Prensa e Imprenta (18 de marzo de 1966)", "Impulsada por Fraga: suprimió la censura previa", "Seguía habiendo secuestro de publicaciones y sanciones; la autocensura persistió"],
+      ["Ley de Libertad Religiosa (1967)", "Reconocimiento limitado de otros cultos", "El catolicismo seguía siendo religión oficial"],
+      ["Ley Orgánica del Estado (referéndum del 14 de diciembre de 1966; promulgada el 10 de enero de 1967)", "Separó la Jefatura del Estado y la Presidencia del Gobierno y creó un esquema institucional estable", "Franco conservaba todos los poderes; el referéndum se hizo sin libertad de campaña; solo unos procuradores se elegían por «tercio familiar»"]
+    ]) +
+    "<p>El resultado fue un <b>«aperturismo» de fachada</b>: lo suficiente para dar imagen de normalidad, pero sin libertad de asociación, partidos, elecciones libres ni separación de poderes. Por eso se habla de apertura <b>limitada</b>: el régimen cambió de forma, no de naturaleza. Es una idea muy repetida en la PAU.</p>" +
+    "<h5>Cómo aparece la oposición en esta etapa</h5>" +
+    "<p>La modernización creó lo que el régimen no quería: una sociedad que pedía más libertad. Aparecieron <b>Comisiones Obreras (CC. OO.)</b>, nacidas hacia 1957-1962 como comisiones de trabajadores elegidas en las empresas y, desde las elecciones sindicales de 1966, usadas para ganar puestos en el sindicato oficial; el <b>movimiento estudiantil</b> (sucesos de 1956, Caputxinada de 1966); los católicos críticos tras el Concilio Vaticano II (1962-1965); los nacionalismos catalán y vasco; y <b>ETA</b>, fundada el 31 de julio de 1959, que primero fue una organización nacionalista y desde 1968 comenzó a cometer atentados. Los detalles y la comparación están en la sección 9.</p>";
+
+  // ---------------------------------------------------------------- 5. El final
+  secciones[4] =
+    "<h5>1969-1975: un régimen que envejece</h5>" +
+    "<p>Todo se mezcló en esos años: Franco envejecía (tenía ya más de 75 años), la sociedad había cambiado y el régimen se dividió en dos grupos: los <b>aperturistas</b> (reformistas, como Fraga) y los <b>inmovilistas</b> o «búnker» (Girón, buena parte del Ejército), que querían mantenerlo todo igual. La crisis económica de 1973 y el cambio de regímenes vecinos (la Revolución de los Claveles en Portugal, abril de 1974) aumentaron las tensiones.</p>" +
+    "<h5>Cronología fina</h5>" +
+    tabla(["Fecha", "Hecho"], [
+      ["24 de enero de 1969", "Estado de excepción tras las protestas estudiantiles y obreras (muerte del estudiante Enrique Ruano)"],
+      ["22 de julio de 1969", "Las Cortes aceptan a <b>Juan Carlos de Borbón</b> como sucesor «a título de rey», saltándose a su padre, Don Juan"],
+      ["Agosto-octubre de 1969", "Escándalo <b>Matesa</b> y Gobierno «monocolor», con mayoría de tecnócratas del Opus Dei"],
+      ["3 de diciembre de 1970", "<b>Proceso de Burgos</b>: consejo de guerra contra miembros de ETA; las penas de muerte se conmutan el 30 de diciembre por la presión internacional"],
+      ["8 de junio de 1973", "Carrero Blanco, presidente del Gobierno (por primera vez Franco cede ese cargo)"],
+      ["20 de diciembre de 1973", "ETA asesina a <b>Carrero Blanco</b> en Madrid (Operación Ogro)"],
+      ["12 de febrero de 1974", "Discurso de <b>Arias Navarro</b>: el llamado «espíritu del 12 de febrero» promete una apertura"],
+      ["2 de marzo de 1974", "Ejecución a garrote vil de <b>Salvador Puig Antich</b> (anarquista catalán)"],
+      ["Julio de 1974", "Primera enfermedad grave de Franco; Juan Carlos es jefe del Estado interino durante unas semanas. Nace en París la <b>Junta Democrática</b> (30 de julio)"],
+      ["Octubre de 1974", "Congreso del PSOE en Suresnes: Felipe González, secretario general"],
+      ["Diciembre de 1974", "El Estatuto de Asociaciones Políticas permite agrupaciones dentro del Movimiento, con muy poco alcance"],
+      ["27 de septiembre de 1975", "Cinco ejecuciones (tres del FRAP y dos de ETA) pese a las protestas de Europa"],
+      ["6 de noviembre de 1975", "<b>Marcha Verde</b> marroquí sobre el Sáhara; el 14 de noviembre, Acuerdos de Madrid"],
+      ["20 de noviembre de 1975", "Muere <b>Franco</b>"]
+    ]) +
+    "<p>El <b>asesinato de Carrero Blanco</b> (20 de diciembre de 1973) fue un golpe duro: era el hombre en quien Franco había confiado para continuar el régimen. El nuevo presidente, <b>Arias Navarro</b>, intentó una apertura con el discurso del 12 de febrero de 1974 pero fue incapaz de cumplirla: el «búnker» lo frenaba y la oposición pedía más. En los últimos meses la represión se endureció (decreto-ley antiterrorista de agosto de 1975, fusilamientos de septiembre), lo que provocó protestas, retirada de embajadores y una imagen exterior pésima.</p>" +
+    "<p>En octubre de 1975 Franco cayó gravemente enfermo; Juan Carlos asumió interinamente la Jefatura del Estado (30 de octubre). Entretanto, Marruecos organizó la <b>Marcha Verde</b> y España negoció la salida del Sáhara. Franco murió el <b>20 de noviembre de 1975</b>, más de 36 años después de acabar la guerra, y dos días después las Cortes proclamaron rey a <b>Juan Carlos I</b> (22 de noviembre). La incógnita era si el régimen podría continuar. La respuesta, en el tema 13.</p>" +
+    ojo("El orden de 1969 a 1975 cae en los exámenes: Juan Carlos sucesor (1969) → Carrero presidente (1973) → asesinato de Carrero (diciembre de 1973) → Arias Navarro (1974) → Franco muere (1975). Y no confundas: la designación de Juan Carlos no lo convirtió en rey; fue rey solo después de la muerte de Franco.");
+
+  var nuevas = [];
+
+  // ---------------------------------------------------------------- nuevas
+  nuevas.push({ h: "6. Las Leyes Fundamentales: una «Constitución» por piezas", html:
+    "<p>El franquismo nunca aprobó una constitución. En su lugar fue dictando <b>Leyes Fundamentales</b> (siete al final, entre 1938 y 1967) que ordenaban el poder sin limitarlo. Cada una responde a un momento: las de los años 30-40 miran al fascismo; las de los 40 buscan una imagen católica y monárquica; las de los 50-60 intentan «institucionalizar» el régimen para después de Franco.</p>" +
+    tabla(["Ley fundamental", "Fecha", "Qué establece"], [
+      ["<b>Fuero del Trabajo</b>", "9 de marzo de 1938", "Inspirado en la Carta del Lavoro italiana: el trabajo es un deber, no reconoce la huelga y define al sindicato único y vertical (empresarios y obreros juntos, bajo control del Estado)"],
+      ["<b>Ley Constitutiva de las Cortes</b>", "17 de julio de 1942", "Crea unas Cortes de «procuradores» designados (ministros, Consejo Nacional, representantes de sindicatos y municipios): no son elegidas, solo aconsejan; Franco lo aprueba todo"],
+      ["<b>Fuero de los Españoles</b>", "17 de julio de 1945", "Declaración de derechos y deberes, pero sin garantías: la libertad de expresión (art. 12) y los derechos solo existen si no atentan a «los principios fundamentales del Estado» (art. 33)"],
+      ["<b>Ley del Referéndum Nacional</b>", "22 de octubre de 1945", "Permite consultar a los españoles sobre leyes importantes; Franco decide cuándo y cómo se hace"],
+      ["<b>Ley de Sucesión en la Jefatura del Estado</b>", "26 de julio de 1947 (referéndum del 6 de julio)", "España es un «Estado católico, social y representativo» constituido en Reino, pero Franco es Jefe del Estado vitalicio y elige al sucesor «a título de Rey o de Regente»"],
+      ["<b>Principios del Movimiento Nacional</b>", "17 de mayo de 1958", "Resume la doctrina: unidad de España, catolicismo, monarquía tradicional, representación por familia, municipio y sindicato; son «permanentes e inalterables»"],
+      ["<b>Ley Orgánica del Estado</b>", "Referéndum del 14 de diciembre de 1966; promulgada el 10 de enero de 1967", "Ordena todas las instituciones: separa Jefe del Estado y Presidente del Gobierno, crea el Consejo del Reino; confirma las Cortes orgánicas"]
+    ]) +
+    "<p>Aunque en la Ley de Sucesión (1947) aparezca la monarquía, no era una monarquía como la de Alfonso XIII, sino un instrumento de continuidad. Por eso se la llama «monarquía del 18 de julio» o «instaurada, no restaurada»: Franco elegía al rey y éste debía jurar los principios del Movimiento (lo hizo Juan Carlos en 1969). Con Don Juan, el heredero de la línea dinástica, el régimen mantuvo una relación tensa: en 1945 publicó el <b>Manifiesto de Lausana</b> pidiendo a Franco que se retirara y en 1948, en la <b>entrevista del Azor</b>, Franco consiguió que Juan Carlos fuera educado en España.</p>" +
+    "<h5>Cómo se organizaba el poder en la práctica</h5>" +
+    "<ul><li><b>Jefe del Estado:</b> Franco, con poder legislativo, ejecutivo y de nombramiento de casi todos los cargos.</li>" +
+    "<li><b>Gobierno:</b> ministros nombrados y cesados por él. Hasta 1973 el presidente del Gobierno era el propio Franco.</li>" +
+    "<li><b>Cortes:</b> sin partidos, con procuradores por designación, por razón del cargo o elegidos por «tercios» (familia, municipio y sindicato). No controlaban al Gobierno.</li>" +
+    "<li><b>Consejo Nacional del Movimiento y Consejo del Reino:</b> órganos de consulta; el segundo participaba en la sucesión.</li>" +
+    "<li><b>Organización Sindical:</b> el sindicato vertical, obligatorio, que integraba a obreros y patronos.</li></ul>" +
+    "<p>La teoría oficial hablaba de <b>«democracia orgánica»</b>: la participación no pasaría por los partidos, sino por la familia, el municipio y el sindicato. En la práctica no había pluralismo ni posibilidad de cambiar al Gobierno por las urnas.</p>" +
+    w("orden", "orden11") });
+
+  nuevas.push({ h: "7. Las cuatro etapas del régimen, comparadas", html:
+    "<p>Para responder cualquier pregunta de «evolución del franquismo» te sirve esta tabla. Sigue siendo la misma dictadura, pero cambian los grupos que mandan, el modelo económico y la política exterior.</p>" +
+    tabla(["", "1939-1945", "1945-1957", "1957-1969", "1969-1975"], [
+      ["Nombre habitual", "Fascistización y autarquía", "Nacionalcatolicismo y aislamiento", "Tecnócratas y desarrollo", "Tardofranquismo"],
+      ["Quién manda", "Falange y Ejército (Serrano Suñer)", "Católicos (Martín Artajo) y Ejército", "Tecnócratas, Carrero Blanco", "Carrero Blanco, luego Arias Navarro; «búnker»"],
+      ["Rasgos políticos", "Partido único, simbología fascista, represión máxima", "Imagen católica; Fuero, Referéndum y Sucesión", "Principios del Movimiento, Ley de Prensa y LOE", "Crisis de sucesión, estados de excepción, endurecimiento"],
+      ["Exterior", "Simpatía al Eje; neutralidad y no beligerancia", "Aislamiento; Pactos y ONU en 1950-55", "Turismo, EE. UU., intento de acercarse a Europa", "Descolonización; Marcha Verde"],
+      ["Contexto económico (tema 12)", "Autarquía, racionamiento", "Autarquía hasta 1951 y crisis de 1956", "Estabilización (1959) y crecimiento", "Crisis de 1973"],
+      ["Oposición", "Maquis y exilio", "Huelgas, monárquicos", "CC. OO., estudiantes, ETA", "Junta Democrática, PSOE, atentados"]
+    ]) +
+    "<p>Dos ideas para tu conclusión: (1) el régimen <b>se adaptó</b> al contexto internacional (de aliado del Eje a aliado de EE. UU.) sin cambiar su esencia; (2) a medida que la sociedad cambiaba, el régimen se quedó sin capacidad de reformarse a sí mismo, por eso la sucesión se convirtió en el problema central.</p>" +
+    "<h5>Cultura y sociedad: el nacionalcatolicismo</h5>" +
+    "<p>El régimen quiso moldear también la vida cotidiana. Rasgos del <b>nacionalcatolicismo</b>: la Iglesia controlaba la enseñanza y la moral pública (matrimonio canónico, religión obligatoria en las aulas); la <b>Sección Femenina</b> de Falange educaba a las mujeres en el modelo de madres y esposas, con tutela del marido (fue un retroceso respecto a la Segunda República); la <b>censura</b> filtraba libros, cine y prensa; el cine y el <b>NO-DO</b> (noticiario obligatorio) difundían la imagen oficial; y las lenguas distintas del castellano quedaron relegadas. Los símbolos —el yugo y las flechas, el «Caudillo por la gracia de Dios» en las monedas, el himno, el Valle de los Caídos— mantenían viva la memoria de los vencedores, sin lugar para la de los vencidos.</p>" });
+
+  nuevas.push({ h: "8. Cómo se defendió el régimen: instituciones, policía y miedo", html:
+    "<p>Para entender por qué duró tanto, hay que unir tres cosas: <b>apoyos</b> (sección 1), <b>represión</b> (sección 3) y <b>adaptación</b> (sección 7). Resumen para el examen:</p>" +
+    "<ul><li><b>Control del orden público:</b> la Guardia Civil, la Policía Armada, la Brigada Político-Social y, hasta 1963, los tribunales militares para delitos políticos.</li>" +
+    "<li><b>Control de la información:</b> censura, prensa del Movimiento, un solo sindicato, Radio Nacional y, desde 1956, la televisión pública (TVE).</li>" +
+    "<li><b>Legitimación:</b> primero la «Cruzada» y la victoria; después la «paz» y el desarrollo (los «25 años de paz», 1964); y, por último, la monarquía como solución de continuidad.</li></ul>" +
+    "<p>Una consecuencia importante: casi no hubo oposición organizada dentro de España hasta los años 50-60, y la que existió estuvo duramente perseguida. Cuando por fin crece, lo hace desde el trabajo (huelgas), la universidad y las parroquias, es decir, desde espacios que el propio desarrollo había creado.</p>" });
+
+  nuevas.push({ h: "9. La oposición al franquismo", html:
+    "<p>No hubo una oposición única: fue un conjunto de grupos con objetivos distintos. Ordénala por <b>quién</b> y <b>desde dónde</b>.</p>" +
+    tabla(["Oposición", "Quién", "Qué hizo"], [
+      ["<b>Exterior (exilio)</b>", "Gobierno republicano en el exilio, PSOE, CNT, PCE", "Esperaron en los años 40 que las democracias derrocaran a Franco; no ocurrió. Lucha desde fuera (propaganda, ayuda a los presos)"],
+      ["<b>Guerrilla (maquis)</b>", "Guerrilleros, apoyados por el PCE", "Resistencia armada en montaña entre 1944 y los primeros 50; derrotada por la Guardia Civil y el aislamiento"],
+      ["<b>Monárquicos</b>", "Don Juan de Borbón y sus partidarios", "Manifiesto de Lausana (19 de marzo de 1945); entrevista con Franco en el Azor (25 de agosto de 1948). Buscaban una monarquía distinta"],
+      ["<b>Movimiento obrero</b>", "CC. OO., UGT, USO, CNT", "Huelgas de 1947 (Vizcaya), 1951 (Barcelona), 1962 (Asturias); a partir de 1958 se negocian convenios y de ahí surgen las <b>Comisiones Obreras</b> (Marcelino Camacho)"],
+      ["<b>Universidad</b>", "Estudiantes y profesores", "Sucesos de febrero de 1956 en Madrid; Sindicato Democrático de Estudiantes (1966); estados de excepción de 1969"],
+      ["<b>Político de interior</b>", "Democristianos (Ruiz-Giménez, <i>Cuadernos para el Diálogo</i>), socialistas, comunistas", "Reunión de Múnich (5-8 de junio de 1962): opositores de dentro y de fuera piden democracia como condición para entrar en Europa; el régimen la llamó «contubernio» y desterró a varios participantes"],
+      ["<b>Iglesia</b>", "Sectores del clero y laicos (HOAC, JOC)", "Tras el Concilio Vaticano II (1962-1965), parte de la Iglesia se distancia del régimen; asamblea de obispos y sacerdotes de 1971"],
+      ["<b>Nacionalismos</b>", "Catalanes y vascos; <b>ETA</b>", "Defensa de las lenguas y culturas; ETA, fundada el 31 de julio de 1959, comenzó con atentados en 1968 y se convirtió en el problema principal del tardofranquismo (Proceso de Burgos, 1970; Carrero Blanco, 1973)"]
+    ]) +
+    "<p>La oposición fue más fuerte en los años 60 y 70, pero tuvo un problema: estaba <b>dividida</b> y sus partidos eran ilegales. Solo al final, en 1974-1975, se unió: la <b>Junta Democrática</b> (julio de 1974, de orientación comunista) y la <b>Plataforma de Convergencia Democrática</b> (junio de 1975, con los socialistas). Ambas se fusionaron más tarde en la Coordinación Democrática (la «Platajunta», 1976), tema 13.</p>" +
+    ojo("La reunión de Múnich fue de 1962 y tuvo lugar en <b>Múnich</b> (Alemania) durante el IV Congreso del Movimiento Europeo; no la confundas con el Pacto de Múnich de 1938 (la cesión a Hitler de los Sudetes).") +
+    w("clasificar", "oposicion") });
+
+  nuevas.push({ h: "10. Hechos e interpretaciones: cómo hablar del franquismo", html:
+    "<p>Un tema de dictadura exige rigor. En la PAU se valora que separes <b>hechos</b> (comprobables) de <b>interpretaciones</b> (debatidas), y que uses vocabulario neutro.</p>" +
+    tabla(["Hechos (no se discuten)", "Interpretaciones (se discuten)"], [
+      ["Franco concentró todos los poderes entre 1936 y 1975; no hubo partidos ni elecciones libres", "Si el régimen fue <b>fascista</b>, <b>autoritario</b> (con pluralismo limitado) o una <b>dictadura militar personal</b>; y si cambió de naturaleza con el tiempo"],
+      ["Tras 1939 hubo decenas de miles de ejecuciones, presos y exiliados", "La cifra exacta, y cuánta responsabilidad directa tuvo Franco"],
+      ["El régimen superó el aislamiento por el contexto de la Guerra Fría y los acuerdos de 1953", "Si fue una victoria de Franco o una cesión al interés estadounidense"],
+      ["Entre 1957 y 1973 la economía creció mucho (tema 12)", "Si el desarrollo fue obra del régimen o llegó <i>a pesar de</i> él, gracias al contexto europeo"],
+      ["Franco designó a Juan Carlos sucesor en 1969", "Si el régimen podía haber continuado «atado y bien atado», o si su caída era inevitable"]
+    ]) +
+    "<h5>¿Fascismo, autoritarismo, dictadura personal?</h5>" +
+    "<ul><li>Los que hablan de <b>fascismo</b> subrayan el partido único, la simbología, la militarización de la sociedad y la influencia de Alemania e Italia en los años 40.</li>" +
+    "<li>Los que prefieren <b>régimen autoritario</b> (la tesis clásica de Juan Linz) destacan que no hubo una ideología única ni movilización de masas permanente, y que había un «pluralismo limitado» de familias.</li>" +
+    "<li>Otros insisten en que fue sobre todo una <b>dictadura militar y personal</b>, en la que Franco decidía y el Ejército aseguraba el poder.</li></ul>" +
+    "<p>Los tres son posibles y no se excluyen del todo. Un buen examen reconoce que el régimen <b>cambió de rostro</b> (más fascista en 1939-45, más católico y tecnocrático después) y que <b>nunca dejó de ser una dictadura</b>. Evita términos valorativos como «cruzada» o «régimen opresor» como si fueran hechos.</p>" });
+
+  nuevas.push({ h: "11. Comentario de fuente resuelto: la Ley de Sucesión (1947)", html:
+    "<p>Recuerda los cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (Ley de Sucesión en la Jefatura del Estado, 26 de julio de 1947; <b>fragmento adaptado</b> de los artículos 1, 2 y 6, resumido con […]):<br><em>«España, como unidad política, es un Estado católico, social y representativo que, de acuerdo con su tradición, se declara constituido en Reino. […] La Jefatura del Estado corresponde al Caudillo de España y de la Cruzada, Generalísimo de los Ejércitos, don Francisco Franco Bahamonde. […] En cualquier momento podrá el Jefe del Estado proponer a las Cortes la persona que estime deba ser llamada en su día a sucederle, a título de Rey o de Regente.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>jurídico-político</b> (una Ley Fundamental), de carácter público y normativo. Autor: el régimen franquista, a través de las Cortes y de Franco; fue aprobada en referéndum el 6 de julio de 1947 y promulgada el 26. Destinatarios: los españoles y las instituciones del Estado. Finalidad: definir la forma del Estado y regular la sucesión.</li>" +
+    "<li><b>2. Contexto.</b> Tras la derrota del Eje (1945) y la condena de la ONU (1946), el régimen buscaba una imagen menos fascista y más católica y monárquica. Don Juan de Borbón (Manifiesto de Lausana, 1945) pedía la restauración; Franco responde con una monarquía bajo su control.</li>" +
+    "<li><b>3. Ideas.</b> (a) España es un <b>Estado católico, social y representativo</b> constituido en <b>Reino</b>, pero sin rey: se declara reino, no se nombra un monarca. (b) La Jefatura del Estado es <b>vitalicia</b> y corresponde a Franco, el «Caudillo». (c) Franco puede <b>proponer a su sucesor</b> «a título de Rey o de Regente» y las Cortes lo aceptan: la sucesión depende de su voluntad. (d) Se define por tanto un régimen que, sin dejar de ser una dictadura personal, se presenta como monarquía.</li>" +
+    "<li><b>4. Relación con el tema.</b> Es una de las Leyes Fundamentales (junto al Fuero de los Españoles, 1945, y el Referéndum, 1945). Prepara el camino de 1969, cuando Franco designa a Juan Carlos, y de la Ley Orgánica del Estado (1966-1967), que completa el esquema institucional. Muestra la estrategia del régimen: cambiar la forma para conservar el fondo.</li>" +
+    "<li><b>5. Conclusión.</b> Una ley que quiso dar al régimen una imagen de continuidad y un futuro más allá de Franco, pero que dejaba todo el poder en sus manos. Fue la base jurídica de la sucesión en 1975; su historia posterior, con el rey y la Transición, muestra que lo previsto («atado y bien atado») no era lo que ocurriría.</li></ol>" +
+    ojo("Errores típicos: (1) decir que la Ley de Sucesión «restauró la monarquía»: no la restauró, la <b>instauró</b> bajo el mando de Franco, y hasta 1969 no se nombra al sucesor; (2) olvidar el referéndum de 1947; (3) confundirla con la Ley Orgánica del Estado; (4) dar opiniones en vez de explicar el texto.") +
+    "<p><b>Y si el documento es otro.</b> Con el <b>Fuero de los Españoles</b> (1945; <b>fragmento adaptado</b>: «Los españoles podrán expresar libremente sus ideas mientras no atenten a los principios fundamentales del Estado»; «El ejercicio de los derechos que se reconocen en este Fuero no podrá atentar a la unidad espiritual, nacional y social de España»): texto jurídico que declara derechos pero los limita por los principios del régimen, en la etapa de la imagen católica de 1945. Con una <b>fotografía o cartel</b> (por ejemplo, la manifestación de la plaza de Oriente del 1 de octubre de 1975): describe lo que se ve, quién lo organiza y con qué fin, y relaciónalo con las ejecuciones de septiembre y la agonía del régimen. Con una <b>gráfica</b> (por ejemplo, el número de presos): lee los ejes, la tendencia y su causa. Con un <b>mapa</b> (el maquis, las bases de EE. UU.): localiza y explica su significado político.</p>" +
+    w("clasificar", "leyes") });
+
+  nuevas.push({ h: "12. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Respuestas modelo en forma de esquema. Estructura: <b>introducción → desarrollo → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. Naturaleza y apoyos del régimen", "Respuesta modelo:", [
+      "<b>Introducción.</b> Franco concentró todos los poderes (Jefe del Estado y del Gobierno, Generalísimo y jefe del partido único) desde 1938-1939, sin separación de poderes.",
+      "<b>Apoyos.</b> Ejército, Iglesia (nacionalcatolicismo), Falange (el Movimiento), monárquicos, carlistas y, desde 1957, tecnócratas; más sectores sociales conservadores.",
+      "<b>Instrumentos.</b> Leyes Fundamentales (Fuero del Trabajo, Cortes, Fuero de los Españoles, Sucesión, Principios, LOE), censura y represión.",
+      "<b>Conclusión.</b> Una dictadura personal que se adaptó a los tiempos sin cambiar su naturaleza."
+    ]) +
+    ejemplo("Pregunta 2. La represión y la oposición", "Respuesta modelo:", [
+      "<b>Represión.</b> Responsabilidades Políticas (1939), Masonería y Comunismo (1940), consejos de guerra, cárceles, depuraciones, exilio; después, TOP (1963) y estados de excepción.",
+      "<b>Oposición.</b> Exilio y maquis (años 40); monárquicos; movimiento obrero (CC. OO.), universidad, Iglesia y nacionalismos en los 60; ETA y Junta Democrática en el tardofranquismo.",
+      "<b>Conclusión.</b> La oposición creció con la modernización, pero estuvo dividida y perseguida hasta 1975."
+    ]) +
+    ejemplo("Pregunta 3. Política exterior", "Respuesta modelo:", [
+      "<b>II Guerra Mundial.</b> Neutralidad (1939), no beligerancia (1940), Hendaya (octubre de 1940), División Azul (1941) y vuelta a la neutralidad (1943).",
+      "<b>Aislamiento.</b> Condena de la ONU (1946) y Plan Marshall vedado; salida por la Guerra Fría.",
+      "<b>Normalización.</b> Concordato (1953), Pactos de Madrid (1953) e ingreso en la ONU (1955).",
+      "<b>Conclusión.</b> El régimen sobrevivió porque supo ser útil a EE. UU. frente al comunismo."
+    ]) +
+    ejemplo("Pregunta 4. El final del franquismo", "Respuesta modelo:", [
+      "<b>Sucesión.</b> Ley de Sucesión (1947) y designación de Juan Carlos en 1969.",
+      "<b>Crisis.</b> Proceso de Burgos (1970), asesinato de Carrero Blanco (1973), «espíritu del 12 de febrero» (1974) y su fracaso, últimas ejecuciones (1975), Marcha Verde.",
+      "<b>Final.</b> Muerte de Franco el 20 de noviembre de 1975 y proclamación de Juan Carlos I.",
+      "<b>Conclusión.</b> La incógnita de si el régimen continuaría o se abriría a la democracia quedó abierta para el tema 13."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz11") + w("hesp11_linea") + w("quiz", "errores") + w("tarjetas", "tarjetas11") });
+
+  B.parte.hesp11a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 11 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta; fechas y cifras se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t11.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t11/" + ref); }
+  var S = B.parte.hesp11a.secciones, NU_ = B.parte.hesp11a.nuevas;
+
+  var resumen = [
+    "El régimen de <b>Franco</b> (1939-1975) fue una dictadura personal sin partidos, elecciones libres ni separación de poderes, apoyada en el <b>Ejército</b>, la <b>Iglesia</b> (nacionalcatolicismo), <b>Falange</b>, los monárquicos y, desde 1957, los <b>tecnócratas</b>.",
+    "No tuvo constitución: lo regularon las <b>Leyes Fundamentales</b> (Fuero del Trabajo 1938, Cortes 1942, Fuero de los Españoles 1945, Referéndum 1945, Sucesión 1947, Principios del Movimiento 1958 y Ley Orgánica del Estado 1966-1967).",
+    "La <b>represión</b> fue sistemática desde 1939 (Responsabilidades Políticas, Masonería y Comunismo, consejos de guerra, cárceles, exilio) y cambió con el tiempo (maquis hasta los años 50, TOP desde 1963, estados de excepción).",
+    "En política exterior pasó de la simpatía al Eje (neutralidad, no beligerancia, División Azul) al <b>aislamiento</b> de 1945-1950 y a la normalización de 1953-1955 (Concordato, Pactos de Madrid con EE. UU., ingreso en la ONU).",
+    "Los años 60 trajeron una <b>apertura limitada</b> (Ley de Prensa 1966, LOE) y una oposición creciente (CC. OO., universitarios, nacionalistas, ETA); desde 1969 Juan Carlos fue el sucesor, y tras el asesinato de Carrero Blanco (1973) y el fracaso de Arias Navarro, Franco murió el <b>20 de noviembre de 1975</b>."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "La Dictadura franquista · 1939-1975",
+    autores: [
+      { n: "Dictadura de Franco", f: "1939-1975", l: "Francisco Franco, Jefe del Estado" },
+      { n: "Sucesor designado", f: "1969-1975", l: "Juan Carlos de Borbón; rey desde el 22-11-1975" }
+    ],
+    obras: ["Leyes Fundamentales (1938-1967)", "Ley de Sucesión (1947)"],
+    bloques: [
+      { t: "Naturaleza y apoyos", frases: ["Poder personal: Jefe del Estado, del Gobierno y del Movimiento.", "Familias: Ejército, Iglesia, Falange, monárquicos y tecnócratas.", "Sin partidos, sin elecciones libres, con censura."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["30 ene 1938", "Primer Gobierno de Franco"], ["9 mar 1938", "Fuero del Trabajo"], ["1 abr 1939", "Fin de la guerra"]] } },
+      { t: "Leyes Fundamentales", frases: ["No hubo constitución: leyes sueltas y reformables por Franco.", "Se promulgan para dar imagen de institución.", "La Ley de Sucesión declara el Reino, sin rey."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["17 jul 1942", "Ley Constitutiva de las Cortes"], ["17 jul 1945", "Fuero de los Españoles"], ["26 jul 1947", "Ley de Sucesión"], ["17 may 1958", "Principios del Movimiento"], ["10 ene 1967", "Ley Orgánica del Estado"]] } },
+      { t: "Represión", frases: ["Castigo a los vencidos: consejos de guerra, cárceles y exilio.", "Responsabilidades Políticas (1939) y Masonería y Comunismo (1940).", "Después, TOP y estados de excepción."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["9 feb 1939", "Ley de Responsabilidades Políticas"], ["1 mar 1940", "Ley de Represión de la Masonería y el Comunismo"], ["oct 1944", "Invasión del Valle de Arán"], ["20 abr 1963", "Fusilamiento de Grimau"], ["2 dic 1963", "Tribunal de Orden Público"]] } },
+      { t: "Política exterior", frases: ["Neutralidad, no beligerancia y vuelta a la neutralidad.", "Aislamiento tras 1945 por la cercanía al Eje.", "La Guerra Fría lo rompe: EE. UU. y la ONU."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["12 jun 1940", "No beligerancia"], ["23 oct 1940", "Entrevista de Hendaya"], ["12 dic 1946", "La ONU recomienda retirar embajadores"], ["27 ago 1953", "Concordato"], ["26 sep 1953", "Pactos de Madrid"], ["14 dic 1955", "Ingreso en la ONU"]] } },
+      { t: "Oposición y apertura limitada", frases: ["Oposición: exilio, maquis, obreros, estudiantes, nacionalistas.", "Apertura de los 60: Ley de Prensa y LOE.", "Limitada: sin partidos ni elecciones libres."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["19 mar 1945", "Manifiesto de Lausana"], ["31 jul 1959", "Nace ETA"], ["5 jun 1962", "Reunión de Múnich"], ["18 mar 1966", "Ley de Prensa e Imprenta"]] } },
+      { t: "Tardofranquismo y final", frases: ["1969: Juan Carlos, sucesor a título de rey.", "Carrero Blanco muere en atentado; Arias Navarro no abre.", "1975: últimas ejecuciones y muerte de Franco."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["22 jul 1969", "Juan Carlos, sucesor a título de rey"], ["20 dic 1973", "Asesinato de Carrero Blanco"], ["12 feb 1974", "Discurso de Arias Navarro"], ["27 sep 1975", "Últimas ejecuciones"], ["20 nov 1975", "Muere Franco"]] } }
+    ],
+    resumen: [
+      "Franco ejerció un <b>poder personal</b> apoyado en Ejército, Iglesia y partido único, sin constitución ni libertades.",
+      "El régimen <b>cambió de rostro</b> (fascistización, nacionalcatolicismo, tecnócratas) sin cambiar de naturaleza.",
+      "Con la <b>sucesión</b> en Juan Carlos (1969) quiso sobrevivir a Franco; su muerte en 1975 abre el camino a la Transición."
+    ],
+    conecta: [
+      { con: "Tema 10 (Segunda República y Guerra Civil):", rel: "la victoria de 1939 da origen al régimen." },
+      { con: "Tema 12 (economía y sociedad del franquismo) y tema 13 (Transición):", rel: "el contexto y el desenlace." }
+    ],
+    claves: [
+      ["Nacionalcatolicismo", "Alianza entre régimen e Iglesia: la religión como base moral y educativa"],
+      ["Movimiento Nacional", "Partido único (FET y de las JONS) y sus organizaciones"],
+      ["Leyes Fundamentales", "Siete leyes (1938-1967) que sustituyen a una constitución"],
+      ["Sindicato vertical", "Organización única de obreros y patronos bajo control del Estado"],
+      ["Autarquía", "Política económica de aislamiento y control estatal (años 40)"],
+      ["No beligerancia", "Postura de 1940: favorable al Eje pero sin combatir"],
+      ["Pactos de Madrid", "Acuerdos de 1953 con EE. UU.: bases a cambio de ayuda"],
+      ["Maquis", "Guerrilla antifranquista de los años 40"],
+      ["TOP", "Tribunal de Orden Público (1963): juzga delitos políticos"],
+      ["Tardofranquismo", "Etapa final (1969-1975): crisis de sucesión y endurecimiento"]
+    ],
+    cita: { txt: "España, como unidad política, es un Estado católico, social y representativo que, de acuerdo con su tradición, se declara constituido en Reino.", autor: "Ley de Sucesión (1947)", obra: "artículo 1" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    personajes: {
+      titulo: "Protagonistas del tema",
+      consigna: "Une cada nombre con su papel.",
+      pares: [
+        ["Francisco Franco", "Caudillo: Jefe del Estado y del Gobierno"],
+        ["Ramón Serrano Suñer", "Ministro falangista y cuñado de Franco; hombre fuerte hasta 1942"],
+        ["Alberto Martín Artajo", "Ministro católico de Asuntos Exteriores desde 1945"],
+        ["Luis Carrero Blanco", "Brazo derecho de Franco; presidente del Gobierno en 1973"],
+        ["Manuel Fraga", "Ministro de Información; impulsó la Ley de Prensa de 1966"],
+        ["Carlos Arias Navarro", "Presidente del Gobierno tras Carrero Blanco (1974)"],
+        ["Don Juan de Borbón", "Hijo de Alfonso XIII; pretendiente al trono; Manifiesto de Lausana"],
+        ["Marcelino Camacho", "Dirigente de Comisiones Obreras"]
+      ]
+    },
+    oposicion: {
+      titulo: "Tipos de oposición",
+      consigna: "¿Fue una oposición pacífica o armada/violenta?",
+      categorias: ["Pacífica (política, sindical, estudiantil)", "Armada o violenta"],
+      items: [
+        { t: "Comisiones Obreras", c: 0 },
+        { t: "Invasión del Valle de Arán (1944)", c: 1 },
+        { t: "Reunión de Múnich (1962)", c: 0 },
+        { t: "Guerrilla de Quico Sabaté", c: 1 },
+        { t: "Caputxinada (1966)", c: 0 },
+        { t: "Asesinato de Carrero Blanco (1973)", c: 1 },
+        { t: "Manifiesto de Lausana (1945)", c: 0 },
+        { t: "Asesinatos de policías por el FRAP (1975)", c: 1 }
+      ]
+    },
+    leyes: {
+      titulo: "¿Ley Fundamental o no?",
+      consigna: "Clasifica cada ley.",
+      categorias: ["Ley Fundamental", "No es Ley Fundamental"],
+      items: [
+        { t: "Fuero de los Españoles (1945)", c: 0 },
+        { t: "Ley de Responsabilidades Políticas (1939)", c: 1 },
+        { t: "Ley de Sucesión (1947)", c: 0 },
+        { t: "Ley de Prensa e Imprenta (1966)", c: 1 },
+        { t: "Principios del Movimiento Nacional (1958)", c: 0 },
+        { t: "Ley de Convenios Colectivos (1958)", c: 1 },
+        { t: "Ley Orgánica del Estado (1967)", c: 0 },
+        { t: "Ley de Represión de la Masonería y el Comunismo (1940)", c: 1 }
+      ]
+    },
+    orden11: {
+      titulo: "Las Leyes Fundamentales en orden",
+      consigna: "Ordena de más antigua a más reciente.",
+      items: [
+        { t: "Fuero del Trabajo (1938)" },
+        { t: "Ley Constitutiva de las Cortes (1942)" },
+        { t: "Fuero de los Españoles (1945)" },
+        { t: "Ley de Sucesión (1947)" },
+        { t: "Principios del Movimiento Nacional (1958)" },
+        { t: "Ley Orgánica del Estado (1967)" }
+      ]
+    },
+    quiz11: {
+      titulo: "Test del tema 11",
+      preguntas: [
+        { q: "¿Qué ley de 1939 permitió castigar con efecto retroactivo a quienes apoyaron a la República?", op: ["Ley de Responsabilidades Políticas", "Fuero del Trabajo", "Ley de Prensa", "Ley Orgánica del Estado"], ok: 0, porque: "Se aprobó el 9 de febrero de 1939, antes del final de la guerra." },
+        { q: "¿Cuál NO fue una de las «familias» del régimen?", op: ["La CNT", "Falange", "La Iglesia", "El Ejército"], ok: 0, porque: "La CNT fue perseguida por el régimen." },
+        { q: "¿Qué postura adoptó Franco en junio de 1940?", op: ["La no beligerancia", "La neutralidad", "La entrada en la guerra", "La alianza con la URSS"], ok: 0, porque: "Favorable al Eje, pero sin combatir; en 1943 volvió a la neutralidad." },
+        { q: "¿Qué fue la División Azul?", op: ["Voluntarios españoles que combatieron junto a Alemania contra la URSS", "Un cuerpo de la Guardia Civil", "La guerrilla antifranquista", "La aviación alemana en España"], ok: 0, porque: "Se formó en 1941 y fue retirada en 1943." },
+        { q: "¿Qué ocurrió en la entrevista de Hendaya (1940)?", op: ["Franco y Hitler se reunieron y no hubo acuerdo para que España entrase en la guerra", "Franco declaró la guerra a Francia", "Se firmó un pacto con la URSS", "Hitler visitó Madrid"], ok: 0, porque: "El 23 de octubre de 1940; las peticiones de Franco eran muy altas." },
+        { q: "¿Qué hizo la ONU en diciembre de 1946?", op: ["Recomendó retirar a los embajadores de España", "Admitió a España", "Reconoció a Franco", "Impuso un bloqueo militar"], ok: 0, porque: "Fue el 12 de diciembre de 1946; la medida se revocó en 1950." },
+        { q: "¿Qué dos acuerdos se firmaron en 1953?", op: ["El Concordato y los Pactos de Madrid", "La ONU y la CEE", "El Fuero y la Ley de Sucesión", "La OTAN y el Plan Marshall"], ok: 0, porque: "Concordato (27 de agosto) y Pactos de Madrid con EE. UU. (26 de septiembre)." },
+        { q: "¿Cuándo ingresó España en la ONU?", op: ["1955", "1946", "1953", "1975"], ok: 0, porque: "El 14 de diciembre de 1955." },
+        { q: "La Ley de Sucesión de 1947 declaró a España…", op: ["Reino, con Franco como Jefe del Estado vitalicio", "República presidencialista", "Estado federal", "Monarquía con rey desde 1947"], ok: 0, porque: "Era un Reino sin rey, y Franco elegiría al sucesor." },
+        { q: "¿Qué tribunal juzgaba delitos políticos desde 1963?", op: ["El TOP", "El Tribunal Supremo de la República", "El Consejo del Reino", "Las Cortes"], ok: 0, porque: "El Tribunal de Orden Público se creó el 2 de diciembre de 1963." },
+        { q: "¿Qué limitaba la apertura de los años 60?", op: ["Seguía sin haber partidos ni elecciones libres", "La derogación del Fuero", "El fin del Ejército", "La libertad total de huelga"], ok: 0, porque: "La Ley de Prensa y la LOE no cambiaron la naturaleza del régimen." },
+        { q: "¿En qué año se fundó ETA?", op: ["1959", "1946", "1969", "1973"], ok: 0, porque: "El 31 de julio de 1959; sus primeros atentados mortales fueron de 1968." },
+        { q: "¿Qué ocurrió el 20 de diciembre de 1973?", op: ["ETA asesinó a Carrero Blanco", "Murió Franco", "Se aprobó la LOE", "Arias Navarro pronunció su discurso"], ok: 0, porque: "El atentado dejó sin su principal apoyo a Franco." },
+        { q: "¿Qué designó Franco en 1969?", op: ["A Juan Carlos como sucesor a título de rey", "A Don Juan como rey", "A Carrero Blanco como regente", "A Arias Navarro como sucesor"], ok: 0, porque: "Las Cortes lo aceptaron el 22 de julio de 1969." },
+        { q: "¿Qué pasó con la Marcha Verde en noviembre de 1975?", op: ["Marruecos presionó para que España saliera del Sáhara", "Fue una huelga de mineros asturianos", "Fue un viaje de Juan Carlos", "Fue una manifestación a favor de Franco"], ok: 0, porque: "El 6 de noviembre; después se firmaron los Acuerdos de Madrid." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["Franco aprobó una Constitución en 1947", "La Ley de Sucesión es de 1947", "Las Leyes Fundamentales sustituyeron a una constitución", "La Ley Orgánica del Estado se promulgó en 1967"], ok: 0, porque: "El franquismo nunca tuvo constitución: tuvo Leyes Fundamentales." },
+        { q: "¿Cuál es FALSA?", op: ["España entró en la Segunda Guerra Mundial junto al Eje", "España se declaró neutral en 1939", "En 1940 pasó a la no beligerancia", "En 1943 volvió a la neutralidad"], ok: 0, porque: "Nunca entró oficialmente; envió voluntarios (División Azul)." },
+        { q: "¿Cuál es FALSA?", op: ["La entrevista de Hendaya selló la entrada de España en la guerra", "Hendaya fue en octubre de 1940", "Se reunieron Franco y Hitler", "No hubo acuerdo"], ok: 0, porque: "No hubo acuerdo." },
+        { q: "¿Cuál es FALSA?", op: ["Los Pactos de Madrid son de 1955", "Se firmaron con Estados Unidos", "Permitieron bases militares", "Son de 1953"], ok: 0, porque: "Son de 1953; 1955 es el año del ingreso en la ONU." },
+        { q: "¿Cuál es FALSA?", op: ["El aislamiento duró hasta la muerte de Franco", "La ONU condenó el régimen en 1946", "El aislamiento se rompió en los años 50", "El ingreso en la ONU fue en 1955"], ok: 0, porque: "Se superó en los años 50 gracias a la Guerra Fría." },
+        { q: "¿Cuál es FALSA?", op: ["La Ley de Prensa de 1966 suprimió toda la censura y restableció la libertad de expresión", "La Ley de Prensa es de 1966", "Fue impulsada por Fraga", "Suprimió la censura previa"], ok: 0, porque: "Mantuvo sanciones y secuestros: fue una apertura limitada." },
+        { q: "¿Cuál es FALSA?", op: ["Juan Carlos fue proclamado rey en 1969", "Fue designado sucesor en 1969", "Fue proclamado rey en 1975", "Su padre era Don Juan"], ok: 0, porque: "En 1969 fue designado sucesor; fue rey desde el 22 de noviembre de 1975." },
+        { q: "¿Cuál es FALSA?", op: ["Carrero Blanco fue asesinado en 1975", "Fue asesinado por ETA", "Era presidente del Gobierno", "Fue en 1973"], ok: 0, porque: "El atentado fue el 20 de diciembre de 1973." }
+      ]
+    },
+    tarjetas11: {
+      titulo: "Tarjetas del tema 11",
+      cartas: [
+        { a: "Caudillo", b: "Título de Franco: Jefe del Estado, del Gobierno y Generalísimo" },
+        { a: "Nacionalcatolicismo", b: "Alianza entre régimen e Iglesia; control de la educación y la moral" },
+        { a: "Fuero del Trabajo (1938)", b: "Sindicato vertical; inspirado en la Carta del Lavoro italiana" },
+        { a: "Ley de Cortes (1942)", b: "Cortes de procuradores no elegidos libremente" },
+        { a: "Fuero de los Españoles (1945)", b: "Derechos limitados por los principios del régimen" },
+        { a: "Ley de Sucesión (1947)", b: "España, Reino; Franco Jefe del Estado vitalicio; elige al sucesor" },
+        { a: "Principios del Movimiento (1958)", b: "Principios «permanentes e inalterables»; monarquía tradicional" },
+        { a: "Ley Orgánica del Estado (1967)", b: "Separa Jefe del Estado y Presidente del Gobierno" },
+        { a: "Ley de Responsabilidades Políticas", b: "9 de febrero de 1939; castigo retroactivo a los republicanos" },
+        { a: "Ley de la Masonería y el Comunismo", b: "1 de marzo de 1940; persigue esas organizaciones" },
+        { a: "Maquis", b: "Guerrilla antifranquista; Valle de Arán, octubre de 1944" },
+        { a: "Hendaya", b: "23 de octubre de 1940; Franco y Hitler, sin acuerdo" },
+        { a: "No beligerancia", b: "12 de junio de 1940; favorable al Eje sin combatir" },
+        { a: "División Azul", b: "Voluntarios españoles contra la URSS; 1941-1943" },
+        { a: "Aislamiento", b: "Condena de la ONU, 12 de diciembre de 1946" },
+        { a: "Concordato", b: "27 de agosto de 1953; privilegios de la Iglesia" },
+        { a: "Pactos de Madrid", b: "26 de septiembre de 1953; bases de EE. UU." },
+        { a: "Ingreso en la ONU", b: "14 de diciembre de 1955" },
+        { a: "Tecnócratas", b: "Ministros del Opus Dei desde 1957; López Rodó" },
+        { a: "Ley de Prensa (1966)", b: "Fraga; suprime la censura previa, no la censura" },
+        { a: "TOP", b: "Tribunal de Orden Público, 2 de diciembre de 1963" },
+        { a: "Contubernio de Múnich", b: "5-8 de junio de 1962; opositores piden democracia" },
+        { a: "Comisiones Obreras", b: "Sindicato clandestino; Marcelino Camacho" },
+        { a: "ETA", b: "Fundada el 31 de julio de 1959" },
+        { a: "Carrero Blanco", b: "Presidente del Gobierno, asesinado el 20 de diciembre de 1973" },
+        { a: "«Espíritu del 12 de febrero»", b: "Discurso de Arias Navarro, 1974: promesa de apertura" },
+        { a: "Últimas ejecuciones", b: "27 de septiembre de 1975: tres del FRAP y dos de ETA" },
+        { a: "20 de noviembre de 1975", b: "Muere Franco; el 22 de noviembre es proclamado rey Juan Carlos I" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, nv, enun, valor, unidad, pasos, res, tol) {
+    var c = { tipo: "num", etiqueta: unidad, valor: valor, unidad: unidad };
+    if (tol) c.tol = tol;
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+
+  // ---- nivel 1
+  O("fr1", 1, "¿Cuál de estos grupos fue uno de los apoyos del régimen de Franco?", ["El Ejército", "La CNT", "El PSOE", "Esquerra Republicana"], 0, ["Ejército, Iglesia, Falange, monárquicos y carlistas; después, los tecnócratas."]);
+  O("fr2", 1, "¿Qué ley de 1939 castigaba retroactivamente a quienes habían apoyado a la República?", ["Ley de Responsabilidades Políticas", "Fuero del Trabajo", "Ley de Prensa", "Ley Orgánica del Estado"], 0, ["Se aprobó el 9 de febrero de 1939."]);
+  T("fr3", 1, "Completa: la Ley de Represión de la Masonería y el Comunismo es del año ______.", "Año =", ["1940"], ["Se aprobó el 1 de marzo de 1940."]);
+  O("fr4", 1, "¿Qué ley fundamental de 1947 declaró a España Reino, sin rey?", ["Ley de Sucesión", "Fuero de los Españoles", "Principios del Movimiento", "Ley de Cortes"], 0, ["La Ley de Sucesión (26 de julio de 1947) declara el Reino y fija que Franco será Jefe del Estado vitalicio."]);
+  T("fr5", 1, "Completa: los Pactos de Madrid con Estados Unidos se firmaron en ______.", "Año =", ["1953"], ["26 de septiembre de 1953."]);
+  T("fr6", 1, "Completa: España ingresó en la ONU en ______.", "Año =", ["1955"], ["14 de diciembre de 1955."]);
+  O("fr7", 1, "En junio de 1940, ¿qué postura adoptó el régimen ante la II Guerra Mundial?", ["La no beligerancia", "La neutralidad estricta", "La declaración de guerra a Gran Bretaña", "La alianza con la URSS"], 0, ["El 12 de junio de 1940; en 1943 volvió a la neutralidad."]);
+  O("fr8", 1, "¿Qué fue la División Azul?", ["Voluntarios españoles que combatieron junto a Alemania contra la URSS", "La guerrilla antifranquista", "La aviación alemana en España", "Un cuerpo del Ejército republicano"], 0, ["Se formó en 1941 y fue retirada en 1943."]);
+  O("fr9", 1, "¿Qué organización fue fundada en 1959?", ["ETA", "CC. OO.", "La Falange", "La Junta Democrática"], 0, ["31 de julio de 1959."]);
+  O("fr10", 1, "¿Quién fue designado en 1969 sucesor de Franco a título de rey?", ["Juan Carlos de Borbón", "Don Juan de Borbón", "Carrero Blanco", "Arias Navarro"], 0, ["Las Cortes lo aprobaron el 22 de julio de 1969."]);
+  O("fr11", 1, "¿Qué ministro impulsó la Ley de Prensa de 1966?", ["Manuel Fraga", "Carrero Blanco", "Serrano Suñer", "Martín Artajo"], 0, ["Fraga, ministro de Información y Turismo."]);
+  T("fr12", 1, "Completa: el almirante Carrero Blanco fue asesinado en el año ______.", "Año =", ["1973"], ["20 de diciembre de 1973."]);
+  O("fr13", 1, "¿Cuándo murió Franco?", ["El 20 de noviembre de 1975", "El 1 de abril de 1939", "El 22 de julio de 1969", "El 20 de diciembre de 1973"], 0, ["20 de noviembre de 1975; el 22 fue proclamado rey Juan Carlos I."]);
+  M("fr14", 1, "Empareja cada protagonista con su papel.", [
+    C("Carrero Blanco", ["Presidente del Gobierno asesinado en 1973", "Presidente del Gobierno desde 1974", "Ministro católico de Exteriores desde 1945", "Pretendiente al trono, hijo de Alfonso XIII"], 0),
+    C("Arias Navarro", ["Presidente del Gobierno asesinado en 1973", "Presidente del Gobierno desde 1974", "Ministro católico de Exteriores desde 1945", "Pretendiente al trono, hijo de Alfonso XIII"], 1),
+    C("Martín Artajo", ["Presidente del Gobierno asesinado en 1973", "Presidente del Gobierno desde 1974", "Ministro católico de Exteriores desde 1945", "Pretendiente al trono, hijo de Alfonso XIII"], 2),
+    C("Don Juan", ["Presidente del Gobierno asesinado en 1973", "Presidente del Gobierno desde 1974", "Ministro católico de Exteriores desde 1945", "Pretendiente al trono, hijo de Alfonso XIII"], 3)],
+    ["Carrero, asesinado en 1973; Arias Navarro, presidente en 1974; Martín Artajo, Exteriores; Don Juan, pretendiente."], "Carrero–asesinado en 1973; Arias Navarro–1974; Martín Artajo–Exteriores; Don Juan–pretendiente");
+  O("fr15", 1, "¿Cómo se llamó el sindicato único y obligatorio del régimen?", ["Sindicato vertical (Organización Sindical)", "UGT", "CNT", "Comisiones Obreras"], 0, ["Integraba a obreros y patronos bajo el control del Estado."]);
+
+  // ---- nivel 2
+  V("fr16", 2, "El Fuero de los Españoles (1945) garantizaba plenamente la libertad de expresión.", false, [
+    "Es falso: reconocía derechos pero los limitaba si atentaban a los principios del Estado.",
+    "Es verdadero: reconocía la libertad de prensa sin límites.",
+    "Es verdadero: lo aprobaron unas Cortes elegidas libremente.",
+    "Es falso: no decía nada de derechos."], 0, ["Art. 12: libre expresión «mientras no atenten a los principios fundamentales del Estado»."], "Falso");
+  V("fr17", 2, "Los Pactos de Madrid (1953) permitieron instalar bases militares estadounidenses en España.", true, [
+    "Es verdadero: bases a cambio de ayuda económica y militar.",
+    "Es falso: solo regulaban el turismo.",
+    "Es falso: eran un pacto con la URSS.",
+    "Es verdadero: fueron firmados en 1946."], 0, ["Torrejón, Zaragoza, Morón y Rota; 26 de septiembre de 1953."], "Verdadero");
+  V("fr18", 2, "En la entrevista de Hendaya (1940), Franco y Hitler acordaron la entrada de España en la guerra.", false, [
+    "Es falso: no hubo acuerdo; las exigencias de Franco eran muy altas.",
+    "Es verdadero: España declaró la guerra al día siguiente.",
+    "Es verdadero: se firmó un tratado militar.",
+    "Es falso: Franco no asistió a la reunión."], 0, ["Reunión del 23 de octubre de 1940."], "Falso");
+  V("fr19", 2, "El régimen se apoyaba únicamente en el Ejército.", false, [
+    "Es falso: se apoyaba también en la Iglesia, Falange, monárquicos y otros grupos.",
+    "Es verdadero: solo militares formaban el Gobierno.",
+    "Es verdadero: Falange fue disuelta en 1939.",
+    "Es falso: no tenía ningún apoyo social."], 0, ["Franco actuó de árbitro entre varias «familias»."], "Falso");
+  M("fr20", 2, "Empareja cada Ley Fundamental con su año.", [
+    C("Fuero del Trabajo", ["1938", "1942", "1945", "1947"], 0),
+    C("Ley Constitutiva de las Cortes", ["1938", "1942", "1945", "1947"], 1),
+    C("Fuero de los Españoles", ["1938", "1942", "1945", "1947"], 2),
+    C("Ley de Sucesión", ["1938", "1942", "1945", "1947"], 3)],
+    ["Fuero del Trabajo, 1938; Cortes, 1942; Fuero de los Españoles, 1945; Sucesión, 1947."], "Trabajo 1938; Cortes 1942; Españoles 1945; Sucesión 1947");
+  O("fr21", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Hendaya → División Azul → condena de la ONU → Pactos de Madrid",
+    "División Azul → Hendaya → condena de la ONU → Pactos de Madrid",
+    "Hendaya → condena de la ONU → División Azul → Pactos de Madrid",
+    "Pactos de Madrid → Hendaya → División Azul → condena de la ONU"], 0, ["1940, 1941, 1946 y 1953."]);
+  O("fr22", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Ley de Sucesión → Principios del Movimiento → Ley de Prensa → Juan Carlos sucesor",
+    "Principios del Movimiento → Ley de Sucesión → Ley de Prensa → Juan Carlos sucesor",
+    "Ley de Sucesión → Ley de Prensa → Principios del Movimiento → Juan Carlos sucesor",
+    "Ley de Prensa → Ley de Sucesión → Principios del Movimiento → Juan Carlos sucesor"], 0, ["1947, 1958, 1966 y 1969."]);
+  O("fr23", 2, "¿Qué fue la reunión de Múnich de 1962?", ["Una reunión de opositores del interior y del exilio que pidió democracia", "Un acuerdo entre Franco y Hitler", "Una huelga de mineros", "Un congreso de Falange"], 0, ["IV Congreso del Movimiento Europeo; el régimen la llamó «contubernio»."]);
+  O("fr24", 2, "¿Qué tribunal, creado en 1963, juzgaba los delitos políticos?", ["El Tribunal de Orden Público (TOP)", "El Consejo del Reino", "El Tribunal Constitucional", "Las Cortes"], 0, ["2 de diciembre de 1963."]);
+  O("fr25", 2, "¿En qué se diferencia la no beligerancia de la neutralidad?", ["En que favorece a un bando sin combatir", "En que implica combatir", "En que no existe diferencia", "En que es una alianza militar"], 0, ["En 1940 España favoreció al Eje; en 1943 volvió a una neutralidad más estricta."]);
+  O("fr26", 2, "¿Por qué se considera limitada la apertura de los años 60?", ["Porque no se legalizaron los partidos ni hubo elecciones libres", "Porque se derogó la Ley de Prensa", "Porque se abolió la monarquía", "Porque se disolvió el Ejército"], 0, ["Cambió la forma, no la naturaleza del régimen."]);
+  M("fr27", 2, "Empareja cada término con su definición.", [
+    C("Nacionalcatolicismo", ["Alianza entre régimen e Iglesia", "Guerrilla antifranquista", "Organización única de obreros y patronos", "Teoría de la participación por familia, municipio y sindicato"], 0),
+    C("Maquis", ["Alianza entre régimen e Iglesia", "Guerrilla antifranquista", "Organización única de obreros y patronos", "Teoría de la participación por familia, municipio y sindicato"], 1),
+    C("Sindicato vertical", ["Alianza entre régimen e Iglesia", "Guerrilla antifranquista", "Organización única de obreros y patronos", "Teoría de la participación por familia, municipio y sindicato"], 2),
+    C("Democracia orgánica", ["Alianza entre régimen e Iglesia", "Guerrilla antifranquista", "Organización única de obreros y patronos", "Teoría de la participación por familia, municipio y sindicato"], 3)],
+    ["Nacionalcatolicismo, maquis, sindicato vertical y democracia orgánica."], "Nacionalcatolicismo–Iglesia; maquis–guerrilla; sindicato vertical–obreros y patronos; democracia orgánica–familia, municipio, sindicato");
+  O("fr28", 2, "¿Qué país mantuvo relaciones y ayuda de trigo y créditos con España durante el aislamiento?", ["La Argentina de Perón", "Francia", "El Reino Unido", "La URSS"], 0, ["Argentina fue un apoyo clave a mediados de los años 40."]);
+  T("fr29", 2, "Completa: a la guerrilla antifranquista de los años 40 se le llama ______.", "Término =", ["maquis"], ["Los guerrilleros se refugiaban en las montañas."]);
+  O("fr30", 2, "¿Qué grupo adquirió peso en los gobiernos a partir de 1957?", ["Los tecnócratas, muchos del Opus Dei", "Los falangistas", "Los republicanos", "Los anarquistas"], 0, ["López Rodó, Navarro Rubio y Ullastres, con Carrero Blanco."]);
+  O("fr31", 2, "¿Qué ocurrió el 22 de julio de 1969?", ["Las Cortes aceptaron a Juan Carlos como sucesor a título de rey", "Murió Franco", "Se aprobó la Ley de Prensa", "Se proclamó la República"], 0, ["Ley 62/1969; Juan Carlos juró los Principios del Movimiento."]);
+
+  // ---- nivel 3
+  NU("fr32", 3, "La dictadura comenzó al terminar la guerra (1939) y Franco murió en 1975. ¿Cuántos años median entre ambas fechas?", 36, "años", ["1975 − 1939 = 36."], "36 años");
+  NU("fr33", 3, "La Ley de Sucesión se aprobó en referéndum el 6 de julio de 1947 y se promulgó el 26 de julio de 1947. ¿Cuántos días pasaron?", 20, "días", ["26 − 6 = 20."], "20 días");
+  NU("fr34", 3, "Carrero Blanco fue asesinado el 20 de diciembre de 1973 y Arias Navarro pronunció su discurso el 12 de febrero de 1974. ¿Cuántos días pasaron?", 54, "días", ["Del 20 al 31 de diciembre: 11 días; enero: 31; del 1 al 12 de febrero: 12. Total: 11 + 31 + 12 = 54."], "54 días");
+  NU("fr35", 3, "La ONU recomendó retirar a los embajadores el 12 de diciembre de 1946 y revocó la medida el 4 de noviembre de 1950. ¿Cuántos meses completos pasaron?", 46, "meses", ["De diciembre de 1946 a diciembre de 1950 hay 48 meses; hasta el 12 de octubre de 1950 son 46, y el 4 de noviembre aún no llega al 12 de noviembre."], "46 meses completos");
+  NU("fr36", 3, "Franco fue Jefe del Estado desde el 1 de octubre de 1936 hasta su muerte (20 de noviembre de 1975). ¿Cuántos años completos fueron?", 39, "años", ["De octubre de 1936 a octubre de 1975 hay 39 años; el 20 de noviembre ya es posterior al 1 de octubre."], "39 años completos");
+  O("fr37", 3, "Texto: «Los españoles podrán expresar libremente sus ideas mientras no atenten a los principios fundamentales del Estado» (fragmento adaptado). ¿Qué muestra?", [
+    "Que los derechos estaban subordinados a los principios del régimen",
+    "Que existía plena libertad de prensa",
+    "Que había elecciones libres",
+    "Que se reconocían los partidos"], 0, ["Es el Fuero de los Españoles (1945), art. 12."], "Derechos reconocidos pero limitados");
+  O("fr38", 3, "Texto: «[España] se declara constituida en Reino» (Ley de Sucesión, 1947). ¿Qué significaba en la práctica?", [
+    "Una monarquía sin rey, con Franco como Jefe del Estado vitalicio",
+    "La restauración de Alfonso XIII",
+    "La coronación de Don Juan",
+    "La abolición del régimen"], 0, ["No hubo rey hasta 1975; Franco decidía el sucesor."], "Reino sin rey, con Franco");
+  V("fr39", 3, "Juan Carlos fue rey de España desde 1969.", false, [
+    "Es falso: en 1969 fue designado sucesor; fue rey desde el 22 de noviembre de 1975.",
+    "Es verdadero: Franco abdicó en él.",
+    "Es verdadero: lo proclamó la ONU.",
+    "Es falso: reinó desde 1947."], 0, ["Franco murió el 20 de noviembre de 1975 y el 22 las Cortes proclamaron rey a Juan Carlos."], "Falso");
+  O("fr40", 3, "¿Qué explica que el régimen superase el aislamiento en los años 50?", [
+    "La Guerra Fría: EE. UU. quiso un aliado anticomunista en el sur de Europa",
+    "La democratización completa del régimen",
+    "La victoria aliada en 1945",
+    "La entrada en la CEE"], 0, ["Pactos de Madrid (1953) e ingreso en la ONU (1955)."]);
+  R("fr41", "Explica la naturaleza del régimen franquista, sus apoyos y las Leyes Fundamentales. (Pregunta tipo PAU)", 9, [
+    { t: "Naturaleza: dictadura personal, sin partidos ni elecciones libres ni separación de poderes", p: 0.5 },
+    { t: "Apoyos: Ejército, Iglesia (nacionalcatolicismo), Falange, monárquicos, tecnócratas", p: 0.5 },
+    { t: "Leyes Fundamentales: Fuero del Trabajo, Cortes, Fuero de los Españoles, Sucesión, Principios, LOE", p: 0.5 },
+    { t: "Evolución: etapas y adaptación sin cambio de naturaleza", p: 0.3 },
+    { t: "Conclusión coherente y vocabulario neutro", p: 0.2 }],
+    ["Naturaleza.", "Apoyos.", "Leyes.", "Evolución.", "Conclusión."], "Dictadura personal con apoyos plurales y leyes que no limitaban el poder de Franco");
+  R("fr42", "Explica la represión franquista y la oposición al régimen. (Pregunta tipo PAU)", 9, [
+    { t: "Leyes represivas: Responsabilidades Políticas (1939), Masonería y Comunismo (1940)", p: 0.4 },
+    { t: "Instrumentos: consejos de guerra, cárceles, depuración, exilio; TOP (1963)", p: 0.4 },
+    { t: "Oposición: exilio, maquis, obreros (CC. OO.), universidad, Iglesia, nacionalistas, ETA", p: 0.6 },
+    { t: "Cambios en el tiempo: de la posguerra a los años 60-70", p: 0.4 },
+    { t: "Cautela con las cifras y conclusión", p: 0.2 }],
+    ["Leyes.", "Instrumentos.", "Oposición.", "Cambios.", "Conclusión."], "Represión sistemática y oposición creciente pero dividida");
+  R("fr43", "Explica la política exterior del franquismo hasta 1955. (Pregunta tipo PAU)", 9, [
+    { t: "II Guerra Mundial: neutralidad, no beligerancia, Hendaya, División Azul", p: 0.5 },
+    { t: "Aislamiento: condena de la ONU (1946), exclusión del Plan Marshall", p: 0.5 },
+    { t: "Salida: Guerra Fría, Concordato y Pactos de Madrid (1953), ONU (1955)", p: 0.6 },
+    { t: "Conclusión sobre la adaptación del régimen", p: 0.4 }],
+    ["Guerra Mundial.", "Aislamiento.", "Salida.", "Conclusión."], "Del Eje a EE. UU. sin cambiar de naturaleza");
+  R("fr44", "Explica el final del franquismo (1969-1975). (Pregunta tipo PAU)", 9, [
+    { t: "Sucesión: Ley de Sucesión (1947) y Juan Carlos (1969)", p: 0.4 },
+    { t: "Crisis: Proceso de Burgos (1970), asesinato de Carrero Blanco (1973)", p: 0.5 },
+    { t: "Arias Navarro: espíritu del 12 de febrero (1974) y su fracaso", p: 0.4 },
+    { t: "1975: últimas ejecuciones, Marcha Verde, muerte de Franco", p: 0.4 },
+    { t: "Conclusión: apertura hacia la Transición", p: 0.3 }],
+    ["Sucesión.", "Crisis.", "Arias.", "1975.", "Conclusión."], "Un régimen sin salida tras la muerte de Franco");
+  R("fr45", "Comenta el texto de la Ley de Sucesión (arts. 1, 2 y 6): clasifícalo, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: texto jurídico-político, público, Ley Fundamental de 1947", p: 0.4 },
+    { t: "Contexto: tras 1945 y la condena de la ONU; Manifiesto de Lausana; referéndum", p: 0.4 },
+    { t: "Ideas: Estado católico, social y representativo; Reino; Franco vitalicio; elección del sucesor", p: 0.5 },
+    { t: "Relación: Leyes Fundamentales, Juan Carlos (1969), imagen del régimen", p: 0.4 },
+    { t: "Conclusión: cambio de forma, no de fondo", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Un Reino sin rey que mantenía todo el poder en Franco");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Leyes Fundamentales", ancha: true,
+      tabla: { cab: ["Ley", "Año", "Idea clave"], filas: [
+        ["Fuero del Trabajo", "1938", "Sindicato vertical"],
+        ["Ley de Cortes", "1942", "Procuradores no elegidos"],
+        ["Fuero de los Españoles", "1945", "Derechos limitados"],
+        ["Ley de Sucesión", "1947", "Reino sin rey"],
+        ["Principios del Movimiento", "1958", "«Inalterables»"],
+        ["Ley Orgánica del Estado", "1967", "Separa Jefe del Estado y Gobierno"]
+      ] } },
+    { titulo: "Cuatro etapas", ancha: true,
+      tabla: { cab: ["Años", "Etapa", "Rasgo"], filas: [
+        ["1939-1945", "Fascistización", "Falange y autarquía"],
+        ["1945-1957", "Nacionalcatolicismo", "Aislamiento y salida"],
+        ["1957-1969", "Tecnócratas", "Desarrollo y apertura limitada"],
+        ["1969-1975", "Tardofranquismo", "Crisis y sucesión"]
+      ] } },
+    { titulo: "Política exterior",
+      pasos: ["1939-1943: neutralidad, no beligerancia y vuelta a la neutralidad.", "1945-1950: aislamiento y condena de la ONU.", "1953: Concordato y Pactos de Madrid.", "1955: ingreso en la ONU."],
+      nota: "La Guerra Fría rompió el aislamiento." },
+    { titulo: "Represión", ancha: true,
+      tabla: { cab: ["Medida", "Año"], filas: [
+        ["Ley de Responsabilidades Políticas", "1939"],
+        ["Ley de Represión de la Masonería y el Comunismo", "1940"],
+        ["Tribunal de Orden Público", "1963"]
+      ] } },
+    { titulo: "Del régimen a la muerte de Franco", ancha: true,
+      tabla: { cab: ["Año", "Hecho"], filas: [
+        ["1969", "Juan Carlos, sucesor"],
+        ["1973", "Asesinato de Carrero Blanco"],
+        ["1974", "Espíritu del 12 de febrero"],
+        ["1975", "Últimas ejecuciones y muerte de Franco"]
+      ] } },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Franco tuvo una Constitución en 1947", bien: "Leyes Fundamentales", por: "El franquismo no tuvo constitución." },
+        { mal: "Los Pactos de Madrid son de 1955", bien: "Son de 1953", por: "1955 es el ingreso en la ONU." },
+        { mal: "Juan Carlos fue rey desde 1969", bien: "Rey desde noviembre de 1975", por: "En 1969 fue designado sucesor." }
+      ] }
+  ];
+
+
+  B.registrar("historia_esp", "t11", {
     resumen: resumen,
     vistazo: vistazo,
     secciones: S,
