@@ -1,0 +1,600 @@
+{
+"asig": "fisica2",
+"tema": "t12",
+"secciones": [
+"Las constantes de este tema\n Constante Valor (SI)\n Velocidad de la luz, c 3·10^(8) m/s\n Constante de gravitación, G 6,67·10^(−11) N·m²/kg²\n Constante de Planck, h · carga elemental, e 6,63·10^(−34) J·s · 1,6·10^(−19) C\n Constante de Boltzmann, k_B 1,38·10^(−23) J/K (así, 1 eV ↔ 11 600 K)\n Constante de Wien, b 2,898·10^(−3) m·K\n Constante de Hubble que usaremos, H_0 70 km/s/Mpc (los libros dan entre 67 y 73)\n 1 megapársec (Mpc) · 1 año 3,09·10^(22) m (≈ 3,26 millones de años luz) · 3,15·10^(7) s\n Masa del Sol · de la Tierra · luminosidad del Sol 1,99·10^(30) kg · 5,97·10^(24) kg · 3,8·10^(26) W\nEste tema es el más descriptivo de Física: casi todo se pregunta con «razone» o «explique». Los cálculos que caen son pocos y sencillos (Hubble, Wien, Schwarzschild, E = mc²), pero hay que dominar bien los órdenes de magnitud y las unidades.\nEl universo se expande: la ley de Hubble-Lemaître\nEn 1929 Edwin Hubble (con datos anteriores de Georges Lemaître, que ya lo había deducido en 1927 desde la relatividad general) midió la distancia y la velocidad de muchas galaxias y encontró algo asombroso: casi todas se alejan de nosotros, y cuanto más lejos están, más deprisa se alejan. La relación es lineal:\nv = H_0 · d\ndonde v es la velocidad de recesión, d la distancia y H_0 la constante de Hubble-Lemaître. Su unidad habitual es km/s por megapársec: con H_0 = 70 km/s/Mpc, una galaxia a 1 Mpc se aleja a 70 km/s, una a 100 Mpc a 7000 km/s y una a 1000 Mpc a 70 000 km/s. En unidades del SI, H_0 = 7·10⁴ m/s / 3,09·10²² m = 2,27·10⁻¹⁸ s⁻¹: una frecuencia muy pequeña, es decir, el inverso de un tiempo enorme.\n¿Alrededor de quién se expande? De nadie\nQue todas las galaxias se alejen de nosotros no nos coloca en el centro. Imagina un bizcocho con pasas que crece en el horno: desde cualquier pasa, todas las demás se alejan, y las más lejanas lo hacen más deprisa (hay más masa de bizcocho estirándose entre medias). Lo que crece es el espacio entre las galaxias, no las galaxias (que las mantiene unidas la gravedad). El Big Bang no fue una explosión en un punto de un espacio vacío: fue el comienzo de la expansión del propio espacio, en todos sus puntos a la vez.\nLa edad del universo: 1/H_0\nSi las galaxias se alejaran a velocidad constante, la que hoy está a d con velocidad v = H_0d habría partido de nuestro lado hace un tiempo t = d/v = 1/H_0, igual para todas. Es una estimación de la edad: 1/H_0 = 3,09·10²² m / 7·10⁴ m/s = 4,41·10¹⁷ s = 1,40·10¹⁰ años (14 000 millones de años), muy cerca de los 13 800 millones de años de los modelos precisos. Esa coincidencia es una buena señal; que no sea exacta se debe a que la expansión no ha sido a velocidad constante (frenó por la gravedad y ahora se acelera).\nOjo: Unidades: el error clásico. Para calcular 1/H_0 hay que poner los megapársecs en kilómetros (o los km en Mpc) para que se «simplifiquen»: 1 Mpc = 3,09·10¹⁹ km. Si dejas km/s/Mpc y haces 1/70 obtienes «0,0143 Mpc·s/km», que no es un tiempo.\nLa «tensión de Hubble»\nEl valor de H_0 no está cerrado: midiendo la radiación de fondo con el satélite Planck y suponiendo el modelo estándar sale ≈ 67 km/s/Mpc; midiendo distancias a galaxias cercanas con cefeidas y supernovas sale ≈ 73 km/s/Mpc. Cada método dice tener errores pequeños y no coinciden: es la tensión de Hubble, y es uno de los problemas abiertos de la cosmología (¿errores en las medidas o física nueva?). Con 67 la edad 1/H_0 sale de 14 600 millones de años y con 73 de 13 400. Por eso en la PAU te darán H_0 en el enunciado: usa el que te den.\nCalcula con la calculadora: cambia la distancia y la H_0 y mira cómo cambian v, el corrimiento al rojo z (de la sección siguiente) y la edad 1/H_0.",
+"Corrimiento al rojo: Doppler y expansión del espacio\nEn el tema 5 viste el efecto Doppler: si la fuente se aleja, la onda llega con mayor longitud de onda. Con la luz pasa lo mismo: la luz de una galaxia que se aleja llega desplazada hacia el rojo. Se mide con el corrimiento al rojo z:\nz = (λ_obs − λ_emi) / λ_emi   ⇒   λ_obs = λ_emi·(1 + z)\nSe sabe cuál es λ_emi porque cada elemento tiene sus líneas espectrales (tema 9): por ejemplo, la línea Hα del hidrógeno está en el laboratorio en 656 nm. Si en una galaxia aparece en 689 nm, z = 33/656 = 0,050. Para velocidades pequeñas frente a c, z ≈ v/c; si v se acerca a c hay que usar el Doppler relativista, z = √[(1 + β)/(1 − β)] − 1 con β = v/c (tema 8). Combinando las dos ideas: v ≈ c·z = H_0·d, de donde d = cz/H_0. Así se mide la distancia de las galaxias lejanas: ¡con un espectro!\nOjo: Matiz importante (nivel alto). En rigor, el corrimiento al rojo cosmológico no es un Doppler clásico: la galaxia casi no se mueve por el espacio, sino que el espacio se estira mientras la luz viaja y estira con él la longitud de onda: 1 + z = (tamaño del universo hoy)/(tamaño cuando se emitió). Para z pequeños el resultado coincide con el Doppler; para z grandes no. Si un enunciado te dice «aplica el efecto Doppler», hazlo; si te pregunta qué causa el corrimiento, di que es la expansión del espacio.\nCompara con lo que ya sabes de tema 6: el corrimiento al rojo es un fenómeno ondulatorio general (cambia λ y la frecuencia f = c/λ), no una absorción de colores. Y no hay rojo «de verdad»: una galaxia con z = 2 emite luz azul-ultravioleta que llegará como infrarrojo.\nLas tres evidencias del Big Bang\n Evidencia Qué se observa Qué dice del pasado\n 1. La expansión Todas las galaxias lejanas se alejan, con v = H_0d (corrimiento al rojo) Si hoy se alejan, ayer estaban más juntas: hubo un origen caliente y denso hace ≈ 13 800 millones de años\n 2. El fondo cósmico de microondas Radiación que llega de todas las direcciones con espectro de cuerpo negro a 2,725 K, igual en todos los sitios salvo diferencias de una parte entre 10⁵ Es la luz liberada en la recombinación (380 000 años), enfriada por la expansión\n 3. Abundancia de elementos ligeros ≈ 75 % de H y ≈ 25 % de He en masa, con trazas de D y Li, en las nubes de gas más antiguas Coincide con lo que predice la nucleosíntesis primordial de los primeros minutos\nEl fondo cósmico de microondas\nDurante los primeros 380 000 años el universo fue un plasma opaco: los fotones chocaban sin parar con los electrones libres. Al enfriarse hasta ≈ 3000 K se formaron átomos neutros y los fotones quedaron libres: fue el «primer destello» del universo. Desde entonces esa luz viaja y la expansión ha estirado su longitud de onda en un factor ≈ 1100 (por eso z ≈ 1100): hoy llega como radiación de cuerpo negro de 2,725 K. Fue predicha en 1948 (Gamow, Alpher y Herman) y descubierta por casualidad en 1964–65 por Penzias y Wilson, que buscaban la causa de un «ruido» molesto en una antena y recibieron el Nobel en 1978.\n¿Por qué microondas? Con la ley de Wien (tema 9), λ_máx · T = b: λ_máx = 2,898·10⁻³ / 2,725 = 1,06·10⁻³ m ≈ 1 mm, justo en la banda de las microondas. A 3000 K, en la recombinación, λ_máx = 966 nm (infrarrojo cercano), 1100 veces menos: el factor de estiramiento. La energía de un fotón típico del fondo es hc/λ ≈ 1,9·10⁻²² J ≈ 1,2 meV, millones de veces menor que la de un fotón visible. Cada centímetro cúbico del espacio contiene ≈ 400 de estos fotones.\nOjo: La temperatura del fondo sube al mirar atrás. Si el universo era 1 + z veces más pequeño, la radiación estaba 1 + z veces más caliente: T = 2,725·(1 + z) K. Para z = 1100: 2,725·1101 ≈ 3000 K, justo la temperatura de la recombinación. No es casualidad: es la misma historia.\nQué no explican (y las críticas típicas)\n«El Big Bang fue una explosión»: no; fue una expansión del espacio, en todas partes a la vez, desde un estado muy denso y caliente. No hay «centro» ni «fuera».\n«El modelo dice cómo empezó todo»: no. Describe bien la evolución desde una fracción de segundo; el instante «cero» (singularidad) está fuera del alcance de la física actual.\n«Las galaxias van más rápido que la luz»: las muy lejanas tienen velocidad de recesión superior a c, pero no se mueven por el espacio: el espacio entre ellas se estira. La relatividad especial limita el movimiento a través del espacio.",
+"De qué está hecho el universo: materia oscura y energía oscura\nHoy sabemos que la materia «normal» (la que forma las estrellas, el gas, tú y yo, descrita por el modelo estándar del tema 11) es solo un ≈ 5 % del contenido del universo. El resto es de naturaleza desconocida:\n Componente Porcentaje Qué se sabe Pruebas\n Materia ordinaria (bariónica) ≈ 5 % Átomos: casi todo H y He; las estrellas son solo un 0,5 % Se ve y se mide\n Materia oscura ≈ 27 % Atrae por gravedad, pero no emite ni absorbe luz Curvas de rotación de galaxias, lentes gravitacionales, cúmulos, fondo de microondas\n Energía oscura ≈ 68 % Hace que la expansión se acelere; su densidad se mantiene casi constante al expandirse Supernovas lejanas (1998; Nobel 2011) y fondo de microondas\nLa prueba de la materia oscura que más cae (enlaza con los temas 1 y 2): en una galaxia, las estrellas del borde giran con velocidad orbital v = √(GM/r) (tema 2), así que si casi toda la masa estuviera en el centro luminoso, v debería disminuir al alejarse. Se observa que se mantiene casi constante: hay mucha más masa de la que se ve, repartida en un halo que no emite luz. Otra prueba: la luz de galaxias lejanas se curva más de lo que corresponde a la masa visible de los cúmulos que atraviesa.\nOjo: «Oscura» no es «negra». La materia oscura no es gas frío ni agujeros negros normales: es algo que no interacciona con la luz (ni electromagnéticamente) y solo se nota por su gravedad. Y la energía oscura no es materia oscura: una atrae (frena la expansión) y la otra repele (la acelera).\nEl futuro\nCon la energía oscura dominando, el escenario más probable es una expansión acelerada para siempre: las galaxias lejanas se alejarán tanto que dejarán de ser visibles; las estrellas se irán apagando (dentro de ≈ 10¹⁴ años) y el universo se hará frío, oscuro y vacío. Alternativas teóricas, hoy poco probables según los datos: un «Big Crunch» (si la gravedad acabara frenando y revirtiendo la expansión) o un «Big Rip» (si la energía oscura creciera). Lo que es seguro es que depende de la naturaleza de la energía oscura, que se sigue investigando.",
+"4. Cronología del universo\nPara ordenar la historia del universo conviene usar una escala logarítmica: pasan 10⁻⁴³ s del primer instante al último segundo antes de la nucleosíntesis, pero 4·10¹⁷ s hasta hoy. En cada etapa mandan procesos distintos y a un enfriamiento casi continuo: al expandirse, la temperatura baja (≈ ∝ 1/√t mientras domina la radiación) y la energía típica de las partículas, k_BT, deja de ser suficiente para ciertos procesos.\n Cuándo Temperatura Qué pasa\n < 10⁻⁴³ s (era de Planck) > 10³² K Límite de la física actual: no hay teoría cuántica de la gravedad.\n 10⁻³⁶ – 10⁻³² s ≈ 10²⁸ K Inflación: expansión brutal (≥ 10²⁶ veces).\n 10⁻¹² s ≈ 10¹⁵ K Se separan la electromagnética y la débil (Higgs). Cuatro interacciones.\n 10⁻⁵ s ≈ 10¹² K Quarks → hadrones: se forman protones y neutrones.\n 1 s – 3 min 10¹⁰ – 10⁹ K Nucleosíntesis primordial: núcleos de H, D, He y Li.\n 380 000 años (1,2·10¹³ s) ≈ 3000 K Recombinación: átomos neutros; la luz se libera (fondo de microondas).\n ≈ 100–200 millones de años ≈ 50 K Edades oscuras terminan: primeras estrellas y galaxias.\n ≈ 9000 millones de años ≈ 4 K Nacen el Sol y el sistema solar (hace 4600 millones de años).\n 13 800 millones de años (4,35·10¹⁷ s) 2,725 K Hoy: galaxias, vida y expansión acelerada por la energía oscura.\nRecorre la línea del tiempo con el deslizador: te dice en qué era estás, la temperatura aproximada, la energía típica de las partículas y cuántas de las cuatro interacciones ya están separadas.\nOjo: Tres precauciones. (1) Las cifras de las primeras fracciones de segundo son hipótesis (inflación, gran unificación): no se han podido comprobar en el laboratorio. (2) Hay desfases entre libros (10⁻³⁶ o 10⁻³⁵ s…): importa el orden y la idea, no la cifra exacta; en la PAU puntúa el orden correcto de los hitos. (3) «Hace 13 800 millones de años» es la edad del universo, no el tamaño ni la distancia a nada: el universo observable mide ≈ 46 000 millones de años luz de radio, mayor que 13 800, precisamente porque el espacio se ha estirado mientras la luz viajaba.",
+"5. Las interacciones se van separando\nEn el tema 11 viste que hay cuatro interacciones con intensidades muy distintas. En el universo primitivo, con energías enormes, no eran distintas: eran aspectos de una sola fuerza. Al enfriarse el universo cada una se fue «congelando» y separando de las demás, igual que el agua líquida homogénea forma, al enfriarse, hielo con estructura propia (una transición de fase).\nLa temperatura y la energía se relacionan con la constante de Boltzmann: E ≈ k_BT. Para pasar de kelvin a eV: T = 10¹⁰ K ⇒ E = 1,38·10⁻²³·10¹⁰ = 1,38·10⁻¹³ J = 0,86 MeV. A la inversa, 100 GeV = 1,6·10⁻⁸ J ⇒ T = E/k_B = 1,2·10¹⁵ K. Un acelerador como el LHC (tema 11) logra choques equivalentes a las energías de hace 10⁻¹² s: por eso se llama «máquina del tiempo» a un acelerador.\n Cuándo (t) Energía Qué se separa Quedan unidas\n < 10⁻⁴³ s > 10¹⁹ GeV — Las cuatro (hipótesis)\n ≈ 10⁻⁴³ s ≈ 10¹⁹ GeV Gravedad Fuerte + débil + electromagnética (gran unificación)\n ≈ 10⁻³⁶ s ≈ 10¹⁶ GeV Fuerte Débil + electromagnética = electrodébil\n ≈ 10⁻¹² s ≈ 100 GeV Débil y electromagnética (mecanismo de Higgs) —\n ≈ 10⁻⁵ s ≈ 150 MeV No es una interacción nueva: los quarks quedan confinados en hadrones por la fuerte —\nLa separación electrodébil es la única confirmada en el laboratorio: en 1983 el CERN descubrió los bosones W y Z (≈ 80 y 91 GeV/c²) y el Higgs (2012) completa la historia. La gran unificación y la unificación con la gravedad siguen siendo hipótesis. El orden de separación a recordar para la PAU es: gravedad → fuerte → (débil y electromagnética).\nOjo: Ojo con la confusión de siempre: «las cuatro fuerzas estaban unificadas» no significa que fueran iguales ahora; significa que a esas energías no se distinguen. Hoy son tan distintas (la gravitatoria es 10³⁶ veces más débil que la eléctrica entre dos protones, tema 11) porque los mediadores W y Z tienen masa y la fuerte se confina.",
+"6. Nucleosíntesis primordial y recombinación\nLos primeros núcleos (1 s – 3 min)\nCuando el universo tenía menos de 1 s había protones y neutrones en equilibrio. Como el neutrón es un poco más pesado que el protón (tema 11), al enfriarse había más protones que neutrones: cuando comenzó la formación de núcleos, la proporción era ≈ 1 neutrón por cada 7 protones (los neutrones libres también se desintegran, n → p + e⁻ + ν̄ₑ, con vida media de ≈ 15 min, tema 10). Al bajar a ≈ 10⁹ K, los neutrones se unen a protones y forman deuterio y, finalmente, helio-4; casi todos los neutrones acaban dentro de núcleos de helio.\nCuenta clave: con 2 neutrones por cada 14 protones, los 2 neutrones se unen con 2 protones y forman 1 núcleo de He-4 (4 nucleones). Quedan 12 protones libres, es decir, núcleos de H. Masa total ∝ 16 nucleones, de los cuales 4 están en helio: fracción de masa de helio = 4/16 = 25 %, y el 75 % restante es hidrógeno. ¡Y es lo que se observa!, con trazas de deuterio y litio. No hay elementos más pesados porque no existen núcleos estables de masa 5 ni 8, que bloquean el camino, y cuando se podría seguir ya hace demasiado frío y el universo se ha expandido demasiado (la densidad es baja).\nTodo lo que hay en la Tierra de carbono, oxígeno, hierro… no viene del Big Bang: lo fabricaron las estrellas (sección 7).\nLa recombinación (380 000 años)\nTras la nucleosíntesis el universo es un plasma de núcleos (p y He), electrones y fotones. Mientras haya electrones libres, los fotones chocan con ellos y no pueden viajar lejos: opaco. Cuando la temperatura baja a ≈ 3000 K, los electrones se unen a los núcleos formando átomos neutros (se llama «recombinación», aunque es la primera vez que se combinan) y la luz, sin nada con qué chocar, queda libre: el universo se vuelve transparente. Esa luz es la que llega hoy como fondo de microondas (z ≈ 1100).\nOjo: ¿Por qué a 3000 K y no a 13,6 eV? La energía de ionización del hidrógeno es 13,6 eV, que equivale a T ≈ 1,6·10⁵ K. Pero hay mil millones de fotones por cada átomo, y basta con que una pequeña fracción de la cola de alta energía de los fotones pueda ionizar para impedir los átomos; por eso hay que enfriar hasta ≈ 3000 K. En la PAU basta con saber que ocurre a ≈ 3000 K, 380 000 años.",
+"7. Las estrellas: nacimiento, vida y nucleosíntesis estelar\nLas nubes de gas (casi todo H y He) se contraen por gravedad (tema 2); al contraerse se calientan. Cuando el núcleo alcanza ≈ 10⁷ K, los protones vencen la repulsión eléctrica (tema 3) y empieza la fusión nuclear (tema 10): nace una estrella. Mientras dure el combustible, la presión de la fusión equilibra la gravedad y la estrella es estable: es la secuencia principal, donde pasa el 90 % de su vida.\nLa fusión del hidrógeno\nEn el Sol se fusionan 4 protones en un núcleo de helio (cadena protón-protón): 4 ¹H → ⁴He + 2 e⁺ + 2 νₑ + energía. Con masas atómicas: 4·1,0073 u − 4,0015 u = 0,0277 u, y 0,0277 u · 931,5 MeV/u = 25,8 MeV por reacción (≈ 0,7 % de la masa se convierte en energía). El Sol tiene una luminosidad de 3,8·10²⁶ W, así que cada segundo convierte en energía m = L/c² = 3,8·10²⁶/9·10¹⁶ = 4,2·10⁹ kg (¡4 millones de toneladas por segundo!) y fusiona ≈ 9·10³⁷ núcleos de helio. Aun así, el Sol dura ≈ 10 000 millones de años porque su masa es enorme (2·10³⁰ kg).\nCuanto más masiva, menos vive\nUna estrella más masiva tiene más combustible, pero lo gasta mucho más deprisa: su luminosidad crece como L ∝ M³ʼ⁵ y su vida como t ≈ M/L, es decir, t ≈ 10¹⁰ años · (M/M_☉)^(−2,5) (modelo sencillo, válido como orden de magnitud). Una estrella 10 veces más masiva que el Sol vive ≈ 30 millones de años; una de 0,2 M_☉ (enana roja), billones de años.\nCómo termina\n Masa inicial Fusión Final\n < 0,08 M_☉ No llega a fusionar H Enana marrón\n 0,08 – 8 M_☉ (el Sol) H → He y, al final, He → C y O Gigante roja → nebulosa planetaria + enana blanca\n 8 – 25 M_☉ Sigue: C, Ne, O, Si… hasta el hierro Supernova + estrella de neutrones\n > 25 M_☉ (aprox.) Igual, muy deprisa Supernova + agujero negro\n¿Por qué se detiene en el hierro?\nRecuerda la curva de energía de enlace por nucleón del tema 10: sube desde el hidrógeno hasta un máximo en el hierro-56 (≈ 8,8 MeV por nucleón) y baja lentamente después. Fusionar núcleos más ligeros que el hierro libera energía (la masa del producto es menor, tema 8); fusionar hierro consume energía. Cuando el núcleo de una estrella masiva se llena de hierro ya no puede producir energía que sostenga la presión, y se hunde en menos de un segundo: el rebote es la supernova. En ella y en la fusión de estrellas de neutrones se fabrican, con muchos neutrones, los elementos más pesados que el hierro (oro, plata, uranio).\nOjo: Somos polvo de estrellas. El hidrógeno de tu cuerpo viene del Big Bang; el carbono, el oxígeno, el calcio y el hierro, de estrellas que vivieron y murieron antes del Sol y esparcieron esos elementos al explotar. Es el sentido físico de la frase de Carl Sagan: «somos material estelar».\nMueve la masa y mira la vida, la luminosidad y el final de la estrella:",
+"8. Agujeros negros y ondas gravitacionales\nAgujeros negros\nUn agujero negro es una región del espacio donde la gravedad es tan intensa que ni la luz puede escapar. Se forma cuando una masa M se comprime dentro de su radio de Schwarzschild:\nR_s = 2GM / c²\nSe deduce igualando la velocidad de escape del tema 2, v_esc = √(2GM/R), con c (el cálculo exacto lo da la relatividad general, pero el resultado coincide). Para el Sol, R_s = 2·6,67·10⁻¹¹·1,99·10³⁰/(9·10¹⁶) ≈ 2,95 km; para la Tierra, 8,8 mm (¡una canica!). La superficie esférica de radio R_s se llama horizonte de sucesos: lo que lo cruza no vuelve. En el centro, la relatividad general predice una singularidad (densidad enorme) que no sabemos describir.\nTipos: de masa estelar (5–100 M_☉), restos de estrellas muy masivas; supermasivos (10⁶–10¹⁰ M_☉) en el centro de casi todas las galaxias: el de la Vía Láctea (Sgr A*) tiene 4·10⁶ M_☉ y R_s ≈ 1,2·10¹⁰ m. En 2019 se obtuvo la primera «imagen» de la sombra de uno (M87*, de 6,5·10⁹ M_☉) y en 2022 la de Sgr A*. Los agujeros negros no se ven, pero se detectan por su efecto: las órbitas de las estrellas cercanas y el gas que cae a ellos, que se calienta y emite rayos X.\nOjo: Un agujero negro no es una aspiradora cósmica. A distancia grande, su campo gravitatorio es el de cualquier otra masa igual (tema 1): si el Sol se sustituyera por un agujero negro de 1 M_☉, la Tierra seguiría en su órbita (sin luz ni calor, eso sí). Solo cerca del horizonte la gravedad se vuelve extrema. Y el Sol nunca será un agujero negro: no tiene masa suficiente, acabará como enana blanca.\nPrueba con objetos conocidos para sentir el orden de magnitud: desde la Tierra hasta M87*:\nOndas gravitacionales\nEinstein predijo en 1916 que cuando una masa se acelera (como cuando dos agujeros negros se orbitan y se fusionan) se emiten ondas gravitacionales: pequeñísimas deformaciones del propio espacio-tiempo que viajan a la velocidad de la luz (enlaza con las ondas del tema 5). El 14 de septiembre de 2015 el detector LIGO (EE. UU.) registró la primera, GW150914, producida hace 1300 millones de años por la fusión de dos agujeros negros de ≈ 36 y 29 M_☉. El resultado fue uno de ≈ 62 M_☉: faltaban ≈ 3 M_☉ que se emitieron como ondas, con E = mc² = 3·1,99·10³⁰·9·10¹⁶ ≈ 5,4·10⁴⁷ J en una fracción de segundo (más potencia que toda la luz de las estrellas del universo visible juntas).\nLa deformación que produce la onda al llegar a la Tierra es ridícula: ΔL/L ≈ 10⁻²¹ (como cambiar la distancia a la estrella más cercana, a 4 años luz, en el grosor de un cabello; en los 4 km de un brazo de LIGO son 4·10⁻¹⁸ m). Se mide con un interferómetro de Michelson de brazos de 4 km (tema 7): la onda alarga un brazo y acorta el otro, y cambia la figura de interferencia. Weiss, Thorne y Barish recibieron el Nobel en 2017. Las ondas gravitacionales abren una nueva ventana a un universo que no emite luz (agujeros negros y estrellas de neutrones que se fusionan), con el mismo papel que tuvo el telescopio.",
+"9. Problema PAU 1: la ley de Hubble y la edad del universo\nProblema 1 · una galaxia lejanaEn el espectro de una galaxia, la línea Hα del hidrógeno, que en el laboratorio tiene λ = 656 nm, se observa en 689 nm. Datos: c = 3·10⁸ m/s; H_0 = 70 km/s/Mpc; 1 Mpc = 3,09·10²² m; 1 año = 3,15·10⁷ s. a) Calcula el corrimiento al rojo z y la velocidad de recesión. b) ¿A qué distancia está? c) Estima la edad del universo con 1/H_0. d) Explica qué ocurriría si H_0 fuese 73 km/s/Mpc.\na) Corrimiento al rojo. z = (λ_obs − λ_emi)/λ_emi = (689 − 656)/656 = 0,0503. Como z ≪ 1: v ≈ cz = 3·10⁸·0,0503 = 1,51·10⁷ m/s = 15 100 km/s (≈ 5 % de c).\nb) Distancia. Ley de Hubble: d = v/H_0 = 15 100 km/s / 70 km/s/Mpc = 216 Mpc. En metros: 216·3,09·10²² = 6,7·10²⁴ m, unos 700 millones de años luz (216 · 3,26).\nc) Edad. 1/H_0 = 3,09·10²² m / (7·10⁴ m/s) = 4,41·10¹⁷ s; dividido entre 3,15·10⁷ s/año: 1,40·10¹⁰ años (14 000 millones de años).\nd) Con 73. Más expansión por unidad de distancia, menos tiempo de viaje: 1/73 → 1,34·10¹⁰ años, y la misma galaxia tendría d = 15 100/73 = 207 Mpc. Cuanto mayor sea H_0, más joven y más compacto sale el universo.\nInterpretación: la luz de esa galaxia salió hace ≈ 700 millones de años (cuando en la Tierra aparecían los primeros animales pluricelulares) y llega desplazada solo 33 nm hacia el rojo: z pequeño, fórmulas sencillas válidas.\nTruco para la PAU: escribe siempre H_0 en km/s/Mpc cuando te piden distancias y en s⁻¹ (pasando Mpc a m) cuando te piden la edad.",
+"10. Problema PAU 2: el fondo cósmico de microondas\nProblema 2 · luz fósilEl fondo cósmico de microondas se comporta como un cuerpo negro de 2,725 K. Datos: b = 2,898·10⁻³ m·K; h = 6,63·10⁻³⁴ J·s; c = 3·10⁸ m/s. a) Calcula la longitud de onda del máximo de emisión y su frecuencia. b) Calcula la energía de un fotón de esa longitud de onda. c) En la recombinación la temperatura era de 3000 K: ¿cuál era λ_máx y cuánto se ha estirado el universo desde entonces?\na) Ley de Wien: λ_máx = b/T = 2,898·10⁻³ / 2,725 = 1,06·10⁻³ m (1,06 mm: microondas). Frecuencia: f = c/λ = 3·10⁸ / 1,063·10⁻³ = 2,82·10¹¹ Hz (282 GHz).\nb) Energía: E = hf = 6,63·10⁻³⁴·2,82·10¹¹ = 1,87·10⁻²² J, es decir, 1,87·10⁻²²/1,6·10⁻¹⁹ = 1,17·10⁻³ eV ≈ 1,2 meV.\nc) En la recombinación: λ_máx = 2,898·10⁻³/3000 = 9,66·10⁻⁷ m (966 nm, infrarrojo cercano). El factor de estiramiento es 1 + z = λ_hoy/λ_entonces = 1,063·10⁻³ / 9,66·10⁻⁷ = 1100 (el mismo que T_entonces/T_hoy = 3000/2,725 = 1101): el universo es hoy ≈ 1100 veces más grande.\nInterpretación: la luz que salió en el infrarrojo cercano llega hoy como microondas porque la expansión ha estirado su longitud de onda 1100 veces. Es la imagen del universo a los 380 000 años.",
+"11. Problema PAU 3: un agujero negro y una onda gravitacional\nProblema 3 · de una estrella a un agujero negroUna estrella de 30 M_☉ colapsa y forma un agujero negro. Datos: M_☉ = 1,99·10³⁰ kg; G = 6,67·10⁻¹¹ N·m²/kg²; c = 3·10⁸ m/s. a) Calcula su radio de Schwarzschild. b) Calcula la densidad media dentro del horizonte y compárala con la del agua (10³ kg/m³). c) Dos agujeros negros se fusionan y convierten 3 M_☉ en ondas gravitacionales: ¿qué energía se radia?\na) M = 30·1,99·10³⁰ = 5,97·10³¹ kg. R_s = 2GM/c² = 2·6,67·10⁻¹¹·5,97·10³¹ / (9·10¹⁶) = 8,85·10⁴ m ≈ 88,5 km.\nb) Volumen: (4/3)πR_s³ = 4,19·(8,85·10⁴)³ = 2,90·10¹⁵ m³. Densidad: 5,97·10³¹ / 2,90·10¹⁵ = 2,06·10¹⁶ kg/m³, unos 2·10¹³ veces la del agua (una cucharadita de café pesaría ≈ 10¹¹ kg).\nc) E = mc² = 3·1,99·10³⁰·(3·10⁸)² = 5,37·10⁴⁷ J.\nInterpretación: una estrella de 30 veces la masa del Sol cabría en una ciudad grande si fuera un agujero negro. Y en la fusión una parte pequeña (≈ 5 %) de la masa de los dos agujeros se irradia en forma de ondas gravitacionales: E = mc² a escala astronómica.\nTruco para la PAU: memoriza R_s ≈ 3 km por cada masa solar. Con eso, 30 M_☉ → 90 km, y comprobarás que el resultado tiene el orden de magnitud correcto.",
+"12. Cómo se pregunta en la PAU y cómo responder\nEn Madrid este tema aparece como cuestión teórica corta («razone», «explique», «cite»), a veces con un cálculo sencillo:\nEvidencias del Big Bang: «cite y explique dos evidencias experimentales de la expansión del universo».\nHubble: calcular velocidad o distancia con v = H_0d, o la edad ≈ 1/H_0; explicar el corrimiento al rojo.\nFondo de microondas: temperatura, origen (380 000 años) y por qué está en microondas (Wien).\nCronología: ordenar hitos y decir cuándo se separan las interacciones.\nMateria y energía oscuras: qué son y qué pruebas hay.\nEstrellas y agujeros negros: nucleosíntesis hasta el hierro, R_s = 2GM/c² y ondas gravitacionales.\nOjo: Plantilla para «razone»: 1) enuncia la ley o la observación (v = H₀d, z, Wien…); 2) dilo con tus palabras y la causa física (el espacio se estira, la luz se enfría…); 3) da una cifra con unidades (13 800 millones de años, 2,7 K, 380 000 años, 75 %/25 %); 4) conecta con otro tema (Doppler del tema 5, Wien del tema 9, fusión del tema 10, interacciones del tema 11).\nPractica con un test de diez preguntas, otro de «¿qué falla aquí?» con errores de examen y tarjetas con lo esencial.",
+"13. Practica con actividades\nTres actividades cortas: ordena los hitos de la historia del universo, une cada hito con su momento y clasifica evidencias, contenido y finales estelares."
+],
+"otros": "Hubble-Lemaître: v = H_0·d (km/s/Mpc). Las galaxias lejanas se alejan más deprisa porque el espacio se expande (sin centro). Edad ≈ 1/H_0 ≈ 14 000 millones de años. H_0 = 67 (Planck) o 73 (cefeidas): tensión de Hubble.\nCorrimiento al rojo: z = (λ_obs − λ_emi)/λ_emi; z ≈ v/c si v ≪ c. Doppler (temas 5 y 8) para z pequeño; en rigor, estiramiento del espacio.\nTres evidencias: expansión (z), fondo cósmico de microondas (2,725 K; λ_máx = b/T ≈ 1 mm; luz de la recombinación a 380 000 años, z ≈ 1100) y abundancia de elementos ligeros (75 % H, 25 % He).\nCronología: Planck (10⁻⁴³ s) → inflación (10⁻³⁶–10⁻³² s) → electrodébil se separa (10⁻¹² s) → quarks→hadrones (10⁻⁵ s) → nucleosíntesis (1 s–3 min) → recombinación (380 000 años, 3000 K) → primeras estrellas (100–200 millones de años). Las interacciones se separan: gravedad → fuerte → débil y electromagnética.\nContenido: ≈ 5 % materia ordinaria, ≈ 27 % materia oscura (atrae; curvas de rotación), ≈ 68 % energía oscura (acelera la expansión).\nEstrellas: fusión de H (25,8 MeV por He), vida t ≈ 10¹⁰ años·M⁻²ʼ⁵; la fusión libera energía hasta el hierro (máximo de B/A). Masivas → supernova + estrella de neutrones o agujero negro. Agujero negro: R_s = 2GM/c² (≈ 3 km por M_☉). Ondas gravitacionales: LIGO, 14-9-2015.\nHistoria del universo\nQué estudia\norigen, evolución y contenido del universo, de las estrellas a los agujeros negros\nz · H₀ (km/s/Mpc) · T (K) · λ (nm, mm) · t (s, años) · M (M☉)\nLemaître / Hubble\n1927 / 1929\nley de la expansión: v = H₀·d\nPenzias y Wilson\n1964–65\ndescubren el fondo cósmico de microondas (2,7 K)\nSupernovas lejanas / LIGO\n1998 / 2015\nexpansión acelerada (energía oscura) / primera onda gravitacional\nH₀ ≈ 70 km/s/Mpc\n1 Mpc = 3,09·10²² m\nT_CMB = 2,725 K\n13 800 millones de años\nLa expansión\nv = H₀·d: más lejos, más deprisa.\nEl espacio se estira: no hay centro ni explosión.\nEdad ≈ 1/H₀ ≈ 14 000 millones de años.\nH₀ (km/s/Mpc)\n1/H₀\n67 (Planck)\n1,46·10¹⁰ años\n70\n1,40·10¹⁰ años\n73 (cefeidas)\n1,34·10¹⁰ años\nCorrimiento al rojo\nz = (λ_obs − λ_emi)/λ_emi.\nz ≈ v/c si v ≪ c; luego Doppler relativista.\nHα: 656 nm → 689 nm ⇒ z = 0,05, v = 15 100 km/s.\nTres evidencias\nExpansión de las galaxias (z).\nFondo cósmico de microondas.\nAbundancia: 75 % H y 25 % He.\nFondo de microondas\nValor\ntemperatura hoy\n2,725 K\nλ máx (Wien)\n1,06 mm\nemitido a / z\n3000 K / ≈ 1100\nCronología\nLas interacciones se separan al enfriarse: gravedad → fuerte → débil y electromagnética.\nNucleosíntesis (1 s–3 min): H y He.\nRecombinación (380 000 años): la luz queda libre.\nTiempo\nHito\n10⁻⁴³ s\nPlanck; se separa la gravedad\n10⁻³⁶ – 10⁻³² s\ninflación\n10⁻¹² s\ndébil y electromagnética se separan\n10⁻⁵ s\nquarks → hadrones\n380 000 años\nrecombinación (3000 K)\nMateria y energía oscuras\nMateria oscura (27 %): atrae; curvas de rotación planas.\nEnergía oscura (68 %): acelera la expansión.\nMateria ordinaria: solo ≈ 5 %.\nComponente\n%\nordinaria\n≈ 5\nmateria oscura\n≈ 27\nenergía oscura\n≈ 68\nEstrellas y agujeros negros\nFusión hasta el hierro (máximo de B/A, tema 10).\nt ≈ 10¹⁰ años·(M/M☉)⁻²ʼ⁵: más masa, menos vida.\nR_s = 2GM/c²; ondas gravitacionales (LIGO, 2015).\nMasa\nFinal\n< 8 M☉\nenana blanca\n8–25 M☉\nsupernova + estrella de neutrones\n> 25 M☉\nsupernova + agujero negro\nv = H₀·d y edad ≈ 1/H₀ (pasa Mpc a km y s a años).\nFondo de microondas: 2,725 K, λ_máx = b/T ≈ 1 mm; liberado a 380 000 años.\nNucleosíntesis: 1 neutrón por 7 protones → 25 % de He en masa.\nR_s = 2GM/c² ≈ 3 km por masa solar; la fusión se detiene en el hierro.\nTemas 1 y 2 (gravitación):\nformación de estrellas, velocidad de escape y órbitas (materia oscura).\nTema 5 y 8 (ondas y relatividad):\nefecto Doppler, corrimiento al rojo y ondas gravitacionales; E = mc².\nTema 9 (cuántica):\nley de Wien y cuerpo negro del fondo de microondas; líneas espectrales.\nTemas 10 y 11 (nuclear y partículas):\nfusión y curva B/A; separación de las interacciones y Higgs.\nFísica y Química I:\nespectros, átomo e isótopos (H, D, He).\nLey de Hubble-Lemaître\nv = H₀·d: la velocidad de recesión crece con la distancia\nCorrimiento al rojo (z)\n(λ_obs − λ_emi)/λ_emi: alargamiento de la luz por la expansión\nFondo cósmico de microondas\nluz liberada a 380 000 años; cuerpo negro de 2,725 K\nNucleosíntesis primordial\nformación de H, D, He y Li en los primeros 3 minutos\nRecombinación\nformación de átomos neutros a ≈ 3000 K; universo transparente\nInflación\nexpansión brutal (≥ 10²⁶) hacia 10⁻³⁶–10⁻³² s\nMateria oscura\natrae pero no emite luz (≈ 27 %)\nEnergía oscura\nacelera la expansión (≈ 68 %)\nRadio de Schwarzschild\nR_s = 2GM/c²: de él no escapa ni la luz\nOndas gravitacionales\nondulaciones del espacio-tiempo; LIGO 2015\nCada fotón del fondo de microondas lleva viajando unos 13 800 millones de años: es la foto más antigua del universo.\nDato para recordar\n380 000 años después del Big Bang\nTest: historia del universo\nLa ley de Hubble-Lemaître dice que…\nlas galaxias se alejan con velocidad proporcional a su distancia\nlas galaxias se acercan con velocidad proporcional a su distancia\ntodas las galaxias se alejan con la misma velocidad\nla velocidad es inversamente proporcional a la distancia\nv = H₀·d.\nEl fondo cósmico de microondas tiene hoy una temperatura de…\n2,7 K\n270 K\n3000 K\n0 K\n2,725 K: la luz de la recombinación (3000 K), enfriada ≈ 1100 veces por la expansión.\nLa recombinación (átomos neutros) ocurre…\n≈ 380 000 años después del Big Bang\n≈ 1 s después\n≈ 3 minutos después\n≈ 1000 millones de años después\nA ≈ 3000 K los electrones se unen a los núcleos y la luz queda libre.\nEn la nucleosíntesis primordial se forman sobre todo…\nhidrógeno y helio (≈ 75 % y 25 % en masa)\ncarbono y oxígeno\nhierro y níquel\nuranio y plutonio\nLos elementos pesados los fabrican después las estrellas.\nSi la línea de un elemento llega con mayor longitud de onda que en el laboratorio, la galaxia…\nse aleja\nse acerca\nestá parada\nno se puede saber\nCorrimiento al rojo: z > 0.\nCuál de estas interacciones se separó la primera, hacia 10⁻⁴³ s:\nla gravitatoria\nla fuerte\nla débil\nla electromagnética\nOrden: gravedad → fuerte → débil y electromagnética.\nLa materia oscura se deduce principalmente de…\nlas curvas de rotación de galaxias y las lentes gravitacionales\nsu luz infrarroja\nsu emisión de rayos X\nsu desintegración β\nSe nota por su gravedad; no emite ni absorbe luz.\nLa energía oscura se invoca para explicar…\nla aceleración de la expansión del universo\nla rotación plana de las galaxias\nel fondo de microondas\nla abundancia de helio\nSupernovas lejanas (1998).\nLa fusión nuclear en el interior de las estrellas libera energía hasta formar…\nhierro\nuranio\noro\nplomo\nEl hierro-56 está en el máximo de la curva de energía de enlace por nucleón.\nUna estrella de 30 masas solares terminará probablemente como…\nagujero negro\nenana blanca\nenana marrón\nnebulosa planetaria sin núcleo\nSupernova y colapso del núcleo; más de ≈ 25 M☉.\nLIGO detectó en 2015…\nondas gravitacionales de dos agujeros negros que se fusionaron\nel bosón de Higgs\nel fondo de microondas\nuna supernova\nGW150914, 14 de septiembre de 2015.\nEl radio de Schwarzschild de un objeto de masa M es…\n2GM/c²\nGM/c²\n2GM/c\nGM²/c\nEs la R para la que la velocidad de escape vale c.\n¿Qué falla aquí?\n«El Big Bang fue una explosión en un punto del espacio, y las galaxias salieron despedidas».\nFue la expansión del propio espacio en todos sus puntos, sin centro\nEs correcto\nFue una explosión, pero no en un punto\nNo hay expansión\nLas galaxias se alejan porque el espacio entre ellas se estira.\n«Calculo la edad con 1/H₀ = 1/70 = 0,0143, así que el universo tiene 0,0143 años».\nHay que pasar Mpc a km: 3,09·10¹⁹ km/(70 km/s) = 4,4·10¹⁷ s ≈ 1,4·10¹⁰ años\nEs correcto\nHay que multiplicar por 70\nHay que dividir entre c\nLas unidades km/s/Mpc deben simplificarse (km con km) para obtener un tiempo.\n«El fondo de microondas tiene 2,7 K, luego λ_máx = b·T = 2,898·10⁻³·2,7 m».\nWien es λ_máx = b/T = 1,07·10⁻³ m\nEs correcto\nλ_máx = T/b\nλ_máx = b·T²\nA mayor temperatura, menor longitud de onda: es una división.\n«Las galaxias muy lejanas se alejan más rápido que la luz, lo que viola la relatividad».\nNo: es el espacio el que se estira; nada se mueve por él a más de c\nEs correcto\nEs imposible que haya galaxias tan lejanas\nLa relatividad no vale en cosmología\nLa relatividad limita el movimiento a través del espacio, no la expansión de este.\n«La energía oscura es la materia oscura, solo que a mayor escala».\nSon distintas: una atrae (materia oscura) y la otra acelera la expansión\nEs correcto\nNinguna existe\nLa energía oscura atrae y la materia oscura repele\n27 % que atrae frente a 68 % que acelera la expansión.\n«El Sol acabará como agujero negro porque es una estrella».\nNo: tiene poca masa y acabará como enana blanca\nEs correcto\nAcabará como estrella de neutrones\nAcabará en supernova\nHace falta más de ≈ 25 M☉ para un agujero negro.\nTarjetas: historia del universo\nLey de Hubble-Lemaître\nv = H₀·d; H₀ ≈ 70 km/s/Mpc (67–73)\nEdad del universo\n≈ 1/H₀ ≈ 1,4·10¹⁰ años (13 800 millones)\nCorrimiento al rojo\nz = (λ_obs − λ_emi)/λ_emi ≈ v/c\nFondo de microondas\n2,725 K; λ_máx = b/T ≈ 1 mm; 380 000 años; z ≈ 1100\nNucleosíntesis primordial\n1 s–3 min; ≈ 75 % H y 25 % He\nOrden de separación de las interacciones\ngravedad → fuerte → débil y electromagnética\nComponentes del universo\n5 % ordinaria · 27 % materia oscura · 68 % energía oscura\nVida de una estrella\nt ≈ 10¹⁰ años·(M/M☉)⁻²ʼ⁵: más masa, menos vida\nPor qué se para la fusión en Fe\nmáximo de B/A (8,8 MeV/nucleón): fusionar más consume energía\nRadio de Schwarzschild\nR_s = 2GM/c² ≈ 3 km por M☉\nGW150914\n14-9-2015; dos agujeros negros de 36 y 29 M☉; 3 M☉c² ≈ 5,4·10⁴⁷ J\nTensión de Hubble\nH₀ = 67 (fondo) frente a 73 (cefeidas): sin resolver\nHito y momento\nUne cada hito con el momento en que ocurre.\nFin de la era de Planck\n10⁻⁴³ s\nInflación\n10⁻³⁶ – 10⁻³² s\nSe separan débil y electromagnética\n10⁻¹² s\nQuarks → protones y neutrones\n10⁻⁵ s\nNucleosíntesis primordial\n1 s – 3 min\nRecombinación\n380 000 años\nEvidencia, componente o final estelar\nClasifica cada elemento.\nEvidencia del Big Bang\nContenido del universo\nFinal de una estrella\ncorrimiento al rojo de las galaxias\nfondo cósmico de microondas\nabundancia de H y He\nmateria oscura\nenergía oscura\nmateria ordinaria\nenana blanca\nestrella de neutrones\nagujero negro\nOrdena la historia del universo\nDel más antiguo al más reciente.\nEra de Planck: la gravedad se separa\nInflación\nSe separan la débil y la electromagnética\nLos quarks se confinan en protones y neutrones\nNucleosíntesis primordial: H y He\nRecombinación: átomos neutros y fondo de microondas\nPrimeras estrellas y galaxias\nNace el Sol\nCronología del universo\nTiempo\nT\nHito\n10⁻⁴³ s\n10³² K\nPlanck; se separa la gravedad\n10⁻³⁶–10⁻³² s\n10²⁸ K\nse separa la fuerte; inflación\n10⁻¹² s\n10¹⁵ K\ndébil y electromagnética se separan\n10⁻⁵ s\n10¹² K\nquarks → hadrones\n1 s–3 min\n10¹⁰–10⁹ K\nnucleosíntesis: 75 % H, 25 % He\n380 000 años\n3000 K\nrecombinación; fondo de microondas\n≈ 150 millones de años\n≈ 50 K\nprimeras estrellas\n13 800 millones de años\n2,725 K\nhoy\nFórmulas del tema\nQué\nFórmula\nLey de Hubble-Lemaître\nv = H₀·d (km/s/Mpc)\nEdad aproximada\nt ≈ 1/H₀ ≈ 1,4·10¹⁰ años\nCorrimiento al rojo\nz = (λ_obs − λ_emi)/λ_emi ≈ v/c\nWien\nλ_máx·T = 2,898·10⁻³ m·K\nTemperatura y z\nT = 2,725·(1 + z) K\nEnergía térmica\nE ≈ k_B·T (1 eV ↔ 11 600 K)\nRadio de Schwarzschild\nR_s = 2GM/c² ≈ 3 km·(M/M☉)\nVida de una estrella\nt ≈ 10¹⁰ años·(M/M☉)⁻²ʼ⁵\nLas tres evidencias del Big Bang\nExpansión: v = H₀·d (corrimiento al rojo de las galaxias).\nFondo de microondas: 2,725 K, luz de la recombinación (380 000 años).\nAbundancia: 75 % H, 25 % He (nucleosíntesis primordial).\nEl Big Bang no es una explosión en un punto: es la expansión del espacio.\nFinal de una estrella según su masa\nMasa\nFusión hasta\nFinal\n< 0,08 M☉\n—\nenana marrón\n0,08–8 M☉\nC y O\nenana blanca\n8–25 M☉\nhierro\nsupernova + estrella de neutrones\n> 25 M☉\nhierro\nsupernova + agujero negro\nErrores típicos\nH₀ = 70 → t = 1/70 = 0,014\npasar Mpc a km: t = 3,09·10¹⁹ km/(70 km/s) ≈ 4,4·10¹⁷ s ≈ 1,4·10¹⁰ años\nLas unidades deben simplificarse.\nλ_máx = b·T\nλ_máx = b/T\nWien: a más temperatura, menos longitud de onda.\nEl Big Bang fue una explosión en un punto\nfue la expansión del espacio en todos sus puntos\nNo hay centro ni exterior.\nLas galaxias lejanas violan la relatividad al superar c\nel espacio se estira; nada se mueve por él a más de c\nLa relatividad limita el movimiento a través del espacio.\nMateria oscura = energía oscura\nla primera atrae (27 %), la segunda acelera la expansión (68 %)\nEfectos opuestos.\nEl Sol acabará como agujero negro\nacabará como enana blanca (masa insuficiente)\nHace falta > ≈ 25 M☉.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "La ley de Hubble-Lemaître afirma que…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la velocidad de recesión de una galaxia es proporcional a su distancia",
+"la velocidad de recesión es inversamente proporcional a la distancia",
+"todas las galaxias se alejan con la misma velocidad",
+"las galaxias lejanas se acercan"
+],
+"ok": 0
+},
+{
+"id": "a2",
+"enunciado": "¿En qué unidades se suele dar la constante de Hubble?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"km/s/Mpc",
+"km/s",
+"Mpc/km",
+"m/s²"
+],
+"ok": 0
+},
+{
+"id": "a3",
+"enunciado": "Una galaxia está a 200 Mpc. Calcula su velocidad de recesión con la ley de Hubble. (H_0 = 70 km/s/Mpc; c = 3·10^(8) m/s)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 14000,
+"tol": null,
+"unidad": "km/s"
+},
+{
+"id": "a4",
+"enunciado": "Una galaxia se aleja a 21 000 km/s. Calcula su distancia. (H_0 = 70 km/s/Mpc; c = 3·10^(8) m/s)",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 300,
+"tol": null,
+"unidad": "Mpc"
+},
+{
+"id": "a5",
+"enunciado": "La línea Hβ del hidrógeno (486 nm en el laboratorio) se observa en una galaxia en 510 nm. Calcula el corrimiento al rojo z.",
+"etiqueta": "z =",
+"tipo": "num",
+"ok": 0.0493827,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a6",
+"enunciado": "Un corrimiento al rojo z > 0 significa que…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la longitud de onda observada es mayor que la emitida (la fuente se aleja)",
+"la longitud de onda observada es menor que la emitida",
+"la fuente está parada",
+"la luz ha perdido energía por rozamiento"
+],
+"ok": 0
+},
+{
+"id": "a7",
+"enunciado": "Una estrella roja tiene una superficie a ≈ 2900 K. Calcula la longitud de onda del máximo de emisión con la ley de Wien. (b = 2,898·10^(−3) m·K)",
+"etiqueta": "λ_máx =",
+"tipo": "num",
+"ok": 9.9931e-07,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "a8",
+"enunciado": "La temperatura actual del fondo cósmico de microondas es de…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"2,7 K",
+"270 K",
+"300 K",
+"3000 K"
+],
+"ok": 0
+},
+{
+"id": "a9.1",
+"enunciado": "El Big Bang fue una explosión que ocurrió en un punto concreto del espacio vacío.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "a9.2",
+"enunciado": "El Big Bang fue una explosión que ocurrió en un punto concreto del espacio vacío.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"fue la expansión del propio espacio, en todos sus puntos a la vez, sin centro",
+"fue una explosión, pero ocurrió fuera de la galaxia",
+"es una explosión, pero no emitió luz",
+"es verdadero: se ve el punto en las observaciones"
+],
+"ok": 0
+},
+{
+"id": "a10",
+"enunciado": "Tras la nucleosíntesis primordial la composición del universo era aproximadamente…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"75 % de H y 25 % de He en masa",
+"50 % de H y 50 % de He",
+"100 % de H",
+"25 % de H y 75 % de He"
+],
+"ok": 0
+},
+{
+"id": "a11",
+"enunciado": "La recombinación (formación de átomos neutros) ocurrió…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"≈ 380 000 años después del Big Bang",
+"≈ 1 s después",
+"≈ 3 minutos después",
+"≈ 13 800 millones de años después"
+],
+"ok": 0
+},
+{
+"id": "a12.1",
+"enunciado": "La gravedad fue la primera de las cuatro interacciones en separarse de las demás.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "a12.2",
+"enunciado": "La gravedad fue la primera de las cuatro interacciones en separarse de las demás.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"hacia 10⁻⁴³ s; luego la fuerte y, hacia 10⁻¹² s, la débil y la electromagnética",
+"fue la última en separarse",
+"nunca estuvo unificada",
+"se separó junto con la fuerte"
+],
+"ok": 0
+},
+{
+"id": "a13",
+"enunciado": "La fusión nuclear en el interior de una estrella libera energía hasta formar núcleos de…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"hierro",
+"carbono",
+"uranio",
+"oro"
+],
+"ok": 0
+},
+{
+"id": "a14",
+"enunciado": "En 2015 el observatorio LIGO detectó por primera vez…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"ondas gravitacionales de la fusión de dos agujeros negros",
+"el bosón de Higgs",
+"un agujero negro con un telescopio óptico",
+"la radiación de fondo de microondas"
+],
+"ok": 0
+},
+{
+"id": "a15",
+"enunciado": "¿Qué porcentaje del contenido del universo es materia ordinaria (la del modelo estándar)?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"≈ 5 %",
+"≈ 27 %",
+"≈ 68 %",
+"≈ 100 %"
+],
+"ok": 0
+},
+{
+"id": "a16.1",
+"enunciado": "Como todas las galaxias se alejan de la Vía Láctea, esta está en el centro del universo.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "a16.2",
+"enunciado": "Como todas las galaxias se alejan de la Vía Láctea, esta está en el centro del universo.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"desde cualquier galaxia se vería lo mismo: el espacio se expande en todas partes",
+"la Vía Láctea es la galaxia más antigua",
+"las galaxias no se alejan",
+"el universo es una esfera con la Vía Láctea en el centro"
+],
+"ok": 0
+},
+{
+"id": "b1",
+"enunciado": "Estima la edad del universo como 1/H_0 con H_0 = 70 km/s/Mpc. Da el resultado en años. (H_0 en km/s/Mpc; 1 Mpc = 3,09·10^(22) m; 1 año = 3,15·10^(7) s)",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 14013600000,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "b2",
+"enunciado": "Repite el cálculo con H_0 = 67 km/s/Mpc, el valor que da el fondo de microondas (Planck). Da el resultado en años. (H_0 en km/s/Mpc; 1 Mpc = 3,09·10^(22) m; 1 año = 3,15·10^(7) s)",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 14641100000,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "b3",
+"enunciado": "Una galaxia tiene z = 0,02. Con v ≈ cz, calcula su velocidad y su distancia. (H_0 = 70 km/s/Mpc; c = 3·10^(8) m/s)",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 85.7143,
+"tol": null,
+"unidad": "Mpc"
+},
+{
+"id": "b4",
+"enunciado": "Expresa en metros la distancia de 500 Mpc (1 Mpc = 3,09·10²² m).",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 1.545e+25,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "b5",
+"enunciado": "La línea Hα (656 nm) llega desde una galaxia con z = 0,05. ¿En qué longitud de onda se observa?",
+"etiqueta": "λ_obs =",
+"tipo": "num",
+"ok": 688.8,
+"tol": null,
+"unidad": "nm"
+},
+{
+"id": "b6",
+"enunciado": "El fondo de microondas se liberó a 3000 K y hoy mide 2,725 K. Calcula el corrimiento al rojo z de aquella época (1 + z = T_antes/T_hoy).",
+"etiqueta": "z =",
+"tipo": "num",
+"ok": 1099.917,
+"tol": 0.01,
+"unidad": ""
+},
+{
+"id": "b7",
+"enunciado": "Calcula la longitud de onda del máximo del fondo cósmico de microondas (2,725 K) con la ley de Wien. (b = 2,898·10^(−3) m·K)",
+"etiqueta": "λ_máx =",
+"tipo": "num",
+"ok": 0.001063486,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "b8",
+"enunciado": "Calcula la energía de un fotón de 1,063·10⁻³ m (el máximo del fondo de microondas) en julios (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1.87026e-22,
+"tol": 0.01,
+"unidad": "J"
+},
+{
+"id": "b9",
+"enunciado": "En la nucleosíntesis había 1 neutrón por cada 7 protones. Imagina 2 neutrones y 14 protones: todos los neutrones forman He-4 (2 n + 2 p). Calcula la fracción de masa en forma de helio (4 nucleones en cada He sobre 16 nucleones totales).",
+"etiqueta": "Y =",
+"tipo": "num",
+"ok": 0.25,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b10",
+"enunciado": "Calcula la energía típica k_BT en MeV del universo a 10¹⁰ K (k_B = 1,38·10^(−23) J/K; 1 MeV = 1,6·10^(−13) J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 0.8625,
+"tol": 0.01,
+"unidad": "MeV"
+},
+{
+"id": "b11",
+"enunciado": "¿A qué temperatura corresponde una energía k_BT = 100 GeV (1 GeV = 1,6·10^(−10) J; k_B = 1,38·10^(−23) J/K)? Es la de la separación electrodébil.",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 1159420000000000,
+"tol": 0.01,
+"unidad": "K"
+},
+{
+"id": "b12",
+"enunciado": "El Sol emite 3,8·10²⁶ W. ¿Qué masa convierte en energía cada segundo? (c = 3·10⁸ m/s)",
+"etiqueta": "m =",
+"tipo": "num",
+"ok": 4222220000,
+"tol": 0.01,
+"unidad": "kg"
+},
+{
+"id": "b13",
+"enunciado": "Calcula la energía que libera la fusión de 4 protones (4·1,0073 u) en un núcleo de helio-4 (4,0015 u) (1 u = 931,5 MeV/c²). Ignora los positrones.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 25.8026,
+"tol": 0.01,
+"unidad": "MeV"
+},
+{
+"id": "b14",
+"enunciado": "Calcula el radio de Schwarzschild del Sol. (G = 6,67·10^(−11) N·m²/kg²; c = 3·10^(8) m/s; M_☉ = 1,99·10^(30) kg)",
+"etiqueta": "R_s =",
+"tipo": "num",
+"ok": 2949.62,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "b15",
+"enunciado": "¿Cuántos milímetros tendría el radio de Schwarzschild de la Tierra (M = 5,97·10²⁴ kg)? (G = 6,67·10^(−11) N·m²/kg²; c = 3·10^(8) m/s)",
+"etiqueta": "R_s =",
+"tipo": "num",
+"ok": 8.84887,
+"tol": null,
+"unidad": "mm"
+},
+{
+"id": "b16.1",
+"enunciado": "En el universo cercano (z pequeño), las galaxias con mayor corrimiento al rojo están más lejos.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "b16.2",
+"enunciado": "En el universo cercano (z pequeño), las galaxias con mayor corrimiento al rojo están más lejos.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"z ≈ v/c = H₀d/c: crece con la distancia",
+"z no depende de la distancia",
+"las más lejanas tienen z menor",
+"z solo depende de la masa de la galaxia"
+],
+"ok": 0
+},
+{
+"id": "b17",
+"enunciado": "¿Por qué la fusión estelar se detiene en el hierro?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"porque el hierro está en el máximo de la curva de energía de enlace por nucleón y fusionarlo consume energía",
+"porque no hay más hidrógeno en el universo",
+"porque el hierro es radiactivo",
+"porque la temperatura baja siempre a 10⁶ K"
+],
+"ok": 0
+},
+{
+"id": "b18",
+"enunciado": "¿Cuál sería la temperatura del fondo de microondas si lo observáramos desde una época con z = 3? (T = 2,725·(1 + z))",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 10.9,
+"tol": null,
+"unidad": "K"
+},
+{
+"id": "c1",
+"enunciado": "Una galaxia tiene z = 0,08. Calcula su distancia en Mpc con v ≈ cz y H_0 = 70 km/s/Mpc (c = 3·10⁵ km/s).",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 342.857,
+"tol": null,
+"unidad": "Mpc"
+},
+{
+"id": "c2",
+"enunciado": "¿Hace cuántos millones de años salió la luz de esa galaxia a 342,86 Mpc? Usa t ≈ d/c (1 Mpc = 3,09·10²² m; c = 3·10⁸ m/s; 1 año = 3,15·10⁷ s).",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 1121.09,
+"tol": null,
+"unidad": "millones de años"
+},
+{
+"id": "c3",
+"enunciado": "Si un corrimiento al rojo se interpretase como Doppler relativista con β = 0,3, calcula z = √[(1 + β)/(1 − β)] − 1. (La aproximación z ≈ β daría 0,3.)",
+"etiqueta": "z =",
+"tipo": "num",
+"ok": 0.36277,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "c4",
+"enunciado": "Si un corrimiento z = 1 se interpretase como Doppler relativista, ¿cuál sería la velocidad de la fuente? Usa β = [(1 + z)² − 1]/[(1 + z)² + 1] y c = 3·10⁸ m/s.",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 180000000,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "c5",
+"enunciado": "¿Cuántos millones de años de diferencia hay entre la edad 1/H_0 con H_0 = 67 y con 73 km/s/Mpc? (H_0 en km/s/Mpc; 1 Mpc = 3,09·10^(22) m; 1 año = 3,15·10^(7) s)",
+"etiqueta": "Δt =",
+"tipo": "num",
+"ok": 1203.38,
+"tol": null,
+"unidad": "millones de años"
+},
+{
+"id": "c6",
+"enunciado": "La radiación del Sol tiene su máximo en λ = 500 nm. Estima la temperatura de su superficie con la ley de Wien. (b = 2,898·10^(−3) m·K)",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 5796,
+"tol": 0.01,
+"unidad": "K"
+},
+{
+"id": "c7",
+"enunciado": "En GW150914 se radiaron 3 masas solares en ondas gravitacionales. Calcula la energía (M_☉ = 1,99·10³⁰ kg; c = 3·10⁸ m/s).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 5.373e+47,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "c8",
+"enunciado": "El agujero negro del centro de la Vía Láctea (Sgr A*) tiene 4·10⁶ M_☉. Calcula su radio de Schwarzschild en metros. (G = 6,67·10^(−11) N·m²/kg²; c = 3·10^(8) m/s; M_☉ = 1,99·10^(30) kg)",
+"etiqueta": "R_s =",
+"tipo": "num",
+"ok": 11798490000,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "c9",
+"enunciado": "Con 25,8 MeV por cada fusión de 4 H en un He y una luminosidad de 3,8·10²⁶ W, calcula cuántos núcleos de He fabrica el Sol por segundo (1 MeV = 1,6·10^(−13) J).",
+"etiqueta": "n =",
+"tipo": "num",
+"ok": 9.2054e+37,
+"tol": null,
+"unidad": "núcleos/s"
+},
+{
+"id": "c10",
+"enunciado": "Con t ≈ 10¹⁰ años·(M/M_☉)^(−2,5), calcula la vida de una estrella de 20 M_☉ en millones de años.",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 5.59017,
+"tol": 0.01,
+"unidad": "millones de años"
+},
+{
+"id": "c11",
+"enunciado": "Si L ∝ M^(3,5), ¿cuántas veces más luminosa que el Sol es una estrella de 2 M_☉?",
+"etiqueta": "L/L_☉ =",
+"tipo": "num",
+"ok": 11.3137,
+"tol": 0.01,
+"unidad": ""
+},
+{
+"id": "c12",
+"enunciado": "Calcula la densidad media dentro del radio de Schwarzschild de un agujero negro de 30 M_☉ (R_s = 8,85·10⁴ m).",
+"etiqueta": "ρ =",
+"tipo": "num",
+"ok": 20570000000000000,
+"tol": 0.02,
+"unidad": "kg/m³"
+},
+{
+"id": "c13",
+"enunciado": "¿Podría el Sol convertirse en un agujero negro al final de su vida?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"no: su masa es insuficiente; acabará como enana blanca",
+"sí: todas las estrellas acaban en agujero negro",
+"sí, si se enfría lo suficiente",
+"no, porque los agujeros negros no existen"
+],
+"ok": 0
+},
+{
+"id": "c14.1",
+"enunciado": "La energía oscura frena la expansión del universo.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "c14.2",
+"enunciado": "La energía oscura frena la expansión del universo.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"la acelera (efecto repulsivo, observado en supernovas lejanas)",
+"la frena igual que la materia oscura",
+"no tiene ningún efecto sobre la expansión",
+"solo actúa en el interior de las galaxias"
+],
+"ok": 0
+},
+{
+"id": "c15",
+"enunciado": "Si el universo se enfría al expandirse, ¿cuál es el orden correcto de los hitos?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"recombinación → primeras estrellas → Sol",
+"Sol → recombinación → primeras estrellas",
+"primeras estrellas → recombinación → Sol",
+"recombinación → Sol → primeras estrellas"
+],
+"ok": 0
+},
+{
+"id": "c16",
+"enunciado": "Si la temperatura de un cuerpo negro se duplica, su λ_máx (ley de Wien)…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se reduce a la mitad",
+"se duplica",
+"no cambia",
+"se reduce a la cuarta parte"
+],
+"ok": 0
+}
+],
+"hechos": []
+}
