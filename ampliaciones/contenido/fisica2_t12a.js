@@ -108,7 +108,7 @@
       ["1 s – 3 min", "10¹⁰ – 10⁹ K", "<b>Nucleosíntesis primordial</b>: núcleos de H, D, He y Li."],
       ["380 000 años (1,2·10¹³ s)", "≈ 3000 K", "<b>Recombinación</b>: átomos neutros; la luz se libera (fondo de microondas)."],
       ["≈ 100–200 millones de años", "≈ 50 K", "Edades oscuras terminan: <b>primeras estrellas</b> y galaxias."],
-      ["≈ 9000 millones de años", "≈ 5 K", "Nacen el Sol y el sistema solar (hace 4600 millones de años)."],
+      ["≈ 9000 millones de años", "≈ 4 K", "Nacen el Sol y el sistema solar (hace 4600 millones de años)."],
       ["13 800 millones de años (4,35·10¹⁷ s)", "2,725 K", "Hoy: galaxias, vida y expansión acelerada por la energía oscura."]
     ], "q3t") +
     "<p>Recorre la línea del tiempo con el deslizador: te dice en qué era estás, la temperatura aproximada, la energía típica de las partículas y cuántas de las cuatro interacciones ya están separadas.</p>" +
@@ -171,7 +171,7 @@
     w("f2_agujero") +
     "<h5>Ondas gravitacionales</h5>" +
     "<p>Einstein predijo en 1916 que cuando una masa se acelera (como cuando dos agujeros negros se orbitan y se fusionan) se emiten <b>ondas gravitacionales</b>: pequeñísimas <b>deformaciones del propio espacio-tiempo</b> que viajan a la velocidad de la luz (enlaza con las ondas del tema 5). El 14 de septiembre de 2015 el detector <b>LIGO</b> (EE. UU.) registró la primera, <b>GW150914</b>, producida hace 1300 millones de años por la fusión de dos agujeros negros de ≈ 36 y 29 <i>M</i><sub>☉</sub>. El resultado fue uno de ≈ 62 <i>M</i><sub>☉</sub>: faltaban ≈ 3 <i>M</i><sub>☉</sub> que se emitieron como ondas, con <i>E</i> = <i>mc</i>² = 3·1,99·10³⁰·9·10¹⁶ ≈ <b>5,4·10⁴⁷ J</b> en una fracción de segundo (más potencia que toda la luz de las estrellas del universo visible juntas).</p>" +
-    "<p>La deformación que produce la onda al llegar a la Tierra es ridícula: Δ<i>L</i>/<i>L</i> ≈ 10⁻²¹ (el equivalente a medir el diámetro de un átomo en una regla de 1 año luz). Se mide con un <b>interferómetro de Michelson</b> de brazos de 4 km (tema 7): la onda alarga un brazo y acorta el otro, y cambia la figura de interferencia. Weiss, Thorne y Barish recibieron el Nobel en 2017. Las ondas gravitacionales abren una <b>nueva ventana</b> a un universo que no emite luz (agujeros negros y estrellas de neutrones que se fusionan), con el mismo papel que tuvo el telescopio.</p>"
+    "<p>La deformación que produce la onda al llegar a la Tierra es ridícula: Δ<i>L</i>/<i>L</i> ≈ 10⁻²¹ (como cambiar la distancia a la estrella más cercana, a 4 años luz, en el grosor de un cabello; en los 4 km de un brazo de LIGO son 4·10⁻¹⁸ m). Se mide con un <b>interferómetro de Michelson</b> de brazos de 4 km (tema 7): la onda alarga un brazo y acorta el otro, y cambia la figura de interferencia. Weiss, Thorne y Barish recibieron el Nobel en 2017. Las ondas gravitacionales abren una <b>nueva ventana</b> a un universo que no emite luz (agujeros negros y estrellas de neutrones que se fusionan), con el mismo papel que tuvo el telescopio.</p>"
   ) });
 
   nuevas.push({ h: "9. Problema PAU 1: la ley de Hubble y la edad del universo", html: env(
