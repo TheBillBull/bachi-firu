@@ -12423,6 +12423,127 @@
 })(window);
 
 /* ============================================================
+   Historia de España · tema 1 · dos interactivos
+   hesp_eras:      barra proporcional del tiempo (1100 a. C. – 711 d. C.); pulsa una etapa y lee quién, qué y cómo acaba.
+   hesp_conquista: control deslizante 218 → 19 a. C.; muestra qué hitos han ocurrido ya y qué parte de Hispania controla Roma.
+   Estilos inyectados desde aquí (no en estilos.css). Los datos se verifican con herramientas/verificar_historia_esp_t1.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".he-barra { display: flex; gap: 2px; margin: 4px 0 12px; }",
+    ".he-seg { flex: 0 0 auto; min-width: 16px; border: 1.5px solid var(--line); border-radius: 6px; height: 46px; padding: 0; cursor: pointer; background: var(--bg-soft, var(--sheet)); color: var(--ink); font: 700 11px/1 var(--body); overflow: hidden; }",
+    ".he-seg:hover { border-color: var(--pen); }",
+    ".he-seg.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".he-seg:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".he-eje { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); margin: -6px 0 10px; }",
+    ".he-det { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--sheet); }",
+    ".he-det h5 { margin: 0 0 4px; font: 700 16px/1.3 var(--body); color: var(--ink); }",
+    ".he-det .he-f { font-size: 12.5px; color: var(--pen); font-weight: 700; letter-spacing: .02em; }",
+    ".he-det ul { margin: 6px 0 0 18px; padding: 0; } .he-det li { margin: 3px 0; line-height: 1.45; }",
+    ".he-nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }",
+    ".he-sl { width: 100%; accent-color: var(--pen); }",
+    ".he-ano { font: 700 22px/1.2 var(--body); color: var(--ink); } .he-ano small { font-size: 13px; color: var(--ink-faint); font-weight: 500; }",
+    ".he-prog { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }",
+    ".he-prog > i { display: block; height: 100%; background: var(--ok); transition: width .2s; }",
+    ".he-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".he-lista li { padding: 6px 10px; margin: 4px 0; border-left: 3px solid var(--line); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }",
+    ".he-lista li.ya { border-left-color: var(--ok); color: var(--ink); background: var(--sheet); }",
+    ".he-lista li.ahora { border-left-color: var(--pen); font-weight: 600; }",
+    ".he-lista b { margin-right: 6px; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("he-css")) return;
+    var s = document.createElement("style"); s.id = "he-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+  function anyo(a) { return a < 0 ? (-a) + " a. C." : a + " d. C."; }
+
+  // ---------------------------------------------------------------- etapas
+  var ETAPAS = [
+    { n: "Colonizadores", c: "Colonizaciones y pueblos prerromanos", d: -1100, h: -218,
+      l: ["Fenicios (Gadir, h. 1100 a. C., fecha tradicional), griegos (Emporion, h. 575 a. C.) y cartagineses (desde el s. VII a. C., fuertes tras 237 a. C.).", "Íberos (sur y levante), celtas (norte y oeste), celtíberos (interior) y la cultura de Tartessos.", "Acaba cuando Roma desembarca en Emporion, en 218 a. C."] },
+    { n: "Conquista", c: "Conquista romana", d: -218, h: -19,
+      l: ["Empieza en la Segunda Guerra Púnica para cortar los recursos de Aníbal.", "Dura casi 200 años: Viriato, Numancia (133 a. C.), Sertorio.", "Acaba con las Guerras Cántabras (29–19 a. C.) de Augusto."] },
+    { n: "Alto Imperio", c: "Alto Imperio: la Hispania próspera", d: -19, h: 235,
+      l: ["Paz romana: ciudades, calzadas, minas y exportaciones de aceite, vino y garum.", "Latín y derecho romano; en 74 d. C. Vespasiano da el derecho latino; en 212 Caracalla, la ciudadanía a todos los libres.", "Hispanos ilustres: Séneca, Marcial, Quintiliano y los emperadores Trajano y Adriano."] },
+    { n: "Crisis", c: "Crisis del siglo III", d: 235, h: 284,
+      l: ["Anarquía militar, inflación, menos comercio y ciudades que se encogen.", "Hacia 260, francos y alamanes saquean la Península (Tarraco).", "Los ricos se van al campo: nace la villa, germen del mundo medieval."] },
+    { n: "Bajo Imperio", c: "Bajo Imperio", d: 284, h: 409,
+      l: ["Reformas de Diocleciano: Hispania se divide en más provincias.", "Cristianismo: Edicto de Milán (313) y religión oficial (380, Teodosio).", "Ruralización y presión fiscal; el Imperio ya no protege bien sus fronteras."] },
+    { n: "Invasiones", c: "Invasiones y primeros visigodos", d: 409, h: 507,
+      l: ["409: suevos, vándalos y alanos cruzan los Pirineos y se reparten la Península.", "Roma pacta con los visigodos (foedus de 418), que se asientan en Aquitania (reino de Tolosa).", "507: los francos vencen en Vouillé; los visigodos pasan a Hispania."] },
+    { n: "Reino de Toledo", c: "Reino visigodo de Toledo", d: 507, h: 711,
+      l: ["Leovigildo (568–586) unifica el territorio; Recaredo (586–601) se convierte al catolicismo (587) y reúne el III Concilio de Toledo (589).", "Liber Iudiciorum (654): un mismo derecho para godos e hispanorromanos.", "Acaba en 711 con Guadalete y la llegada de los musulmanes."] }
+  ];
+
+  B.w.hesp_eras = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Del 1100 a. C. al 711: las siete etapas");
+    var total = 711 - (-1100);
+    cuerpo.innerHTML = '<p class="w-intro">La barra respeta la duración real de cada etapa. Pulsa una etapa (o usa Anterior y Siguiente) y ponle fecha de inicio y de fin.</p>' +
+      '<div class="he-barra">' + ETAPAS.map(function (e, i) {
+        return '<button type="button" class="he-seg" data-i="' + i + '" style="flex-grow:' + (e.h - e.d) + '" title="' + e.c + '">' + e.n.slice(0, 3) + "</button>";
+      }).join("") + '</div><div class="he-eje"><span>1100 a. C.</span><span>0</span><span>711 d. C.</span></div>' +
+      '<div class="he-det" aria-live="polite"></div>' +
+      '<div class="he-nav"><button type="button" class="chip-btn" data-ant>← Anterior</button><button type="button" class="chip-btn" data-sig>Siguiente →</button></div>' +
+      '<p class="w-pie">Duración total de la barra: ' + total + ' años. Fíjate en lo breve que es la «crisis» frente a lo largo que fue la conquista.</p>';
+    var det = cuerpo.querySelector(".he-det"), segs = cuerpo.querySelectorAll(".he-seg"), cur = 0;
+    function mostrar(i) {
+      cur = Math.max(0, Math.min(ETAPAS.length - 1, i));
+      var e = ETAPAS[cur];
+      Array.prototype.forEach.call(segs, function (s, k) { s.classList.toggle("sel", k === cur); });
+      det.innerHTML = "<h5>" + e.c + '</h5><div class="he-f">' + anyo(e.d) + " → " + anyo(e.h) + " · " + (e.h - e.d) + " años</div><ul>" +
+        e.l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var s = ev.target.closest(".he-seg");
+      if (s) return mostrar(+s.getAttribute("data-i"));
+      if (ev.target.closest("[data-ant]")) mostrar(cur - 1);
+      if (ev.target.closest("[data-sig]")) mostrar(cur + 1);
+    });
+    mostrar(0);
+  };
+
+  // ---------------------------------------------------------------- conquista
+  var HITOS = [
+    { a: -218, t: "Desembarco de Cneo Escipión en Emporion", z: 5 },
+    { a: -206, t: "Batalla de Ilipa: Cartago expulsada; se funda Itálica", z: 25 },
+    { a: -197, t: "Se crean dos provincias: Citerior y Ulterior", z: 30 },
+    { a: -139, t: "Muere Viriato, asesinado; la resistencia lusitana se apaga", z: 45 },
+    { a: -133, t: "Caída de Numancia ante Escipión Emiliano", z: 60 },
+    { a: -72, t: "Muere Sertorio, el último gran rival romano en Hispania", z: 68 },
+    { a: -45, t: "Munda: César liquida a los pompeyanos en Hispania", z: 72 },
+    { a: -19, t: "Fin de las Guerras Cántabras: toda la Península es romana", z: 100 }
+  ];
+  B.w.hesp_conquista = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "La conquista romana, año a año (218 → 19 a. C.)");
+    cuerpo.innerHTML = '<p class="w-intro">Mueve el control: verás qué hitos han pasado ya y qué parte de la Península controlaba Roma (una estimación para visualizar el ritmo, no una cifra histórica).</p>' +
+      '<div class="he-ano"><span data-a>218 a. C.</span> <small data-d></small></div>' +
+      '<input class="he-sl" type="range" min="0" max="199" step="1" value="0" aria-label="Años transcurridos desde 218 a. C.">' +
+      '<div class="he-prog"><i style="width:0"></i></div><div class="lectura anch" data-z></div>' +
+      '<ul class="he-lista">' + HITOS.map(function (h, i) { return '<li data-i="' + i + '"><b>' + (-h.a) + " a. C.</b>" + h.t + "</li>"; }).join("") + "</ul>" +
+      '<p class="w-pie">Roma tardó casi dos siglos: no fue una conquista, fueron muchas guerras.</p>';
+    var sl = cuerpo.querySelector(".he-sl"), lis = cuerpo.querySelectorAll(".he-lista li");
+    function pintar() {
+      var ano = -218 + (+sl.value);          // 218 a. C. = -218; se avanza hacia 19 a. C. = -19
+      var pasados = HITOS.filter(function (h) { return h.a <= ano; });
+      var z = pasados.length ? pasados[pasados.length - 1].z : 0, ult = pasados.length - 1;
+      cuerpo.querySelector("[data-a]").textContent = (-ano) + " a. C.";
+      cuerpo.querySelector("[data-d]").textContent = "· llevan " + (+sl.value) + " años de guerra";
+      cuerpo.querySelector(".he-prog > i").style.width = z + "%";
+      cuerpo.querySelector("[data-z]").textContent = "Control estimado de Roma: " + z + " % de la Península · hitos cumplidos: " + pasados.length + " de " + HITOS.length;
+      Array.prototype.forEach.call(lis, function (li, i) { li.classList.toggle("ya", i <= ult); li.classList.toggle("ahora", i === ult); });
+    }
+    sl.addEventListener("input", pintar);
+    pintar();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · laboratorio de límites y continuidad (Matemáticas I, tema 10)
    motor B.lab.lim (límites laterales, continuidad, asíntotas)
    + acercar · infinito · asintotas · bolzano · epsdelta · jerarquia
@@ -52824,6 +52945,566 @@
   ]);
 
 })(window);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 1: La Península Ibérica hasta el fin del reino visigodo (hasta 711)
+   (parte A: teoría. Parte B, historia_esp_t01b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Qué distingue Paleolítico y Neolítico (y por qué el Neolítico es una «revolución») + Atapuerca y Altamira → tabla comparativa + ejercicios.
+   2. Íberos, celtas y celtíberos: dónde vivía cada pueblo y cómo era (mapa mental en palabras) → tabla + clasificar.
+   3. Los tres colonizadores (fenicios, griegos, cartagineses): quién, dónde, cuándo y qué aportó → tabla + emparejar.
+   4. La conquista romana por fases (218 → 19 a. C.), con sus resistencias (Viriato, Numancia, Cántabras) → interactivo hesp_conquista.
+   5. Romanización: qué es y cómo se produjo (latín, derecho, urbanismo, religión, economía) → sección propia + clasificar.
+   6. Crisis del siglo III e invasiones del 409: la transición de Roma a los reinos germánicos → sección propia.
+   7. El reino visigodo: monarquía electiva, Concilios de Toledo, Liber Iudiciorum, de Leovigildo a Recaredo → tabla de reyes y orden cronológico.
+   8. Causas de la caída en 711: internas y externas; no fue «solo» una invasión → esquema causas-consecuencias + pregunta abierta.
+   9. Fechas y reinados que se confunden (587/589, 654, 711, 218/19 a. C.) → «encuentra el error» + cronología.
+   10. Comentario de fuente: Isidoro de Sevilla, «Alabanza de España» → comentario resuelto paso a paso.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t1/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Prehistoria
+  secciones[0] =
+    "<h5>Cómo se mide la Prehistoria</h5>" +
+    "<p>La Prehistoria es el periodo anterior a la escritura: no hay textos, así que se reconstruye con restos (huesos, herramientas, pinturas). Se ordena por <b>la técnica y el modo de vida</b>, no por fechas fijas, y las fechas cambian de una zona a otra. Lo que tienes que dominar es la <b>comparación</b> entre las dos grandes etapas y el salto de las <b>metalurgias</b>:</p>" +
+    tabla(["", "Paleolítico", "Neolítico"], [
+      ["Herramientas", "Piedra tallada", "Piedra pulida y cerámica"],
+      ["Economía", "Caza, pesca y recolección (se consume lo que se encuentra)", "Agricultura y ganadería (se produce)"],
+      ["Vivienda y movilidad", "Nómadas: cuevas y campamentos", "Sedentarios: poblados de cabañas"],
+      ["Sociedad", "Bandas pequeñas e igualitarias", "Aldeas, propiedad, excedentes y primeras desigualdades"],
+      ["Arte", "Cantábrico: animales realistas en cuevas (Altamira)", "Levantino: escenas pequeñas de caza y danza en abrigos al aire libre"],
+      ["Creencias", "Magia de la caza (hipótesis)", "Culto a los muertos: megalitos (dólmenes) y a la fertilidad"]
+    ]) +
+    "<p>Por eso al Neolítico se le llama «<b>revolución neolítica</b>» (hacia el 6000 a. C. en la Península): por primera vez los humanos producen su comida en lugar de buscarla. Eso permite almacenar excedentes, crecer en población y fijarse en un sitio, y de ahí salen la propiedad, las diferencias sociales y, mucho más tarde, las ciudades.</p>" +
+    "<h5>Dos yacimientos que debes saber situar</h5>" +
+    "<ul><li><b>Atapuerca (Burgos).</b> Es uno de los yacimientos más importantes del mundo para la evolución humana (Patrimonio Mundial desde 2000). En la <b>Gran Dolina</b> (unos 850.000 años) apareció el <i>Homo antecessor</i>, de los primeros europeos conocidos; en la <b>Sima de los Huesos</b> (unos 430.000 años) se hallaron cientos de restos de preneandertales. Demuestran que la Península estaba habitada desde hace cientos de miles de años.</li>" +
+    "<li><b>Altamira (Cantabria).</b> Cueva con bosques de bisontes policromados del Paleolítico superior (hace entre unos 36.000 y 13.000 años). Descubierta por Marcelino Sanz de Sautuola en 1879 y mal creída durante años: no se aceptó su antigüedad hasta principios del siglo XX. Es la gran referencia del arte cantábrico.</li></ul>" +
+    ojo("Confusión típica: el arte <b>cantábrico</b> es del Paleolítico, está en cuevas y representa sobre todo animales; el <b>levantino</b> es posterior (Mesolítico/Neolítico), está en abrigos al aire libre del este peninsular y representa a personas en acción (caza, recolección de miel, danzas). Y la fecha del levantino se discute entre los especialistas.") +
+    "<h5>La Edad de los Metales: una sociedad que se jerarquiza</h5>" +
+    "<p>El orden es <b>cobre → bronce → hierro</b>. Trabajar el metal exige especialistas, minas y comercio, y las armas y joyas de metal marcan quién manda. En la Península destacan <b>Los Millares</b> (Almería, cobre: un poblado fortificado de hacia el 3000 a. C.), <b>El Argar</b> (sureste, bronce: ricos enterrados con ajuar y pobres con casi nada, señal de desigualdad) y los dólmenes de <b>Antequera</b> (megalitismo). Con la llegada del hierro, hacia el siglo VIII a. C., se abre el mundo de los pueblos que vas a ver ahora.</p>" +
+    "<p><b>Idea para la PAU:</b> si te piden «explica el paso del Paleolítico al Neolítico», estructura así: cambio económico (producir alimentos) → cambio de vida (sedentarismo) → cambio social (excedentes y desigualdad) → cambio cultural (arte y creencias).</p>";
+
+  // ---------------------------------------------------------------- 2. Pueblos prerromanos
+  secciones[1] =
+    "<h5>Un mapa de pueblos, no un solo pueblo</h5>" +
+    "<p>Antes de Roma no existía «una España»: había decenas de pueblos con lenguas, costumbres y niveles de desarrollo distintos. La clave para ordenarlos es la geografía: <b>el sur y el este (mediterráneos), más urbanos y en contacto con los colonizadores; el norte y el interior, más ganaderos, guerreros y aislados.</b></p>" +
+    tabla(["Pueblo", "Dónde", "Cómo vivían", "Rasgos que se preguntan"], [
+      ["Tartessos", "Valle del Guadalquivir (suroeste), s. VIII–VI a. C.", "Minería (plata, cobre) y comercio con fenicios", "Rey Argantonio (según Heródoto); tesoro del Carambolo; desaparece hacia el 500 a. C."],
+      ["Íberos", "Levante, sur y valle del Ebro", "Ciudades amuralladas, agricultura, comercio, aristocracia guerrera", "Escritura propia (semisilábica, aún no entendida del todo); escultura: Dama de Elche y Dama de Baza"],
+      ["Celtas", "Norte y oeste (Galicia, Asturias, Meseta occidental)", "Ganadería, poblados en altura (castros), clanes", "Hierro; verracos (Toros de Guisando); sociedad guerrera"],
+      ["Celtíberos", "Meseta oriental e interior", "Mezcla de celtas e íberos: agricultura y ganadería", "Numancia (arévacos): resistió a Roma hasta 133 a. C."]
+    ]) +
+    "<p>Hubo otros pueblos que no encajan en este esquema, como los vascones (con una lengua no indoeuropea, el antecedente del euskera) o los pueblos de las islas (la cultura talayótica de Baleares). Para el examen basta con el eje <b>íberos–celtas–celtíberos</b> y Tartessos.</p>" +
+    w("clasificar", "pueblos") +
+    "<h5>Los tres colonizadores</h5>" +
+    "<p>Los pueblos del Mediterráneo oriental y central llegaron por <b>comercio y metales</b>: la Península era rica en plata, cobre y estaño. No conquistaron el interior; fundaron <b>factorías y colonias en la costa</b>.</p>" +
+    tabla(["Colonizador", "Cuándo", "Dónde", "Qué aportó"], [
+      ["Fenicios (Tiro y Sidón)", "Desde h. 1100 a. C. (fecha tradicional de Gadir)", "Gadir (Cádiz), Malaka, Sexi y Abdera", "Alfabeto, torno de alfarero, hierro, salazones, comercio de metales"],
+      ["Griegos (foceos)", "Desde h. 575 a. C. (Emporion)", "Emporion (Ampurias), Rhode (Rosas)", "Moneda, vid y olivo, escultura y cerámica, alfabeto griego"],
+      ["Cartagineses", "Desde el s. VII a. C.; fuertes tras 237 a. C.", "Ebusus (Ibiza), sureste: Qart Hadasht (Cartagena, 227 a. C.)", "Base militar y minera para enfrentarse a Roma; soldados íberos"]
+    ]) +
+    "<p>Los cartagineses (descendientes de los fenicios) son distintos: no vienen solo a comerciar, sino a <b>crear un imperio</b>. Tras perder Sicilia ante Roma en 241 a. C. (Primera Guerra Púnica), <b>Amílcar Barca</b> desembarca en 237 a. C. para compensar la pérdida con las minas de plata peninsulares; su yerno Asdrúbal funda <b>Qart Hadasht</b> (Cartagena, 227 a. C.) y el <b>Tratado del Ebro</b> (226 a. C.) marca el límite con Roma. Cuando Aníbal toma <b>Sagunto</b> (219 a. C.), una ciudad aliada de Roma, estalla la Segunda Guerra Púnica: así entra Roma en la Península.</p>" +
+    w("emparejar", "colonizadores");
+
+  // ---------------------------------------------------------------- 3. Conquista y romanización
+  secciones[2] =
+    "<h5>Por qué Roma vino a Hispania</h5>" +
+    "<p>Roma no vino por curiosidad. En el 218 a. C., durante la Segunda Guerra Púnica, <b>Cneo Cornelio Escipión desembarcó en Emporion</b> para cortar los recursos de Aníbal (plata, soldados, trigo). Ganó la guerra, pero se quedó: la Península era rica en <b>metales, tierras y esclavos</b>, y abandonarla habría devuelto la zona a Cartago o a los pueblos locales.</p>" +
+    "<h5>La conquista en cuatro fases</h5>" +
+    "<ol class='lam-pasos'><li><b>218–197 a. C.: expulsión de Cartago y primera organización.</b> Batalla de <b>Ilipa</b> (206 a. C.) y fundación de <b>Itálica</b>, la primera ciudad romana de la Península. En el 197 a. C. se crean dos provincias: <b>Hispania Citerior</b> (la más cercana a Roma, valle del Ebro y levante) y <b>Ulterior</b> (valle del Guadalquivir).</li>" +
+    "<li><b>Siglo II a. C.: guerras contra celtíberos y lusitanos.</b> Roma se enfrentó a pueblos que no querían pagar impuestos ni reclutar soldados. <b>Viriato</b>, pastor lusitano, hizo una guerra de guerrillas hasta que unos compañeros lo asesinaron, sobornados por Roma, en el 139 a. C. Después <b>Numancia</b>, la ciudad celtíbera, resistió largo tiempo y cayó en el <b>133 a. C.</b> ante Escipión Emiliano tras un duro asedio; su resistencia se convirtió en símbolo.</li>" +
+    "<li><b>Siglo I a. C.: Hispania en las guerras civiles romanas.</b> Sertorio (80–72 a. C.) se rebeló contra Roma desde Hispania; y César venció a los pompeyanos en Ilerda y en Munda (45 a. C.). La Península era ya tan importante que las luchas por el poder de Roma se decidían aquí.</li>" +
+    "<li><b>29–19 a. C.: las Guerras Cántabras.</b> Augusto en persona y su general Agripa sometieron a cántabros y astures, los últimos pueblos libres del norte. Con la victoria del <b>19 a. C.</b> toda la Península queda bajo dominio romano.</li></ol>" +
+    w("hesp_conquista") +
+    ojo("Una confusión muy frecuente: la conquista no duró «dos años» ni «un siglo»: del 218 al 19 a. C. son <b>199 años</b>. Fue lenta porque no había un Estado enemigo que rendir: Roma tuvo que ir sometiendo pueblo por pueblo.") +
+    "<h5>La Hispania imperial: cómo se organizó</h5>" +
+    "<p>Augusto reorganizó el territorio hacia el 27 a. C. en tres provincias: <b>Tarraconense</b> (la más grande, capital Tarraco), <b>Bética</b> (Guadalquivir, la más rica y romanizada, capital Córdoba) y <b>Lusitania</b> (capital <b>Emerita Augusta</b>, Mérida, fundada el 25 a. C.). Más tarde, con las reformas de Diocleciano (hacia 293), se dividió en más provincias (Gallaecia, Cartaginense, Baleárica…). Cada provincia la gobernaba un magistrado romano y se dividía en <b>conventos jurídicos</b> (distritos judiciales).</p>" +
+    "<h5>La romanización: qué es y cómo se produjo</h5>" +
+    "<p><b>Romanizar</b> es adoptar la forma de vida de Roma: lengua, leyes, ciudades, religión, costumbres. No fue una orden, sino un proceso con herramientas muy concretas:</p>" +
+    "<ul><li><b>El ejército.</b> Los soldados licenciados se asentaban y casaban con locales (colonias como Mérida, Itálica o Zaragoza).</li>" +
+    "<li><b>Las ciudades.</b> Eran el motor: con foro, templos, termas, teatros y anfiteatros, y una vida pública a la romana.</li>" +
+    "<li><b>Las calzadas.</b> Unieron las ciudades: la <b>Vía Augusta</b> (por la costa mediterránea, de Cádiz a los Pirineos) y la <b>Vía de la Plata</b> (de Mérida a Astorga).</li>" +
+    "<li><b>La ciudadanía.</b> Quien era ciudadano tenía derechos. En el 74 d. C. Vespasiano dio el <b>derecho latino</b> a las ciudades hispanas y en el 212 d. C. Caracalla concedió la ciudadanía romana a todos los hombres libres del Imperio.</li></ul>" +
+    "<p>Fue un proceso <b>desigual</b>: muy intenso en la Bética y el levante (más urbanos, con más contacto con los colonizadores) y débil en el norte y la Meseta, donde sobrevivió más tiempo la cultura indígena.</p>";
+
+  // ---------------------------------------------------------------- 4. Legado romano
+  secciones[3] =
+    "<h5>Un legado que se organiza en cinco bloques</h5>" +
+    "<p>Para no olvidar nada en el examen, ordena el legado de Roma así:</p>" +
+    tabla(["Ámbito", "Qué dejó", "Ejemplos que puedes citar"], [
+      ["Lengua", "El latín, origen del castellano, catalán, gallego y portugués", "La gran mayoría del vocabulario castellano"],
+      ["Derecho", "Concepto de ley escrita, propiedad, contratos, familia", "Base del derecho civil posterior; recogido más tarde en el Liber Iudiciorum"],
+      ["Urbanismo e ingeniería", "Ciudades con plano en cuadrícula (cardo y decumano), foro, acueductos, puentes, calzadas", "Acueducto de Segovia, puente de Alcántara, teatro de Mérida, Tarraco, Itálica"],
+      ["Economía", "Agricultura (trigo, vid y olivo), minería (oro de Las Médulas), exportaciones (aceite y garum)", "Aceite de la Bética: ánforas por todo el Imperio; garum de Gades y Malaka"],
+      ["Religión y cultura", "El cristianismo; teatro, literatura y filosofía latinos", "Séneca, Quintiliano y Marcial; los emperadores Trajano y Adriano, nacidos en Hispania"]
+    ]) +
+    "<h5>El cristianismo: de perseguido a religión oficial</h5>" +
+    "<p>Llegó a Hispania en los siglos I–II d. C. a través de las rutas comerciales y se extendió primero por las ciudades. Fue perseguido (Decio, Diocleciano) y más tarde <b>tolerado</b> por el <b>Edicto de Milán (313)</b>; con el emperador hispano <b>Teodosio</b> se convirtió en <b>religión oficial (380)</b>. Hispania contó con una Iglesia muy organizada y con obispos como <b>Osio de Córdoba</b>, que influyó en el emperador Constantino. Esa Iglesia será una pieza clave en el reino visigodo, que veremos en la sección siguiente.</p>" +
+    "<p><b>Ojo con las fechas:</b> si ves «Edicto de Milán» piensa en <b>tolerancia (313)</b>; si ves «Edicto de Tesalónica» piensa en <b>religión oficial (380)</b>.</p>" +
+    "<h5>Cuando Roma se tambalea: la crisis del siglo III</h5>" +
+    "<p>Entre el 235 y el 284 el Imperio sufrió una larga crisis: emperadores que se mataban entre sí, <b>inflación</b> (el dinero valía cada vez menos), ataques en las fronteras, epidemias y menos comercio. En Hispania, hacia el 260, <b>francos y alamanes</b> cruzaron los Pirineos y saquearon ciudades como Tarraco. Las ciudades perdieron población y se amurallaron; los ricos se refugiaron en sus <b>villas</b> del campo, que se hicieron casi autosuficientes. Así empezó la <b>ruralización</b> que luego caracterizará a los visigodos. Diocleciano (284) estabilizó el Imperio, pero a costa de más impuestos y más burocracia.</p>" +
+    w("hesp_eras");
+
+  // ---------------------------------------------------------------- 5. Monarquía visigoda
+  secciones[4] =
+    "<h5>De los germanos a un reino en Hispania</h5>" +
+    "<p>En el <b>409</b> suevos, vándalos y alanos cruzaron los Pirineos y se repartieron la Península (los suevos se quedaron en Gallaecia). Roma, sin fuerza propia, contrató como aliados (<i>foederati</i>) a los <b>visigodos</b>: con el <b>foedus</b> (pacto) de <b>418</b> se asentaron en el sur de la Galia, en el reino de Tolosa, y desde allí limpiaron Hispania de silingos y alanos en nombre del Emperador. En el <b>476</b> cayó el Imperio romano de Occidente y los visigodos quedaron libres. En el <b>507</b> los francos los vencieron en <b>Vouillé</b> y los visigodos perdieron casi toda la Galia: desde entonces su reino es sobre todo peninsular. <b>Toledo</b> se consolidó como capital, sobre todo con Leovigildo.</p>" +
+    "<h5>Los reyes que debes conocer</h5>" +
+    tabla(["Rey", "Años", "Qué hizo"], [
+      ["Leovigildo", "568–586", "Unifica el territorio: vence a los suevos (585) y frena a los bizantinos; hace de Toledo la capital; funda Recópolis; acuña moneda propia; derrota la rebelión de su hijo Hermenegildo (católico)"],
+      ["Recaredo", "586–601", "Se convierte al catolicismo (587) y reúne el III Concilio de Toledo (589): el reino se hace católico"],
+      ["Sisebuto, Suintila", "612–621, 621–631", "Suintila expulsa a los bizantinos del sureste (h. 625); Sisebuto persigue a los judíos"],
+      ["Chindasvinto y Recesvinto", "642–653, 653–672", "Refuerzan el poder del rey frente a la nobleza; Recesvinto promulga el Liber Iudiciorum (654)"],
+      ["Wamba", "672–680", "Es el primer rey ungido; sofoca la rebelión del duque Paulo"],
+      ["Witiza y Rodrigo", "702–710, 710–711", "Disputa sucesoria; Rodrigo es derrotado en Guadalete (711)"]
+    ]) +
+    "<h5>Cómo se gobernaba: monarquía electiva y concilios</h5>" +
+    "<p>El rey era <b>elegido por los nobles</b> (y desde el IV Concilio de Toledo, 633, también con el peso de los obispos). Eso evitaba reyes débiles, pero provocaba <b>golpes de Estado y guerras civiles</b> cada vez que moría un rey. Alrededor del rey estaban el <b>Aula Regia</b> (consejo de nobles y altos cargos) y los <b>Concilios de Toledo</b>: reuniones de obispos (y a veces de nobles) que, además de asuntos religiosos, aprobaban leyes y confirmaban a los reyes. Esa unión de Iglesia y Estado es la gran característica política del reino.</p>" +
+    "<h5>Recaredo y la unidad religiosa</h5>" +
+    "<p>Los visigodos eran <b>arrianos</b> (para el arrianismo Cristo no es igual a Dios Padre), mientras que los hispanorromanos eran <b>católicos</b>. Esa diferencia religiosa separaba a conquistadores y conquistados. Recaredo la eliminó: se convirtió al catolicismo en el <b>587</b> y el <b>III Concilio de Toledo (589)</b> proclamó oficialmente la conversión del reino. A cambio, los obispos apoyaron al rey y se hicieron enormemente poderosos. Es el paso decisivo hacia la <b>unidad</b>: una sola fe, una sola Iglesia.</p>" +
+    ojo("No mezcles: <b>587</b> = conversión personal de Recaredo (la que dice el texto original); <b>589</b> = III Concilio de Toledo, que la hace oficial para el reino. Y recuerda que <b>Hermenegildo</b> (hijo de Leovigildo) fue el rey católico rebelde que murió en 585, antes de Recaredo.") +
+    "<h5>Unidad jurídica y cultural: el Liber Iudiciorum</h5>" +
+    "<p>Al principio godos e hispanorromanos tenían <b>leyes distintas</b> (Código de Eurico para los godos; el Breviario de Alarico, de 506, para los romanos) y estaba prohibido que se casaran entre ellos. Con Leovigildo se permitió el matrimonio mixto, y en el <b>654 Recesvinto</b> promulgó el <b>Liber Iudiciorum</b> (o <i>Lex Visigothorum</i>): un único código para todos los habitantes del reino. Fue una de las obras jurídicas más importantes de la Alta Edad Media; en el siglo XIII se tradujo al castellano como <b>Fuero Juzgo</b>. Los grandes nombres de la cultura son <b>Isidoro de Sevilla</b> (obispo, autor de las <i>Etimologías</i>) y el arte visigodo (iglesias con arco de herradura como San Juan de Baños, 661).</p>" +
+    "<h5>Economía y sociedad</h5>" +
+    "<p>La economía fue <b>rural y agraria</b>: grandes propiedades de nobles y de la Iglesia, trabajadas por <b>siervos y esclavos</b>; poco comercio y ciudades pequeñas, aunque con un obispo cada una. La sociedad se dividía en <b>nobleza</b> y alto clero (los privilegiados), hispanorromanos libres y <b>campesinos dependientes</b>; los judíos sufrieron persecuciones periódicas. Se estima que los godos eran una minoría (unos 200.000 frente a varios millones de hispanorromanos), de ahí que acabaran adoptando la lengua latina y la fe católica de la mayoría.</p>";
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Por qué cae el reino visigodo: causas y consecuencias (711)", html:
+    "<p>En la PAU no basta con decir «los musulmanes invadieron». La pregunta es siempre <b>por qué un reino de más de 200 años se derrumbó en una sola batalla</b>. Distingue causas internas, causas externas y el desencadenante:</p>" +
+    tabla(["Tipo", "Causa", "Cómo contribuyó"], [
+      ["Interna", "Monarquía electiva", "Cada sucesión era una crisis; los clanes nobles se disputaban el trono"],
+      ["Interna", "Poder de la nobleza y la Iglesia", "El rey no controlaba a los grandes propietarios; el Estado era débil"],
+      ["Interna", "Sociedad dividida", "Esclavos, siervos y judíos perseguidos tenían pocas razones para defender el régimen"],
+      ["Interna", "Debilidad económica y demográfica", "Ruralización, crisis agrarias y epidemias (hipótesis de los historiadores)"],
+      ["Externa", "Expansión árabe-islámica", "Hacia el 698 los árabes conquistan Cartago; en 711 cruzan el Estrecho con Tariq"],
+      ["Desencadenante", "Muerte de Witiza (710)", "Rodrigo es elegido, pero los partidarios de los hijos de Witiza no lo aceptan"]
+    ]) +
+    "<p><b>Secuencia de 711.</b> En abril de 711 <b>Tariq ibn Ziyad</b>, lugarteniente de Muza (gobernador del norte de África), desembarca en Gibraltar (Yabal Tariq, «monte de Tariq»). Rodrigo, que estaba en el norte combatiendo a los vascones, baja a su encuentro y es derrotado en la batalla de <b>Guadalete</b> (julio de 711). Muza llegó en 712 y en pocos años casi toda la Península quedó bajo dominio musulmán, con pactos locales de rendición (como el del noble Teodomiro, en Murcia).</p>" +
+    ojo("La leyenda del conde don Julián y de la Cava (Florinda) es una <b>leyenda tardía</b>, no un hecho documentado: no la uses como causa histórica de la caída.") +
+    "<h5>Consecuencias</h5>" +
+    "<ul><li><b>Fin del reino visigodo</b> y comienzo de <b>al-Ándalus</b> (tema 2).</li>" +
+    "<li>Los nobles que huyeron al norte (Asturias, 718 o 722 según la tradición, con <b>Pelayo</b> y la batalla de Covadonga) dan origen a los primeros núcleos de resistencia cristiana y a la ideología de la «pérdida de España» y la <b>Reconquista</b>.</li>" +
+    "<li>El legado visigodo (la unidad religiosa, el derecho, la idea de reino) será invocado después por los reinos cristianos del norte.</li></ul>" +
+    "<h5>Conexiones con otros temas</h5>" +
+    tabla(["Idea de este tema", "Reaparece en…"], [
+      ["Romanización y unidad cultural", "Tema 2 (al-Ándalus): una Hispania cristiana y latina frente a un territorio islámico"],
+      ["Unión de Iglesia y Estado (Concilios de Toledo)", "Tema 3 y siguientes: la Iglesia como poder político medieval"],
+      ["Monarquía electiva y crisis sucesorias", "Temas modernos: Guerra de Sucesión (1701–1714)"],
+      ["Visigodos como «antecedente de España»", "Mito de la «pérdida de España» en la historiografía medieval y nacionalista"]
+    ]) });
+
+  nuevas.push({ h: "7. Comentario de fuente resuelto: Isidoro de Sevilla, «Alabanza de España»", html:
+    "<p>En la PAU, el comentario de un texto histórico se estructura en cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>. Aquí tienes uno resuelto.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (Isidoro de Sevilla, <em>Historia de los godos</em> [<em>Historia Gothorum</em>], prólogo conocido como «Alabanza de España», h. 624; <b>fragmento adaptado</b> de una traducción habitual):<br><em>«De todas las tierras que se extienden desde el Occidente hasta la India, tú eres la más hermosa, oh sagrada España, madre siempre feliz de príncipes y de pueblos. [...] Con razón te quiso ya antes la dorada nación de los godos [...] y, tras haberte deseado largo tiempo, te ha tomado y te goza segura, entre tantos pueblos, con el amor del imperio.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>literario-historiográfico</b> y de naturaleza <b>política e ideológica</b> (un elogio). Autor: Isidoro, obispo de Sevilla (h. 560–636), el intelectual más importante del reino visigodo. Destinatario: los lectores cultos de la corte y la Iglesia. Finalidad: exaltar a España y justificar el dominio godo.</li>" +
+    "<li><b>2. Contexto.</b> Reinado de Suintila (621–631): los visigodos acaban de expulsar a los bizantinos del sureste (h. 625), por lo que por primera vez controlan toda la Península. Hay unidad religiosa desde Recaredo (589) y se está formando una identidad común (godos e hispanorromanos). Isidoro es obispo y aconseja a los reyes.</li>" +
+    "<li><b>3. Ideas.</b> (a) <b>Hispania es excepcional</b>: la más hermosa de todas las tierras, «madre de príncipes y pueblos». (b) <b>Los godos la merecen</b>: su dominio se presenta como amor y no como conquista. (c) <b>Unidad política</b>: «segura», con «el amor del imperio»: un solo reino.</li>" +
+    "<li><b>4. Relación con el tema.</b> El texto refleja el proceso de <b>unificación</b> del reino: territorial (Leovigildo y Suintila), religiosa (Recaredo, III Concilio de Toledo) y jurídica (el Liber Iudiciorum vendrá después, en 654). Presenta la monarquía visigoda como heredera de Roma («el imperio») y como un reino católico unido a la Iglesia: de ahí la colaboración entre obispos y reyes en los Concilios de Toledo.</li>" +
+    "<li><b>5. Conclusión.</b> Es una fuente clave porque muestra cómo la élite del reino quería verse a sí misma. Pero es <b>propaganda</b>: oculta los conflictos reales (golpes nobiliarios, persecución de judíos, desigualdad), que debilitaron el reino hasta 711. Más tarde se usaría como argumento de la «pérdida de España».</li></ol>" +
+    ojo("Errores típicos al comentar: (1) <b>resumir</b> el texto sin explicar qué dice sobre el reino; (2) no decir <b>quién lo escribe y para qué</b>; (3) tomar como hechos lo que son elogios; (4) olvidar el contexto (Suintila, Recaredo, Concilios).") +
+    "<p><b>Y si el texto es un mapa o una gráfica:</b> primero di qué representa y qué periodo cubre; después describe lo que ves (por ejemplo, el reino visigodo con capital en Toledo, las posesiones bizantinas del sureste o la frontera con los suevos y vascones); explica las causas de esa situación y concluye con una valoración. Con una imagen (un tesoro de Guarrazar, una iglesia con arco de herradura), identifica la obra, el estilo y su significado político o religioso (por ejemplo, las coronas votivas ofrecidas por los reyes a la Iglesia).</p>" });
+
+  nuevas.push({ h: "8. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Preguntas típicas de este tema y una respuesta modelo en forma de esquema. El orden de una respuesta de desarrollo es siempre <b>introducción (qué y cuándo) → desarrollo (apartados) → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. Define «romanización» y explica sus factores", "Respuesta modelo:", [
+      "<b>Definición.</b> Proceso por el que los pueblos peninsulares adoptan la lengua, el derecho, las ciudades y las costumbres de Roma.",
+      "<b>Factores.</b> Ejército y colonias, ciudades y calzadas, ciudadanía (74 y 212 d. C.), comercio y religión.",
+      "<b>Matiz.</b> Fue desigual: más intensa en la Bética y el levante, menos en el norte.",
+      "<b>Legado.</b> Latín (lenguas romances), derecho, urbanismo, cristianismo."
+    ]) +
+    ejemplo("Pregunta 2. Explica las causas y consecuencias del fin del reino visigodo", "Respuesta modelo:", [
+      "<b>Causas internas.</b> Monarquía electiva y crisis sucesoria (Witiza–Rodrigo), poder de la nobleza, sociedad dividida.",
+      "<b>Causa externa.</b> Expansión islámica: Tariq cruza el Estrecho en 711.",
+      "<b>Hecho.</b> Batalla de Guadalete (711): muere o desaparece Rodrigo.",
+      "<b>Consecuencias.</b> Fin del reino, nacimiento de al-Ándalus y resistencia cristiana en el norte."
+    ]) +
+    ejemplo("Pregunta 3. Los Concilios de Toledo: qué fueron y por qué importan", "Respuesta modelo:", [
+      "<b>Qué fueron.</b> Asambleas de obispos y nobles convocadas por el rey.",
+      "<b>Importancia.</b> Unieron Iglesia y monarquía: el III (589) selló la conversión de Recaredo; el IV (633) fijó cómo se elegía al rey.",
+      "<b>Matiz.</b> Dieron poder político a la Iglesia."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que ver la nota que te pondrías.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("orden", "orden1") + w("quiz", "errores") + w("tarjetas", "tarjetas1") });
+
+  B.parte.hesp1a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 1 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta y todas las fechas se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t1.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+
+  var resumen = [
+    "Hasta 711 la Península pasa de cazadores-recolectores a <b>Roma</b> (conquista 218–19 a. C.) y de ahí al <b>reino visigodo de Toledo</b>.",
+    "Antes de Roma: íberos (sur y levante), celtas (norte y oeste) y celtíberos (interior); y los colonizadores fenicios, griegos y cartagineses.",
+    "La <b>romanización</b> deja latín, derecho, ciudades y cristianismo; la crisis del siglo III ruraliza el Imperio.",
+    "Los visigodos (<b>Leovigildo</b>, <b>Recaredo</b>, III Concilio de Toledo en 589, Liber Iudiciorum en 654) unifican el reino, pero lo debilitan las luchas nobiliarias: cae en <b>711</b> (Guadalete)."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "Prehistoria – 711 · de los cazadores al reino visigodo",
+    autores: [
+      { n: "Roma en Hispania", f: "218 a. C. – 409 d. C.", l: "Conquista y romanización" },
+      { n: "Leovigildo", f: "568–586", l: "Reino de Toledo" },
+      { n: "Recaredo", f: "586–601", l: "Conversión: 587 · III Concilio 589" },
+      { n: "Rodrigo", f: "710–711", l: "Último rey: Guadalete" }
+    ],
+    obras: ["Etimologías (Isidoro de Sevilla)", "Liber Iudiciorum (654)"],
+    bloques: [
+      { t: "Prehistoria", frases: ["Paleolítico: caza y recolección, nómadas.", "Neolítico (h. 6000 a. C.): agricultura y sedentarismo.", "Metales: cobre, bronce, hierro; sociedad jerarquizada."], tabla: { cab: ["Arte", "Dónde y cuándo"], filas: [["Cantábrico", "cuevas · Paleolítico (Altamira)"], ["Levantino", "abrigos · Mesolítico/Neolítico"]] } },
+      { t: "Pueblos y colonizadores", frases: ["Tartessos, íberos, celtas y celtíberos.", "Fenicios (Gadir), griegos (Emporion), cartagineses (Qart Hadasht)."], tabla: { cab: ["Pueblo", "Zona"], filas: [["Íberos", "sur y levante"], ["Celtas", "norte y oeste"], ["Celtíberos", "interior"]] } },
+      { t: "Conquista romana", frases: ["218 a. C.: Escipión desembarca en Emporion.", "Resisten Viriato (139 a. C.) y Numancia (133 a. C.).", "19 a. C.: fin de las Guerras Cántabras (199 años)."] },
+      { t: "Romanización", frases: ["Latín, derecho, ciudades, calzadas, cristianismo.", "74 d. C. derecho latino; 212 ciudadanía de Caracalla.", "Desigual: más en la Bética y levante."] },
+      { t: "Crisis e invasiones", frases: ["Siglo III: inflación, ruralización, villas.", "409: suevos, vándalos y alanos cruzan los Pirineos.", "418 foedus con los visigodos (Tolosa)."] },
+      { t: "Reino visigodo de Toledo", frases: ["Monarquía electiva: golpes y guerras civiles.", "Recaredo católico (587); III Concilio de Toledo (589).", "Liber Iudiciorum (654): un derecho para todos."] }
+    ],
+    resumen: [
+      "Del Paleolítico a 711: cada etapa añade una capa (agricultura, metales, colonizadores, Roma, visigodos).",
+      "Roma deja la base cultural: <b>latín, derecho, ciudades y cristianismo</b>.",
+      "El reino visigodo unifica territorio, fe y leyes, pero la monarquía electiva y la nobleza lo debilitan: <b>711</b>."
+    ],
+    conecta: [
+      { con: "Tema 2 (al-Ándalus):", rel: "empieza con Guadalete y la llegada musulmana en 711." },
+      { con: "Historia de la Filosofía:", rel: "la cultura romana y cristiana que heredan los visigodos (Isidoro de Sevilla)." }
+    ],
+    claves: [
+      ["Romanización", "Adopción de la lengua, derecho y vida urbana de Roma"],
+      ["Foedus", "Pacto por el que Roma da tierras a un pueblo a cambio de defender la frontera"],
+      ["Arrianismo", "Doctrina cristiana que niega que Cristo sea igual al Padre; profesada por los godos"],
+      ["Monarquía electiva", "Rey elegido por los nobles, no hereditario"],
+      ["Concilio de Toledo", "Asamblea de obispos y nobles que legisla; III (589) = conversión de Recaredo"],
+      ["Liber Iudiciorum", "Código de Recesvinto (654) para godos y romanos"],
+      ["Hispania", "Nombre romano de la Península; provincias Tarraconense, Bética, Lusitania"],
+      ["Guadalete", "Batalla de 711: derrota de Rodrigo ante Tariq"]
+    ],
+    cita: { txt: "De todas las tierras que se extienden desde el Occidente hasta la India, tú eres la más hermosa, oh sagrada España, madre siempre feliz de príncipes y de pueblos.", autor: "Isidoro de Sevilla", obra: "Alabanza de España (fragmento adaptado)" }
+  };
+  // cronología mínima (se añade como séptimo bloque: la ficha muestra 4–6 bloques en cuadrícula; aquí va una tabla de fechas en el bloque 3)
+  vistazo.bloques[2].tabla = { cab: ["Fecha", "Hecho"], filas: [["218 a. C.", "desembarco en Emporion"], ["133 a. C.", "cae Numancia"], ["19 a. C.", "fin de las Cántabras"]] };
+  vistazo.bloques[5].tabla = { cab: ["Fecha", "Hecho"], filas: [["507", "Vouillé; pérdida de la Galia"], ["587", "Recaredo, católico"], ["589", "III Concilio de Toledo"], ["654", "Liber Iudiciorum"], ["711", "Guadalete"]] };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    pueblos: {
+      titulo: "¿Íberos, celtas o celtíberos?",
+      consigna: "Toca una frase y después el pueblo al que corresponde.",
+      categorias: ["Íberos", "Celtas", "Celtíberos"],
+      items: [
+        { t: "Escritura propia y escultura como la Dama de Elche", c: 0 },
+        { t: "Poblados en altura (castros) y economía ganadera", c: 1 },
+        { t: "Numancia resistió a Roma hasta el 133 a. C.", c: 2 },
+        { t: "Vivían en el levante y el sur, en ciudades amuralladas", c: 0 },
+        { t: "Habitaban Galicia, Asturias y la Meseta occidental", c: 1 },
+        { t: "Cultura mixta de celtas e íberos en el interior", c: 2 }
+      ]
+    },
+    colonizadores: {
+      titulo: "Colonizador y colonia",
+      consigna: "Une cada colonizador con su ciudad o su fundador.",
+      pares: [
+        ["Fenicios", "Gadir (Cádiz), hacia 1100 a. C. (fecha tradicional)"],
+        ["Griegos", "Emporion (Ampurias), hacia 575 a. C."],
+        ["Cartagineses", "Qart Hadasht (Cartagena), fundada en 227 a. C."],
+        ["Amílcar Barca", "Desembarca en 237 a. C. para compensar la pérdida de Sicilia"]
+      ]
+    },
+    orden1: {
+      titulo: "Del 218 a. C. al 711",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Roma desembarca en Emporion (218 a. C.)" },
+        { t: "Cae Numancia (133 a. C.)" },
+        { t: "Fin de las Guerras Cántabras (19 a. C.)" },
+        { t: "Edicto de Milán (313)" },
+        { t: "Entrada de suevos, vándalos y alanos (409)" },
+        { t: "Recaredo se convierte al catolicismo (587)" },
+        { t: "Liber Iudiciorum de Recesvinto (654)" },
+        { t: "Batalla de Guadalete (711)" }
+      ]
+    },
+    quiz1: {
+      titulo: "Test del tema 1",
+      preguntas: [
+        { q: "¿Qué rasgo caracteriza al Neolítico?", op: ["Agricultura, ganadería y sedentarismo", "Caza y recolección nómadas", "Uso del hierro", "Escritura alfabética"], ok: 0, porque: "El Neolítico es la etapa en que se produce alimento y se vive en aldeas." },
+        { q: "¿Qué colonizadores fundaron Emporion?", op: ["Los griegos", "Los fenicios", "Los cartagineses", "Los romanos"], ok: 0, porque: "Emporion (Ampurias) la fundaron foceos griegos, hacia 575 a. C." },
+        { q: "La conquista romana de la Península comenzó en…", op: ["218 a. C., con la Segunda Guerra Púnica", "133 a. C., con Numancia", "19 a. C., con las Guerras Cántabras", "409 d. C."], ok: 0, porque: "Escipión desembarca en Emporion en 218 a. C." },
+        { q: "¿Qué ciudad celtíbera resistió a Roma hasta 133 a. C.?", op: ["Numancia", "Gadir", "Emporion", "Itálica"], ok: 0, porque: "Numancia cayó en 133 a. C. tras un largo asedio de Escipión Emiliano." },
+        { q: "El latín fue importante porque…", op: ["es el origen del castellano y de otras lenguas romances", "lo hablaban solo los soldados", "era el idioma de los celtas", "se prohibió en las ciudades"], ok: 0, porque: "El latín se extendió con la romanización y dio lugar a las lenguas romances." },
+        { q: "¿Qué pacto estableció a los visigodos en el sur de la Galia?", op: ["El foedus de 418", "El Edicto de Milán", "El Tratado del Ebro", "El III Concilio de Toledo"], ok: 0, porque: "En 418 Roma pactó con los visigodos y les dio tierras en Aquitania." },
+        { q: "¿Qué rey se convirtió al catolicismo en 587?", op: ["Recaredo", "Leovigildo", "Recesvinto", "Wamba"], ok: 0, porque: "Recaredo (586–601) abandonó el arrianismo; el III Concilio de Toledo lo confirmó en 589." },
+        { q: "El Liber Iudiciorum fue…", op: ["un código único para godos y romanos, de 654", "un tratado de agricultura", "el pacto de 418", "una crónica de Isidoro"], ok: 0, porque: "Recesvinto lo promulgó en 654." },
+        { q: "¿Por qué se llama «electiva» a la monarquía visigoda?", op: ["Porque el rey lo elegían los nobles", "Porque lo elegía el pueblo", "Porque lo elegía el Papa", "Porque era hereditaria"], ok: 0, porque: "Cada sucesión podía provocar un golpe o una guerra civil." },
+        { q: "El 711 es la fecha de…", op: ["Guadalete y el fin del reino visigodo", "la conversión de Recaredo", "la fundación de Toledo", "las Guerras Cántabras"], ok: 0, porque: "Tariq derrota a Rodrigo en julio de 711." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["El arte levantino es del Paleolítico y está en cuevas profundas", "El arte cantábrico representa sobre todo animales", "Altamira es un ejemplo de arte cantábrico", "El arte levantino muestra escenas de caza y vida cotidiana"], ok: 0, porque: "El levantino es posterior (Mesolítico/Neolítico) y se pinta en abrigos al aire libre." },
+        { q: "¿Cuál es FALSA?", op: ["Los fenicios fundaron Emporion", "Los fenicios fundaron Gadir", "Los griegos fundaron Emporion", "Los cartagineses fundaron Qart Hadasht"], ok: 0, porque: "Emporion fue una colonia griega; los fenicios fundaron Gadir." },
+        { q: "¿Cuál es FALSA?", op: ["La conquista romana terminó en 133 a. C. con la caída de Numancia", "Numancia cayó en 133 a. C.", "Las Guerras Cántabras terminaron en 19 a. C.", "La conquista empezó en 218 a. C."], ok: 0, porque: "En 133 a. C. cayó Numancia, pero la conquista acabó en 19 a. C." },
+        { q: "¿Cuál es FALSA?", op: ["Recaredo reunió el III Concilio de Toledo en 654", "Recaredo se convirtió al catolicismo en 587", "El III Concilio de Toledo fue en 589", "Recesvinto promulgó el Liber Iudiciorum en 654"], ok: 0, porque: "El III Concilio fue en 589; 654 es el Liber Iudiciorum." },
+        { q: "¿Cuál es FALSA?", op: ["La romanización fue igual de intensa en toda la Península", "La romanización fue más intensa en la Bética y el levante", "Se difundió por ciudades, calzadas y ciudadanía", "El latín es origen del castellano"], ok: 0, porque: "Fue desigual: más intensa en el sur y el este." },
+        { q: "¿Cuál es FALSA?", op: ["Los visigodos eran católicos antes de Recaredo", "Los visigodos eran arrianos antes de Recaredo", "Recaredo se convirtió en 587", "El III Concilio de Toledo oficializó la conversión"], ok: 0, porque: "Antes de Recaredo eran arrianos; los hispanorromanos eran católicos." },
+        { q: "¿Cuál es FALSA?", op: ["La monarquía visigoda era hereditaria y evitaba las luchas por el trono", "La monarquía visigoda era electiva", "Los Concilios de Toledo ayudaban a legislar", "Las sucesiones provocaban conflictos"], ok: 0, porque: "Era electiva, y por eso las luchas fueron constantes." }
+      ]
+    },
+    tarjetas1: {
+      titulo: "Tarjetas del tema 1",
+      cartas: [
+        { a: "Neolítico", b: "Agricultura, ganadería, sedentarismo, piedra pulida (h. 6000 a. C.)" },
+        { a: "Atapuerca", b: "Yacimiento de Burgos: Homo antecessor (Gran Dolina) y Sima de los Huesos" },
+        { a: "Altamira", b: "Cueva cántabra, arte paleolítico con bisontes policromados" },
+        { a: "Gadir", b: "Colonia fenicia (Cádiz), hacia 1100 a. C. (fecha tradicional)" },
+        { a: "Emporion", b: "Colonia griega (Ampurias), hacia 575 a. C." },
+        { a: "Aníbal y Sagunto", b: "Toma Sagunto en 219 a. C.: empieza la Segunda Guerra Púnica" },
+        { a: "218 a. C.", b: "Escipión desembarca en Emporion: empieza la conquista romana" },
+        { a: "133 a. C.", b: "Cae Numancia" },
+        { a: "19 a. C.", b: "Fin de las Guerras Cántabras: toda la Península es romana" },
+        { a: "Romanización", b: "Adopción de latín, derecho, ciudades y costumbres de Roma" },
+        { a: "Edicto de Milán", b: "313: tolerancia al cristianismo" },
+        { a: "Edicto de Tesalónica", b: "380: el cristianismo, religión oficial (Teodosio)" },
+        { a: "409", b: "Suevos, vándalos y alanos entran en la Península" },
+        { a: "Vouillé", b: "507: los francos vencen a los visigodos" },
+        { a: "Leovigildo", b: "568–586: unifica el reino, vence a los suevos" },
+        { a: "Recaredo", b: "586–601: se convierte al catolicismo (587); III Concilio de Toledo (589)" },
+        { a: "Liber Iudiciorum", b: "654: Recesvinto, un único código para todo el reino" },
+        { a: "Guadalete", b: "711: derrota de Rodrigo ante Tariq" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+
+  // ---- nivel 1
+  O("he1", 1, "¿En qué provincia está el yacimiento de Atapuerca?", ["Burgos", "Cantabria", "Almería", "Cádiz"], 0, ["Atapuerca está en Burgos (Gran Dolina y Sima de los Huesos)."]);
+  O("he2", 1, "¿Qué cambio define al Neolítico?", ["Se empieza a producir alimentos (agricultura y ganadería)", "Se descubre el fuego", "Aparece la escritura", "Se empieza a usar el hierro"], 0, ["Agricultura y ganadería permiten el sedentarismo."]);
+  M("he3", 1, "Clasifica cada tipo de arte rupestre.", [
+    C("Cuevas del norte, animales realistas (Altamira)", ["Cantábrico", "Levantino"], 0),
+    C("Abrigos del este, escenas de caza y danza", ["Cantábrico", "Levantino"], 1)],
+    ["Cantábrico: Paleolítico, cuevas, animales. Levantino: Mesolítico/Neolítico, abrigos, escenas."], "Cantábrico = cuevas del norte; levantino = abrigos del este");
+  M("he4", 1, "Empareja cada colonizador con su colonia.", [
+    C("Fenicios", ["Gadir", "Emporion", "Qart Hadasht"], 0),
+    C("Griegos", ["Gadir", "Emporion", "Qart Hadasht"], 1),
+    C("Cartagineses", ["Gadir", "Emporion", "Qart Hadasht"], 2)],
+    ["Fenicios: Gadir. Griegos: Emporion. Cartagineses: Qart Hadasht (Cartagena)."], "Fenicios–Gadir, griegos–Emporion, cartagineses–Qart Hadasht");
+  T("he5", 1, "Completa: en el 197 a. C. se crearon las provincias Hispania Citerior y Hispania ______.", "Provincia =", ["Ulterior"], ["Citerior (más próxima a Roma) y Ulterior (más lejana)."]);
+  O("he6", 1, "¿En qué año desembarcó Roma en la Península para combatir a Aníbal?", ["218 a. C.", "133 a. C.", "19 a. C.", "409 d. C."], 0, ["218 a. C.: Escipión en Emporion."]);
+  O("he7", 1, "¿Qué conflicto aprovechó Roma para entrar en la Península?", ["La Segunda Guerra Púnica", "Las Guerras Cántabras", "La Primera Guerra Púnica", "La crisis del siglo III"], 0, ["Roma entró para cortar los recursos de Cartago en la Segunda Guerra Púnica."]);
+  T("he8", 1, "Completa: la ciudad celtíbera que resistió hasta el 133 a. C. fue ______.", "Ciudad =", ["Numancia"], ["Numancia cayó ante Escipión Emiliano."]);
+  O("he9", 1, "¿Qué calzada unía Mérida con Astorga?", ["La Vía de la Plata", "La Vía Augusta", "La Vía Apia", "El Camino de Santiago"], 0, ["La Vía de la Plata; la Vía Augusta recorría la costa mediterránea."]);
+  O("he10", 1, "El Edicto de Milán (313) estableció…", ["Tolerancia al cristianismo", "Religión oficial del Imperio", "Persecución de cristianos", "La división del Imperio"], 0, ["313 = tolerancia; 380 = religión oficial (Teodosio)."]);
+  O("he11", 1, "¿Cuál fue la capital del reino visigodo?", ["Toledo", "Córdoba", "Mérida", "Tarragona"], 0, ["Toledo, consolidada con Leovigildo."]);
+  O("he12", 1, "¿En qué año se celebró el III Concilio de Toledo?", ["589", "587", "654", "711"], 0, ["589: consagra la conversión de Recaredo (587)."]);
+  O("he13", 1, "¿En qué año se promulgó el Liber Iudiciorum?", ["654", "589", "711", "507"], 0, ["654, con Recesvinto."]);
+  O("he14", 1, "¿Qué batalla puso fin al reino visigodo?", ["Guadalete", "Vouillé", "Covadonga", "Numancia"], 0, ["Guadalete, 711: derrota de Rodrigo ante Tariq."]);
+
+  // ---- nivel 2
+  V("he15", 2, "«Los íberos vivían sobre todo en el interior y el norte.»", false, [
+    "Falso: los íberos ocupaban el sur y el levante; los celtas, el norte y el oeste",
+    "Verdadero: eran pastores del norte",
+    "Verdadero: la Dama de Elche es del norte",
+    "Falso: los íberos no tenían escritura"], 0,
+    ["Íberos: sur y levante (Dama de Elche). Celtas: norte y oeste. Celtíberos: interior."], "Falso: íberos en sur y levante");
+  V("he16", 2, "«Los cartagineses fundaron Emporion.»", false, [
+    "Falso: Emporion es una colonia griega",
+    "Verdadero: Emporion está en el levante",
+    "Verdadero: los cartagineses controlaban el norte",
+    "Falso: Emporion es una ciudad romana"], 0,
+    ["Emporion = griegos. Cartagineses = Ibiza y Cartagena."], "Falso");
+  V("he17", 2, "«La conquista romana terminó con la caída de Numancia en 133 a. C.»", false, [
+    "Falso: acabó en 19 a. C. con las Guerras Cántabras",
+    "Verdadero: tras Numancia no hubo más guerras",
+    "Verdadero: Viriato la completó",
+    "Falso: acabó en 218 a. C."], 0,
+    ["Numancia (133 a. C.) fue un hito; quedaban el norte (Cántabras 29–19 a. C.) y otras guerras."], "Falso: terminó en 19 a. C.");
+  V("he18", 2, "«La romanización fue igual de rápida en toda la Península.»", false, [
+    "Falso: fue más rápida en el sur y el este que en el norte",
+    "Verdadero: Roma impuso el latín a la vez",
+    "Verdadero: las calzadas llegaron a todas partes por igual",
+    "Falso: el latín no se extendió"], 0,
+    ["Más intensa en la Bética y el levante; más lenta en el norte y la Meseta."], "Falso");
+  V("he19", 2, "«Recaredo reunió el III Concilio de Toledo para consagrar la conversión del reino al catolicismo.»", true, [
+    "Verdadero: la conversión de 587 se oficializó en 589",
+    "Falso: el III Concilio fue de Leovigildo",
+    "Falso: fue un concilio arriano",
+    "Verdadero: tuvo lugar en 654"], 0,
+    ["Conversión en 587, III Concilio en 589."], "Verdadero");
+  V("he20", 2, "«El Liber Iudiciorum solo se aplicaba a los visigodos.»", false, [
+    "Falso: se aplicaba a todos los habitantes del reino, godos y romanos",
+    "Verdadero: los romanos tenían el Breviario de Alarico",
+    "Verdadero: era un código germánico",
+    "Falso: lo promulgó Leovigildo"], 0,
+    ["Fue una ley territorial para todos (654)."], "Falso");
+  O("he21", 2, "Ordena cronológicamente (de más antiguo a más reciente): Numancia, Emporion (romanos), Cántabras, Guadalete.",
+    ["Emporion → Numancia → Cántabras → Guadalete", "Numancia → Emporion → Cántabras → Guadalete", "Emporion → Cántabras → Numancia → Guadalete", "Guadalete → Cántabras → Numancia → Emporion"], 0,
+    ["218 a. C., 133 a. C., 19 a. C., 711."], "Emporion → Numancia → Cántabras → Guadalete");
+  O("he22", 2, "Ordena: Vouillé, III Concilio de Toledo, Liber Iudiciorum, Guadalete.",
+    ["Vouillé → III Concilio → Liber Iudiciorum → Guadalete", "III Concilio → Vouillé → Liber Iudiciorum → Guadalete", "Vouillé → Liber Iudiciorum → III Concilio → Guadalete", "Liber Iudiciorum → Vouillé → III Concilio → Guadalete"], 0,
+    ["507, 589, 654, 711."], "Vouillé → III Concilio → Liber Iudiciorum → Guadalete");
+  O("he23", 2, "Ordena: Edicto de Milán, invasión de suevos y alanos, foedus con los visigodos, caída del Imperio de Occidente.",
+    ["Milán → invasión → foedus → caída", "Invasión → Milán → foedus → caída", "Milán → foedus → invasión → caída", "Caída → Milán → invasión → foedus"], 0,
+    ["313, 409, 418, 476."], "Milán → invasión → foedus → caída");
+  M("he24", 2, "Empareja cada rey con su hecho.", [
+    C("Leovigildo", ["Se convierte al catolicismo", "Unifica el reino y vence a los suevos", "Promulga el Liber Iudiciorum", "Es derrotado en Guadalete"], 1),
+    C("Recaredo", ["Se convierte al catolicismo", "Unifica el reino y vence a los suevos", "Promulga el Liber Iudiciorum", "Es derrotado en Guadalete"], 0),
+    C("Recesvinto", ["Se convierte al catolicismo", "Unifica el reino y vence a los suevos", "Promulga el Liber Iudiciorum", "Es derrotado en Guadalete"], 2),
+    C("Rodrigo", ["Se convierte al catolicismo", "Unifica el reino y vence a los suevos", "Promulga el Liber Iudiciorum", "Es derrotado en Guadalete"], 3)],
+    ["Leovigildo 568–586, Recaredo 586–601, Recesvinto 653–672, Rodrigo 710–711."], "Leovigildo–suevos, Recaredo–catolicismo, Recesvinto–Liber, Rodrigo–Guadalete");
+  O("he25", 2, "Los visigodos fueron arrianos hasta…", ["Recaredo (587)", "Leovigildo (568)", "Recesvinto (654)", "Rodrigo (711)"], 0, ["Recaredo abandona el arrianismo en 587."], "Recaredo (587)");
+  O("he26", 2, "¿Qué dos provincias creó Roma en 197 a. C.?", ["Citerior y Ulterior", "Bética y Lusitania", "Tarraconense y Bética", "Gallaecia y Cartaginense"], 0, ["197 a. C.: Citerior y Ulterior. Bética y Lusitania llegan con Augusto (h. 27 a. C.)."]);
+  O("he27", 2, "¿Qué consecuencia tuvo la crisis del siglo III?", ["Ruralización: la gente se refugió en las villas", "Creció el comercio marítimo", "Se fundaron nuevas ciudades", "Desapareció la nobleza"], 0, ["Inflación y menos comercio llevaron al campo y a las villas."]);
+  O("he28", 2, "El Concilio de Toledo es…", ["Una asamblea de obispos y nobles que legislaba", "Un ejército visigodo", "Un código legal", "Un impuesto"], 0, ["Los concilios mezclaban religión y política."]);
+  O("he29", 2, "¿Qué fue el foedus de 418?", ["Un pacto de Roma con los visigodos, que se asentaron en Tolosa", "Un tratado con los cartagineses", "Una ley de Recesvinto", "Un edicto de tolerancia"], 0, ["Foedus = pacto; Roma les cede tierras a cambio de defender el Imperio."]);
+
+  // ---- nivel 3
+  N.push({ id: "he30", nivel: 3, enunciado: "La conquista romana empezó en 218 a. C. y terminó en 19 a. C. Calcula cuántos años duró.",
+    check: { tipo: "num", etiqueta: "Años", valor: 199, unidad: "años" }, pasos: ["De 218 a. C. a 19 a. C.: 218 − 19 = 199 (en a. C. el año menor es el posterior; no hay año 0)."], resultado: "199 años" });
+  N.push({ id: "he31", nivel: 3, enunciado: "Entre el Liber Iudiciorum (654) y la batalla de Guadalete (711), ¿cuántos años pasaron?",
+    check: { tipo: "num", etiqueta: "Años", valor: 57, unidad: "años" }, pasos: ["711 − 654 = 57."], resultado: "57 años" });
+  N.push({ id: "he32", nivel: 3, enunciado: "¿Cuántos años pasaron entre el III Concilio de Toledo (589) y el fin del reino visigodo (711)?",
+    check: { tipo: "num", etiqueta: "Años", valor: 122, unidad: "años" }, pasos: ["711 − 589 = 122."], resultado: "122 años" });
+  N.push({ id: "he33", nivel: 3, enunciado: "Las Guerras Cántabras fueron entre 29 y 19 a. C.: ¿cuántos años duraron?",
+    check: { tipo: "num", etiqueta: "Años", valor: 10, unidad: "años" }, pasos: ["29 − 19 = 10."], resultado: "10 años" });
+  O("he34", 3, "¿Cuál es la causa principal de que la monarquía visigoda fuera inestable?",
+    ["Ser electiva: cada sucesión abría una disputa entre clanes nobles", "Que los reyes fueran arrianos", "Que Toledo estuviera en el interior", "Que no hubiera leyes escritas"], 0,
+    ["Electiva + nobleza fuerte = golpes y guerras civiles."]);
+  O("he35", 3, "¿Qué desencadenó directamente la crisis política de 710–711?",
+    ["La muerte de Witiza y la disputa por el trono entre Rodrigo y los partidarios de su familia", "La conversión de Recaredo", "El Liber Iudiciorum", "La derrota de Vouillé"], 0,
+    ["Muerte de Witiza (710) → Rodrigo elegido → partidarios de Witiza descontentos → Tariq desembarca (711)."]);
+  O("he36", 3, "Compara los edictos de 313 y 380: ¿cuál es la diferencia?",
+    ["Milán (313) tolera el cristianismo; Tesalónica (380) lo declara religión oficial", "Milán (313) lo declara religión oficial; Tesalónica (380) lo tolera", "Los dos lo prohíben, con distinta dureza", "Los dos son de Recaredo"], 0,
+    ["Primero tolerancia (Constantino y Licinio, 313); después religión oficial (Teodosio, 380)."], "Milán tolera; Tesalónica lo hace oficial");
+  O("he37", 3, "En el comentario de «Alabanza de España», ¿qué debes decir de Isidoro?",
+    ["Que era obispo de Sevilla y exaltaba la unidad del reino, a modo de propaganda", "Que era un rey visigodo", "Que era un historiador romano", "Que escribió el Liber Iudiciorum"], 0,
+    ["Isidoro (h. 560–636): obispo, autor de las Etimologías; su texto es un elogio con intención política."]);
+  O("he38", 3, "Un mapa muestra el reino visigodo con capital en Toledo y territorios bizantinos en el sureste. ¿De qué época es?",
+    ["Mediados del siglo VI (h. 552–625)", "Siglo III", "Siglo I a. C.", "Después de 711"], 0,
+    ["Los bizantinos ocuparon el sureste desde 552 hasta que Suintila los expulsó (h. 625)."], "Mediados del siglo VI (h. 552–625)");
+  O("he39", 3, "¿Qué NO es una causa de la caída del reino visigodo?",
+    ["La leyenda del conde don Julián como causa documentada", "La monarquía electiva", "La sociedad dividida", "La expansión islámica"], 0,
+    ["La leyenda no es un hecho histórico documentado."], "La leyenda del conde don Julián");
+  O("he40", 3, "Una pregunta de la PAU pide «causas y consecuencias»; ¿cómo la estructuras?",
+    ["Causas internas, causas externas, hecho central, consecuencias", "Solo un resumen de hechos", "Una lista de fechas", "Una opinión personal"], 0,
+    ["Siempre: causas (internas y externas) → hecho → consecuencias."]);
+  R("he41", "Explica la romanización: qué fue, cómo se produjo y qué dejó. (Pregunta tipo PAU)", 9, [
+    { t: "Define romanización (adopción de lengua, derecho, ciudades y costumbres romanas)", p: 0.4 },
+    { t: "Explica los factores: ejército, ciudades, calzadas, ciudadanía (74 y 212)", p: 0.5 },
+    { t: "Distingue el ritmo desigual (más en la Bética y el levante)", p: 0.3 },
+    { t: "Cita el legado: latín, derecho, urbanismo, cristianismo", p: 0.5 },
+    { t: "Concluye con una valoración", p: 0.3 }],
+    ["Define el término.", "Factores y ritmos.", "Legado.", "Conclusión."], "La romanización adoptó la lengua, el derecho y la vida urbana de Roma; fue desigual y dejó latín, derecho, ciudades y cristianismo");
+  R("he42", "Explica la monarquía visigoda y el papel de los Concilios de Toledo. (Pregunta tipo PAU)", 9, [
+    { t: "Monarquía electiva elegida por la nobleza y sus consecuencias (golpes, inestabilidad)", p: 0.5 },
+    { t: "Capital en Toledo y Aula Regia", p: 0.3 },
+    { t: "Concilios: obispos y nobles; legislan y confirman reyes", p: 0.4 },
+    { t: "Recaredo, 587 y III Concilio, 589: unidad religiosa", p: 0.5 },
+    { t: "Poder de la Iglesia y relación con el rey", p: 0.3 }],
+    ["Electiva → inestable.", "Concilios.", "Recaredo y 589.", "Iglesia y rey."], "Monarquía electiva y Concilios de Toledo: Iglesia y Estado unidos");
+  R("he43", "Explica las causas y consecuencias de la caída del reino visigodo en 711. (Pregunta tipo PAU)", 9, [
+    { t: "Causas internas: monarquía electiva y crisis sucesoria, poder de la nobleza, sociedad dividida", p: 0.6 },
+    { t: "Causa externa: expansión islámica (Tariq, 711)", p: 0.4 },
+    { t: "Hecho: batalla de Guadalete (711)", p: 0.3 },
+    { t: "Consecuencias: al-Ándalus y resistencia cristiana en el norte", p: 0.5 },
+    { t: "Conclusión: no fue solo una invasión", p: 0.2 }],
+    ["Internas + externa + desencadenante.", "Guadalete.", "Consecuencias."], "Debilidad interna e invasión islámica provocaron la caída del reino en 711");
+  R("he44", "Compara el legado de Roma y el de los visigodos en la Península. (Pregunta tipo PAU)", 9, [
+    { t: "Roma: latín, derecho, ciudades, calzadas, cristianismo", p: 0.5 },
+    { t: "Visigodos: unidad religiosa, Concilios, Liber Iudiciorum, ruralización", p: 0.5 },
+    { t: "Señala qué hereda el reino visigodo de Roma (derecho, latín, Iglesia)", p: 0.4 },
+    { t: "Compara la profundidad del legado", p: 0.3 },
+    { t: "Concluye", p: 0.3 }],
+    ["Roma.", "Visigodos.", "Lo heredado.", "Conclusión."], "Roma deja la base cultural y los visigodos la hacen suya añadiendo la unidad político-religiosa");
+  R("he45", "Comenta la «Alabanza de España» de Isidoro de Sevilla: clasifica el texto, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: autor (Isidoro de Sevilla, obispo), tipo (elogio historiográfico) y finalidad", p: 0.4 },
+    { t: "Contexto: reinado de Suintila, unidad territorial y religiosa", p: 0.4 },
+    { t: "Ideas: excepcionalidad de España, los godos la merecen, unidad política", p: 0.5 },
+    { t: "Relaciona: unificación del reino, Concilios, relación Iglesia–monarquía", p: 0.4 },
+    { t: "Concluye: valor como fuente y carácter de propaganda", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Elogio de España que legitima el dominio godo");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Pueblos y colonizadores", ancha: true,
+      tabla: { cab: ["Pueblo", "Zona y rasgo", "Fecha clave"], filas: [
+        ["Íberos", "sur y levante; escritura propia", "—"],
+        ["Celtas", "norte y oeste; castros", "—"],
+        ["Celtíberos", "interior; Numancia", "133 a. C."],
+        ["Fenicios", "Gadir (Cádiz)", "h. 1100 a. C."],
+        ["Griegos", "Emporion (Ampurias)", "h. 575 a. C."],
+        ["Cartagineses", "Qart Hadasht (Cartagena)", "227 a. C."]
+      ] } },
+    { titulo: "La conquista romana", ancha: true,
+      tabla: { cab: ["Fecha", "Hecho"], filas: [
+        ["218 a. C.", "Escipión desembarca en Emporion"],
+        ["206 a. C.", "Ilipa; fundación de Itálica"],
+        ["197 a. C.", "Citerior y Ulterior"],
+        ["139 a. C.", "Muere Viriato"],
+        ["133 a. C.", "Cae Numancia"],
+        ["29–19 a. C.", "Guerras Cántabras"]
+      ] } },
+    { titulo: "Reino visigodo de Toledo", ancha: true,
+      tabla: { cab: ["Rey / fecha", "Hecho"], filas: [
+        ["507", "Vouillé"],
+        ["Leovigildo, 568–586", "Unifica el reino"],
+        ["Recaredo, 587 y 589", "Conversión; III Concilio de Toledo"],
+        ["Recesvinto, 654", "Liber Iudiciorum"],
+        ["Rodrigo, 711", "Guadalete: fin del reino"]
+      ] } },
+    { titulo: "Por qué cae el reino visigodo",
+      pasos: ["Monarquía electiva: cada sucesión, una crisis.", "Nobleza y Iglesia poderosas; rey débil.", "Sociedad dividida: siervos y judíos.", "Muere Witiza (710); disputa por el trono.", "Tariq desembarca (711): Guadalete."],
+      nota: "Causas internas + causa externa + desencadenante." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "La conquista romana terminó en 133 a. C. (Numancia)", bien: "Terminó en 19 a. C. (Cántabras)", por: "Numancia es un hito, no el final." },
+        { mal: "Recaredo convocó el concilio de 654", bien: "III Concilio de Toledo = 589; Liber Iudiciorum = 654", por: "Dos fechas distintas." },
+        { mal: "Emporion es fenicia", bien: "Es griega; los fenicios fundaron Gadir", por: "Cada colonizador, su colonia." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t1", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.hesp1a.secciones,
+    nuevas: B.parte.hesp1a.nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
    Historia de España · ampliaciones
