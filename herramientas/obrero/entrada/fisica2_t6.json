@@ -1,0 +1,622 @@
+{
+"asig": "fisica2",
+"tema": "t6",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Constante Valor (SI)\n Velocidad de la luz en el vacío, c 3·10^(8) m/s\n Permeabilidad del vacío, μ_0 4π·10^(−7) T·m/A\n Permitividad del vacío, ε_0 (= 1/4πk) 8,85·10^(−12) C²/(N·m²)\n Constante de Planck, h 6,63·10^(−34) J·s\n Carga del electrón, e (1 eV = 1,6·10^(−19) J) 1,6·10^(−19) C\nTodos los ejemplos y ejercicios usan estos valores. Con ellos, 1/√(μ_0ε_0) = 2,998·10^(8) m/s ≈ 3·10^(8) m/s: la diferencia es de un 0,05 %, dentro de la tolerancia de la corrección.\nCómo se llegó a la idea: Maxwell y Hertz\nEn los temas 3 y 4 viste dos hechos: una carga que se mueve crea un campo magnético, y un campo magnético que varía crea un campo eléctrico (inducción de Faraday). En 1865 James Clerk Maxwell añadió la pieza que faltaba: un campo eléctrico que varía crea un campo magnético. Con las dos «varía → crea» juntas, cada campo alimenta al otro y la perturbación puede avanzar sola por el espacio vacío, como una ola que se sostiene a sí misma. Maxwell calculó la velocidad de esa onda y obtuvo\nc = 1/√(μ_0·ε_0) = 1/√(4π·10^(−7)·8,85·10^(−12)) ≈ 3·10^(8) m/s\nun número que ya se conocía por medidas astronómicas y de laboratorio… ¡como la velocidad de la luz! Concluyó que la luz es una onda electromagnética. En 1887 Heinrich Hertz generó y detectó ondas de radio en el laboratorio y comprobó que se reflejan, refractan e interfieren como la luz. Fíjate en lo importante: la velocidad de la onda sale sólo de dos constantes del vacío (μ_0 y ε_0); por eso es la misma para todas las frecuencias.\nCómo es una onda electromagnética plana\nTransversal: E y B son perpendiculares entre sí y a la dirección de propagación.\nEn fase: E y B alcanzan sus máximos y se anulan a la vez (no hay desfase entre ellos).\nEl sentido de avance es el del producto vectorial E × B (vector de Poynting). Si E apunta a +y y B a +z, la onda avanza hacia +x (ĵ × k̂ = î).\nSus módulos están ligados: E₀ = c·B₀, y en cada instante E = c·B.\nNo necesita medio: se propaga en el vacío (por eso nos llega el Sol). Es la gran diferencia con las ondas mecánicas del tema 5.\nPara una onda plana que avanza hacia +x, con E en el eje y y B en el eje z:\nE(x,t) = E_0·sen(ωt − kx) ĵ   ·   B(x,t) = B_0·sen(ωt − kx) k̂   ·   E_0 = c·B_0\nEs la misma ecuación de onda armónica del tema 5, con ω = 2πf, k = 2π/λ y v = ω/k = λf = c. Si la fase fuera ωt + kx, la onda viajaría hacia −x. Mueve las frecuencias en el simulador y comprueba que cambia λ pero no c ni la relación entre E y B:\nOjo: La relación E₀ = c·B₀ no sale de pura casualidad de unidades: en una onda electromagnética B es mucho más pequeño que E en números (E = 30 V/m ⇒ B = 10^(−7) T, una diezmillonésima de tesla; el campo magnético terrestre es de unos 5·10^(−5) T). Por eso, a efectos de fuerza sobre una carga, domina casi siempre E.\nEnergía que transporta\nUna onda EM transporta energía (por eso el Sol calienta) y cantidad de movimiento, sin transportar materia. La intensidad es la potencia que atraviesa cada metro cuadrado perpendicular a la propagación. Su valor medio, en función de la amplitud del campo eléctrico, es\nI = ½·ε_0·c·E_0²   (W/m²)   ·   para una fuente puntual: I = P/(4πr²)\nIgual que con el sonido (tema 5): la energía es proporcional al cuadrado de la amplitud (I ∝ E₀²), así que doblar el campo eléctrico cuadruplica la intensidad; y al alejarse del foco I baja como 1/r² y E₀ como 1/r. (Esta fórmula de la intensidad en función de ε₀ es ampliación: en Madrid suele bastar con saber que I ∝ E₀².)",
+"Un solo fenómeno, muchos nombres\nRadio, microondas, luz visible o rayos X son lo mismo: ondas electromagnéticas. Se distinguen sólo por su frecuencia (o λ). Como c es fija, λ = c/f: a más frecuencia, menos longitud de onda. Los órdenes de magnitud que conviene tener memorizados (los límites exactos cambian de un libro a otro):\n Banda Longitud de onda λ Frecuencia f Ejemplo cotidiano\n Ondas de radio > 1 m (hasta km) < 3·10^(8) Hz radio FM (100 MHz, λ = 3 m), AM\n Microondas 1 mm – 1 m 3·10^(8) – 3·10^(11) Hz horno y wifi (2,45 GHz, λ = 12 cm), móvil, radar\n Infrarrojo 750 nm – 1 mm 3·10^(11) – 4·10^(14) Hz calor de una estufa, mando de la tele\n Luz visible 380 – 750 nm 4·10^(14) – 8·10^(14) Hz rojo (700 nm) a violeta (400 nm)\n Ultravioleta 10 – 380 nm 8·10^(14) – 3·10^(16) Hz bronceado, esterilizar\n Rayos X 10 pm – 10 nm 3·10^(16) – 3·10^(19) Hz radiografías\n Rayos γ < 10 pm > 3·10^(19) Hz núcleos radiactivos, radioterapia\nFíjate en las escalas: del radio a los rayos γ la longitud de onda baja de kilómetros a una billonésima de metro (más de 15 órdenes de magnitud), y la luz visible, lo único que ve el ojo, ocupa una franja minúscula (menos de una octava: de 380 a 750 nm). Explora el espectro completo en escala logarítmica:\nLa energía depende de la frecuencia: E = h·f\nLa radiación electromagnética se emite y se absorbe en «paquetes» de energía llamados fotones (lo verás con detalle en el tema 9). La energía de cada fotón es proporcional a la frecuencia:\nE = h·f = h·c/λ   ·   h = 6,63·10^(−34) J·s   ·   1 eV = 1,6·10^(−19) J\nConclusión que cae en el examen: mayor frecuencia ⇒ menor λ ⇒ mayor energía por fotón. Un fotón de luz verde (500 nm, 6·10^(14) Hz) lleva 4,0·10^(−19) J ≈ 2,5 eV; uno de radio FM, 6,6·10^(−26) J, es unas 6·10^(6) veces más pequeño. Por eso los rayos X y γ y la parte alta del ultravioleta (fotones de decenas o miles de eV, capaces de arrancar electrones de los átomos) son ionizantes y peligrosos, y las ondas de radio no. Ojo: la potencia total no es lo mismo que la energía de un fotón. Un horno de microondas calienta mucho con fotones poco energéticos porque lanza una cantidad enorme de ellos.\nOjo: Un truco para ordenar bandas: «Radio, Microondas, Infrarrojo, Visible, Ultravioleta, X, Gamma» (de menor a mayor frecuencia y energía; de mayor a menor λ). Cuidado con el orden al revés: preguntan «de mayor a menor longitud de onda» tanto como «de menor a mayor energía».",
+"Estos cuatro fenómenos son la prueba de que la luz se comporta como una onda. En las secciones siguientes los desarrollamos con números: medios materiales e índice de refracción (4), dispersión (5), polarización (6) e interferencia y difracción (7). Un resumen de lo que debes saber de cada uno:\n Fenómeno Qué ocurre con la luz Qué hay que saber\n Reflexión rebota en una superficie ángulo de incidencia = de reflexión (con ángulos, tema 7)\n Refracción pasa a otro medio y cambia de v y λ f no cambia; n = c/v; λ = λ_0/n (sección 4)\n Interferencia dos ondas coherentes se suman constructiva si Δr = mλ; destructiva si Δr = (m+½)λ (sección 7)\n Difracción se abre al pasar por una rendija u obstáculo notable si el tamaño ≈ λ (sección 7)\nQue la luz interfiera y se difracte fue la gran prueba de su naturaleza ondulatoria (Young, 1801); que arranque electrones de un metal con energía hf (tema 9) obligará a añadir la naturaleza corpuscular: la luz se comporta como onda al propagarse y como partículas (fotones) al interaccionar con la materia.",
+"4. La luz en un medio material: índice de refracción\nEn el vacío todas las ondas electromagnéticas viajan a c. En un medio material (aire, agua, vidrio) la onda avanza más despacio: la luz hace vibrar los electrones del material y esa interacción la frena. Se mide con el índice de refracción:\nn = c/v   ≥ 1   ·   v = c/n\n Medio n (aprox.) v = c/n\n Vacío 1 (exacto) 3,00·10^(8) m/s\n Aire 1,0003 ≈ 1 ≈ 3,00·10^(8) m/s\n Agua 1,33 2,26·10^(8) m/s\n Vidrio 1,5 2,0·10^(8) m/s\n Diamante 2,42 1,24·10^(8) m/s\nLo que cambia y lo que no, al entrar en el medio\nImagina un tren de ondas que llega a una frontera. Los cambios de campo que llegan por un lado salen por el otro al mismo ritmo, así que la frecuencia no cambia: la fija la fuente. Lo que cambia es la velocidad y, como v = λf con f constante, también la longitud de onda:\nf = constante   ·   v = c/n   ·   λ = v/f = λ_0/n\n(λ₀ es la longitud de onda en el vacío.) Como n ≥ 1, en el medio la luz va más lenta y su λ es menor. Ejemplo: luz roja de 700 nm en agua tiene λ = 700/1,33 = 526 nm, pero sigue siendo roja, porque el color lo da la frecuencia (4,3·10^(14) Hz), no la longitud de onda. Compruébalo:\nCamino óptico (idea útil para interferencias)\nSi la luz recorre una distancia L dentro de un material de índice n, en ella caben L/(λ_0/n) = nL/λ_0 longitudes de onda: es como si hubiera recorrido nL en el vacío (camino óptico). Y tarda t = L/v = nL/c. Una lámina de vidrio de 2 mm contiene 5 000 longitudes de onda de 600 nm (n = 1,5; λ = 400 nm), frente a 3 333 en el vacío.\nOjo: Tres errores muy repetidos: (1) «al entrar en el agua cambia la frecuencia» (no: v y λ); (2) «la luz va más rápido en un medio más denso» (al revés: más lenta, n ≥ 1); (3) «λ aumenta» (disminuye en el factor n). Y el color no depende de λ en el medio, sino de f.\nConvenios que verás en los libros: algunos escriben la longitud de onda «en el aire» como si fuera la del vacío (vale, porque n_aire = 1,0003); otros usan 2,998·10^(8) m/s. Con los datos del examen, c = 3·10^(8) m/s.",
+"5. Dispersión de la luz\nEl índice de refracción de un material depende de la longitud de onda: n = n(λ). En el vidrio o el agua, el violeta (λ pequeña) tiene un n algo mayor que el rojo (λ grande). Es la dispersión. En el vacío no existe: todas las frecuencias van a c.\nConsecuencias:\nCada color tiene su v = c/n en el material: el violeta va un poquito más lento que el rojo, y por eso se desvía más al pasar de un medio a otro con ángulo (tema 7). Esa es la razón del prisma separando la luz blanca en colores y del arco iris (gotas de lluvia).\nLa luz blanca es una mezcla de todas las frecuencias visibles; un prisma no «crea» los colores, los separa.\nUn láser (luz de una sola frecuencia) se llama monocromática; la luz del Sol, no.\nAl cambiar de medio, la que se conserva es la frecuencia; la dispersión explica que, para un mismo ángulo de entrada, cada frecuencia salga con distinto ángulo.\nUna fórmula empírica sencilla (ley de Cauchy) describe el efecto en la zona visible: n(λ) = A + B/λ². Para el vidrio crown, n ≈ 1,531 a 400 nm y 1,513 a 700 nm: una diferencia del 1 %, suficiente para ver los colores. (No necesitas la fórmula para el examen: sólo la idea.)",
+"6. Polarización (ampliación)\nEsta sección es ampliación: en la PAU de Madrid casi nunca se pide cálculo con polarización, pero sirve para entender por qué la luz es una onda transversal.\nEn una onda EM el campo E vibra siempre perpendicular a la propagación, pero puede hacerlo en cualquier dirección de ese plano. La luz del Sol o de una bombilla es no polarizada: E vibra en todas las direcciones a la vez. Un polarizador (filtro de las gafas de sol polarizadas) sólo deja pasar la componente de E paralela a su eje; la luz que sale está polarizada linealmente. Esto sólo es posible con ondas transversales: una onda longitudinal (el sonido) no se puede polarizar. Fue la prueba de que la luz es transversal.\nNo polarizada → polarizador: I = I_0/2   ·   ley de Malus: I = I_pol·cos²θ\ndonde θ es el ángulo entre la dirección de polarización de la luz que llega y el eje del segundo polarizador (analizador). Con θ = 0 pasa todo; con θ = 90° (polarizadores cruzados) no pasa nada. Ejemplo: luz natural de intensidad 100 W/m² atraviesa un polarizador (queda 50 W/m²) y luego otro con el eje a 30°: I = 50·cos²30° = 37,5 W/m². Cuidado: la intensidad depende de cos²θ porque I ∝ E₀² y la componente de E que pasa es E₀cos θ.\nAplicaciones: gafas de sol (la luz reflejada en el agua o la carretera está polarizada horizontalmente y se filtra con un polarizador vertical), pantallas LCD, fotografía.",
+"7. Interferencia y difracción de la luz\nLas ondas luminosas cumplen el principio de superposición: donde coinciden dos ondas, el campo resultante es la suma. Si las dos ondas salen de la misma fuente y mantienen una diferencia de fase constante (son coherentes), aparece un patrón estable de zonas brillantes y oscuras. Dos bombillas distintas no interfieren de forma visible: sus fases cambian al azar muchísimas veces por segundo.\nExperimento de Young (1801): dos rendijas\nUna luz monocromática ilumina dos rendijas muy estrechas separadas una distancia d; las dos rendijas actúan como dos focos coherentes. A una distancia D ≫ d se coloca una pantalla. Un punto de la pantalla a una altura y del centro recibe las ondas de las dos rendijas con una diferencia de caminos Δr = d·senθ ≈ d·y/D (para ángulos pequeños, sen θ ≈ tg θ ≈ y/D).\n Condición Diferencia de caminos Resultado Posición en la pantalla\n Interferencia constructiva Δr = m·λ (m = 0, ±1, ±2…) máximo (franja brillante) y_m = m·λD/d\n Interferencia destructiva Δr = (m + ½)·λ mínimo (franja oscura) y = (m + ½)·λD/d\nLa separación entre dos franjas brillantes consecutivas es la interfranja:\ni = λ·D/d\nProporcional a λ y a D, inversamente proporcional a d. Si metes todo el montaje en agua, λ pasa a λ_0/n y la interfranja se reduce en el factor n. Con luz blanca, cada color da su patrón y las franjas salen coloreadas, salvo la central (Δr = 0, brillante para todos los colores).\nDifracción por una rendija\nSi la luz atraviesa una rendija de anchura a, no forma una franja nítida del mismo ancho: se abre (difracta). El resultado es un máximo central ancho y brillante flanqueado de máximos laterales mucho más débiles. Los mínimos cumplen\na·senθ = m·λ (m = ±1, ±2…)   ⇒   primer mínimo: y_1 = λD/a   ·   anchura del máximo central = 2λD/a\nCuanto más estrecha es la rendija, más se abre la luz. La difracción es apreciable cuando el tamaño de la abertura es del orden de λ o menor: por eso oyes a alguien detrás de una esquina (sonido: λ ~ 1 m) pero no lo ves (luz: λ ~ 5·10^(−7) m). Prueba los dos fenómenos en el simulador:\nOjo: Dos fenómenos, no confundirlos: en Young, los máximos están en m·λD/d (interferencia entre dos rendijas); en una sola rendija, los mínimos están en m·λD/a (difracción). En una rendija ancha el primer mínimo está cerca del centro; en una estrecha, lejos.",
+"8. Problema PAU 1: analizar una onda electromagnética\nDe la ecuación del campo eléctrico a todo lo demásEl campo eléctrico de una onda electromagnética plana que se propaga en el vacío es E(x,t) = 30·sen(6π·10^(8)t − 2πx) ĵ (V/m, unidades del SI). Calcula: a) la frecuencia, el periodo, la longitud de onda y el sentido de propagación; b) la amplitud y la ecuación del campo magnético; c) la intensidad media de la onda (ε_0 = 8,85·10^(−12) C²/(N·m²)); d) comprueba con el resultado que la onda avanza a c.\nDatos: E_0 = 30 V/m; ω = 6π·10^(8) rad/s; k = 2π rad/m; c = 3·10^(8) m/s. Esquema: E vibra en el eje y; la onda avanza por el eje x; B irá en el eje z.\na) f = ω/2π = 6π·10^(8)/2π = 3·10^(8) Hz (300 MHz); T = 1/f = 3,33·10^(−9) s; λ = 2π/k = 1 m. El signo «−» entre ωt y kx indica propagación hacia +x.\nb) B_0 = E_0/c = 30/(3·10^(8)) = 1,0·10^(−7) T. Dirección: E en +y y avance en +x exigen que E × B apunte a +x: ĵ × k̂ = î, así que B va en el eje z, en fase con E: B(x,t) = 1,0·10^(−7)·sen(6π·10^(8)t − 2πx) k̂ (T).\nc) I = ½·ε_0·c·E_0² = ½·8,85·10^(−12)·3·10^(8)·30² = 0,5·8,85·10^(−12)·3·10^(8)·900 ≈ 1,19 W/m².\nd) v = ω/k = 6π·10^(8)/2π = 3·10^(8) m/s = c ✓ (también λf = 1·3·10^(8)).\nInterpretación: es una onda de radio de 300 MHz (λ = 1 m, en el límite entre radio y microondas), con un campo magnético minúsculo (10^(−7) T) que acompaña siempre, y en fase, al eléctrico.",
+"9. Problema PAU 2: espectro y energía del fotón\nRadio, luz y rayos XCompara una emisora de radio FM de 100 MHz, un haz de luz verde de 500 nm y unos rayos X de 0,10 nm. Calcula, con c = 3·10^(8) m/s y h = 6,63·10^(−34) J·s: a) la longitud de onda de la radio y la frecuencia de la luz verde y de los rayos X; b) la energía de un fotón de cada uno, en J y en eV (e = 1,6·10^(−19) C); c) cuántas veces es más energético un fotón X que uno de radio; ordénalos.\nDatos: f_R = 10^(8) Hz; λ_V = 5·10^(−7) m; λ_X = 10^(−10) m. Esquema: una escala de frecuencias con las tres posiciones.\na) λ_R = c/f = 3·10^(8)/10^(8) = 3 m. f_V = c/λ = 3·10^(8)/5·10^(−7) = 6·10^(14) Hz. f_X = 3·10^(8)/10^(−10) = 3·10^(18) Hz.\nb) E = h·f. Radio: 6,63·10^(−34)·10^(8) = 6,63·10^(−26) J = 4,1·10^(−7) eV. Verde: 6,63·10^(−34)·6·10^(14) = 3,98·10^(−19) J = 2,49 eV. Rayos X: 6,63·10^(−34)·3·10^(18) = 1,99·10^(−15) J = 1,24·10^(4) eV (12,4 keV).\nc) E_X/E_R = f_X/f_R = 3·10^(18)/10^(8) = 3·10^(10). Orden de menor a mayor energía: radio < luz verde < rayos X (y, al revés, de mayor a menor λ).\nInterpretación: un fotón de rayos X tiene unas mil veces la energía necesaria para ionizar un átomo (del orden de 10 eV): por eso es ionizante y la radio no. La luz verde, con 2,5 eV, está justo en el rango de las reacciones químicas de la retina.",
+"10. Problema PAU 3: la luz entra en el agua y en el vidrio\nQué cambia y qué no al cambiar de medioUna luz de longitud de onda 600 nm en el vacío incide perpendicularmente sobre agua (n = 1,33) y sobre una lámina de vidrio de 2,0 mm de espesor (n = 1,50). Calcula: a) la frecuencia de la luz; b) su velocidad y su longitud de onda en el agua; c) su velocidad y su longitud de onda en el vidrio; d) el tiempo que tarda en atravesar la lámina y cuántas longitudes de onda caben en ella.\nDatos: λ_0 = 6,00·10^(−7) m; n_a = 1,33; n_v = 1,50; L = 2,0·10^(−3) m. Esquema: onda que pasa del vacío a un medio; lo que se conserva es f.\na) f = c/λ_0 = 3·10^(8)/6·10^(−7) = 5,0·10^(14) Hz (naranja), la misma en los tres medios.\nb) Agua: v = c/n = 3·10^(8)/1,33 = 2,26·10^(8) m/s; λ = λ_0/n = 600/1,33 = 451 nm.\nc) Vidrio: v = 3·10^(8)/1,50 = 2,0·10^(8) m/s; λ = 600/1,50 = 400 nm. (Comprobación: v = λf = 4·10^(−7)·5·10^(14) = 2·10^(8) ✓.)\nd) t = L/v = 2,0·10^(−3)/2,0·10^(8) = 1,0·10^(−11) s (en el vacío tardaría 6,7·10^(−12) s). Número de ondas: L/λ = 2,0·10^(−3)/4,0·10^(−7) = 5 000.\nInterpretación: el color (la frecuencia) no cambia: sigue siendo naranja. Lo que cambia es que en el medio la onda va más despacio y se «comprime»: en 2 mm caben 5 000 longitudes de onda, frente a 3 333 en el vacío.",
+"11. Problema PAU 4: experimento de Young\nFranjas de interferenciaUna luz de 600 nm ilumina dos rendijas separadas 0,30 mm. La pantalla está a 2,0 m. Calcula: a) la interfranja; b) la posición del tercer máximo (m = 3) respecto al central; c) la diferencia de caminos en un punto a 6,0 mm del centro y si allí hay máximo o mínimo; d) la nueva interfranja si todo el montaje se sumerge en agua (n = 1,33).\nDatos: λ = 6,0·10^(−7) m; d = 3,0·10^(−4) m; D = 2,0 m. Esquema: dos rendijas, pantalla, franjas alternas; d ≪ D, así que sen θ ≈ y/D.\na) i = λD/d = 6,0·10^(−7)·2,0/3,0·10^(−4) = 4,0·10^(−3) m = 4,0 mm.\nb) y_3 = 3·i = 12 mm (a un lado u otro del centro).\nc) Δr = d·y/D = 3,0·10^(−4)·6,0·10^(−3)/2,0 = 9,0·10^(−7) m = 900 nm = 1,5·λ. Como Δr = (m + ½)λ con m = 1: interferencia destructiva (mínimo, franja oscura). (Coherente con a): 6 mm = 1,5 interfranjas.)\nd) En el agua λ′ = 600/1,33 = 451 nm, así que i′ = i/n = 4,0/1,33 = 3,0 mm.\nInterpretación: las franjas son de unos milímetros: se ven a simple vista porque D es grande y d pequeña. Al sumergir el montaje la longitud de onda se acorta y las franjas se aprietan un 25 %.",
+"12. Cómo se pregunta en la PAU y cómo responder\nEn Madrid este tema aparece como cuestión teórica («razone») o como un problema corto con λ, f y energía. Patrones más repetidos:\n Pregunta típica Lo que hay que decir\n Características de una onda EM Transversal; E y B perpendiculares entre sí y a v, en fase; E₀ = cB₀; se propaga en el vacío a c.\n Dada E(x,t), calcula f, λ, B, sentido Comparar con E₀·sen(ωt − kx); B₀ = E₀/c; dirección de B con E × B.\n Ordena por energía / frecuencia / λ Radio < microondas < IR < visible < UV < X < γ en f y E; al revés en λ.\n Energía de un fotón E = hf = hc/λ; pasar eV ↔ J con 1,6·10⁻¹⁹.\n Qué cambia al pasar de aire a agua/vidrio f no cambia; v = c/n y λ = λ₀/n disminuyen.\n ¿Por qué un prisma separa colores? n depende de λ (dispersión): cada color tiene su v y se desvía distinto.\n Interferencia de Young Δr = mλ máx., (m+½)λ mín.; i = λD/d.\n ¿Qué pasa con la difracción al estrechar la rendija? El máximo central se ensancha; es notable si a ≈ λ.\n ¿La luz es onda o partícula? Ondulatoria al propagarse (interferencia, difracción); corpuscular al interaccionar (fotones, tema 9).\nPlantilla para responder bien\nDatos y unidades en el SI: nm → 10^(−9) m; MHz → 10^(6) Hz; eV → 1,6·10^(−19) J.\nFórmula literal (c = λf, E = hf, n = c/v, i = λD/d) y después los números.\nPregúntate qué se conserva: al cambiar de medio, f; en el vacío, c.\nInterpreta en una frase («está en el ultravioleta, es ionizante»).\nComprueba lo aprendido",
+"13. Practica con actividades\nTres actividades cortas para recordar las bandas del espectro, distinguir onda EM y mecánica, y ordenarlas por energía."
+],
+"otros": "Onda EM: E y B perpendiculares entre sí y a la propagación, en fase; avanza en el sentido de E × B. En el vacío, c = 1/√(μ₀ε₀) = 3·10⁸ m/s para toda frecuencia, y E₀ = c·B₀. Ecuación: E = E₀·sen(ωt − kx).\nc = λ·f. Espectro (de menor a mayor f y E): radio, microondas, infrarrojo, visible (380–750 nm), ultravioleta, rayos X, γ. E = h·f = hc/λ; más frecuencia ⇒ más energía por fotón (X y γ, ionizantes).\nCambio de medio: f no cambia; n = c/v ≥ 1, v = c/n, λ = λ₀/n. El color lo da f. La dispersión (n depende de λ) separa los colores en un prisma.\nInterferencia: constructiva si Δr = mλ, destructiva si Δr = (m+½)λ. Young: i = λD/d. Difracción en una rendija: primer mínimo en λD/a; la luz se abre más cuanto más estrecha es la rendija.\nPolarización (ampliación): sólo las ondas transversales se polarizan; ley de Malus I = I₀cos²θ.\nOndas electromagnéticas\nQué estudia\nondas de campos eléctrico y magnético que se propagan, incluso en el vacío, y sus fenómenos ondulatorios\nE (V/m) · B (T) · c (m/s) · f (Hz) · λ (m) · n · E fotón (J, eV)\nJames C. Maxwell\n1865\npredice las ondas EM y calcula c = 1/√(μ₀ε₀)\nThomas Young\n1801\ninterferencia de la luz con dos rendijas\nHeinrich Hertz\n1887\ngenera y detecta ondas de radio\nc = 3·10⁸ m/s\nh = 6,63·10⁻³⁴ J·s\nε₀ = 8,85·10⁻¹² C²/(N·m²)\nNaturaleza\nE ⟂ B ⟂ propagación, en fase; avance según E × B.\nSe propaga en el vacío; c = 1/√(μ₀ε₀) = 3·10⁸ m/s.\nE₀ = c·B₀; ecuación: E = E₀·sen(ωt − kx).\nOnda EM\nOnda sonora\ntransversal, sin medio\nlongitudinal, con medio\nv = c en el vacío\nv = 340 m/s en el aire\nEspectro\nc = λ·f: más f ⇒ menos λ.\nRadio · micro · IR · visible · UV · X · γ.\nVisible: 380–750 nm (≈ 4–8·10¹⁴ Hz).\nBanda\nλ típica\nradio FM\n3 m\nmicroondas/wifi\n12 cm\nvisible\n500 nm\nrayos X\n0,1 nm\nEnergía\nE = h·f = hc/λ (por fotón).\n1 eV = 1,6·10⁻¹⁹ J.\nX y γ: ionizantes; la radio no.\nI ∝ E₀².\nCambio de medio\nf constante; v y λ disminuyen.\nn = c/v ≥ 1; λ = λ₀/n.\nDispersión: n depende de λ.\nSe conserva\nCambia\nf (y el color)\nv = c/n\nla fase en la frontera\nλ = λ₀/n\nInterferencia (Young)\nMáximo: Δr = mλ; mínimo: (m+½)λ.\nInterfranja i = λD/d.\nEn agua, i se divide por n.\nInterferencia\nDifracción (1 rendija)\nmáximos en mλD/d\nmínimos en mλD/a\n2 focos coherentes\na ≈ λ: se nota\nPolarización y fotón\nSólo las ondas transversales se polarizan.\nMalus: I = I₀·cos²θ (ampliación).\nOnda al propagarse, fotones al interaccionar.\nE y B perpendiculares y en fase; E₀ = c·B₀; avanza según E × B.\nc = λ·f y E = h·f: más frecuencia, más energía.\nAl cambiar de medio f se conserva; v = c/n y λ = λ₀/n.\nYoung: i = λD/d; difracción: se nota si a ≈ λ.\nTema 5 (ondas y sonido):\nmisma ecuación de onda, c = λf; interferencia y difracción de las ondas mecánicas.\nTema 9 (física cuántica):\nE = h·f lleva al efecto fotoeléctrico y a los fotones.\nTema 7 (óptica geométrica):\nreflexión y refracción con ángulos, n = c/v, lentes y espejos.\nTemas 3 y 4 (campo magnético e inducción):\nFaraday + Maxwell dan lugar a las ondas EM.\nMatemáticas II:\nproducto vectorial (E × B), trigonometría y potencias de 10.\nOnda electromagnética\noscilación acoplada de E y B que se propaga, transversal, sin medio\nVelocidad de la luz\nc = 1/√(μ₀ε₀) ≈ 3·10⁸ m/s en el vacío\nEspectro EM\nordenación de las ondas EM por f (o λ)\nFotón\npaquete de energía E = h·f de la radiación EM\nÍndice de refracción\nn = c/v ≥ 1; dice cuánto frena el medio la luz\nDispersión\ndependencia de n con λ; separa los colores\nInterferencia\nsuma de ondas coherentes; refuerzo o cancelación\nInterfranja\ndistancia entre dos máximos consecutivos: i = λD/d\nDifracción\nla onda se abre al pasar por una abertura de tamaño ≈ λ\nPolarización\nE vibra en una sola dirección; prueba de que la luz es transversal\nLa luz es una onda electromagnética: lo único que cambia entre la radio y los rayos X es la frecuencia.\nDato para recordar\nc = λ·f es igual para todas; E = h·f crece con f\nTest: ondas electromagnéticas\nEn una onda electromagnética plana, E y B son…\nperpendiculares entre sí y a la propagación, y en fase\nparalelos entre sí\nperpendiculares y con desfase de 90°\nparalelos a la propagación\nEs transversal: E ⟂ B ⟂ v, y E y B se anulan y son máximos a la vez.\nEn el vacío, la velocidad de las ondas electromagnéticas…\nes c para todas las frecuencias\ndepende de la frecuencia\nes mayor para la luz violeta\nes menor para la radio\nc = 1/√(μ₀ε₀) sólo depende del vacío.\nOrdenadas de menor a mayor frecuencia: radio, microondas, …\ninfrarrojo, visible, ultravioleta, X, γ\nvisible, infrarrojo, ultravioleta, X, γ\ninfrarrojo, ultravioleta, visible, γ, X\nγ, X, ultravioleta, visible, infrarrojo\nRadio, micro, IR, visible, UV, X, γ.\n¿Qué fotón tiene más energía?\nel de rayos X\nel de luz visible\nel de microondas\nel de radio FM\nE = h·f: mayor f, mayor energía.\nAl pasar la luz del aire al agua, ¿qué no cambia?\nla frecuencia\nla longitud de onda\nla velocidad\nel índice de refracción\nLa frecuencia la impone la fuente.\nSi n = 1,5, la velocidad de la luz en ese medio es…\n2·10⁸ m/s\n4,5·10⁸ m/s\n3·10⁸ m/s\n1,5·10⁸ m/s\nv = c/n = 3·10⁸/1,5.\nUna luz de 600 nm en el vacío tiene en un vidrio de n = 1,5 una longitud de onda de…\n400 nm\n900 nm\n600 nm\n300 nm\nλ = λ₀/n.\nEn el experimento de Young, la interfranja aumenta si…\naumenta λ\naumenta d\ndisminuye D\nse sumerge en agua\ni = λD/d.\nUna onda EM se propaga hacia +x con E en +y. B apunta en…\n+z\n−z\n+y\n−x\nĵ × k̂ = î: el avance es E × B.\n¿Qué onda NO se puede polarizar?\nel sonido en el aire\nla luz\nlas ondas de radio\nlos rayos X\nSólo las transversales; el sonido es longitudinal.\n¿Qué falla aquí?\n«Al entrar en el agua, la luz cambia su frecuencia y por eso cambia de color».\nLa frecuencia (y el color) no cambia; cambian v y λ\nEs correcto\nCambian f y λ, no v\nCambia sólo la amplitud\nf la fija la fuente.\n«La luz va más rápido en el vidrio que en el aire porque es más denso».\nVa más lenta: v = c/n con n ≥ 1\nEs correcto\nVa igual\nDepende del color únicamente\nn > 1 frena la luz.\n«En una onda EM, E y B están desfasados 90°».\nEstán en fase: máximos y ceros a la vez\nEs correcto\nEstán en oposición de fase\nB está retrasado un periodo\nE = E₀sen(ωt − kx) y B = B₀sen(ωt − kx).\n«Una radio de 100 MHz tiene λ = 3 000 m».\nλ = c/f = 3 m\nEs correcto\nλ = 300 m\nλ = 0,3 m\n3·10⁸/10⁸ = 3 m (¡cuidado con M = 10⁶!).\n«Los rayos X tienen menos energía que la luz visible porque su λ es menor».\nMenor λ ⇒ mayor f ⇒ mayor energía\nEs correcto\nTienen la misma\nDepende de la intensidad\nE = hc/λ.\n«B₀ = E₀·c».\nB₀ = E₀/c\nEs correcto\nB₀ = E₀/c²\nB₀ = c/E₀\nE₀ = c·B₀.\n«En agua, la interfranja de Young crece porque λ aumenta».\nλ disminuye en el agua y la interfranja se reduce un factor n\nEs correcto\nNo cambia\nCrece un factor n\ni = λD/d con λ = λ₀/n.\n«Si estrecho la rendija, la mancha de luz se hace más estrecha».\nSe ensancha (difracción)\nEs correcto\nNo cambia\nSe hace más intensa y estrecha\ny₁ = λD/a crece al disminuir a.\nTarjetas: ondas electromagnéticas\nVelocidad de la luz en el vacío\nc = 1/√(μ₀ε₀) ≈ 3·10⁸ m/s\nRelación entre campos\nE₀ = c·B₀\nOnda EM hacia +x\nE = E₀·sen(ωt − kx) ĵ ; B = B₀·sen(ωt − kx) k̂\nSentido de propagación\nEl de E × B\nRelación λ, f\nc = λ·f\nEnergía de un fotón\nE = h·f = hc/λ\n1 eV\n1,6·10⁻¹⁹ J\nOrden del espectro (menor a mayor f)\nradio, micro, IR, visible, UV, X, γ\nVisible\n380–750 nm; 4–8·10¹⁴ Hz\nÍndice de refracción\nn = c/v ≥ 1\nAl cambiar de medio\nf constante; v = c/n; λ = λ₀/n\nDispersión\nn depende de λ; el violeta se desvía más\nYoung: interfranja\ni = λD/d\nDifracción por una rendija\nmínimos: a·sen θ = mλ; y₁ = λD/a\nBanda y ejemplo\nUne cada banda del espectro con un ejemplo típico.\nOndas de radio\nemisora FM, λ ≈ 3 m\nMicroondas\nhorno y wifi, λ ≈ 12 cm\nInfrarrojo\nmando a distancia\nLuz visible\nλ entre 380 y 750 nm\nUltravioleta\nbronceado y esterilización\nRayos X\nradiografía, λ ≈ 0,1 nm\n¿Electromagnética o mecánica?\nClasifica cada afirmación según el tipo de onda.\nOnda electromagnética\nOnda sonora (mecánica)\nSe propaga en el vacío\nE y B perpendiculares\nVelocidad 3·10⁸ m/s en el vacío\nEs longitudinal\nNecesita un medio material\nVelocidad 340 m/s en el aire\nEspectro: de menor a mayor energía\nOrdena de menor a mayor energía por fotón.\nOndas de radio\nMicroondas\nInfrarrojo\nLuz visible\nUltravioleta\nRayos X\nRayos γ\nProblema de fotones: los pasos\nOrdena el método.\nPasa λ al SI (nm → 10⁻⁹ m).\nCalcula la frecuencia f = c/λ.\nCalcula E = h·f en julios.\nSi piden eV, divide entre 1,6·10⁻¹⁹.\nInterpreta: ¿banda del espectro?, ¿ionizante?\nOndas electromagnéticas: las fórmulas\nSituación\nExpresión\nVelocidad en el vacío\nc = 1/√(μ₀ε₀) = 3·10⁸ m/s\nRelación c, λ, f\nc = λ·f\nCampos\nE₀ = c·B₀\nEcuación de onda\nE = E₀·sen(ωt − kx)\nEnergía del fotón\nE = h·f = hc/λ\nÍndice de refracción\nn = c/v\nCambio de medio\nf igual; v = c/n; λ = λ₀/n\nYoung: interfranja\ni = λD/d\nDifracción (1 rendija)\ny₁ = λD/a\nEspectro electromagnético\nBanda\nλ típica\nRadio\n> 1 m\nMicroondas\n1 mm – 1 m\nInfrarrojo\n750 nm – 1 mm\nVisible\n380 – 750 nm\nUltravioleta\n10 – 380 nm\nRayos X\n10 pm – 10 nm\nRayos γ\n< 10 pm\nDe radio a γ aumentan f y E, y disminuye λ.\nProblema típico de fotón\nλ al SI.\nf = c/λ.\nE = h·f (J).\nE/1,6·10⁻¹⁹ para eV.\nIdentifica la banda.\nMayor energía = mayor f = menor λ.\nErrores típicos\nAl entrar en el agua cambia f\ncambian v y λ; f es constante\nLa fija la fuente.\nEn el vidrio la luz va más rápido\nmás lenta: v = c/n\nn ≥ 1.\nB₀ = c·E₀\nB₀ = E₀/c\nE₀ = c·B₀.\n100 MHz = 100·10³ Hz\n100·10⁶ Hz\nM = mega.\nE y B desfasados 90°\nen fase\nAmbos con sen(ωt − kx).\nLa rendija estrecha da una franja más estrecha\nmás ancha\ny₁ = λD/a.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "El horno de microondas y el wifi usan 2,45 GHz. (c = 3·10^(8) m/s) Calcula la longitud de onda.",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 0.12244898,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a2",
+"enunciado": "Una luz naranja tiene λ = 600 nm en el vacío. (c = 3·10^(8) m/s) Calcula su frecuencia.",
+"etiqueta": "f =",
+"tipo": "num",
+"ok": 500000000000000,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "a3",
+"enunciado": "Un radar emite ondas de 3 cm de longitud de onda. (c = 3·10^(8) m/s) Calcula su frecuencia.",
+"etiqueta": "f =",
+"tipo": "num",
+"ok": 10000000000,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "a4",
+"enunciado": "El campo eléctrico de una onda EM tiene amplitud 60 V/m. (c = 3·10^(8) m/s) Calcula la amplitud del campo magnético.",
+"etiqueta": "B₀ =",
+"tipo": "num",
+"ok": 2e-07,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "a5",
+"enunciado": "Una onda EM tiene B₀ = 1,5·10⁻⁷ T. (c = 3·10^(8) m/s) Calcula E₀.",
+"etiqueta": "E₀ =",
+"tipo": "num",
+"ok": 45,
+"tol": null,
+"unidad": "V/m"
+},
+{
+"id": "a6",
+"enunciado": "Una luz tiene f = 5·10¹⁴ Hz. Calcula su periodo.",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 2e-15,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "a7",
+"enunciado": "Calcula la energía de un fotón de frecuencia 5·10¹⁴ Hz (h = 6,63·10^(−34) J·s).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 3.315e-19,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a8",
+"enunciado": "Expresa en eV la energía del fotón del ejercicio anterior (3,315·10⁻¹⁹ J; 1 eV = 1,6·10⁻¹⁹ J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 2.071875,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "a9",
+"enunciado": "La luz del Sol tarda en llegar a la Tierra, a 1,5·10¹¹ m. (c = 3·10^(8) m/s) ¿Cuántos segundos tarda?",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 500,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "a10",
+"enunciado": "Calcula la velocidad de la luz en un vidrio de índice de refracción 1,5. (c = 3·10^(8) m/s)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 200000000,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "a11",
+"enunciado": "Una luz de 600 nm en el vacío entra en un vidrio de n = 1,5. Calcula su longitud de onda en el vidrio.",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 400,
+"tol": null,
+"unidad": "nm"
+},
+{
+"id": "a12",
+"enunciado": "La luz viaja a 2,25·10⁸ m/s en cierto líquido. (c = 3·10^(8) m/s) Calcula su índice de refracción.",
+"etiqueta": "n =",
+"tipo": "num",
+"ok": 1.333333,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b1",
+"enunciado": "Una onda electromagnética es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"transversal y no necesita medio",
+"longitudinal y necesita medio",
+"transversal y necesita medio",
+"longitudinal y no necesita medio"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "¿Cuál de estas radiaciones tiene mayor longitud de onda?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"ondas de radio",
+"luz visible",
+"rayos X",
+"ultravioleta"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "Al pasar la luz del aire al vidrio, permanece constante…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la frecuencia",
+"la velocidad",
+"la longitud de onda",
+"el índice de refracción"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "Los rayos X tienen más energía por fotón que la luz visible.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v1.2",
+"enunciado": "Los rayos X tienen más energía por fotón que la luz visible.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"mayor frecuencia ⇒ E = h·f mayor",
+"tienen mayor longitud de onda",
+"viajan más rápido",
+"tienen más amplitud siempre"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "Las ondas de radio viajan en el vacío más rápido que la luz visible.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v2.2",
+"enunciado": "Las ondas de radio viajan en el vacío más rápido que la luz visible.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"todas las ondas EM van a c en el vacío",
+"tienen mayor frecuencia",
+"son mecánicas",
+"sólo viajan por el aire"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "La luz necesita un medio material para propagarse.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "La luz necesita un medio material para propagarse.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"llega del Sol a través del vacío",
+"es una onda longitudinal",
+"sólo viaja por el aire",
+"es una onda mecánica"
+],
+"ok": 0
+},
+{
+"id": "p1.1",
+"enunciado": "El campo eléctrico de una onda EM en el vacío es E = 90·sen(10⁹π·t − (10π/3)·x) ĵ (SI). (c = 3·10^(8) m/s) Calcula: a) la frecuencia; b) la longitud de onda; c) la amplitud del campo magnético.",
+"etiqueta": "a) f =",
+"tipo": "num",
+"ok": 500000000,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p1.2",
+"enunciado": "El campo eléctrico de una onda EM en el vacío es E = 90·sen(10⁹π·t − (10π/3)·x) ĵ (SI). (c = 3·10^(8) m/s) Calcula: a) la frecuencia; b) la longitud de onda; c) la amplitud del campo magnético.",
+"etiqueta": "b) λ =",
+"tipo": "num",
+"ok": 0.6,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p1.3",
+"enunciado": "El campo eléctrico de una onda EM en el vacío es E = 90·sen(10⁹π·t − (10π/3)·x) ĵ (SI). (c = 3·10^(8) m/s) Calcula: a) la frecuencia; b) la longitud de onda; c) la amplitud del campo magnético.",
+"etiqueta": "c) B₀ =",
+"tipo": "num",
+"ok": 3e-07,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "p2",
+"enunciado": "Un pulso láser enviado a la Luna vuelve tras 2,56 s. (c = 3·10^(8) m/s) Calcula la distancia a la Luna.",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 384000000,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p3",
+"enunciado": "Unos rayos X tienen λ = 0,10 nm. (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; 1 eV = 1,6·10^(−19) J) Calcula la energía de un fotón en keV.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 12.43125,
+"tol": null,
+"unidad": "keV"
+},
+{
+"id": "p4.1",
+"enunciado": "Una luz de 500 nm (vacío) entra en agua (n = 1,33). (c = 3·10^(8) m/s) Calcula en el agua: a) la longitud de onda; b) la velocidad.",
+"etiqueta": "a) λ =",
+"tipo": "num",
+"ok": 375.94,
+"tol": null,
+"unidad": "nm"
+},
+{
+"id": "p4.2",
+"enunciado": "Una luz de 500 nm (vacío) entra en agua (n = 1,33). (c = 3·10^(8) m/s) Calcula en el agua: a) la longitud de onda; b) la velocidad.",
+"etiqueta": "b) v =",
+"tipo": "num",
+"ok": 225560000,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p5",
+"enunciado": "El campo eléctrico de una onda EM tiene amplitud 100 V/m. Calcula su intensidad media I = ½·ε_0·c·E_0² (ε_0 = 8,85·10^(−12) C²/N·m²; c = 3·10^(8) m/s).",
+"etiqueta": "I =",
+"tipo": "num",
+"ok": 13.275,
+"tol": null,
+"unidad": "W/m²"
+},
+{
+"id": "p6.1",
+"enunciado": "En un experimento de Young se usa luz de 500 nm, rendijas separadas 0,50 mm y una pantalla a 1,5 m. Calcula: a) la interfranja; b) la posición del cuarto máximo respecto al central.",
+"etiqueta": "a) i =",
+"tipo": "num",
+"ok": 0.0015,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p6.2",
+"enunciado": "En un experimento de Young se usa luz de 500 nm, rendijas separadas 0,50 mm y una pantalla a 1,5 m. Calcula: a) la interfranja; b) la posición del cuarto máximo respecto al central.",
+"etiqueta": "b) y₄ =",
+"tipo": "num",
+"ok": 0.006,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p7",
+"enunciado": "Un puntero láser de 5,0 mW emite luz de 633 nm. (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; 1 eV = 1,6·10^(−19) J) ¿Cuántos fotones emite por segundo?",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 15912519000000000,
+"tol": null,
+"unidad": "fotones/s"
+},
+{
+"id": "p8",
+"enunciado": "¿Qué longitud de onda tiene un fotón de energía 2,0 eV? (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; 1 eV = 1,6·10^(−19) J)",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 621.5625,
+"tol": null,
+"unidad": "nm"
+},
+{
+"id": "p9.1",
+"enunciado": "Luz de 500 nm incide sobre una rendija de 0,10 mm de anchura; la pantalla está a 2,0 m. Calcula: a) la posición del primer mínimo; b) la anchura del máximo central.",
+"etiqueta": "a) y₁ =",
+"tipo": "num",
+"ok": 0.01,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p9.2",
+"enunciado": "Luz de 500 nm incide sobre una rendija de 0,10 mm de anchura; la pantalla está a 2,0 m. Calcula: a) la posición del primer mínimo; b) la anchura del máximo central.",
+"etiqueta": "b) anchura =",
+"tipo": "num",
+"ok": 0.02,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p10.1",
+"enunciado": "Una emisora de radio FM emite a 98,8 MHz. (c = 3·10^(8) m/s) Calcula: a) su longitud de onda; b) su periodo.",
+"etiqueta": "a) λ =",
+"tipo": "num",
+"ok": 3.0364372,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p10.2",
+"enunciado": "Una emisora de radio FM emite a 98,8 MHz. (c = 3·10^(8) m/s) Calcula: a) su longitud de onda; b) su periodo.",
+"etiqueta": "b) T =",
+"tipo": "num",
+"ok": 1.0121457e-08,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "p11",
+"enunciado": "En una onda EM, ω = 6π·10⁸ rad/s. (c = 3·10^(8) m/s) Calcula el número de ondas k.",
+"etiqueta": "k =",
+"tipo": "num",
+"ok": 6.2831853,
+"tol": null,
+"unidad": "rad/m"
+},
+{
+"id": "p12",
+"enunciado": "Calcula la longitud de onda del wifi de 5 GHz. (c = 3·10^(8) m/s)",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 0.06,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p13",
+"enunciado": "¿Cuántas longitudes de onda caben en una lámina de vidrio (n = 1,52) de 1,0 mm de espesor para luz de 550 nm (en el vacío)?",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 2763.6364,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p14",
+"enunciado": "(Ampliación) Luz natural de 100 W/m² atraviesa un polarizador y después otro con el eje a 30° del primero. Calcula la intensidad final.",
+"etiqueta": "I =",
+"tipo": "num",
+"ok": 37.5,
+"tol": null,
+"unidad": "W/m²"
+},
+{
+"id": "o1",
+"enunciado": "E apunta a +y y B a −z. La onda se propaga hacia…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"−x",
+"+x",
+"+z",
+"−y"
+],
+"ok": 0
+},
+{
+"id": "o2",
+"enunciado": "Luz roja (700 nm) y violeta (400 nm) en el vacío. ¿Cuál tiene fotones más energéticos?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el violeta",
+"el rojo",
+"los dos igual",
+"depende de la intensidad"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "Si se duplica la frecuencia de una onda EM en el vacío, su longitud de onda se reduce a la mitad.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v4.2",
+"enunciado": "Si se duplica la frecuencia de una onda EM en el vacío, su longitud de onda se reduce a la mitad.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"c = λ·f con c constante",
+"c se duplica",
+"λ no cambia",
+"la amplitud se reduce"
+],
+"ok": 0
+},
+{
+"id": "v5.1",
+"enunciado": "Un fotón de luz roja tiene más energía que uno de luz violeta.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v5.2",
+"enunciado": "Un fotón de luz roja tiene más energía que uno de luz violeta.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"el violeta tiene mayor f y por tanto mayor E",
+"el rojo tiene mayor f",
+"tienen igual E",
+"depende del medio"
+],
+"ok": 0
+},
+{
+"id": "q1.1",
+"enunciado": "El campo magnético de una onda EM en el vacío es B = 2,0·10⁻⁷·sen(3π·10⁸·t − π·x) k̂ (SI). (c = 3·10^(8) m/s) Calcula: a) la amplitud del campo eléctrico; b) la longitud de onda; c) la intensidad media (ε_0 = 8,85·10^(−12) C²/N·m²).",
+"etiqueta": "a) E₀ =",
+"tipo": "num",
+"ok": 60,
+"tol": null,
+"unidad": "V/m"
+},
+{
+"id": "q1.2",
+"enunciado": "El campo magnético de una onda EM en el vacío es B = 2,0·10⁻⁷·sen(3π·10⁸·t − π·x) k̂ (SI). (c = 3·10^(8) m/s) Calcula: a) la amplitud del campo eléctrico; b) la longitud de onda; c) la intensidad media (ε_0 = 8,85·10^(−12) C²/N·m²).",
+"etiqueta": "b) λ =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q1.3",
+"enunciado": "El campo magnético de una onda EM en el vacío es B = 2,0·10⁻⁷·sen(3π·10⁸·t − π·x) k̂ (SI). (c = 3·10^(8) m/s) Calcula: a) la amplitud del campo eléctrico; b) la longitud de onda; c) la intensidad media (ε_0 = 8,85·10^(−12) C²/N·m²).",
+"etiqueta": "c) I =",
+"tipo": "num",
+"ok": 4.779,
+"tol": null,
+"unidad": "W/m²"
+},
+{
+"id": "q2",
+"enunciado": "En un montaje de Young la interfranja en el aire es 4,0 mm. Al sumergirlo en un líquido pasa a 3,0 mm. Calcula el índice de refracción del líquido.",
+"etiqueta": "n =",
+"tipo": "num",
+"ok": 1.3333333,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "q3.1",
+"enunciado": "En un experimento de Young (λ = 600 nm, d = 0,30 mm, D = 2,0 m) se coloca delante de una rendija una lámina transparente de 12 µm de espesor e índice 1,5. El camino óptico de esa rendija aumenta en (n − 1)·e. Calcula: a) el número de franjas que se desplaza el patrón; b) el desplazamiento de la franja central.",
+"etiqueta": "a) N =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "q3.2",
+"enunciado": "En un experimento de Young (λ = 600 nm, d = 0,30 mm, D = 2,0 m) se coloca delante de una rendija una lámina transparente de 12 µm de espesor e índice 1,5. El camino óptico de esa rendija aumenta en (n − 1)·e. Calcula: a) el número de franjas que se desplaza el patrón; b) el desplazamiento de la franja central.",
+"etiqueta": "b) Δy =",
+"tipo": "num",
+"ok": 0.04,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q4",
+"enunciado": "Un fotón tiene λ₁ = 300 nm y otro λ₂ = 600 nm. ¿Cuánto vale E₁/E₂?",
+"etiqueta": "E₁/E₂ =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "q5.1",
+"enunciado": "La intensidad de la radiación solar sobre la Tierra es 1 361 W/m² (suponla una onda plana). (c = 3·10^(8) m/s) Con I = ½·ε₀·c·E₀² (ε₀ = 8,85·10⁻¹²) calcula: a) la amplitud del campo eléctrico; b) la del campo magnético.",
+"etiqueta": "a) E₀ =",
+"tipo": "num",
+"ok": 1012.54,
+"tol": null,
+"unidad": "V/m"
+},
+{
+"id": "q5.2",
+"enunciado": "La intensidad de la radiación solar sobre la Tierra es 1 361 W/m² (suponla una onda plana). (c = 3·10^(8) m/s) Con I = ½·ε₀·c·E₀² (ε₀ = 8,85·10⁻¹²) calcula: a) la amplitud del campo eléctrico; b) la del campo magnético.",
+"etiqueta": "b) B₀ =",
+"tipo": "num",
+"ok": 3.3751e-06,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "q6.1",
+"enunciado": "Una bombilla radia 100 W de forma isótropa como ondas EM. (c = 3·10^(8) m/s) (ε₀ = 8,85·10⁻¹²) A 2,0 m de ella, calcula: a) la intensidad; b) la amplitud del campo eléctrico.",
+"etiqueta": "a) I =",
+"tipo": "num",
+"ok": 1.9894368,
+"tol": null,
+"unidad": "W/m²"
+},
+{
+"id": "q6.2",
+"enunciado": "Una bombilla radia 100 W de forma isótropa como ondas EM. (c = 3·10^(8) m/s) (ε₀ = 8,85·10⁻¹²) A 2,0 m de ella, calcula: a) la intensidad; b) la amplitud del campo eléctrico.",
+"etiqueta": "b) E₀ =",
+"tipo": "num",
+"ok": 38.712,
+"tol": null,
+"unidad": "V/m"
+},
+{
+"id": "q7.1",
+"enunciado": "La luz ultravioleta de 300 nm tiene una frecuencia y una energía por fotón que quieres conocer. (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; 1 eV = 1,6·10^(−19) J) Calcula: a) la frecuencia; b) la energía en eV.",
+"etiqueta": "a) f =",
+"tipo": "num",
+"ok": 1000000000000000,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "q7.2",
+"enunciado": "La luz ultravioleta de 300 nm tiene una frecuencia y una energía por fotón que quieres conocer. (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; 1 eV = 1,6·10^(−19) J) Calcula: a) la frecuencia; b) la energía en eV.",
+"etiqueta": "b) E =",
+"tipo": "num",
+"ok": 4.14375,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "q8",
+"enunciado": "Luz de 600 nm atraviesa una rendija de 0,20 mm y la pantalla está a 3,0 m. Calcula la posición del segundo mínimo respecto al centro.",
+"etiqueta": "y₂ =",
+"tipo": "num",
+"ok": 0.018,
+"tol": null,
+"unidad": "m"
+}
+],
+"hechos": []
+}

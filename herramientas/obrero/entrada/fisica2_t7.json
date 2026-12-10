@@ -1,0 +1,660 @@
+{
+"asig": "fisica2",
+"tema": "t7",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Magnitud Valor\n Velocidad de la luz en el vacío, c 3·10^(8) m/s\n Índice del aire (y del vacío) n = 1\n Índice del agua n = 1,33\n Índice del vidrio (crown) n = 1,5\n Índice del diamante n = 2,42\nTodos los ejemplos y ejercicios usan estos valores. Algunos libros dan 1,33 para el agua y 1,52 para el vidrio: los resultados cambian en la tercera cifra, y la corrección acepta pequeñas diferencias por redondeo.\nQué es un rayo y por qué podemos usarlo\nUna linterna ilumina un pasillo en línea recta: la luz parece viajar por «caminos» que no se doblan. Esa idea es el rayo de luz: una línea que indica la dirección en que se propaga la energía luminosa (en el tema 6 verás que es perpendicular a los frentes de onda). El modelo funciona mientras los objetos que la luz encuentra (espejos, lentes, gotas, ojos) sean mucho mayores que la longitud de onda (≈ 500 nm). Cuando no lo son, aparecen la difracción y la interferencia, que la óptica geométrica no explica.\nEn un medio transparente, homogéneo e isótropo los rayos son rectas. Solo cambian de dirección al llegar a una superficie de separación entre dos medios, donde ocurren a la vez reflexión (parte de la luz vuelve) y refracción (parte pasa al otro medio con otra dirección).\nÍndice de refracción\nLa luz no va igual de rápido en todos los medios: en el vacío a c = 3·10^(8) m/s, y más despacio en el agua o en el vidrio. El índice de refracción mide cuánto más lenta es:\nn = c/v   (n ≥ 1, sin unidades)   ⇒   v = c/n\nEn el vidrio, v = 3·10^(8)/1,5 = 2·10^(8) m/s. Al cambiar de medio la frecuencia no cambia (la fija la fuente), de modo que la longitud de onda sí: λ = λ_0/n. Una luz roja de 700 nm en el vacío tiene 700/1,5 = 467 nm dentro del vidrio, y sigue viéndose roja porque el color depende de la frecuencia. Un medio con mayor n se llama más refringente (o «más denso ópticamente»; no confundas con más denso en kg/m³).\nCómo se miden los ángulos: respecto a la normal\nLa normal es la recta perpendicular a la superficie en el punto de incidencia. Todos los ángulos de óptica (incidencia, reflexión, refracción) se miden desde la normal, nunca desde la superficie. Un rayo que «roza» el espejo formando 20° con él tiene un ángulo de incidencia de 70°. Es el error de lectura más repetido del tema.\nLeyes de la reflexión y de la refracción\nReflexión: el rayo incidente, la normal y el rayo reflejado están en un mismo plano y θ_1′ = θ_1. En una superficie lisa (espejo) la reflexión es especular: rayos paralelos salen paralelos y se forma imagen. En una superficie rugosa (una pared, un folio) es difusa: cada rayo cumple la ley, pero las normales apuntan a todas partes y por eso vemos el objeto desde cualquier sitio.\nRefracción (ley de Snell): el rayo refractado también está en el plano de incidencia y n_1·sen θ_1 = n_2·sen θ_2   ⇔   sen θ_1/sen θ_2 = v_1/v_2 = n_2/n_1\nPara recordar el sentido: al entrar en un medio con mayor n el rayo se acerca a la normal (aire → agua: el rayo se «endereza»); al pasar a un medio con menor n se aleja de la normal. Con incidencia normal (θ_1 = 0) no hay desvío en ningún caso. Piensa en un carrito que pasa del asfalto al barro: la rueda que entra primero frena y el carrito gira hacia el lado lento.\nÁngulo límite y reflexión total\nSi la luz va de un medio con n grande a otro con n pequeño (vidrio → aire), θ_2 es mayor que θ_1. Hay un ángulo de incidencia en el que el refractado sale rasante (θ_2 = 90°): es el ángulo límite. Con n_2·sen 90° = n_2:\nsen θ_L = n_2/n_1   (solo si n_1 > n_2)\nPara incidencias mayores que θ_L no hay rayo refractado (la ecuación pediría un seno mayor que 1): toda la luz se refleja. Es la reflexión total. Las dos condiciones son: (1) la luz va de un medio más refringente a uno menos; (2) θ_1 > θ_L. Vidrio → aire: θ_L = arcsen(1/1,5) = 41,8°. Agua → aire: 48,8°. Diamante → aire: 24,4° (por eso un diamante tallado «atrapa» la luz y brilla tanto).\nOjo: La reflexión total nunca ocurre del aire al agua o al vidrio (de menor a mayor n): ahí siempre hay refracción, porque sen θ_2 = (n_1/n_2)·sen θ_1 < 1. Y el ángulo límite se mide, como todos, respecto a la normal.\nFibra óptica y otras aplicaciones\nUna fibra óptica es un hilo de vidrio (núcleo, n_1) rodeado de otro vidrio (cubierta, n_2 < n_1). La luz que entra con poca inclinación llega a la pared con un ángulo mayor que el límite y se refleja totalmente una y otra vez, sin pérdida apreciable, aunque la fibra se curve. Así viajan internet y las llamadas entre continentes. Con n_1 = 1,50 y n_2 = 1,45, el ángulo límite núcleo-cubierta es arcsen(1,45/1,50) = 75,2°. Otras aplicaciones: los prismas de los prismáticos (reflexión total a 45° en vidrio, mejor que un espejo porque no se empaña ni absorbe), los catadióptricos de bicicletas y el endoscopio médico.\nDispersión: por qué hay arco iris\nEl índice de refracción depende un poco de la longitud de onda: en el vidrio, n es algo mayor para el violeta (≈ 1,53) que para el rojo (≈ 1,51). Al refractarse, la luz blanca se abre en colores: el violeta se desvía más. Un prisma lo muestra; el arco iris es lo mismo en gotas de lluvia (refracción, reflexión interior y refracción). En los problemas, salvo que digan lo contrario, n es un solo número.",
+"Antes de nada: el criterio de signos (normas DIN)\nEl texto de arriba usa unas letras p, q y «imagen real = positiva». Es un criterio válido y sencillo, pero los exámenes de Madrid usan el criterio DIN (el de las normas alemanas, el de la mayoría de libros españoles), y es el que usaremos en el resto del tema. Hay que declararlo y mantenerlo en todo el problema. Las reglas:\nLa luz viaja de izquierda a derecha.\nEl origen está en el elemento óptico: vértice del espejo, centro de la lente o vértice del dioptrio.\nDistancias horizontales: positivas a la derecha, negativas a la izquierda. Alturas: positivas hacia arriba.\nUn objeto real está a la izquierda: s < 0. Se escribe s = −30 cm, no 30 cm.\nRadios de curvatura: R > 0 si el centro de curvatura está a la derecha; R < 0 si está a la izquierda.\nLas letras: s (objeto), s′ (imagen), f y f′ (focos objeto e imagen), y e y′ (alturas). La tabla traduce el criterio «del libro» (p, q) al DIN. Si te dan datos con un criterio, contesta con el mismo.\n Qué Criterio del texto (p, q) Criterio DIN (s, s′)\n Objeto real a 30 cm p = +30 cm s = −30 cm\n Imagen real de una lente q > 0 s′ > 0 (a la derecha)\n Imagen real de un espejo q > 0 s′ < 0 (delante del espejo)\n Lente convergente f > 0 f′ > 0\n Espejo cóncavo f > 0 f = R/2 < 0 (centro a la izquierda)\n Ecuación de la lente 1/p + 1/q = 1/f 1/s′ − 1/s = 1/f′\n Ecuación del espejo 1/p + 1/q = 1/f 1/s′ + 1/s = 1/f = 2/R\n Aumento lateral m = −q/p lente: M_L = s′/s; espejo: M_L = −s′/s\nLa conversión: lente → p = −s, q = s′, f = f′; espejo → p = −s, q = −s′, f_texto = −f_DIN. Con las dos se llega al mismo resultado físico (misma imagen en el mismo sitio): lo que cambia es el signo con que se escribe. Los simuladores de este tema muestran siempre las dos lecturas.\nEspejos planos\nUn espejo plano forma una imagen virtual (los rayos no pasan por ella, solo sus prolongaciones), derecha, del mismo tamaño y a la misma distancia detrás del espejo que el objeto delante: s′ = −s (en DIN, s = −1,5 m da s′ = +1,5 m) y M_L = +1. Está «invertida» solo en el sentido izquierda-derecha (la imagen es de una mano derecha que parece izquierda), no arriba-abajo. Para verte entero basta un espejo de media altura, y no depende de cuánto te alejes.\nEspejos esféricos\nUn espejo esférico es un casquete de esfera de radio R. Es cóncavo si la luz llega por el lado interior (el centro de curvatura C queda delante, a la izquierda: R < 0) y convexo si llega por el exterior (R > 0). Para rayos poco inclinados y cerca del eje (aproximación paraxial; fuera de ella hay aberración esférica y la imagen se emborrona) todos los rayos paralelos al eje se reflejan pasando por un punto, el foco F, a mitad de camino del centro:\nf = R/2   ·   1/s′ + 1/s = 1/f = 2/R   ·   M_L = y′/y = −s′/s\nEjemplo de signos: un cóncavo de R = −40 cm tiene f = −20 cm (el foco real está delante). Un convexo de R = +40 cm tiene f = +20 cm (foco virtual, detrás). En el cóncavo, un objeto muy alejado forma su imagen real en el foco, y de ahí los espejos de telescopio y de los hornos solares.\nLos tres rayos notables (espejo)\nRayo paralelo al eje → se refleja pasando por F (o su prolongación).\nRayo que pasa por F → se refleja paralelo al eje.\nRayo que llega al vértice → se refleja simétrico respecto al eje (ángulo de salida = de entrada). (Otro posible: el que apunta al centro C vuelve por el mismo camino.)\nLa imagen del punto superior del objeto está donde se cruzan los rayos reflejados (imagen real) o sus prolongaciones por detrás del espejo (imagen virtual). Dos rayos bastan; el tercero comprueba.\nQué esperar según el tipo de espejo\n Espejo Objeto Imagen\n Cóncavo más allá de C (|s| > 2|f|) real, invertida, menor, entre F y C\n Cóncavo en C real, invertida, igual, en C\n Cóncavo entre C y F real, invertida, mayor, más allá de C\n Cóncavo en F en el infinito (rayos paralelos: faros, linternas)\n Cóncavo entre F y el espejo virtual, derecha, mayor (espejo de afeitar o de maquillaje)\n Convexo cualquiera (real) virtual, derecha, menor, entre el vértice y F (retrovisor, espejos de seguridad: gran campo de visión)\n Plano cualquiera virtual, derecha, igual, simétrica\nOjo: En un espejo, real significa s′ < 0 (delante, donde está la luz) y virtual s′ > 0. En una lente es al revés: real es s′ > 0 (detrás, donde llega la luz). Un truco: la imagen real está siempre del lado por el que sale la luz del elemento (espejo: izquierda; lente: derecha).",
+"Lentes delgadas con el criterio DIN\nUna lente es un trozo de material transparente limitado por dos superficies curvas. La lente es delgada si su grosor es despreciable frente a los radios y las distancias: se supone que la desviación ocurre en un solo plano, el de la lente. Los focos son dos: el foco imagen F′ (a donde convergen los rayos paralelos al eje; a la derecha si converge) y el foco objeto F (simétrico, a la izquierda). Con el criterio DIN, f = −f′. Atención: las lentes y los espejos tienen ecuaciones distintas en DIN (el original las daba iguales porque usaba otro criterio).\n1/s′ − 1/s = 1/f′   ·   M_L = y′/y = s′/s   ·   P = 1/f′ (en dioptrías si f′ va en metros)\nConvergente (más gruesa en el centro, lupa): f′ > 0, P > 0.\nDivergente (más fina en el centro): f′ < 0, P < 0.\nUna lente de f′ = +25 cm tiene P = 1/0,25 = +4 D. Una de −50 cm, −2 D. Las dioptrías se suman si se pegan dos lentes: P = P_1 + P_2 (las gafas de lejos y el cristal de contacto, por ejemplo).\nDe qué depende la potencia: la fórmula del constructor de lentes\nUna lente de índice n en el aire, con radios R_1 (primera cara) y R_2 (segunda cara), cumple 1/f′ = (n − 1)·(1/R_1 − 1/R_2). Una lente biconvexa tiene R_1 > 0 y R_2 < 0 (en DIN), así que el paréntesis es positivo: converge. Más curvatura (R pequeños) y mayor n dan más potencia: por eso las gafas para graduaciones altas se hacen con plásticos de índice alto, para que no sean tan gruesas. La misma lente metida en agua (más n exterior) converge menos: por eso ves borroso bajo el agua sin gafas de buceo, ya que la córnea pierde casi toda su potencia.\nLos tres rayos notables (lente)\nRayo paralelo al eje → sale pasando por F′ (si diverge, parece venir de F′).\nRayo que pasa por el centro óptico → no se desvía.\nRayo que pasa por F (o apunta a él) → sale paralelo al eje.\nLa imagen del extremo del objeto está donde se cruzan los rayos que salen de la lente (real, a la derecha) o sus prolongaciones hacia atrás (virtual). Con dos rayos basta; es útil dibujar el tercero para comprobar.\nUn ejemplo para leer el resultado\nLente convergente de f′ = +10 cm y un objeto de 3 cm a 30 cm: s = −30 cm. 1/s′ = 1/f′ + 1/s = 1/10 − 1/30 = 2/30 ⇒ s′ = +15 cm (a la derecha: real). M_L = s′/s = 15/(−30) = −0,5 (negativo: invertida; módulo menor que 1: menor), de modo que y′ = −1,5 cm. Es el ejemplo del texto original con otro criterio: allí p = 30, q = 15, m = −0,5. El resultado físico es el mismo.",
+"Leer la imagen en cuatro preguntas (criterio DIN)\n Pregunta Mira… Si el resultado es…\n ¿Real o virtual? el signo de s′ lente: s′ > 0 real, < 0 virtual · espejo: s′ < 0 real, > 0 virtual\n ¿Derecha o invertida? el signo de M_L M_L > 0 derecha · M_L < 0 invertida\n ¿Mayor o menor? |M_L| > 1 mayor · < 1 menor · = 1 igual\n ¿Dónde está? s′ (con su signo) a la derecha o a la izquierda del elemento, a |s′| cm\nUn truco útil: real e invertida van juntas, virtual y derecha van juntas (con un solo elemento, lente o espejo, y objeto real). Si te sale «real y derecha», has cometido un error de signo.\nLente convergente: la imagen según dónde pongas el objeto\n Objeto Imagen\n más allá de 2F (|s| > 2f′) real, invertida, menor, entre F′ y 2F′ (cámara de fotos, ojo)\n en 2F real, invertida, igual, en 2F′\n entre 2F y F real, invertida, mayor, más allá de 2F′ (proyector)\n en F en el infinito\n entre F y la lente virtual, derecha, mayor (lupa)\nUna lente divergente con objeto real da siempre imagen virtual, derecha y menor, entre la lente y F′ (por eso se usa en gafas de miopía y en las «mirillas» de las puertas).\nOjo: Una imagen real se puede recoger en una pantalla (la luz pasa de verdad por ella: cine, cámara, retina). Una virtual solo se ve mirando a través del sistema, porque los rayos no pasan por ella, solo sus prolongaciones (espejo del baño, lupa). Que sea virtual no significa que «no exista»: tu ojo la ve y el cerebro la sitúa donde parecen cortarse los rayos.\nSi el objeto está delante de un sistema pero los rayos que le llegan ya convergen (objeto virtual, por ejemplo la imagen de otra lente), la ecuación sigue valiendo con s > 0. Lo verás en la sección 8.",
+"5. Lámina de caras paralelas y prisma\nUna lámina de caras paralelas (un cristal de ventana, una cubeta de acuario) tiene dos refracciones seguidas. Al entrar, n_1 sen θ_1 = n sen θ_2; en la segunda cara, el ángulo de incidencia es de nuevo θ_2 (las normales son paralelas), y al salir n sen θ_2 = n_1 sen θ_3. Resulta θ_3 = θ_1: el rayo sale paralelo al incidente, pero desplazado lateralmente una distancia\nd = e·sen(θ_1 − θ_2)/cos θ_2\ndonde e es el espesor. Se deduce con geometría: dentro de la lámina el rayo recorre e/cos θ_2, y d es la proyección perpendicular a la dirección original. Con incidencia normal, d = 0. Observa dos cosas: el desplazamiento crece con el espesor, con el ángulo y con n; y no puede haber reflexión total en la segunda cara, porque allí el ángulo es θ_2, siempre menor que el ángulo límite vidrio-aire (si no, el rayo no habría podido entrar). Por eso ves a través de una ventana, aunque algo desplazado el paisaje.\nPrisma\nUn prisma es un medio transparente limitado por dos caras planas que forman un ángulo A (ángulo del prisma). Las dos refracciones desvían el rayo hacia la base (la parte más gruesa), formando un ángulo de desviación δ = θ_1 + θ_4 − A (θ_4 es el ángulo de salida). La desviación es mínima cuando el rayo atraviesa el prisma simétricamente (θ_1 = θ_4), y entonces n = sen[(A + δ_mín)/2]/sen(A/2). Como n depende del color, el prisma abre la luz blanca en un espectro; el violeta se desvía más que el rojo. Un prisma rectángulo isósceles (45°-45°-90°) de vidrio, con la luz entrando por una cara perpendicular, la refleja totalmente en la hipotenusa (incidencia 45° > 41,8°): así funcionan los prismáticos.",
+"6. Dioptrio plano y esférico\nUn dioptrio es una superficie que separa dos medios de índices distintos, n (el del objeto) y n′ (el de la imagen). Es la pieza elemental de la que están hechas las lentes, y el ojo (la córnea es un dioptrio). Para rayos paraxiales y con el criterio DIN:\nn′/s′ − n/s = (n′ − n)/R   ·   M_L = n·s′/(n′·s)\n(s y s′ son las distancias al vértice; R > 0 si el centro de curvatura está a la derecha). En un dioptrio plano R → ∞, el segundo miembro es 0 y queda s′ = s·n′/n, con M_L = +1: imagen virtual, derecha, del mismo tamaño y a distinta profundidad.\nProfundidad aparente. Un pez a 1,2 m bajo la superficie (n = 1,33) visto desde arriba (n′ = 1): s = −1,2 m, s′ = −1,2·1/1,33 = −0,90 m. Lo ves a 90 cm. Por eso una piscina parece menos honda de lo que es, y un palo metido en el agua parece «quebrado».\nDioptrio esféricoUna superficie esférica de vidrio (n′ = 1,5), convexa hacia el objeto, de radio 20 cm, separa el vidrio del aire. Un objeto en el aire está a 60 cm del vértice. ¿Dónde se forma la imagen y con qué aumento?\nDatos (DIN): n = 1, n′ = 1,5, R = +20 cm (centro a la derecha), s = −60 cm.\nn′/s′ = n/s + (n′ − n)/R = 1/(−60) + 0,5/20 = −0,01667 + 0,025 = 0,00833 cm^(−1).\ns′ = 1,5/0,00833 = +180 cm: imagen real, a la derecha, dentro del vidrio.\nM_L = n·s′/(n′·s) = 1·180/(1,5·(−60)) = −2: invertida y doble.\nInterpretación: una sola superficie curva ya forma imágenes; una lente es la suma de dos de ellas.\nUna lente delgada es dos dioptrios seguidos con el grosor despreciable: aplicando la fórmula a cada superficie se obtiene la ecuación de la lente y la fórmula del constructor de la sección 3.",
+"7. El ojo humano y sus defectos\nEl ojo es un sistema óptico convergente: la córnea (dioptrio, ≈ 43 D, hace el 70 % del trabajo) y el cristalino (lente de potencia variable) forman sobre la retina una imagen real, invertida y menor; el cerebro la «endereza». Para un objeto lejano el cristalino está relajado; para uno cercano, los músculos ciliares lo abomban y aumenta su potencia: es la acomodación. Usaremos un ojo reducido (modelo simplificado): una lente de 58,8 D relajada (la retina está a 17 mm), que puede subir hasta +4 D.\n Ojo normal Valor\n Punto remoto (el más lejano que se ve nítido) infinito\n Punto próximo (el más cercano) ≈ 25 cm (distancia de lectura)\n Acomodación disponible ≈ 4 D (disminuye con la edad: presbicia)\nMiopía\nEl ojo es demasiado potente (o demasiado largo): la imagen de los objetos lejanos se forma delante de la retina. El miope ve bien de cerca, pero su punto remoto está a distancia finita. Se corrige con una lente divergente que haga que un objeto en el infinito forme su imagen virtual en el punto remoto: s = −∞, s′ = −d_R ⇒ 1/f′ = 1/s′ − 1/s = −1/d_R. Potencia: P = −1/d_R (negativa). Con d_R = 80 cm: P = −1,25 D.\nHipermetropía\nEl ojo es demasiado poco potente (o demasiado corto): el foco cae detrás de la retina. El hipermétrope acomoda de más hasta para lejos (cansancio, dolor de cabeza) y no ve nada cerca: su punto próximo está lejos. Se corrige con lente convergente que haga que un objeto a la distancia de lectura (25 cm) forme su imagen virtual en su punto próximo d_P: s = −0,25 m, s′ = −d_P ⇒ P = −1/d_P + 1/0,25 = 4 − 1/d_P. Con d_P = 75 cm: P = 4 − 1,33 = +2,67 D.\nOjo: La lente correctora no forma la imagen en la retina: forma una imagen virtual en el punto remoto (miopía) o próximo (hipermetropía) del ojo, y es el ojo quien hace el resto. Y en problemas: ¿es lejos o cerca? Miope → objeto en ∞ ⇒ s′ = −d_R. Hipermétrope → objeto a 25 cm ⇒ s′ = −d_P. Las gafas se suponen pegadas al ojo; con distancia al ojo, se resta.\nOtros defectos: el astigmatismo (córnea con curvaturas distintas en cada eje; se corrige con lentes cilíndricas) y la presbicia o «vista cansada» (el cristalino pierde acomodación con la edad: gafas de cerca, o progresivas).",
+"8. Lupa y sistemas de dos lentes\nLa lupa\nEl tamaño con que vemos algo depende del ángulo que subtiende en el ojo. Sin ayuda, lo más grande que vemos un objeto es acercándolo al punto próximo, 25 cm. Una lupa es una lente convergente que se usa con el objeto entre F y la lente: forma una imagen virtual, derecha y mayor. El aumento angular compara el ángulo con lupa y el ángulo sin ella a 25 cm:\nM = 25 cm/f′ (imagen en el infinito, ojo relajado)   ·   M = 1 + 25 cm/f′ (imagen en el punto próximo, 25 cm)\nUna lupa de f′ = 5 cm da M = 5 (o 6 acomodando al máximo). Cuanto menor sea f′, más aumenta. Los microscopios y telescopios combinan dos lentes (objetivo y ocular): el primero forma una imagen real; el segundo actúa de lupa sobre ella.\nSistemas de dos lentes\nSe resuelve lente a lente: la imagen de la primera es el objeto de la segunda, y se mide su posición desde la segunda lente. El aumento total es el producto: M_L = M_1·M_2. Si la imagen de la primera cae más allá de la segunda lente (a su derecha), actúa como objeto virtual y s_2 > 0.\nDos lentesUna lente convergente de f′_1 = 10 cm y una divergente de f′_2 = −20 cm están separadas 40 cm. Un objeto de 2 cm está a 15 cm delante de la primera. Halla la imagen final.\nPrimera lente: s_1 = −15 cm. 1/s′_1 = 1/10 − 1/15 = 1/30 ⇒ s′_1 = +30 cm; M_1 = 30/(−15) = −2 (imagen de −4 cm).\nSegunda lente: la imagen está a 30 cm de la 1.ª, o sea a 40 − 30 = 10 cm antes de la 2.ª: s_2 = −10 cm. 1/s′_2 = 1/(−20) + 1/(−10) = −3/20 ⇒ s′_2 = −6,67 cm; M_2 = (−6,67)/(−10) = +0,667.\nTotal: M_L = (−2)·(0,667) = −1,33; y′ = −1,33·2 = −2,67 cm. La imagen final es virtual (s′_2 < 0), a 6,67 cm a la izquierda de la 2.ª lente, e invertida respecto al objeto original.",
+"9. Problema PAU 1: refracción, ángulo límite y lámina\nUn rayo atraviesa un cristalUn rayo de luz que viaja por el aire incide con un ángulo de 40° sobre una lámina de vidrio de caras paralelas (n = 1,5) de 5 cm de espesor. Calcula: a) el ángulo de refracción y la velocidad de la luz en el vidrio; b) el desplazamiento lateral del rayo al salir; c) el ángulo límite vidrio-aire y si puede haber reflexión total en la segunda cara.\nDatos: n_1 = 1; n = 1,5; θ_1 = 40°; e = 5 cm. Esquema: un rayo que baja inclinado, se acerca a la normal dentro del vidrio y sale paralelo.\na) Snell: sen θ_2 = sen 40°/1,5 = 0,6428/1,5 = 0,4285 ⇒ θ_2 = 25,4° (menor que 40°: se acerca a la normal, como debe al entrar en un medio con mayor n). v = c/n = 3·10^(8)/1,5 = 2,0·10^(8) m/s.\nb) d = e·sen(θ_1 − θ_2)/cos θ_2 = 5·sen(14,6°)/cos(25,4°) = 5·0,2525/0,9035 = 1,40 cm.\nc) sen θ_L = 1/1,5 ⇒ θ_L = 41,8°. En la segunda cara el ángulo de incidencia es θ_2 = 25,4° < 41,8°: no hay reflexión total; el rayo sale con θ_3 = 40°.\nInterpretación: el rayo se desplaza algo más de un centímetro pero conserva su dirección; por eso una ventana no deforma lo que ves, solo lo mueve un poco.",
+"10. Problema PAU 2: espejo cóncavo\nImágenes en un espejo de afeitarUn espejo esférico cóncavo tiene 40 cm de radio. Un objeto de 2 cm de altura se coloca a 30 cm del espejo. a) Calcula la posición, el tamaño y la naturaleza de la imagen y haz el diagrama de rayos. b) Repite el cálculo con el objeto a 10 cm. Criterio DIN.\nDatos: R = −40 cm (cóncavo: centro a la izquierda) ⇒ f = R/2 = −20 cm; y = +2 cm. Esquema: espejo en el origen, F en −20 cm, C en −40 cm, objeto entre C y F (a 30 cm).\na) s = −30 cm. 1/s′ = 1/f − 1/s = −1/20 + 1/30 = −1/60 ⇒ s′ = −60 cm (delante del espejo: real). M_L = −s′/s = −(−60)/(−30) = −2 ⇒ y′ = −4 cm: invertida y mayor. Diagrama: rayo paralelo → refleja por F; rayo por F → refleja paralelo; se cruzan a 60 cm, debajo del eje.\nb) s = −10 cm (entre F y el espejo). 1/s′ = −1/20 + 1/10 = +1/20 ⇒ s′ = +20 cm (detrás del espejo: virtual). M_L = −20/(−10) = +2 ⇒ y′ = +4 cm: derecha y mayor.\nInterpretación: el mismo espejo da una imagen real invertida (a) o una virtual derecha (b) según la distancia. Por eso un espejo de afeitar o de maquillaje agranda tu cara solo si te acercas dentro del foco; más lejos te ves del revés.",
+"11. Problema PAU 3: lente convergente\nUna lente de 5 dioptríasUna lente delgada convergente tiene una potencia de 5 D. Se coloca un objeto de 3 cm de altura a 30 cm de la lente. a) Calcula la distancia focal y la posición, tamaño y naturaleza de la imagen. b) Repite con el objeto a 10 cm. Criterio DIN.\nDatos: P = +5 D ⇒ f′ = 1/5 = 0,20 m = +20 cm; y = 3 cm.\na) s = −30 cm. 1/s′ = 1/f′ + 1/s = 1/20 − 1/30 = 1/60 ⇒ s′ = +60 cm (derecha: real). M_L = s′/s = 60/(−30) = −2 ⇒ y′ = −6 cm: invertida y mayor (objeto entre F y 2F: caso del proyector).\nb) s = −10 cm. 1/s′ = 1/20 − 1/10 = −1/20 ⇒ s′ = −20 cm (izquierda, mismo lado que el objeto: virtual). M_L = −20/(−10) = +2 ⇒ y′ = +6 cm: derecha y mayor. Es la lupa (objeto dentro del foco).\nInterpretación: un solo número, la posición del objeto respecto al foco, decide si la lente proyecta (real) o amplía (lupa).",
+"12. Problema PAU 4: miopía, hipermetropía y lupa\nGafas y lupaa) Un miope no ve con nitidez los objetos situados a más de 80 cm. Calcula la potencia de la lente que le corrige la visión lejana. b) Un hipermétrope tiene el punto próximo a 75 cm. Calcula la potencia de la lente para que lea a 25 cm. c) ¿Qué aumento da una lupa de 4 cm de distancia focal? Criterio DIN, gafas pegadas al ojo.\na) Objeto en el infinito (s = −∞) con imagen virtual en el punto remoto: s′ = −0,80 m. 1/f′ = 1/s′ − 1/s = −1/0,80 − 0 = −1,25 D ⇒ P = −1,25 D (divergente: f′ = −0,80 m).\nb) Objeto a s = −0,25 m con imagen virtual en el punto próximo: s′ = −0,75 m. 1/f′ = 1/s′ − 1/s = −1/0,75 + 1/0,25 = −1,333 + 4 = +2,67 D (convergente: f′ = 37,5 cm).\nc) Con la imagen en el infinito: M = 25/f′ = 25/4 = 6,25. Con la imagen en el punto próximo (25 cm): M = 1 + 25/4 = 7,25.\nInterpretación: el miope necesita una lente divergente y el hipermétrope una convergente; la potencia, en valor absoluto, mide lo desenfocado que está el ojo. Cuidado: «lejos» o «cerca» decide qué punto del ojo se usa.",
+"13. Cómo se pregunta en la PAU y cómo responder\nEn Madrid, óptica geométrica aparece como una cuestión «razone» (¿qué imagen da? ¿es posible la reflexión total?) o como un problema con lente, espejo o ángulo límite, casi siempre pidiendo diagrama de rayos. Patrones más repetidos:\n Pregunta típica Lo que hay que decir\n Calcula el ángulo refractado o el límite Snell con ángulos respecto a la normal; el límite solo si va de mayor a menor n.\n ¿Es posible la reflexión total? Solo de mayor a menor n y ángulo mayor que θ_L.\n Posición y tamaño de la imagen (lente o espejo) Declara el criterio (DIN); ecuación con signos; M_L; interpreta.\n Dibuja la formación de la imagen Al menos dos rayos notables, el eje, F y F′ marcados, flechas y la naturaleza de la imagen.\n ¿Real o virtual? ¿Derecha o invertida? Signo de s′ (según elemento) y de M_L.\n Potencia de una lente o de unas gafas P = 1/f′ en metros; miope divergente, hipermétrope convergente.\n Lámina de caras paralelas Sale paralelo; desplazamiento d = e·sen(θ_1 − θ_2)/cos θ_2.\n Dos lentes Una por una; imagen 1 = objeto 2; M total = producto.\nPlantilla para responder bien\nDeclara el criterio de signos (DIN) y escribe los datos con signo (s = −30 cm).\nUnidades coherentes: cm con cm, o m con m; dioptrías exigen metros.\nEcuación literal adecuada (lente ≠ espejo), luego números.\nInterpreta con las cuatro preguntas (real/virtual, derecha/invertida, mayor/menor, dónde).\nDibuja con regla: dos rayos notables como mínimo, y comprueba que concuerda con el cálculo.\nComprueba lo aprendido",
+"14. Practica con actividades\nTres actividades cortas para fijar qué imagen da cada situación, distinguir reflexión de refracción y recordar el método de los problemas."
+],
+"otros": "Rayo = dirección de propagación. Reflexión: θ′ = θ. Snell: n₁·sen θ₁ = n₂·sen θ₂, ángulos respecto a la normal; al entrar en mayor n el rayo se acerca a la normal. n = c/v; la frecuencia no cambia.\nReflexión total: solo de mayor a menor n y con θ > θ_L, sen θ_L = n₂/n₁ (vidrio–aire 41,8°; agua–aire 48,8°). Fibra óptica, prismáticos. Lámina de caras paralelas: el rayo sale paralelo pero desplazado.\nCriterio DIN: luz de izquierda a derecha, origen en el elemento; objeto real s < 0; lente convergente f′ > 0; espejo cóncavo f = R/2 < 0. Lente: 1/s′ − 1/s = 1/f′, M_L = s′/s. Espejo: 1/s′ + 1/s = 1/f, M_L = −s′/s. Potencia P = 1/f′ (D).\nLeer la imagen: real = s′ > 0 en lente y s′ < 0 en espejo; M_L < 0 invertida; |M_L| > 1 mayor. Real e invertida van juntas; virtual y derecha, juntas. Dos rayos notables bastan para dibujarla.\nDioptrio: n′/s′ − n/s = (n′ − n)/R (plano: profundidad aparente s′ = s·n′/n). Ojo: miope → divergente (P < 0), hipermétrope → convergente (P > 0); lupa M = 25/f′. Dos lentes: lente a lente, M total = M₁·M₂.\nÓptica geométrica\nQué estudia\ncómo se propagan, se reflejan y se refractan los rayos de luz y cómo forman imágenes espejos, lentes y ojo\nn (sin unidades) · θ (°) · s, s′, f, f′, R (m, cm) · P (D = m⁻¹) · M_L\nAlhazen\ns. XI\nLibro de óptica: la visión es luz que entra en el ojo\nWillebrord Snell\n≈ 1621\nley de la refracción\nIsaac Newton\n1666\ndescompone la luz blanca con un prisma\nc = 3·10⁸ m/s\nn(agua) = 1,33\nn(vidrio) = 1,5\nReflexión y refracción\nÁngulos siempre respecto a la normal.\nReflexión: θ′ = θ. Snell: n₁·sen θ₁ = n₂·sen θ₂.\nn = c/v; la frecuencia no cambia, λ sí.\nEntra en mayor n\nEntra en menor n\nse acerca a la normal\nse aleja de la normal\nv menor\nv mayor\nReflexión total\nSolo de mayor a menor n.\nsen θ_L = n₂/n₁; para θ > θ_L no hay refractado.\nFibra óptica, prismáticos, catadióptricos.\nPaso\nÁngulo límite\nvidrio → aire\n41,8°\nagua → aire\n48,8°\ndiamante → aire\n24,4°\nCriterio de signos DIN\nLa luz viaja de izquierda a derecha; origen en el elemento.\nObjeto real: s < 0. Distancias a la derecha: +.\nLente convergente: f′ > 0. Espejo cóncavo: f = R/2 < 0.\nLente\nEspejo\ns′ > 0: real\ns′ < 0: real\ns′ < 0: virtual\ns′ > 0: virtual\nEcuaciones de espejos y lentes\nLente: 1/s′ − 1/s = 1/f′, M_L = s′/s.\nEspejo: 1/s′ + 1/s = 1/f, M_L = −s′/s.\nPotencia P = 1/f′ en dioptrías (f′ en m).\nM_L < 0\nM_L > 0\ninvertida\nderecha\n|M_L| > 1: mayor\n|M_L| < 1: menor\nTrazado de rayos\nParalelo al eje → pasa por el foco.\nPor el centro de la lente: no se desvía.\nPor el foco → sale paralelo. Con dos rayos basta.\nDioptrio, ojo y lupa\nDioptrio: n′/s′ − n/s = (n′ − n)/R.\nMiope: lente divergente. Hipermétrope: convergente.\nLupa: M = 25/f′. Dos lentes: M = M₁·M₂.\nCon un solo criterio de signos (DIN) y la ecuación del elemento correcto, todo sale igual.\nReal e invertida van juntas; virtual y derecha van juntas.\nLa reflexión total exige mayor → menor n y ángulo mayor que el límite.\nMiope: divergente (P < 0). Hipermétrope: convergente (P > 0).\nTema 6 (óptica física):\nla luz como onda; la refracción cambia v y λ pero no f.\nTema 5 (ondas):\nrefracción y reflexión de cualquier onda; n = c/v.\nMatemáticas II (trigonometría y funciones):\nley de los senos, arcsen y ecuaciones con fracciones.\nFísica y Química I (rectas y vectores):\nángulos con la normal y descomposición de direcciones.\nÍndice de refracción\nn = c/v ≥ 1; mide cuánto más lenta es la luz en el medio\nLey de Snell\nn₁·sen θ₁ = n₂·sen θ₂, ángulos respecto a la normal\nÁngulo límite\nθ_L con sen θ_L = n₂/n₁ (solo si n₁ > n₂)\nReflexión total\ntoda la luz se refleja cuando θ > θ_L\nFoco\npunto donde convergen los rayos paralelos al eje (o sus prolongaciones)\nDistancia focal\nf′ de la lente, f = R/2 del espejo; P = 1/f′\nAumento lateral\nM_L = y′/y: signo ⇒ derecha/invertida; módulo ⇒ tamaño\nImagen real / virtual\nreal: los rayos pasan por ella (se proyecta); virtual: sus prolongaciones\nMiopía / hipermetropía\nfoco antes / después de la retina; divergente / convergente\nAumento de la lupa\nM = 25 cm/f′, imagen en el infinito\nEl signo de s′ dice si la imagen es real o virtual; el de M_L, si está derecha o invertida.\nDato para recordar\nen lente real es s′ > 0; en espejo real es s′ < 0\nTest: óptica geométrica\nUn rayo pasa del aire al agua con incidencia oblicua. El rayo refractado…\nse acerca a la normal\nse aleja de la normal\nno se desvía\nse refleja totalmente\nEntra en un medio de mayor n: sen θ₂ = sen θ₁/1,33 < sen θ₁.\nLa reflexión total puede ocurrir al pasar la luz de…\nvidrio a aire, con ángulo mayor que el límite\naire a vidrio con ángulo grande\nagua a vidrio\naire a agua con incidencia rasante\nSolo de mayor a menor n y para θ > θ_L.\nAl pasar la luz del aire al vidrio, lo que no cambia es…\nla frecuencia\nla longitud de onda\nla velocidad\nel ángulo con la normal\nLa frecuencia la fija la fuente; v = c/n y λ = λ₀/n cambian.\nCon el criterio DIN, un objeto real situado a 30 cm de una lente tiene…\ns = −30 cm\ns = +30 cm\ns′ = −30 cm\nf′ = −30 cm\nLa luz viaja hacia la derecha: el objeto real está a la izquierda, s < 0.\nUn espejo cóncavo de R = −40 cm tiene una focal…\nf = −20 cm\nf = +20 cm\nf = −40 cm\nf = +40 cm\nf = R/2 y el centro está a la izquierda: f < 0.\nUna lente convergente da una imagen real, invertida y menor cuando el objeto está…\nmás allá de 2F\nentre F y la lente\nen F\nentre F y 2F\n|s| > 2f′ ⇒ imagen entre F′ y 2F′ (cámara).\nPara ver una imagen derecha y mayor con una lupa, el objeto debe estar…\nentre el foco y la lente\nmás allá de 2F\nen 2F\na cualquier distancia\nCon |s| < f′ la imagen es virtual, derecha y mayor.\nUn espejo convexo, con un objeto real, forma siempre una imagen…\nvirtual, derecha y menor\nreal, invertida y menor\nvirtual, invertida y mayor\nreal y derecha\nPor eso se usa de retrovisor: gran campo de visión.\nUn miope se corrige con una lente…\ndivergente\nconvergente\nplano-paralela\ncilíndrica\nSu ojo converge demasiado; una lente con P < 0 retrasa el foco hasta la retina.\nUn rayo atraviesa una lámina de caras paralelas. A la salida…\nes paralelo al incidente, pero desplazado\nse acerca a la normal\ncambia de dirección\nno se desplaza\nLas dos refracciones se compensan: dirección igual, desplazamiento d > 0.\n¿Qué falla aquí?\n«Aire → vidrio, θ₁ = 30°: sen θ₂ = 1,5·sen 30° = 0,75; θ₂ = 48,6°».\nn₁ sen θ₁ = n₂ sen θ₂ ⇒ sen θ₂ = sen 30°/1,5; θ₂ = 19,5°\nEs correcto\nθ₂ = 30°·1,5 = 45°\nθ₂ = 30°/1,5 = 20°\nSe había puesto n₂ en el numerador; al entrar en vidrio el rayo se acerca a la normal.\n«El ángulo límite del agua al aire es arcsen(1,33/1) = 71°».\nθ_L = arcsen(n₂/n₁) = arcsen(1/1,33) = 48,8°\nEs correcto\nθ_L = arcsen(1,33·1) = 90°\nNo existe para el agua\nEs n menor entre n mayor; si sale más de 1 no existe.\n«Un rayo de aire a vidrio con 80° sufre reflexión total».\nEs imposible: de menor a mayor n siempre hay refracción\nEs correcto\nSí, porque 80° > 41,8°\nSí, solo si el vidrio es muy grueso\nLa reflexión total solo va de mayor a menor n.\n«Lente divergente de f′ = −20 cm, objeto a 30 cm: 1/s′ = 1/20 + 1/30 ⇒ s′ = 12 cm, imagen real».\nCon f′ = −20 y s = −30: 1/s′ = −1/20 − 1/30 ⇒ s′ = −12 cm, virtual\nEs correcto\ns′ = −50 cm\ns′ = +60 cm\nHay que usar los signos DIN: f′ < 0 y s < 0.\n«Espejo cóncavo, objeto a 10 cm, f = −20 cm: 1/s′ = −1/20 + 1/10 ⇒ s′ = +20 cm, imagen real».\ns′ > 0 en un espejo es virtual (detrás del espejo)\nEs correcto\ns′ = −20 cm real\nNo hay imagen\nEn el espejo, real ⇒ s′ < 0. Aquí el objeto está dentro del foco.\n«Una lente de f′ = 25 cm tiene P = 25 D».\nP = 1/0,25 m = 4 D\nEs correcto\nP = 0,25 D\nP = 2,5 D\nLas dioptrías exigen la focal en metros.\n«Una imagen real y derecha de una lente»\nImposible con un solo elemento y objeto real: real ⇒ invertida\nEs lo habitual en la lupa\nEs lo típico del espejo plano\nSiempre se da con las divergentes\nReal e invertida van juntas; virtual y derecha, juntas.\n«Al pasar del aire al agua el color rojo cambia de frecuencia y por eso se ve más oscuro».\nLa frecuencia no cambia; cambian v y λ\nEs correcto\nCambia la frecuencia pero no la longitud de onda\nCambia solo la amplitud\nLa frecuencia la fija el emisor.\nTarjetas: óptica geométrica\nÍndice de refracción\nn = c/v ≥ 1 (aire 1; agua 1,33; vidrio 1,5; diamante 2,42)\nLey de la reflexión\nθ′ = θ, ángulos respecto a la normal\nLey de Snell\nn₁·sen θ₁ = n₂·sen θ₂\nÁngulo límite\nsen θ_L = n₂/n₁ (n₁ > n₂); vidrio–aire 41,8°\nCriterio DIN: objeto real\ns < 0 (a la izquierda del elemento)\nEcuación de la lente (DIN)\n1/s′ − 1/s = 1/f′; M_L = s′/s\nEcuación del espejo (DIN)\n1/s′ + 1/s = 1/f = 2/R; M_L = −s′/s\nPotencia de una lente\nP = 1/f′ (dioptrías, f′ en metros)\nConstructor de lentes\n1/f′ = (n − 1)(1/R₁ − 1/R₂)\nImagen real en una lente / en un espejo\ns′ > 0 / s′ < 0\nEspejo plano\nvirtual, derecha, igual; s′ = −s\nDioptrio plano (profundidad aparente)\ns′ = s·n′/n\nMiopía / hipermetropía\nlente divergente (P < 0) / convergente (P > 0)\nLupa\nM = 25 cm/f′ (imagen en el infinito)\nSituación y tipo de imagen\nUne cada situación con la imagen que se forma.\nLente convergente, objeto más allá de 2F\nreal, invertida, menor\nLente convergente, objeto entre F y la lente\nvirtual, derecha, mayor (lupa)\nLente divergente, objeto real\nvirtual, derecha, menor, entre la lente y F′\nEspejo cóncavo, objeto entre C y F\nreal, invertida, mayor\nEspejo convexo, objeto real\nvirtual, derecha, menor, entre el vértice y F\nEspejo plano\nvirtual, derecha, del mismo tamaño\n¿Reflexión o refracción?\nClasifica cada afirmación según el fenómeno al que corresponde.\nReflexión\nRefracción\nθ′ = θ\nEl rayo vuelve al mismo medio\nEs lo que hace un espejo\nn₁·sen θ₁ = n₂·sen θ₂\nCambia la velocidad de la luz\nExplica la profundidad aparente de una piscina\nProblema de lente o espejo: los pasos\nOrdena el método.\nDeclara el criterio de signos (DIN) y escribe los datos con signo.\nPon todo en las mismas unidades (cm o m).\nEscribe la ecuación del elemento correcto (lente ≠ espejo).\nDespeja s′ y calcula el aumento lateral M_L.\nInterpreta: real o virtual, derecha o invertida, mayor o menor.\nDibuja con dos rayos notables y comprueba que coincide.\nÓptica geométrica: las fórmulas\nSituación\nExpresión\nÍndice de refracción\nn = c/v\nReflexión\nθ′ = θ\nSnell\nn₁ sen θ₁ = n₂ sen θ₂\nÁngulo límite\nsen θ_L = n₂/n₁ (n₁ > n₂)\nLente (DIN)\n1/s′ − 1/s = 1/f′ ; M_L = s′/s\nEspejo (DIN)\n1/s′ + 1/s = 1/f = 2/R ; M_L = −s′/s\nPotencia\nP = 1/f′ (D)\nConstructor de lentes\n1/f′ = (n − 1)(1/R₁ − 1/R₂)\nDioptrio\nn′/s′ − n/s = (n′ − n)/R\nLupa\nM = 25 cm/f′\nCómo leer la imagen (DIN)\nPregunta\nRespuesta\n¿Real? (lente)\ns′ > 0\n¿Real? (espejo)\ns′ < 0\n¿Derecha?\nM_L > 0\n¿Mayor?\n|M_L| > 1\nResolver un problema de lente o espejo\nDeclara el criterio (DIN) y los datos con signo.\nMismas unidades (cm o m).\nEcuación del elemento (lente ≠ espejo).\nDespeja s′ y calcula M_L.\nInterpreta con las cuatro preguntas.\nDibuja dos rayos notables.\nReal e invertida van juntas; virtual y derecha, juntas.\nErrores típicos\nMedir los ángulos desde la superficie\nDesde la normal\nSnell lo exige.\nReflexión total del aire al vidrio\nSolo de mayor a menor n\nSi no, sen θ₂ < 1 siempre.\nObjeto real con s > 0\ns < 0 en DIN\nEstá a la izquierda.\nPotencia de f′ = 25 cm: 25 D\n4 D\nf′ en metros.\nEspejo: imagen real con s′ > 0\ns′ < 0\nLa luz vuelve a la izquierda.\nMiope con lente convergente\nDivergente (P < 0)\nSu ojo converge de más.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Calcula la velocidad de la luz en un vidrio de índice 1,5. (c = 3·10^(8) m/s; n_agua = 1,33; n_vidrio = 1,5)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 200000000,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "a2",
+"enunciado": "Calcula la velocidad de la luz en el agua. (c = 3·10^(8) m/s; n_agua = 1,33; n_vidrio = 1,5)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 225563909.7744361,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "a3",
+"enunciado": "En cierto medio la luz va a 2,5·10⁸ m/s. Calcula su índice de refracción (c = 3·10^(8) m/s).",
+"etiqueta": "n =",
+"tipo": "num",
+"ok": 1.2,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a4",
+"enunciado": "Un rayo pasa del aire al vidrio (n = 1,5) con ángulo de incidencia de 30°. Calcula el ángulo de refracción.",
+"etiqueta": "θ₂ =",
+"tipo": "num",
+"ok": 19.4712206,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "a5",
+"enunciado": "Calcula el ángulo límite para un rayo que va del vidrio (n = 1,5) al aire.",
+"etiqueta": "θ_L =",
+"tipo": "num",
+"ok": 41.8103149,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "a6",
+"enunciado": "Calcula el ángulo límite para un rayo que va del agua (n = 1,33) al aire.",
+"etiqueta": "θ_L =",
+"tipo": "num",
+"ok": 48.7534666,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "a7",
+"enunciado": "Una luz roja de 700 nm de longitud de onda en el aire entra en un vidrio de n = 1,5. Calcula su longitud de onda en el vidrio.",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 466.666667,
+"tol": null,
+"unidad": "nm"
+},
+{
+"id": "a8",
+"enunciado": "Te miras en un espejo plano a 2 m de distancia. ¿A qué distancia de ti está tu imagen?",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 4,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a9",
+"enunciado": "Una lente tiene una potencia de +4 D. Calcula su distancia focal imagen en centímetros.",
+"etiqueta": "f′ =",
+"tipo": "num",
+"ok": 25,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "a10",
+"enunciado": "Una lente divergente tiene f′ = −50 cm. Calcula su potencia en dioptrías.",
+"etiqueta": "P =",
+"tipo": "num",
+"ok": -2,
+"tol": null,
+"unidad": "D"
+},
+{
+"id": "a11",
+"enunciado": "Un espejo cóncavo tiene 60 cm de radio. Calcula su distancia focal f = R/2. Criterio DIN.",
+"etiqueta": "f =",
+"tipo": "num",
+"ok": -30,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "a12.1",
+"enunciado": "Una lente convergente de f′ = 10 cm forma la imagen de un objeto situado a 30 cm. Calcula la posición de la imagen y el aumento lateral. Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": 15,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "a12.2",
+"enunciado": "Una lente convergente de f′ = 10 cm forma la imagen de un objeto situado a 30 cm. Calcula la posición de la imagen y el aumento lateral. Criterio DIN.",
+"etiqueta": "M_L =",
+"tipo": "num",
+"ok": -0.5,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a13",
+"enunciado": "Calcula el aumento de una lupa de distancia focal 5 cm (imagen en el infinito).",
+"etiqueta": "M =",
+"tipo": "num",
+"ok": 5,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b1",
+"enunciado": "Un rayo pasa del aire al agua con incidencia oblicua. El rayo refractado…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se acerca a la normal",
+"se aleja de la normal",
+"no se desvía",
+"se refleja totalmente"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "La reflexión total puede ocurrir cuando la luz pasa de…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"vidrio a aire con un ángulo mayor que el límite",
+"aire a vidrio con ángulo grande",
+"aire a agua",
+"agua a vidrio"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "Una lente convergente, con el objeto más allá de 2F, forma una imagen…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"real, invertida y menor",
+"virtual, derecha y mayor",
+"real, derecha y menor",
+"virtual, invertida y mayor"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "Una persona miope se corrige con una lente…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"divergente",
+"convergente",
+"con P > 0",
+"plano-paralela"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "La imagen que forma un espejo plano es real.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "La imagen que forma un espejo plano es real.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"es virtual: los rayos no pasan por ella",
+"es real porque está a la misma distancia",
+"es real si el espejo es grande",
+"depende del objeto"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "La frecuencia de la luz cambia al pasar del aire al vidrio.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v2.2",
+"enunciado": "La frecuencia de la luz cambia al pasar del aire al vidrio.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"la frecuencia no cambia; cambian v y λ",
+"cambia porque cambia v",
+"cambia solo la amplitud",
+"cambia el color"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "Una lente divergente puede formar una imagen real de un objeto real.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "Una lente divergente puede formar una imagen real de un objeto real.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"siempre da imagen virtual, derecha y menor",
+"sí, si el objeto está lejos",
+"sí, si el objeto está en el foco",
+"sí, con un objeto grande"
+],
+"ok": 0
+},
+{
+"id": "p1",
+"enunciado": "Un rayo sale del agua (n = 1,33) al aire con ángulo de incidencia de 30°. Calcula el ángulo de refracción.",
+"etiqueta": "θ₂ =",
+"tipo": "num",
+"ok": 41.6823254,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "p2",
+"enunciado": "Un pez está a 1,2 m bajo la superficie de un estanque (n = 1,33). ¿A qué profundidad lo ve una persona que mira desde arriba en vertical?",
+"etiqueta": "profundidad =",
+"tipo": "num",
+"ok": 0.9022556390977443,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p3",
+"enunciado": "Una fibra óptica tiene un núcleo de n = 1,48 y una cubierta de n = 1,46. Calcula el ángulo límite núcleo-cubierta.",
+"etiqueta": "θ_L =",
+"tipo": "num",
+"ok": 80.5699921,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "p4",
+"enunciado": "Un rayo incide con 50° sobre una lámina de vidrio (n = 1,5) de 3 cm de espesor, rodeada de aire. Calcula el desplazamiento lateral del rayo al salir.",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 1.15268995,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "p5.1",
+"enunciado": "Un espejo cóncavo de 40 cm de radio forma la imagen de un objeto situado a 60 cm. Calcula la posición de la imagen y el aumento lateral. Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": -30,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "p5.2",
+"enunciado": "Un espejo cóncavo de 40 cm de radio forma la imagen de un objeto situado a 60 cm. Calcula la posición de la imagen y el aumento lateral. Criterio DIN.",
+"etiqueta": "M_L =",
+"tipo": "num",
+"ok": -0.5,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p6.1",
+"enunciado": "Un espejo convexo de 30 cm de radio forma la imagen de un objeto a 45 cm. Calcula la posición de la imagen y el aumento lateral. Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": 11.25,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "p6.2",
+"enunciado": "Un espejo convexo de 30 cm de radio forma la imagen de un objeto a 45 cm. Calcula la posición de la imagen y el aumento lateral. Criterio DIN.",
+"etiqueta": "M_L =",
+"tipo": "num",
+"ok": 0.25,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p7.1",
+"enunciado": "Una lente convergente de f′ = 20 cm forma la imagen de un objeto a 50 cm. Calcula s′ y el aumento lateral. Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": 33.333333333333336,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "p7.2",
+"enunciado": "Una lente convergente de f′ = 20 cm forma la imagen de un objeto a 50 cm. Calcula s′ y el aumento lateral. Criterio DIN.",
+"etiqueta": "M_L =",
+"tipo": "num",
+"ok": -0.6666666666666666,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p8.1",
+"enunciado": "Una lente divergente de f′ = −15 cm forma la imagen de un objeto a 30 cm. Calcula s′ y el aumento lateral. Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": -10,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "p8.2",
+"enunciado": "Una lente divergente de f′ = −15 cm forma la imagen de un objeto a 30 cm. Calcula s′ y el aumento lateral. Criterio DIN.",
+"etiqueta": "M_L =",
+"tipo": "num",
+"ok": 0.3333333333333333,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p9",
+"enunciado": "Un objeto de 4 cm de altura está a 15 cm de una lente convergente de f′ = 10 cm. Calcula la altura de la imagen (con su signo). Criterio DIN.",
+"etiqueta": "y′ =",
+"tipo": "num",
+"ok": -8,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "p10",
+"enunciado": "Una lente biconvexa de vidrio (n = 1,5) tiene radios R₁ = +20 cm y R₂ = −20 cm. Calcula su potencia.",
+"etiqueta": "P =",
+"tipo": "num",
+"ok": 5,
+"tol": null,
+"unidad": "D"
+},
+{
+"id": "p11",
+"enunciado": "Un miope no ve nítidamente nada más allá de 50 cm. Calcula la potencia de la lente (pegada al ojo) que le corrige la visión lejana. Criterio DIN.",
+"etiqueta": "P =",
+"tipo": "num",
+"ok": -2,
+"tol": null,
+"unidad": "D"
+},
+{
+"id": "p12",
+"enunciado": "Un hipermétrope tiene el punto próximo a 100 cm. Calcula la potencia de la lente (pegada al ojo) para que pueda leer a 25 cm. Criterio DIN.",
+"etiqueta": "P =",
+"tipo": "num",
+"ok": 3,
+"tol": null,
+"unidad": "D"
+},
+{
+"id": "p13",
+"enunciado": "Calcula el aumento de una lupa de 2,5 cm de distancia focal con la imagen en el infinito.",
+"etiqueta": "M =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p14",
+"enunciado": "Una superficie esférica de agua (n = 1,33), de radio +10 cm (convexa hacia el aire), separa el aire del agua. Un objeto en el aire está a 40 cm del vértice. Calcula la posición de la imagen. Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": 166.25,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "p15",
+"enunciado": "Un rayo incide desde el aire con 45° y se refracta con 30°. Calcula el índice de refracción del segundo medio.",
+"etiqueta": "n =",
+"tipo": "num",
+"ok": 1.4142135623730951,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "q1",
+"enunciado": "Un espejo cóncavo forma una imagen real e invertida de un objeto real cuando este está…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"más allá del foco",
+"entre el foco y el espejo",
+"en el vértice",
+"en cualquier posición"
+],
+"ok": 0
+},
+{
+"id": "q2",
+"enunciado": "En una lente, M_L = −2 significa que la imagen es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"invertida y de doble tamaño",
+"derecha y de doble tamaño",
+"invertida y de mitad de tamaño",
+"derecha y de mitad de tamaño"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "El ángulo límite agua–aire es mayor que el vidrio–aire.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v4.2",
+"enunciado": "El ángulo límite agua–aire es mayor que el vidrio–aire.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"48,8° > 41,8°, porque n del agua es menor",
+"porque el agua tiene mayor n",
+"porque el agua es más densa",
+"son iguales"
+],
+"ok": 0
+},
+{
+"id": "v5.1",
+"enunciado": "Si un rayo incide perpendicularmente a la superficie de separación, se desvía al entrar en otro medio.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v5.2",
+"enunciado": "Si un rayo incide perpendicularmente a la superficie de separación, se desvía al entrar en otro medio.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"θ₁ = 0° ⇒ θ₂ = 0°: no se desvía, aunque cambie v",
+"se desvía hacia la normal",
+"se desvía más cuanto mayor es n",
+"se refleja totalmente"
+],
+"ok": 0
+},
+{
+"id": "v6.1",
+"enunciado": "Un espejo convexo forma, de un objeto real, una imagen virtual, derecha y menor.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v6.2",
+"enunciado": "Un espejo convexo forma, de un objeto real, una imagen virtual, derecha y menor.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"con f > 0, s′ > 0 y 0 < M_L < 1 siempre",
+"real e invertida",
+"mayor y derecha",
+"depende de la distancia"
+],
+"ok": 0
+},
+{
+"id": "r1.1",
+"enunciado": "Se usa una lente convergente de f′ = 12 cm como lupa: un objeto de 3 cm se coloca a 8 cm de la lente. Calcula la posición y el tamaño de la imagen (con su signo). Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": -24,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "r1.2",
+"enunciado": "Se usa una lente convergente de f′ = 12 cm como lupa: un objeto de 3 cm se coloca a 8 cm de la lente. Calcula la posición y el tamaño de la imagen (con su signo). Criterio DIN.",
+"etiqueta": "y′ =",
+"tipo": "num",
+"ok": 9,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "r2.1",
+"enunciado": "Una lente convergente de f′₁ = 20 cm y otra de f′₂ = 10 cm están separadas 50 cm. Un objeto está a 30 cm delante de la primera. Calcula la posición de la imagen final respecto a la segunda lente y el aumento lateral total. Criterio DIN.",
+"etiqueta": "s′₂ =",
+"tipo": "num",
+"ok": 5,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "r2.2",
+"enunciado": "Una lente convergente de f′₁ = 20 cm y otra de f′₂ = 10 cm están separadas 50 cm. Un objeto está a 30 cm delante de la primera. Calcula la posición de la imagen final respecto a la segunda lente y el aumento lateral total. Criterio DIN.",
+"etiqueta": "M_L =",
+"tipo": "num",
+"ok": -1,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "r3.1",
+"enunciado": "Un espejo cóncavo forma una imagen real e invertida tres veces mayor que un objeto situado a 20 cm del espejo. Calcula la posición de la imagen y el radio de curvatura. Criterio DIN.",
+"etiqueta": "s′ =",
+"tipo": "num",
+"ok": -60,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "r3.2",
+"enunciado": "Un espejo cóncavo forma una imagen real e invertida tres veces mayor que un objeto situado a 20 cm del espejo. Calcula la posición de la imagen y el radio de curvatura. Criterio DIN.",
+"etiqueta": "R =",
+"tipo": "num",
+"ok": -30,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "r4",
+"enunciado": "Una fibra óptica tiene un núcleo de n = 1,50 y una cubierta de n = 1,40. Calcula el ángulo límite y razona si una luz que llega a la pared con 75° queda guiada.",
+"etiqueta": "θ_L =",
+"tipo": "num",
+"ok": 68.9605302,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "r5.1",
+"enunciado": "Una lente plano-convexa de vidrio (n = 1,5) tiene una cara de radio R₁ = +15 cm y la otra plana. Calcula su distancia focal y su potencia.",
+"etiqueta": "f′ =",
+"tipo": "num",
+"ok": 30,
+"tol": null,
+"unidad": "cm"
+},
+{
+"id": "r5.2",
+"enunciado": "Una lente plano-convexa de vidrio (n = 1,5) tiene una cara de radio R₁ = +15 cm y la otra plana. Calcula su distancia focal y su potencia.",
+"etiqueta": "P =",
+"tipo": "num",
+"ok": 3.3333333333333335,
+"tol": null,
+"unidad": "D"
+},
+{
+"id": "r6.1",
+"enunciado": "Calcula los ángulos límite del diamante (n = 2,42) al aire y al agua (n = 1,33).",
+"etiqueta": "θ_L(aire) =",
+"tipo": "num",
+"ok": 24.4074689,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "r6.2",
+"enunciado": "Calcula los ángulos límite del diamante (n = 2,42) al aire y al agua (n = 1,33).",
+"etiqueta": "θ_L(agua) =",
+"tipo": "num",
+"ok": 33.3386688,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "r7.1",
+"enunciado": "Un haz pasa del agua (n = 1,33) al vidrio (n = 1,5) con 30° de incidencia, y después el vidrio sale al aire. Calcula el ángulo de refracción en el vidrio y el que forma el rayo al salir al aire (lámina plana, caras paralelas).",
+"etiqueta": "θ_vidrio =",
+"tipo": "num",
+"ok": 26.3167551,
+"tol": null,
+"unidad": "°"
+},
+{
+"id": "r7.2",
+"enunciado": "Un haz pasa del agua (n = 1,33) al vidrio (n = 1,5) con 30° de incidencia, y después el vidrio sale al aire. Calcula el ángulo de refracción en el vidrio y el que forma el rayo al salir al aire (lámina plana, caras paralelas).",
+"etiqueta": "θ_aire =",
+"tipo": "num",
+"ok": 41.6823254,
+"tol": null,
+"unidad": "°"
+}
+],
+"hechos": []
+}
