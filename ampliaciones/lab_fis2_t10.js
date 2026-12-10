@@ -16,7 +16,8 @@
   function ci(x, d) { if (x === 0) return "0"; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (Math.abs(m) >= 9.995) { m = 1; e++; } return fmt(m, d == null ? 2 : d) + "·10" + U.sup(e); }
   function nuc(A, Z, s) { return U.sup(A) + U.sub(Z) + s; }
   function tiempo(s) {   // segundos → texto con unidad cómoda
-    if (s >= 100 * ANIO) return ci(s / ANIO, 3) + " años";
+    if (s >= 1e6 * ANIO) return ci(s / ANIO, 3) + " años";
+    if (s >= 100 * ANIO) return fmt(s / ANIO, 0) + " años";
     if (s >= 2 * ANIO) return fmt(s / ANIO, 1) + " años";
     if (s >= 2 * 86400) return fmt(s / 86400, 1) + " días";
     if (s >= 7200) return fmt(s / 3600, 1) + " h";
@@ -47,12 +48,12 @@
       g.limpiar();
       var r1 = g.rect(0, 0, 56, 10, { clase: "z-ok" }); r1.style.fillOpacity = 0.12;
       var r2 = g.rect(56, 0, 250, 10, { clase: "z-pen" }); r2.style.fillOpacity = 0.12;
-      g.texto(6, 9.3, "fusión libera energía →", { clase: "ok" });
-      g.texto(244, 9.3, "← fisión libera energía", { clase: "", ancla: "end" });
+      g.texto(28, 0.7, "fusión", { clase: "ok", ancla: "middle" });
+      g.texto(150, 0.7, "fisión", { clase: "", ancla: "middle" });
       for (i = 0; i < NUCS.length; i++) pts.push([NUCS[i][2], datosNuc(NUCS[i]).BA]);
       g.polilinea(pts, { clase: "c-faint", dash: "4 3" });
       for (i = 0; i < NUCS.length; i++) g.punto(NUCS[i][2], pts[i][1], { r: 3.5, clase: "c-pen" });
-      g.texto(56, 9.0 - 0.1, "Fe-56 (máximo)", { ancla: "middle", clase: "red", dy: 12 });
+      g.texto(56, 7.6, "Fe-56 (máximo)", { clase: "red", ancla: "middle" });
       g.punto(n[2], d.BA, { r: 8, clase: "c-red" });
       var que = n[2] < 50 ? "A la izquierda del hierro: <b>fusionándose</b> con otros ligeros gana B/A y libera energía." : n[2] > 65 ? "A la derecha del hierro: <b>rompiéndose</b> (fisión) en dos medianos gana B/A y libera energía." : "Está en la cima: es de los núcleos más estables; ni fisión ni fusión liberan energía.";
       lectura.innerHTML =
@@ -135,7 +136,7 @@
       g.punto(tau, yl, { r: 4, clase: "c-red" });
       g.texto(tau + 0.1, yl + (lg ? 0.15 : 0.04), "τ", { clase: "red" });
       g.punto(x, lg ? Math.log10(f) : f, { r: 8, clase: "c-red" });
-      g.texto(1.1, lg ? -0.12 : 0.55, "N/N₀ = 1/2 en 1 T½, 1/4 en 2 T½…", { clase: "" });
+      g.texto(lg ? 0.3 : 2.6, lg ? -1.85 : 0.85, "N/N₀ = 1/2 tras 1 T½, 1/4 tras 2 T½…", { clase: "" });
       lectura.innerHTML =
         lec("Tiempo real t", tiempo(ts), "pen") +
         lec("Fracción que queda N/N₀ = (½)^(t/T½)", fmt(f * 100, f < 0.01 ? 3 : 2) + " %  (se ha desintegrado el " + fmt((1 - f) * 100, 2) + " %)", "red") +
@@ -166,7 +167,6 @@
       g.limpiar();
       for (i = 0; i <= 100; i++) { var x = 50000 * i / 100; pts.push([x, 100 * Math.pow(0.5, x / TC14)]); }
       g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
-      var r = g.rect(0, 0, 50000, 105, { clase: "z-pen" }); r.style.fillOpacity = 0;
       g.horizontal(st.p, { clase: "c-faint", dash: "4 4" });
       g.segmento(t, 0, t, st.p, { clase: "c-red", dash: "4 4" });
       g.punto(t, st.p, { r: 8, clase: "c-red" });
@@ -202,7 +202,7 @@
     function suma(l) { var s = 0, i; for (i = 0; i < l.length; i++) s += l[i][1]; return s; }
     function porKg(k) { var R = REAC[k], dm = suma(R.reac) - suma(R.prod); return dm * UMEV * MEVJ / (R.comb * UKG); }
     function pinta() {
-      var R = REAC[st.k], mr = suma(R.reac), mp = suma(R.prod), dm = mr - mp, Q = dm * UMEV, QJ = Q * MEVJ, jk = porKg(st.k), i, nm = ["Gasolina", "β⁻ C-14", "α Ra-226", "Fisión U-235", "Fusión D-T", "Sol 4H→He"], ks = [null, "c", "ra", "fis", "fus", "pp"];
+      var R = REAC[st.k], mr = suma(R.reac), mp = suma(R.prod), dm = mr - mp, Q = dm * UMEV, QJ = Q * MEVJ, jk = porKg(st.k), i, nm = ["Gasolina", "β C-14", "α Ra", "Fisión", "Fusión", "Sol"], ks = [null, "c", "ra", "fis", "fus", "pp"];
       g.limpiar();
       for (i = 0; i < 6; i++) {
         var v = Math.log10(ks[i] ? porKg(ks[i]) : GASOL), sel = ks[i] === st.k, r = g.rect(i + 0.15, 6, i + 0.85, v, { clase: sel ? "z-ok" : "z-pen" });
