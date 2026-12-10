@@ -45,10 +45,10 @@
       else if (efecto < 0.2) nota = "ya hay que usar la relatividad (efecto de " + fmt(efecto * 100, 0) + " %)";
       else nota = "régimen relativista: el efecto es enorme";
       lectura.innerHTML =
-        lec("v", num(v, 3) + " m/s", "pen") +
+        lec("v · v/c", num(v, 3) + " m/s · " + fmt(b, b > 0.9999 ? 9 : 3) + " c", "pen") +
         lec("γ = 1/√(1 − v²/c²)", G < 1e5 ? fmt(G, G < 1.001 ? 6 : 3) : ci(G, 2), "red") +
         lec("1 s propio visto desde fuera", G < 1e5 ? fmt(G, G < 1.001 ? 6 : 3) + " s" : ci(G, 2) + " s", "") +
-        lec("1 m propio visto desde fuera", fmt(1 / G, 1 / G > 0.999 ? 6 : 3) + " m", "") +
+        lec("1 m propio visto desde fuera", num(1 / G, 3) + " m", "") +
         lec("¿Importa?", nota, "ok");
       pie.innerHTML = "<b>γ ≥ 1 siempre.</b> Para v ≪ c, γ ≈ 1 + v²/(2c²): por eso la mecánica de Newton funciona en la vida diaria. γ crece sin límite al acercarse a c, y por eso ningún cuerpo con masa llega a c. (Valores del avión y del GPS: aproximación de γ − 1 con v²/2c².)";
     }
@@ -65,16 +65,16 @@
     var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 100, ymin: 0, ymax: 4, w: 600, h: 230, limpio: true, etiqueta: "Tiempo y longitud: propios frente a medidos desde fuera" });
     U.fichas(cuerpo.querySelector("[data-f]"), [{ k: "0.6", t: "v = 0,6c" }, { k: "0.8", t: "v = 0,8c" }, { k: "0.9", t: "v = 0,9c" }, { k: "0.99", t: "v = 0,99c" }], "0.8", function (k) { st.b = +k; sb.set(st.b); pinta(); });
     sb = U.slider(ctl, { et: "Velocidad v/c", min: 0, max: 0.99, step: 0.01, val: st.b, on: function (v) { st.b = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " c"; } });
-    U.slider(ctl, { et: "Tiempo propio Δt₀", min: 1, max: 20, step: 1, val: st.t0, on: function (v) { st.t0 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " s"; } });
-    U.slider(ctl, { et: "Longitud propia L₀", min: 10, max: 100, step: 10, val: st.L0, on: function (v) { st.L0 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " m"; } });
+    U.slider(ctl, { et: "Δt₀ propio", etq: "Tiempo propio Δt₀", min: 1, max: 20, step: 1, val: st.t0, on: function (v) { st.t0 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " s"; } });
+    U.slider(ctl, { et: "L₀ propia", etq: "Longitud propia L₀", min: 10, max: 100, step: 10, val: st.L0, on: function (v) { st.L0 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " m"; } });
     function pinta() {
-      var G = gam(st.b), dt = G * st.t0, L = st.L0 / G, k = 100 / (Math.max(dt, 20) * 1.0);
+      var G = gam(st.b), dt = G * st.t0, L = st.L0 / G;
       var kt = 96 / Math.max(dt, 20), kl = 96 / 100;
       g.limpiar();
-      g.rect(0, 3.2, st.t0 * kt, 3.8, { clase: "z-ok" }); g.texto(2, 3.5, "Δt₀ = " + fmt(st.t0, 0) + " s  (propio: el reloj va contigo)", { clase: "ok", dy: -2 });
-      g.rect(0, 2.3, dt * kt, 2.9, { clase: "z-pen" }); g.texto(2, 2.6, "Δt = " + fmt(dt, 2) + " s  (lo que mide quien te ve pasar)", { clase: "pen", dy: -2 });
-      g.rect(0, 1.2, st.L0 * kl, 1.8, { clase: "z-ok" }); g.texto(2, 1.5, "L₀ = " + fmt(st.L0, 0) + " m  (propia: en reposo)", { clase: "ok", dy: -2 });
-      g.rect(0, 0.3, L * kl, 0.9, { clase: "z-pen" }); g.texto(2, 0.6, "L = " + fmt(L, 2) + " m  (en movimiento, medida desde fuera)", { clase: "pen", dy: -2 });
+      g.rect(0, 3.2, st.t0 * kt, 3.8, { clase: "z-ok" }); g.texto(2, 3.5, "Δt₀ propio = " + fmt(st.t0, 0) + " s", { clase: "ok", dy: -2 });
+      g.rect(0, 2.3, dt * kt, 2.9, { clase: "z-pen" }); g.texto(2, 2.6, "Δt medido = " + fmt(dt, 2) + " s", { clase: "pen", dy: -2 });
+      g.rect(0, 1.2, st.L0 * kl, 1.8, { clase: "z-ok" }); g.texto(2, 1.5, "L₀ propia = " + fmt(st.L0, 0) + " m", { clase: "ok", dy: -2 });
+      g.rect(0, 0.3, L * kl, 0.9, { clase: "z-pen" }); g.texto(2, 0.6, "L medida = " + fmt(L, 2) + " m", { clase: "pen", dy: -2 });
       lectura.innerHTML =
         lec("γ", fmt(G, 3), "red") +
         lec("Δt = γ·Δt₀", fmt(dt, 2) + " s", "pen") +
@@ -89,11 +89,11 @@
   // F2_ENERGIA
   // ============================================================
   B.w.f2_energia = function (host) {
-    var cuerpo = B.caja(host, "Simulador", "Energía relativista: E₀, E_c, E y pc");
+    var cuerpo = B.caja(host, "Simulador", "Energía relativista: E₀, Ec, E y pc");
     cuerpo.innerHTML = '<div data-f></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
     var P = { e: { m: ME, n: "electrón" }, p: { m: MP, n: "protón" } };
     var st = { b: 0.6, k: "e" }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
-    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 1, ymin: 0, ymax: 4, w: 600, h: 250, etx: "v/c", ety: "E_c / E₀", etiqueta: "Energía cinética en unidades de la energía en reposo" });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 1, ymin: 0, ymax: 4, w: 600, h: 250, etx: "v/c", ety: "Ec / E₀", etiqueta: "Energía cinética en unidades de la energía en reposo" });
     U.fichas(cuerpo.querySelector("[data-f]"), [{ k: "e", t: "Electrón" }, { k: "p", t: "Protón" }], "e", function (k) { st.k = k; pinta(); });
     U.slider(ctl, { et: "Velocidad v/c", min: 0, max: 0.99, step: 0.01, val: st.b, on: function (v) { st.b = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " c"; } });
     function pinta() {
@@ -109,7 +109,7 @@
       lectura.innerHTML =
         lec("E₀ = mc² (" + P[st.k].n + ")", fmt(E0 / MeV, 3) + " MeV = " + ci(E0, 3) + " J", "") +
         lec("γ", fmt(G, 4), "red") +
-        lec("E_c = (γ − 1)mc²", fmt(Ec / MeV, 4) + " MeV", "pen") +
+        lec("E<sub>c</sub> = (γ − 1)mc²", fmt(Ec / MeV, 4) + " MeV", "pen") +
         lec("E = γmc²", fmt(Et / MeV, 4) + " MeV", "pen") +
         lec("pc = γ·mv·c", fmt(pc / MeV, 4) + " MeV", "ok") +
         lec("½mv² (clásica) · error", fmt(Ecl / MeV, 4) + " MeV · " + fmt(err, 1) + " %", "");
