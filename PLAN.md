@@ -179,6 +179,7 @@ Química II es la **asignatura prioritaria**: la hija del usuario es quien más 
 | Historia de España contraste con fuentes (≈120 datos, 3 corregidos) | 97.444 | 4 min |
 | **Historia de España completa, total agentes** | **≈3.065.000** | ≈3,5 h con 2 a la vez |
 | Obrero (IA local, gratis): segunda revisión t1–t3 | 0 tokens de Claude; 3 h de GPU en Nodriza | Ver nota abajo |
+| Física II t1 completo (≈5.500 palabras, 51 ejercicios, 3 interactivos nuevos + 6 reutilizados, 238 comprobaciones) | 161.049 (33 herramientas) | 12 min |
 | *(añadir aquí cada tanda nueva)* | | |
 
 **Obrero (10-dic-2026)**: `herramientas/obrero/` (`preparar_entrada.py` aquí, `revisar_historia.py` en Nodriza por Remote Control; Ollama, modelo `obrero` = gpt-oss:20b con 64k). Resultado en t1–t3: como «alumna» acertó 158 de 162 preguntas autocorregibles (las 4 discrepancias eran fallos suyos); como revisor de fechas dio 37 avisos y **ninguno era un error real** (confunde actividades de «encuentra el error» con teoría, inventa fechas). Conclusión: útil para confirmar que los ejercicios no son ambiguos; no sirve como verificador de datos históricos, y es lento (≈30–90 min por tema). El contraste real de datos lo hizo un agente con fuentes web.
