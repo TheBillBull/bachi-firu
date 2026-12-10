@@ -153,6 +153,11 @@ casi('ficha: radio FM 100 MHz ⇒ 3 m', c_ / (10 ** 8), 3, 1e-9); casi('ficha: w
 casi('ficha: visible 380–750 nm ⇒ 4–8·10¹⁴ Hz', c_ / (750 * S(10) ** -9), 4e14, 1e-9); casi('ficha: 380 nm ⇒ 7,9e14 Hz', c_ / (380 * S(10) ** -9), 7.9e14, 0.002)
 casi('ficha: rayos X 0,1 nm', c_ / (S(10) ** -10) / 3e18, 1, 1e-9)
 
+casi('dispersión crown: n(400) = 1,5309', Q(15046, 10000) + 4200 / Q(400) ** 2, 1.5309, 0.0001); casi('dispersión crown: n(700) = 1,5132', Q(15046, 10000) + 4200 / Q(700) ** 2, 1.5132, 0.0001)
+casi('dispersión agua: n(400) = 1,3423 y n(700) = 1,3296', Q(13235, 10000) + 3000 / Q(400) ** 2, 1.3423, 0.0001); casi('agua n(700)', Q(13235, 10000) + 3000 / Q(700) ** 2, 1.3296, 0.0001)
+casi('espectro: radio FM 4,14e-7 eV', h_ * 10 ** 8 / e_, 4.14e-7, 0.002); casi('espectro: rayos γ 10^20,5 Hz ⇒ 1,31 MeV', h_ * 10 ** Q(205, 10) / e_, 1.31e6, 0.003)
+casi('young: d = 0,6 mm, D = 3 m ⇒ 3 mm', l0 * 3 / (Q(6, 10) * S(10) ** -3), 3e-3, 1e-9); casi('difracción a=0,1 mm, D=3 m ⇒ 18 mm y 36 mm', 2 * l0 * 3 / (Q(1, 10) * S(10) ** -3), 36e-3, 1e-9)
+
 # ------------------------------------------------------------------ una única respuesta correcta por ejercicio
 for e in T['ejercicios']:
     cs = e['check'] if isinstance(e['check'], list) else [e['check']]

@@ -22,7 +22,7 @@
     cuerpo.innerHTML = '<div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
     var st = { f: 100, E0: 30, t: 0 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
     var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -0.7, xmax: 3.3, ymin: -1.6, ymax: 1.6, w: 600, h: 300, limpio: true, etiqueta: "Campo eléctrico (vertical) y campo magnético (en profundidad) de una onda que avanza hacia +x" });
-    U.slider(ctl, { et: "Frecuencia f", min: 10, max: 300, step: 10, val: st.f, on: function (v) { st.f = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " MHz"; } });
+    U.slider(ctl, { et: "f", etq: "Frecuencia", min: 10, max: 300, step: 10, val: st.f, on: function (v) { st.f = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " MHz"; } });
     U.slider(ctl, { et: "Campo E₀", etq: "Amplitud del campo eléctrico", min: 10, max: 100, step: 5, val: st.E0, on: function (v) { st.E0 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " V/m"; } });
     U.animar(ctl, function (t) { st.t = t; pinta(); }, { auto: true });
     function pinta() {
@@ -84,7 +84,7 @@
     var g2 = new B.Plot(cuerpo.querySelector("[data-g2]"), { xmin: 380, xmax: 750, ymin: 0, ymax: 1, w: 600, h: 120, etx: "λ (nm): zoom a la luz visible", sinY: true, etiqueta: "Luz visible ampliada" });
     var pre = [{ k: "8", t: "Radio FM (100 MHz)" }, { k: "9.39", t: "Wifi / horno (2,45 GHz)" }, { k: "14.63", t: "Rojo (700 nm)" }, { k: "14.74", t: "Verde (550 nm)" }, { k: "14.88", t: "Violeta (400 nm)" }, { k: "18.48", t: "Rayos X (0,1 nm)" }, { k: "20.5", t: "Rayos γ" }];
     U.fichas(cuerpo.querySelector("[data-pre]"), pre, "", function (k) { st.p = +k; sl.set(st.p); pinta(); });
-    sl = U.slider(ctl, { et: "log₁₀ f", etq: "Logaritmo de la frecuencia", min: 3, max: 22, step: 0.01, val: st.p, on: function (v) { st.p = v; pinta(); }, fmt: function (v) { return "f = " + ci(Math.pow(10, v), 2) + " Hz"; } });
+    sl = U.slider(ctl, { et: "log₁₀ f", etq: "Logaritmo de la frecuencia", min: 3, max: 22, step: 0.01, val: st.p, on: function (v) { st.p = v; pinta(); }, fmt: function (v) { return ci(Math.pow(10, v), 1) + " Hz"; } });
     var cols = ["z-pen", "z-ok", "z-pen", "z-ok", "z-pen", "z-ok", "z-pen"];
     function pinta() {
       var f = Math.pow(10, st.p), lam = C / f, E = HP * f, bd = banda(lam), i;
@@ -107,8 +107,8 @@
       lectura.innerHTML =
         lec("Banda", bd.n + " · " + bd.uso, "ok") +
         lec("Frecuencia f", ci(f) + " Hz", "pen") +
-        lec("Longitud de onda λ = c/f", (lam >= 1e-3 ? fmt(lam, 3) + " m" : lam >= 1e-6 ? fmt(lam * 1e6, 3) + " µm" : lam >= 1e-9 ? fmt(lam * 1e9, 3) + " nm" : ci(lam) + " m") + (vis ? " (" + fmt(lnm, 0) + " nm)" : ""), "pen") +
-        lec("Energía del fotón E = h·f", ci(E) + " J = " + (E / QE >= 1e4 ? ci(E / QE) : fmt(E / QE, 3)) + " eV", "red") +
+        lec("Longitud de onda λ = c/f", (lam >= 1e-3 ? fmt(lam, 3) + " m" : lam >= 1e-6 ? fmt(lam * 1e6, 3) + " µm" : lam >= 1e-9 ? fmt(lam * 1e9, vis ? 0 : 3) + " nm" : ci(lam) + " m"), "pen") +
+        lec("Energía del fotón E = h·f", ci(E) + " J = " + (E / QE >= 1e4 || E / QE < 0.01 ? ci(E / QE) : fmt(E / QE, 3)) + " eV", "red") +
         lec("¿Puede ionizar / dañar tejidos?", E / QE < 3.3 ? "No: fotones de poca energía" : E / QE < 100 ? "UV: sí, daña la piel (cuidado con el sol)" : "Sí: radiación ionizante", "");
       pie.innerHTML = "<b>Qué ver:</b> la escala es logarítmica (cada raya del eje es ×10). El ojo sólo ve una franja minúscula. A mayor f: menor λ y mayor energía por fotón (E = h·f). Los límites entre bandas son aproximados: cada libro los fija algo distinto.";
     }
