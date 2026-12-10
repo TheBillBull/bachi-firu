@@ -14809,6 +14809,169 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 6 · dos interactivos
+   hesp6_etapas: barra proporcional de las etapas de 1833 a 1874 + control deslizante por años: qué etapa es y qué hitos han pasado.
+   hesp6_const: compara las constituciones de 1837, 1845 y 1869 criterio a criterio; modo «Pregúntame».
+   Estilos inyectados desde aquí (no en estilos.css). Los datos se verifican con herramientas/verificar_historia_esp_t6.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".hg-barra { display: flex; gap: 2px; margin: 4px 0 6px; }",
+    ".hg-seg { flex: 0 0 auto; min-width: 18px; border: 1.5px solid var(--line); border-radius: 6px; height: 46px; padding: 0; cursor: pointer; background: var(--bg-soft, var(--sheet)); color: var(--ink); font: 700 11px/1 var(--body); overflow: hidden; }",
+    ".hg-seg:hover { border-color: var(--pen); }",
+    ".hg-seg.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hg-seg:focus-visible, .hg-op:focus-visible, .hg-ch:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".hg-eje { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); margin: 0 0 10px; }",
+    ".hg-det { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--sheet); margin-top: 8px; }",
+    ".hg-det h5 { margin: 0 0 4px; font: 700 16px/1.3 var(--body); color: var(--ink); }",
+    ".hg-det .hg-f { font-size: 12.5px; color: var(--pen); font-weight: 700; letter-spacing: .02em; }",
+    ".hg-det ul { margin: 6px 0 0 18px; padding: 0; } .hg-det li { margin: 3px 0; line-height: 1.45; }",
+    ".hg-sl { width: 100%; accent-color: var(--pen); }",
+    ".hg-ano { font: 700 22px/1.2 var(--body); color: var(--ink); margin-top: 8px; } .hg-ano small { font-size: 13px; color: var(--ink-faint); font-weight: 500; }",
+    ".hg-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".hg-lista li { padding: 6px 10px; margin: 4px 0; border-left: 3px solid var(--line); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }",
+    ".hg-lista li.ya { border-left-color: var(--ok); color: var(--ink); background: var(--sheet); }",
+    ".hg-lista li.ahora { border-left-color: var(--pen); font-weight: 600; }",
+    ".hg-lista b { margin-right: 6px; }",
+    ".hg-rey { text-align: center; font: 700 14px/1.3 var(--body); border: 2px solid var(--pen); color: var(--pen); border-radius: 10px; padding: 8px 10px; margin: 4px auto 10px; max-width: 320px; }",
+    ".hg-gr { margin: 8px 0 4px; font: 700 12px/1.3 var(--body); color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }",
+    ".hg-fich { display: flex; flex-wrap: wrap; gap: 6px; }",
+    ".hg-ch, .hg-op { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".hg-ch:hover, .hg-op:hover { border-color: var(--pen); }",
+    ".hg-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hg-op.ok { border-color: var(--ok); background: var(--ok); color: #fff; }",
+    ".hg-op.mal { border-color: var(--red, #c0392b); opacity: .6; }",
+    ".hg-q { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }",
+    ".hg-q p { margin: 0 0 8px; line-height: 1.45; }",
+    ".hg-res { margin-top: 8px; font-weight: 600; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("hg-css")) return;
+    var s = document.createElement("style"); s.id = "hg-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  // ---------------------------------------------------------------- etapas 1833-1874
+  var ETAPAS = [
+    { n: "Cristina", c: "Regencia de María Cristina y Primera Guerra Carlista", d: 1833, h: 1840,
+      l: ["Muere Fernando VII (1833); Manifiesto de Abrantes y estallido de la guerra carlista.", "Estatuto Real (1834); desamortización de Mendizábal (1836); Constitución de 1837.", "Convenio de Vergara (1839); en 1840 María Cristina renuncia a la regencia."] },
+    { n: "Espartero", c: "Regencia de Espartero", d: 1840, h: 1843,
+      l: ["Las Cortes eligen regente único a Espartero (1841).", "Gobierno personalista; bombardeo de Barcelona (1842).", "Pronunciamiento de Narváez y O'Donnell (1843); Isabel II, mayor de edad con 13 años."] },
+    { n: "Moderados", c: "Moderados en el poder (Década Moderada, 1844-1854)", d: 1843, h: 1854,
+      l: ["Narváez gobierna; Guardia Civil (1844) y Constitución de 1845.", "Reforma fiscal de 1845 y Concordato de 1851.", "Corrupción y aislamiento de la reina; la Vicalvarada (1854) acaba la etapa."] },
+    { n: "Bienio", c: "Bienio Progresista", d: 1854, h: 1856,
+      l: ["Vicalvarada y Manifiesto de Manzanares (1854); Espartero y O'Donnell en el gobierno.", "Ley Madoz (1855) y Ley General de Ferrocarriles (1855).", "O'Donnell derriba a Espartero (1856)."] },
+    { n: "Unión Liberal y crisis", c: "Unión Liberal y crisis final del reinado", d: 1856, h: 1868,
+      l: ["O'Donnell gobierna de 1858 a 1863; Guerra de África y Ley Moyano (1857).", "Crisis financiera (1864-1866); Pacto de Ostende (1866).", "Muere Narváez (1868); cae el sistema isabelino."] },
+    { n: "Sexenio", c: "Sexenio Democrático", d: 1868, h: 1874,
+      l: ["Gloriosa (1868) y Constitución de 1869.", "Amadeo I (1871-1873) y Primera República (1873-1874).", "Golpe de Pavía (enero de 1874) y pronunciamiento de Martínez Campos (diciembre)."] }
+  ];
+  var HITOS = [
+    { a: 1833, t: "Muere Fernando VII y empieza la guerra carlista" }, { a: 1834, t: "Estatuto Real" },
+    { a: 1836, t: "Desamortización de Mendizábal" }, { a: 1837, t: "Constitución progresista de 1837" },
+    { a: 1839, t: "Convenio de Vergara" }, { a: 1844, t: "Creación de la Guardia Civil" },
+    { a: 1845, t: "Constitución moderada de 1845" }, { a: 1851, t: "Concordato con la Santa Sede" },
+    { a: 1854, t: "Vicalvarada" }, { a: 1855, t: "Ley Madoz" },
+    { a: 1868, t: "Revolución Gloriosa" }, { a: 1869, t: "Constitución de 1869" },
+    { a: 1871, t: "Amadeo I, proclamado rey" }, { a: 1873, t: "Proclamación de la Primera República" },
+    { a: 1874, t: "Golpe de Pavía y pronunciamiento de Sagunto" }
+  ];
+  var INI = 1833, FIN = 1874;
+  function etapaEn(a) {
+    for (var i = ETAPAS.length - 1; i >= 0; i--) if (a >= ETAPAS[i].d) return ETAPAS[i];
+    return ETAPAS[0];
+  }
+
+  B.w.hesp6_etapas = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Los " + (FIN - INI) + " años de 1833 a 1874, etapa a etapa");
+    cuerpo.innerHTML = '<p class="w-intro">La barra respeta la duración real de cada etapa. Pulsa una para leer sus ideas clave o mueve el control para ver en qué etapa estás en cada año.</p>' +
+      '<div class="hg-barra">' + ETAPAS.map(function (r, i) {
+        return '<button type="button" class="hg-seg" data-i="' + i + '" style="flex-grow:' + (r.h - r.d) + '" title="' + r.c + '">' + r.n + "</button>";
+      }).join("") + '</div><div class="hg-eje"><span>1833</span><span>1854</span><span>1874</span></div>' +
+      '<div class="hg-det" aria-live="polite"></div>' +
+      '<div class="hg-ano"><span data-a>1833</span> <small data-r></small></div>' +
+      '<input class="hg-sl" type="range" min="' + INI + '" max="' + FIN + '" step="1" value="' + INI + '" aria-label="Año entre 1833 y 1874">' +
+      '<div class="lectura anch" data-z></div>' +
+      '<ul class="hg-lista">' + HITOS.map(function (h, i) { return '<li data-i="' + i + '"><b>' + h.a + "</b>" + h.t + "</li>"; }).join("") + "</ul>" +
+      '<p class="w-pie">Cada etapa empieza con un cambio de régimen o de gobierno: las más cortas (el Bienio, 2 años) pesan más en el examen que su duración.</p>';
+    var det = cuerpo.querySelector(".hg-det"), segs = cuerpo.querySelectorAll(".hg-seg"), sl = cuerpo.querySelector(".hg-sl"), lis = cuerpo.querySelectorAll(".hg-lista li");
+    function ficha(r) {
+      Array.prototype.forEach.call(segs, function (s, k) { s.classList.toggle("sel", ETAPAS[k] === r); });
+      det.innerHTML = "<h5>" + r.c + '</h5><div class="hg-f">' + r.d + " → " + r.h + " · " + (r.h - r.d) + " años</div><ul>" +
+        r.l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+    }
+    function pintar() {
+      var a = +sl.value, r = etapaEn(a);
+      var pas = HITOS.filter(function (h) { return h.a <= a; }), ult = pas.length - 1;
+      cuerpo.querySelector("[data-a]").textContent = a;
+      cuerpo.querySelector("[data-r]").textContent = "· " + r.c + " (año " + (a - r.d + 1) + " de la etapa)";
+      cuerpo.querySelector("[data-z]").textContent = "Hitos cumplidos: " + pas.length + " de " + HITOS.length + " · han pasado " + (a - INI) + " años desde 1833";
+      Array.prototype.forEach.call(lis, function (li, i) { li.classList.toggle("ya", i <= ult); li.classList.toggle("ahora", i === ult); });
+      ficha(r);
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var s = ev.target.closest(".hg-seg");
+      if (s) { var r = ETAPAS[+s.getAttribute("data-i")]; sl.value = r.d; pintar(); }
+    });
+    sl.addEventListener("input", pintar);
+    pintar();
+  };
+
+  // ---------------------------------------------------------------- comparar constituciones
+  var CONS = ["Constitución de 1837", "Constitución de 1845", "Constitución de 1869"];
+  var CRITERIOS = [
+    { k: "Soberanía", v: ["Nacional (preámbulo); las leyes las hacen las Cortes con el rey", "Compartida entre el rey y las Cortes", "Nacional: de la Nación emanan todos los poderes (art. 32)"] },
+    { k: "Sufragio", v: ["Censitario: votan los que pagan cierta renta", "Censitario muy restringido: menos del 1 % de la población", "Universal masculino: varones mayores de 25 años"] },
+    { k: "Senado", v: ["Electivo: el rey elige entre listas votadas", "De nombramiento real y vitalicio", "Elegido por sufragio indirecto"] },
+    { k: "Rey", v: ["Veto absoluto y derecho de disolver las Cortes", "Gran poder: veto, disolución y nombramiento de senadores", "Monarquía democrática: poder muy limitado"] },
+    { k: "Derechos", v: ["Declarados, con imprenta sin censura previa", "Declarados, pero remitidos a leyes que los limitan", "Amplísimos, «naturales» y con jurado"] },
+    { k: "Religión", v: ["El Estado mantiene el culto católico, sin prohibir otros", "Católica y oficial; el Estado sostiene el culto", "Libertad de cultos (art. 21)"] },
+    { k: "Poder local", v: ["Alcaldes elegidos y Milicia Nacional", "Alcaldes nombrados por el gobierno y Guardia Civil", "Ayuntamientos y diputaciones elegidos por sufragio universal"] }
+  ];
+  B.hesp6 = { ETAPAS: ETAPAS, HITOS: HITOS, CONS: CONS, CRITERIOS: CRITERIOS };
+
+  B.w.hesp6_const = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Compara las constituciones de 1837, 1845 y 1869");
+    cuerpo.innerHTML = '<p class="w-intro">Pulsa un criterio para ver cómo lo resuelve cada constitución. Después prueba el modo «Pregúntame».</p>' +
+      '<div class="hg-fich">' + CRITERIOS.map(function (c, i) { return '<button type="button" class="hg-ch" data-i="' + i + '">' + c.k + "</button>"; }).join("") + "</div>" +
+      '<div class="hg-det" aria-live="polite" data-det><p>Pulsa un criterio.</p></div>' +
+      '<div class="hg-q"><button type="button" class="chip-btn" data-preg>Pregúntame</button> <span data-pt>Aciertos: 0 de 0</span><div data-qq></div></div>' +
+      '<p class="w-pie">Regla útil: 1837 y 1869 son «de la nación»; 1845 es «del rey y las Cortes». El sufragio universal solo aparece en 1869.</p>';
+    var det = cuerpo.querySelector("[data-det]"), btns = cuerpo.querySelectorAll(".hg-ch"), qq = cuerpo.querySelector("[data-qq]");
+    var ac = 0, n = 0, turno = 0, actual = null, contada = false;
+    cuerpo.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".hg-ch");
+      if (b) {
+        var c = CRITERIOS[+b.getAttribute("data-i")];
+        Array.prototype.forEach.call(btns, function (x) { x.classList.toggle("sel", x === b); });
+        det.innerHTML = "<h5>" + c.k + "</h5><ul>" + c.v.map(function (t, j) { return "<li><b>" + CONS[j].replace("Constitución de ", "") + ":</b> " + t + "</li>"; }).join("") + "</ul>";
+        return;
+      }
+      if (ev.target.closest("[data-preg]")) {
+        var ci = (turno * 3 + 1) % CRITERIOS.length, cj = (turno + ci) % 3;
+        turno++; contada = false; actual = cj;
+        qq.innerHTML = "<p><b>¿De qué constitución es este rasgo?</b> «" + CRITERIOS[ci].v[cj] + '»</p><div class="hg-fich">' +
+          CONS.map(function (t, j) { return '<button type="button" class="hg-op" data-o="' + j + '">' + t.replace("Constitución de ", "") + "</button>"; }).join("") + '</div><div class="hg-res" data-res></div>';
+        return;
+      }
+      var o = ev.target.closest(".hg-op");
+      if (o && actual !== null && !qq.querySelector(".hg-op.ok")) {
+        var i = +o.getAttribute("data-o"), res = qq.querySelector("[data-res]");
+        if (!contada) { contada = true; n++; if (i === actual) ac++; }
+        if (i === actual) { o.classList.add("ok"); res.textContent = "Correcto: " + CONS[actual] + "."; }
+        else { o.classList.add("mal"); res.textContent = "No es esa; prueba otra vez."; }
+        cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n;
+      }
+    });
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · laboratorio de límites y continuidad (Matemáticas I, tema 10)
    motor B.lab.lim (límites laterales, continuidad, asíntotas)
    + acercar · infinito · asintotas · bolzano · epsdelta · jerarquia
@@ -58507,6 +58670,827 @@
     secciones: S,
     nuevas: B.parte.hesp5a.nuevas,
     datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 6: La conflictiva construcción del Estado liberal (1833-1874)
+   (parte A: teoría de las secciones 1 y 2. Parte B, historia_esp_t06b.js: secciones 3-5 y secciones nuevas.
+    Parte C: ficha de un vistazo y actividades. Parte D: ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Carlismo y Primera Guerra Carlista: quién es quién, qué defendían, cómo acaba (Vergara, fueros) → tabla de bandos + fases.
+   2. Moderados frente a progresistas: soberanía, sufragio, Milicia, Iglesia, ayuntamientos → tabla comparativa + «clasificar».
+   3. Estatuto Real (1834) y Constituciones de 1837, 1845 y 1869: comparar soberanía, sufragio, Senado, derechos → interactivo hesp6_const.
+   4. Desamortización de Mendizábal (1836) y de Madoz (1855): qué se vendía, para qué y con qué efectos → tabla + «clasificar».
+   5. Década Moderada: Constitución de 1845, Guardia Civil (1844), Concordato (1851), reforma fiscal, centralización.
+   6. Bienio Progresista y Unión Liberal: Vicalvarada, Manzanares, Madoz, ferrocarril; el «tercer camino» de O'Donnell.
+   7. Cómo se gobernaba: la Corona, el pronunciamiento y el fraude electoral (por qué las elecciones no cambiaban nada).
+   8. Revolución Gloriosa y Sexenio: Constitución de 1869, búsqueda del rey, Amadeo I, República (cuatro presidentes) y cantonalismo.
+   9. Cómo acaba: Pavía (enero de 1874) y Martínez Campos (diciembre de 1874); no confundirlos → tabla y «ordenar».
+   10. Cronología de 41 años con muchas etapas cortas → interactivo hesp6_etapas.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t6/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Regencia y Primera Guerra Carlista
+  secciones[0] =
+    "<h5>Los 41 años de este tema, de un vistazo</h5>" +
+    "<p>Este tema va de 1833, cuando muere Fernando VII, a 1874, cuando termina la Primera República. Son <b>41 años</b> en los que España intenta construir un <b>Estado liberal</b>: un país donde mandan una constitución y unas Cortes y no solo el rey, donde la propiedad se puede comprar y vender libremente y donde ya no hay estamentos con privilegios. Pero se construye <b>a golpes</b>: tres guerras carlistas, decenas de pronunciamientos, cuatro textos constitucionales distintos (Estatuto Real, 1837, 1845 y 1869) y dos monarcas que no terminan su reinado (Isabel II, exiliada, y Amadeo I, que abdica). Por eso el título dice «conflictiva».</p>" +
+    "<p>Una forma de no perderte: piensa en <b>tres preguntas</b> que se repiten durante todo el tema. <b>¿Quién tiene la soberanía</b>, el rey o la nación? <b>¿Quién vota</b>, unos pocos ricos o todos los hombres? <b>¿Qué papel tiene la Iglesia</b>? Los moderados contestan una cosa, los progresistas otra y los demócratas y republicanos una tercera. Casi todo lo demás son consecuencias.</p>" +
+    w("hesp6_etapas") +
+    "<h5>Un trono discutido: isabelinos contra carlistas</h5>" +
+    "<p>Fernando VII murió el <b>29 de septiembre de 1833</b> (Tema 5). Su hija <b>Isabel</b> (nacida el 10 de octubre de 1830, así que tenía casi tres años) fue proclamada reina bajo la regencia de su madre, <b>María Cristina de Borbón</b>. Pero su tío <b>Carlos María Isidro</b>, hermano del rey, no aceptó que la <b>Pragmática Sanción</b> le quitase la corona. Desde Portugal lanzó el <b>Manifiesto de Abrantes</b> (1 de octubre de 1833), proclamándose rey con el nombre de <b>Carlos V</b>. En pocos días se levantaron partidas armadas en el País Vasco y Navarra: empezaba la <b>Primera Guerra Carlista</b>.</p>" +
+    "<p>Aquí está el truco que más se pierde en los exámenes: la guerra no es solo una pelea por <b>quién reina</b> (una mujer o un hombre). Es también una pelea por <b>qué país</b> habrá. Carlos representaba el <b>absolutismo</b> y la tradición; Isabel era, sin quererlo ella ni su madre, la bandera de quienes querían reformas. María Cristina no era liberal por convicción: se vio obligada a <b>buscar el apoyo de los liberales</b> porque los absolutistas se habían ido con su cuñado. Así, el liberalismo español llegó al poder <b>por necesidad dinástica</b>, no por una gran revolución.</p>" +
+    tabla(["", "Carlistas", "Isabelinos (o cristinos)"], [
+      ["Candidato", "Carlos María Isidro («Carlos V»)", "Isabel II, con la regente María Cristina"],
+      ["Idea política", "Absolutismo, «Dios, Patria, Rey y Fueros»", "Liberalismo, primero moderado y luego progresista"],
+      ["Iglesia", "Defensa total de la Iglesia y sus bienes; apoyo de gran parte del clero rural", "Reforma de la Iglesia (desamortización); parte del clero, hostil"],
+      ["Apoyos sociales", "Campesinado pequeño y mediano de la España rural del norte (País Vasco, Navarra, Aragón, Cataluña interior), bajo clero, algunos nobles", "Burguesía y clases medias urbanas, funcionarios, mayor parte del Ejército y de la nobleza, gobiernos"],
+      ["Fueros", "Los defienden como parte de la tradición", "Los toleran o los recortan según el gobierno (centralismo liberal)"],
+      ["Apoyo exterior", "Las monarquías absolutas del Este (Rusia, Austria, Prusia), con ayuda moral y algo de dinero", "Cuádruple Alianza (1834): Gran Bretaña, Francia y Portugal"]
+    ]) +
+    ojo("Confusión típica: el carlismo <b>no</b> es solo «defender los fueros» y tampoco es solo «una cuestión de sucesión». Es las dos cosas más una tercera, la defensa del <b>Antiguo Régimen</b> frente al liberalismo. Y recuerda: los carlistas se llaman así por <b>Carlos</b>, no por Carlos III ni por Carlos IV.") +
+    "<h5>Cómo fue la guerra, en tres tiempos</h5>" +
+    "<p><b>1833-1835: el carlismo domina el campo.</b> Los carlistas controlan el medio rural vasco-navarro con una guerra de guerrillas dirigida por el brillante <b>Tomás de Zumalacárregui</b>. Eran pocos soldados bien conocedores del terreno frente a un Ejército isabelino que no sabía dónde estaba el enemigo. Pero no consiguieron lo que necesitaban: una <b>ciudad grande</b> como capital. Zumalacárregui murió en junio de 1835 herido en el sitio de <b>Bilbao</b>, que los carlistas no lograron tomar. Fue el comienzo de su declive.</p>" +
+    "<p><b>1835-1837: expediciones.</b> Como no podían vencer en el norte, los carlistas lanzaron incursiones por el resto de España (la expedición de <b>Gómez</b>, 1836, que recorrió media Península; la <b>Expedición Real</b> de 1837, en la que el propio Carlos llegó a las puertas de Madrid y tuvo que retroceder). Recorrieron el país, pero no consiguieron levantar a la población ni ocupar ciudades importantes. En el este (Maestrazgo) se hizo fuerte <b>Ramón Cabrera</b>, el «Tigre del Maestrazgo».</p>" +
+    "<p><b>1837-1840: el desgaste.</b> En el bando de Isabel destacó el general liberal <b>Baldomero Espartero</b>, héroe de la defensa de Bilbao (1836). En el campo carlista se enfrentaron los «intransigentes» (que querían seguir hasta el final) y los «transaccionistas» (que querían pactar). Ganaron estos últimos con el general <b>Rafael Maroto</b>, que pactó con Espartero. El <b>Convenio de Vergara</b> (<b>31 de agosto de 1839</b>), sellado con el famoso «abrazo de Vergara», puso fin a la guerra en el norte: los oficiales carlistas que aceptaban a Isabel II podían <b>integrarse en el Ejército</b> con sus grados, y Espartero se comprometió a proponer a las Cortes que se mantuvieran los <b>fueros</b>. Una ley de octubre de 1839 los confirmó «sin perjuicio de la unidad constitucional». Cabrera resistió algunos meses más en el Maestrazgo y cruzó la frontera francesa en julio de <b>1840</b>. Carlos María Isidro se exilió en Francia.</p>" +
+    tabla(["Fecha", "Hecho"], [
+      ["29 de septiembre de 1833", "Muere Fernando VII; María Cristina regente; Isabel II reina"],
+      ["1 de octubre de 1833", "Manifiesto de Abrantes: Carlos se proclama rey"],
+      ["1834", "Cuádruple Alianza (Gran Bretaña, Francia, Portugal y España) a favor de Isabel"],
+      ["Junio de 1835", "Muere Zumalacárregui en el sitio de Bilbao"],
+      ["1836", "Expedición de Gómez; Espartero defiende Bilbao"],
+      ["1837", "Expedición Real: Carlos llega a las puertas de Madrid"],
+      ["31 de agosto de 1839", "Convenio de Vergara entre Maroto y Espartero"],
+      ["Julio de 1840", "Cabrera cruza la frontera: fin de la guerra"]
+    ]) +
+    "<p><b>Consecuencias de la guerra.</b> (1) Murieron decenas de miles de personas y el país quedó arruinado. (2) El <b>Ejército</b> se convirtió en el árbitro de la política: los generales vencedores (Espartero, Narváez, O'Donnell, Prim, Serrano) mandarán durante treinta años, y el <b>pronunciamiento</b> será el modo normal de cambiar de gobierno. (3) La Hacienda quebró y la solución fue la <b>desamortización</b>. (4) El problema carlista no desapareció: volvió en la <b>segunda guerra</b> (1846-1849, sobre todo en Cataluña, la guerra dels Matiners) y en la <b>tercera</b> (1872-1876).</p>" +
+    "<h5>De la carta otorgada a la Constitución: el Estatuto Real (1834)</h5>" +
+    "<p>Mientras el ejército luchaba, había que gobernar. María Cristina empezó con un ministro absolutista moderado, <b>Cea Bermúdez</b> («reformas administrativas, ninguna política»). No bastó. Con la guerra en marcha, la regente llamó en enero de 1834 a <b>Martínez de la Rosa</b>, un liberal moderado que había sido doceañista y exiliado. Su gran obra fue el <b>Estatuto Real</b> (<b>10 de abril de 1834</b>). No era una constitución, sino una <b>carta otorgada</b>: la regente concede, desde arriba, un sistema de gobierno, sin hablar de soberanía nacional ni de derechos de los ciudadanos. Establecía unas <b>Cortes de dos «estamentos»</b>: el de los <b>próceres</b> (nobleza y alto clero, nombrados por el rey) y el de los <b>procuradores</b> (elegidos por un sufragio muy restringido: se necesitaba una renta alta). Las Cortes solo podían reunirse cuando el gobierno las convocaba y no podían hacer leyes por sí solas, solo proponer y votar impuestos.</p>" +
+    "<p>Fue el liberalismo <b>más tímido posible</b>: aceptaba el principio de que el rey necesita a las Cortes para ciertas cosas, pero seguía siendo la Corona la que decidía. Los progresistas lo consideraron insuficiente; los absolutistas, un exceso. El verano de 1834 fue además muy duro: una epidemia de <b>cólera</b> y una matanza de frailes en Madrid (17 de julio de 1834) mostraron el ambiente de violencia anticlerical, atizado por el rumor de que los frailes habían envenenado las aguas.</p>" +
+    "<h5>La revolución liberal: Mendizábal y el motín de La Granja</h5>" +
+    "<p>En 1835 las ciudades se llenaron de <b>juntas revolucionarias</b> que exigían más reformas. La regente llamó a un banquero y político progresista, <b>Juan Álvarez Mendizábal</b>, que fue presidente del gobierno desde septiembre de 1835. Tenía un problema doble: <b>ganar la guerra</b> (necesitaba dinero para el Ejército) y <b>reducir una deuda pública</b> enorme. Su solución fue vender las propiedades de la Iglesia, la <b>desamortización</b> (ver abajo). Con él se suprimió la mayoría de los conventos y se disolvió el Honrado Concejo de la Mesta (1836).</p>" +
+    "<p>En agosto de 1836, un motín de sargentos de la guardia real en el palacio de <b>La Granja</b> (Segovia) obligó a la regente a <b>restablecer la Constitución de 1812</b> y a nombrar un gobierno progresista. Fue un pronunciamiento de tropa, un precedente de lo que vendría. Pero la Constitución de Cádiz era ya vieja y poco práctica, así que unas nuevas Cortes la <b>reformaron</b> y aprobaron la <b>Constitución de 1837</b> (18 de junio de 1837), que tiene un valor especial: fue una <b>constitución de consenso</b> entre progresistas y moderados, pensada para que los dos partidos pudieran gobernar con ella sin cambiarla cada vez. Establecía la <b>soberanía nacional</b> (en el preámbulo), la <b>división de poderes</b> con Cortes de <b>dos cámaras</b> (Congreso y Senado, ambos de origen electivo: el rey elegía a los senadores entre listas votadas), un amplio capítulo de <b>derechos</b> (libertad de imprenta sin censura previa), una <b>Milicia Nacional</b> y ayuntamientos elegidos. Pero el rey conservaba el <b>veto</b>, el derecho de disolver las Cortes y la elección de ministros, y el sufragio era <b>censitario</b> (votaban solo los que pagaban cierto nivel de impuestos o tenían unas rentas). Sobre la religión, el Estado «se obliga a mantener el culto y los ministros de la religión católica» pero sin prohibir expresamente otras: fue un paso hacia la tolerancia.</p>" +
+    "<h5>La desamortización de Mendizábal (1836)</h5>" +
+    "<p>Vamos con un concepto que cae casi todos los años. <b>Desamortizar</b> significa sacar del mercado cerrado («manos muertas») unas propiedades que no se podían vender ni dividir y ponerlas a la venta en subasta pública. Las <b>manos muertas</b> eran la Iglesia, las órdenes religiosas, los municipios y algunas instituciones: poseían mucha tierra, pero no la podían vender y apenas la mejoraban, ni pagaban ciertos impuestos. Para los liberales eso era un obstáculo para la <b>propiedad privada libre</b>, que consideraban la base de la riqueza.</p>" +
+    "<p>El decreto de Mendizábal del <b>19 de febrero de 1836</b> declaró en venta los bienes de las <b>órdenes religiosas</b> (el clero regular). Se vendían en subasta pública, con pagos aplazados y aceptando los títulos de deuda pública como medio de pago. Tenía <b>tres objetivos</b>: (1) conseguir <b>dinero</b> para ganar la guerra carlista; (2) <b>reducir la deuda</b> del Estado; (3) crear una <b>clase de propietarios</b> que, al deber su fortuna a la revolución liberal, defendiese a Isabel II y al régimen. Los liberales no pretendían una reforma agraria que diera tierra a los campesinos.</p>" +
+    "<p><b>Resultados.</b> Se vendió muchísima tierra, pero la compraron los que tenían dinero: <b>nobles, burgueses y grandes propietarios</b> que ya tenían tierras. Los jornaleros y pequeños campesinos <b>no pudieron comprar</b> y, en muchos casos, empeoraron su situación: los nuevos dueños subían los arrendamientos. Se consolidaron los <b>latifundios</b> en el sur y el centro. Además se perdió y dispersó gran parte del <b>patrimonio artístico</b> de los conventos (libros, cuadros, archivos). Y la Iglesia, que perdió sus tierras y sus ingresos, se enfrentó durante años al liberalismo, hasta que el <b>Concordato de 1851</b> arregló la situación. En conclusión: se logró el objetivo fiscal y político, pero <b>no se mejoró la situación del campesinado</b>.</p>" +
+    ojo("No confundas las dos desamortizaciones. <b>Mendizábal</b> (1836) vende sobre todo bienes del <b>clero regular</b> con un objetivo financiero y político (guerra y deuda). <b>Madoz</b> (1855) es la «desamortización general»: vende bienes del Estado, de los <b>ayuntamientos</b> (los propios y los comunes) y de la Iglesia que no se habían vendido, para pagar el ferrocarril y reducir la deuda. Y la Iglesia no fue la perjudicada principal en 1855: lo fueron los <b>campesinos pobres</b> que perdían las tierras comunales.") +
+    w("clasificar", "desam") +
+    tabla(["Fecha", "Hecho"], [
+      ["Enero de 1834", "Martínez de la Rosa, jefe de gobierno"],
+      ["10 de abril de 1834", "Estatuto Real (carta otorgada)"],
+      ["Septiembre de 1835", "Mendizábal, presidente del gobierno"],
+      ["19 de febrero de 1836", "Decreto de desamortización de Mendizábal"],
+      ["Agosto de 1836", "Motín de La Granja: se restablece la Constitución de 1812"],
+      ["18 de junio de 1837", "Constitución de 1837"],
+      ["Octubre de 1840", "María Cristina renuncia a la regencia"]
+    ]) +
+    "<h5>La regencia de Espartero (1840-1843)</h5>" +
+    "<p>Con la guerra terminada, volvió el conflicto político entre moderados y progresistas. La regente María Cristina, aliada de los moderados, apoyó una <b>ley de ayuntamientos</b> (1840) que permitía al gobierno nombrar a los alcaldes. Los progresistas la rechazaron, hubo una revuelta en varias ciudades y Espartero, el general más popular, tomó partido por los progresistas. María Cristina, sin apoyos, renunció a la regencia en <b>octubre de 1840</b> y se marchó a Francia. Las Cortes eligieron como regente único a <b>Espartero</b> (mayo de 1841).</p>" +
+    "<p>El régimen de Espartero fracasó por dos razones. Primero, <b>gobernaba como un militar</b>: con un entorno cerrado (los «ayacuchos»), reprimiendo a los que le criticaban, incluso a los progresistas más radicales, y rechazando el diálogo con las Cortes. Segundo, tomó decisiones muy impopulares: cuando Barcelona se sublevó contra su política arancelaria librecambista (que arruinaría a la industria textil), mandó <b>bombardear la ciudad</b> (diciembre de 1842). En 1843 se unieron moderados y progresistas descontentos en una alianza, y un pronunciamiento dirigido por <b>Narváez</b> y <b>O'Donnell</b> lo derribó tras la batalla de Torrejón de Ardoz (julio de 1843). Espartero se exilió en Londres. Para evitar una nueva regencia, las Cortes declararon a Isabel II <b>mayor de edad</b> con solo 13 años (noviembre de 1843).</p>" +
+    w("orden", "orden6a");
+
+  // ---------------------------------------------------------------- 2. El reinado de Isabel II: moderados y progresistas
+  secciones[1] =
+    "<h5>Liberales, sí, pero de dos clases: moderados y progresistas</h5>" +
+    "<p>Entre 1833 y 1868 casi todos los gobernantes eran <b>liberales</b>: creían en la propiedad privada, en un Estado con constitución y en el fin del Antiguo Régimen. Pero había dos grandes familias, y no se soportaban. Los dos partidos eran sobre todo <b>grupos de notables</b> (nada que ver con un partido moderno con afiliados y programas) y se organizaban en torno a líderes y generales. Esta tabla es la que más rinde en el examen.</p>" +
+    tabla(["", "Moderados", "Progresistas"], [
+      ["Líderes", "Narváez, Martínez de la Rosa, Bravo Murillo, González Bravo", "Mendizábal, Espartero, Olózaga, Prim, Madoz"],
+      ["Soberanía", "Compartida entre el rey y las Cortes: el rey debe contar", "Nacional: reside en el pueblo (la nación)"],
+      ["Poder del rey", "Fuerte: nombra ministros, disuelve Cortes, nombra senadores", "Limitado por la constitución y las Cortes"],
+      ["Sufragio", "Muy restringido: solo los más ricos", "Más amplio, pero siempre censitario"],
+      ["Libertades", "Limitadas «por el orden»: imprenta vigilada", "Amplias: imprenta, reunión, asociación"],
+      ["Fuerza armada", "Guardia Civil y Ejército", "Milicia Nacional (ciudadanos armados)"],
+      ["Iglesia", "Acuerdo con la Iglesia (Concordato de 1851)", "Anticlericalismo; desamortización"],
+      ["Poder local", "Alcaldes nombrados por el gobierno (centralismo)", "Ayuntamientos elegidos"],
+      ["Apoyo social", "Grandes propietarios, nobleza, alta burguesía", "Clases medias urbanas, comerciantes, pequeña burguesía"],
+      ["Constitución", "1845", "1837 (y 1856, no promulgada)"]
+    ]) +
+    w("clasificar", "modprog") +
+    "<p>Además había grupos <b>fuera del sistema</b>: los <b>demócratas</b> (partido fundado en 1849), que querían sufragio universal masculino y derechos amplios; los <b>republicanos</b> (de ahí saldrán, tras 1868, los federales de Pi i Margall) y los <b>carlistas</b>. No gobernaron hasta el Sexenio.</p>" +
+    "<h5>Cómo se gobernaba de verdad: la Corona, el pronunciamiento y las elecciones amañadas</h5>" +
+    "<p>Si lees la Constitución parece que gobiernan los que ganan las elecciones. Pero en la práctica ocurría al revés. La <b>reina</b> elegía al jefe del gobierno por su cuenta (según con quién se llevase mejor, o a quien aconsejase la «camarilla» de su entorno, con el padre Claret y sor Patrocinio). Ese gobierno <b>convocaba elecciones</b> y las ganaba siempre, porque el Ministerio de la Gobernación controlaba los distritos con un sistema de <b>fraude y presiones</b>: los caciques locales y los gobernadores civiles «fabricaban» la mayoría. Un partido que quería llegar al poder y que la reina no llamaba solo tenía una vía: el <b>pronunciamiento</b>, una sublevación militar apoyada por civiles que obligaba a la reina a cambiar de gobierno. Ocurrió en 1840, 1843, 1854 y 1868.</p>" +
+    "<p>Resultado: unos pocos podían votar (por el sufragio censitario), los resultados estaban decididos de antemano, y los excluidos del poder (progresistas, demócratas, republicanos) no podían ganar por las urnas. Esa es la gran debilidad del sistema isabelino, y por eso acabó en una revolución.</p>" +
+    w("quiz", "poder") +
+    "<h5>La Década Moderada (1844-1854): el Estado se centraliza</h5>" +
+    "<p>Tras la caída de Espartero, los moderados, con el general <b>Narváez</b> («el espadón de Loja») al frente, gobernaron diez años. Querían un liberalismo <b>de orden</b>: poder fuerte para el rey, propiedad protegida y una administración eficaz. Estas son las obras que debes recordar, agrupadas por qué problema resolvían.</p>" +
+    "<ul>" +
+    "<li><b>Una constitución a su medida: 1845.</b> Aprobada en <b>1845</b>, sustituyó a la de 1837. Mantenía las cámaras (Congreso y Senado), pero la <b>soberanía</b> pasó a estar <b>compartida</b> entre el rey y las Cortes; el <b>Senado</b> pasó a ser de nombramiento real y vitalicio; el <b>sufragio</b> se redujo (la ley electoral de 1846 dejó a menos del 1 % de la población con derecho a voto); la <b>Milicia Nacional</b> desapareció; los derechos se declaraban, pero su regulación se dejaba a leyes posteriores (que los restringían); y la religión católica era la <b>religión de la Nación</b> con el culto sostenido por el Estado.</li>" +
+    "<li><b>Orden público: la Guardia Civil (1844).</b> Se creó en <b>1844</b> bajo la dirección del duque de Ahumada para vigilar el campo y los caminos, contra el bandolerismo y las revueltas. Es un cuerpo militar, nacional, con disciplina y presencia en todo el territorio. Sustituyó a la Milicia Nacional, que era de los progresistas.</li>" +
+    "<li><b>Administración centralizada.</b> Los alcaldes de las ciudades grandes y los jefes políticos de las provincias (los futuros gobernadores civiles) pasaron a ser <b>nombrados por el gobierno</b>. Se inspiraron en el modelo francés de provincias, lo que reforzó el centralismo.</li>" +
+    "<li><b>Hacienda: reforma fiscal de Mon-Santillán (1845).</b> Unificó el sistema de impuestos, con contribuciones directas sobre la tierra, y modernizó la Hacienda. Se mantuvieron los «consumos», un impuesto indirecto que pagaban sobre todo las clases populares.</li>" +
+    "<li><b>Iglesia: el Concordato de 1851.</b> Isabel II y el papa Pío IX firmaron un acuerdo: la Iglesia <b>aceptaba la desamortización</b> hecha hasta entonces y reconocía a Isabel II; el Estado reconocía la <b>religión católica como oficial</b>, se comprometía a sostener el culto y al clero y reconocía a la Iglesia un papel de vigilancia en la <b>enseñanza</b>. Así se cerró el conflicto abierto desde 1835.</li>" +
+    "<li><b>Leyes y obras.</b> Código Penal (1848), el primer ferrocarril de la Península (Barcelona-Mataró, 1848) y la unificación de pesas y medidas (sistema métrico).</li>" +
+    "</ul>" +
+    "<p>La Década Moderada tuvo éxito en consolidar el Estado, pero se quedó <b>sin legitimidad</b>: gobernaba una minoría, con fraude electoral, y cada vez más corrupción. Hacia 1850 el partido se dividió y la reina estaba cada vez más aislada. La boda de la reina en 1846 con <b>Francisco de Asís</b> (un matrimonio sin amor, que hizo de la corte un lugar de intrigas) y el rumor de favoritos acentuaron el descrédito. Un escándalo de corrupción en el ferrocarril, con el gobierno de <b>Sartorius</b>, fue la gota final.</p>" +
+    "<h5>El Bienio Progresista (1854-1856)</h5>" +
+    "<p>El 30 de junio de 1854, el general <b>O'Donnell</b> se pronunció en <b>Vicalvarada</b> (Madrid): el combate de Vicálvaro no fue decisivo, pero lo que sí lo fue fue el <b>Manifiesto de Manzanares</b> (7 de julio de 1854), redactado por <b>Cánovas del Castillo</b>, que prometía lo que pedían los progresistas y los descontentos: una nueva ley electoral, mejor administración, Milicia Nacional y ayuntamientos elegidos. Las ciudades se levantaron, la reina llamó a <b>Espartero</b> a presidir el gobierno y <b>O'Donnell</b> fue ministro de la Guerra.</p>" +
+    "<p>Fue un gobierno de dos años con grandes obras económicas. La <b>Ley Madoz</b> (1 de mayo de 1855) inició la <b>desamortización general</b>: se subastaron las tierras del Estado, de los municipios (propios y comunes) y de la Iglesia que quedaban. Se pretendía financiar el ferrocarril y reducir la deuda, y se logró: se vendió más tierra que con Mendizábal. La <b>Ley General de Ferrocarriles</b> (1855) dio facilidades a las compañías (muchas extranjeras) para construir la red, y la ley de <b>sociedades de crédito</b> (1856) abrió la puerta al capital extranjero. Se preparó una nueva constitución (la «non nata» de 1856), que nunca llegó a entrar en vigor porque, en julio de 1856, <b>O'Donnell</b>, ya enfrentado con Espartero, dio un golpe y apartó a los progresistas. Hubo además conflictividad social, con una huelga general en Cataluña (1855).</p>" +
+    ojo("Las confusiones habituales: la <b>Vicalvarada</b> (1854) es el pronunciamiento y el <b>Manifiesto de Manzanares</b> es su programa. El Bienio es <b>1854-1856</b> y la Ley Madoz de <b>1855</b>. Y el Bienio lo terminó <b>O'Donnell</b>, que había sido su ministro de la Guerra.") +
+    "<h5>La Unión Liberal (1856-1863): un intento de tercera vía</h5>" +
+    "<p>Después de 1856 volvieron brevemente los moderados de Narváez, pero el verdadero protagonista fue O'Donnell con la <b>Unión Liberal</b>, un partido de centro que reunía a moderados y progresistas moderados y gobernó con estabilidad entre <b>1858 y 1863</b>. Fue una época de crecimiento económico, con el ferrocarril, el comercio y la bolsa en pleno auge, y de una política exterior activa para dar prestigio a la corona: la <b>Guerra de África</b> (1859-1860), con victorias como la de Tetuán, la expedición a México (1861) y la anexión de Santo Domingo (1861-1865). Estas aventuras costaron dinero y no dieron nada duradero. En educación, la <b>Ley Moyano</b> (1857) organizó todo el sistema (enseñanza primaria obligatoria de los 6 a los 9 años, secundaria y universidad) y estuvo vigente más de un siglo. Pero la Unión Liberal no cambió lo esencial: <b>seguía habiendo sufragio censitario</b> y fraude, y los progresistas y demócratas seguían fuera. En 1863 O'Donnell dimitió, desgastado, y el reinado entró en su crisis final.</p>" +
+    w("hesp6_const") +
+    "<p>Antes de seguir, comprueba que distingues las etapas del reinado de Isabel II.</p>" +
+    w("clasificar", "etapas6");
+
+  B.parte.hesp6a = { secciones: secciones, nuevas: [] };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 6 (parte B)
+   Secciones 3, 4 y 5 del original ampliadas y secciones nuevas: economía y sociedad, comparación de constituciones,
+   comentario resuelto de la Constitución de 1869 y cómo se pregunta en la PAU.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t6/" + ref); }
+  var A = B.parte.hesp6a, S = A.secciones, nuevas = A.nuevas;
+
+  // ---------------------------------------------------------------- 3. La crisis final del reinado
+  S[2] =
+    "<h5>Por qué se hunde Isabel II</h5>" +
+    "<p>A partir de 1863 todos los problemas del sistema isabelino se juntaron. Conviene ordenarlos en tres planos.</p>" +
+    "<ul>" +
+    "<li><b>Político.</b> El sistema estaba cerrado: solo gobernaban moderados o unionistas, elegidos por menos del 1 % de la población y con fraude. Progresistas y demócratas, excluidos, solo veían la salida del pronunciamiento. Tras la dimisión de O'Donnell (1863) se sucedieron gobiernos de <b>Narváez</b> y de <b>González Bravo</b> cada vez más autoritarios: suspensión de garantías, cierre de las Cortes y de periódicos, depuración de profesores universitarios (la «cuestión universitaria» de 1865, con la «noche de San Daniel»).</li>" +
+    "<li><b>Económico.</b> Entre 1864 y 1866 estalló una crisis financiera: el ferrocarril, que había atraído muchísimo capital, no daba los beneficios prometidos, las compañías quebraron y arrastraron a bancos y bolsa. Se sumó una <b>crisis de subsistencias</b> (malas cosechas, hambre y paro en 1866-1868) y el alza del precio del pan. El descontento llegó a las clases populares.</li>" +
+    "<li><b>Personal y de prestigio.</b> La reina estaba muy desprestigiada: se la acusaba de dejarse manejar por la camarilla (el padre Claret, sor Patrocinio) y de una vida privada escandalosa. Había perdido el apoyo hasta de la nobleza y del propio Ejército.</li>" +
+    "</ul>" +
+    "<p><b>La oposición se une.</b> Los progresistas del general <b>Prim</b> intentaron varios pronunciamientos (el de enero de 1866 y, sobre todo, el del <b>cuartel de San Gil</b>, en Madrid, en junio de 1866, un motín de sargentos de artillería que fue sofocado con 66 fusilamientos). Prim, huido a Bruselas, firmó con los demócratas en agosto de 1866 el <b>Pacto de Ostende</b>: un acuerdo para <b>destronar a Isabel II</b> y reunir unas Cortes constituyentes elegidas por <b>sufragio universal</b>. En 1867 murió O'Donnell y los unionistas (con <b>Serrano</b> al frente) se sumaron a la conspiración. En abril de 1868 murió <b>Narváez</b>, el único que podía sostener a la reina. Ya no quedaba nadie fuerte para defenderla.</p>" +
+    tabla(["Fecha", "Hecho"], [
+      ["1863", "Dimite O'Donnell: acaba la etapa de la Unión Liberal"],
+      ["1864-1866", "Crisis financiera y ferroviaria"],
+      ["22 de junio de 1866", "Sublevación del cuartel de San Gil (Madrid)"],
+      ["Agosto de 1866", "Pacto de Ostende: progresistas y demócratas contra Isabel II"],
+      ["1867", "Muere O'Donnell; los unionistas se suman a la conspiración"],
+      ["Abril de 1868", "Muere Narváez"]
+    ]);
+
+  // ---------------------------------------------------------------- 4. La Revolución Gloriosa y el Sexenio
+  S[3] =
+    "<h5>La Gloriosa: septiembre de 1868</h5>" +
+    "<p>El <b>17-18 de septiembre de 1868</b>, en la bahía de <b>Cádiz</b>, la escuadra del almirante <b>Topete</b> se sublevó. Prim y Serrano se unieron a ella y lanzaron un manifiesto («¡Viva España con honra!») pidiendo el fin de «la dinastía» y un gobierno elegido por la nación. Las juntas revolucionarias se multiplicaron por las ciudades. El ejército de la reina, al mando del marqués de Novaliches, fue derrotado por Serrano en la batalla de <b>Alcolea</b> (<b>28 de septiembre de 1868</b>). Isabel II, que veraneaba en San Sebastián, cruzó la frontera hacia Francia y no volvió a reinar. La Gloriosa fue, a diferencia de las anteriores, un pronunciamiento de verdad <b>revolucionario</b>: no cambió un gobierno, cambió el <b>régimen</b>.</p>" +
+    "<p>Un <b>Gobierno Provisional</b> presidido por Serrano (con Prim en la Guerra y Sagasta en la Gobernación) convocó elecciones por <b>sufragio universal masculino</b> (para varones mayores de 25 años), las primeras de la historia de España con ese sufragio. Ganó la <b>conjunción</b> de progresistas, unionistas y demócratas monárquicos, con una minoría republicana federal. Ese gobierno decretó libertades (imprenta, reunión, asociación y cultos) y la <b>peseta</b> como unidad monetaria (octubre de 1868). El ministro de Hacienda, <b>Laureano Figuerola</b>, aprobó el <b>arancel de 1869</b>, que rebajó los aranceles hacia el librecambio.</p>" +
+    "<h5>La Constitución de 1869</h5>" +
+    "<p>Las Cortes constituyentes aprobaron la Constitución el <b>1 de junio de 1869</b>. Fue la más <b>democrática</b> del siglo XIX y la primera con sufragio universal masculino. Sus rasgos principales:</p>" +
+    "<ul>" +
+    "<li><b>Soberanía nacional:</b> «la soberanía reside esencialmente en la Nación, de la cual emanan todos los poderes».</li>" +
+    "<li><b>Monarquía democrática</b>: la forma de gobierno es la monarquía, pero con un rey muy limitado, que no podía disolver las Cortes a su antojo.</li>" +
+    "<li><b>Cortes bicamerales</b> (Congreso y Senado), las dos <b>elegidas</b> por los ciudadanos (el Senado, por sufragio indirecto).</li>" +
+    "<li><b>División de poderes</b>: las leyes las hacen las Cortes; las ejecuta el rey con sus ministros; las aplican los tribunales, con <b>jurado</b>.</li>" +
+    "<li><b>Declaración de derechos</b> amplísima (título I): libertad de imprenta sin censura, reunión, asociación, enseñanza y <b>libertad de cultos</b> (art. 21: el culto católico se mantiene, pero se garantiza el ejercicio de otras religiones, al menos para los extranjeros, y se acepta que los españoles no católicos las practiquen). Se consideran derechos «naturales» anteriores al Estado que ninguna ley puede suprimir.</li>" +
+    "</ul>" +
+    "<p>Era un texto avanzado, pero tenía un problema de origen: había sido aprobado por una <b>coalición</b> de monárquicos para una monarquía que todavía <b>no tenía rey</b>. Hasta que se encontrara uno, las Cortes nombraron regente al general <b>Serrano</b> (junio de 1869), con Prim como jefe de gobierno.</p>" +
+    "<h5>Un rey para la Constitución, y dos guerras de fondo</h5>" +
+    "<p>Prim buscó durante dieciocho meses un rey por toda Europa. Los Borbones estaban descartados, y los carlistas y los republicanos también. Una candidatura al trono, la del príncipe alemán <b>Leopoldo de Hohenzollern</b>, enfureció a Francia y desencadenó la <b>guerra franco-prusiana</b> (1870). Finalmente las Cortes eligieron, el <b>16 de noviembre de 1870</b>, a <b>Amadeo de Saboya</b>, hijo del rey de Italia, un joven liberal. Pero el <b>27 de diciembre de 1870</b>, tres días antes de que llegase a España, <b>Prim</b>, su principal valedor, fue tiroteado en la calle del Turco, en Madrid, y murió. Amadeo llegó a un país sin su mejor apoyo.</p>" +
+    "<p>Mientras tanto se abrieron dos frentes. En <b>Cuba</b>, el <b>Grito de Yara</b> (octubre de 1868) inició la <b>Guerra de los Diez Años</b> (1868-1878), un conflicto de independencia con enormes gastos. Y en <b>1872</b> se alzó el carlismo de nuevo, esta vez con un nuevo pretendiente, <b>Carlos VII</b>: era la <b>Tercera Guerra Carlista</b> (1872-1876). España luchaba al mismo tiempo en la Península y en el Caribe.</p>" +
+    "<p><b>El Sexenio también fue reforma.</b> Se aprobó el <b>matrimonio civil</b> y el Registro Civil (1870), se reformó la ley minera (que facilitó la entrada de capital extranjero) y se abrieron los primeros espacios al <b>movimiento obrero</b>: llegaron a España las ideas de la Primera Internacional (Fanelli, 1868) y en 1870 se fundó en Barcelona la Federación Regional Española, con influencia anarquista (Bakunin). En el Sexenio nace así, de forma pública, el sindicalismo español.</p>" +
+    tabla(["Fecha", "Hecho"], [
+      ["18 de septiembre de 1868", "Sublevación de la escuadra en Cádiz: la Gloriosa"],
+      ["28 de septiembre de 1868", "Batalla de Alcolea; Isabel II sale hacia Francia"],
+      ["Octubre de 1868", "La peseta, nueva moneda; Grito de Yara en Cuba"],
+      ["1 de junio de 1869", "Constitución de 1869; Serrano, regente"],
+      ["16 de noviembre de 1870", "Las Cortes eligen a Amadeo de Saboya"],
+      ["27 de diciembre de 1870", "Atentado contra Prim; muere tres días después"],
+      ["1872", "Estalla la Tercera Guerra Carlista"]
+    ]) +
+    w("orden", "orden6b");
+
+  // ---------------------------------------------------------------- 5. Amadeo I y la Primera República
+  S[4] =
+    "<h5>Amadeo I (1871-1873): un rey sin partido</h5>" +
+    "<p>Amadeo de Saboya desembarcó en España el 30 de diciembre de 1870, justo cuando moría Prim, y fue proclamado rey el 2 de enero de 1871. Era un hombre honrado, pero se encontró con una <b>coalición rota</b>: los progresistas se dividieron en dos (constitucionales de Sagasta y radicales de Ruiz Zorrilla), los unionistas se alejaron, los <b>alfonsinos</b> (partidarios de Alfonso, el hijo de Isabel II) conspiraban, los <b>carlistas</b> estaban en armas, los <b>republicanos</b> crecían y la Iglesia y la aristocracia lo despreciaban por ser un rey «extranjero» y por ser hijo del monarca que había quitado Roma al papa. En dos años tuvo <b>varios gobiernos</b> y tres elecciones. En 1873, tras un conflicto con el cuerpo de artillería, se vio incapaz y <b>abdicó</b> el <b>11 de febrero de 1873</b>, convencido de que no podía gobernar un país tan dividido. Se marchó a Italia.</p>" +
+    "<h5>La Primera República (1873-1874)</h5>" +
+    "<p>Las dos Cámaras, reunidas como <b>Asamblea Nacional</b>, proclamaron la <b>República</b> el mismo día, el 11 de febrero de 1873, por mayoría. Pero se hizo sin república de verdad detrás: en el país los republicanos eran todavía minoría, y la mayoría de las Cortes eran monárquicas y votaron por la república solo por falta de alternativa. Hubo <b>cuatro presidentes</b> en 11 meses: Figueras, Pi y Margall, Salmerón y Castelar.</p>" +
+    tabla(["Presidente", "Periodo", "Qué pasó"], [
+      ["Estanislao Figueras", "11 de febrero – 11 de junio de 1873", "Abre la República; convoca Cortes constituyentes; dimite agobiado y se marcha a Francia"],
+      ["Francisco Pi y Margall", "11 de junio – 18 de julio de 1873", "Federal convencido; proyecto de constitución federal; estalla el cantonalismo; dimite"],
+      ["Nicolás Salmerón", "18 de julio – 7 de septiembre de 1873", "Usa el Ejército contra los cantones; dimite por no firmar penas de muerte"],
+      ["Emilio Castelar", "7 de septiembre de 1873 – 2 de enero de 1874", "Gobierna con poderes especiales; cierra las Cortes; pierde una votación en las Cortes y cae"]
+    ]) +
+    "<p><b>El proyecto federal.</b> Las Cortes elegidas en mayo de 1873 elaboraron un <b>proyecto de Constitución federal</b> (presentado a las Cortes en julio de 1873): España sería una república federal con <b>diecisiete estados</b> (incluidos Cuba y Puerto Rico) que tendrían poder propio sobre su organización interna. Nunca se aprobó. Los republicanos <b>intransigentes</b> impacientes no esperaron a la constitución y se sublevaron.</p>" +
+    "<p><b>El cantonalismo (verano de 1873).</b> En julio de 1873, ciudades como <b>Cartagena</b>, Cádiz, Sevilla, Málaga, Valencia o Alcoy se declararon «cantones» independientes, como una especie de cantones suizos, para forzar el federalismo «desde abajo». En Alcoy, la revuelta fue obrera (la «revolución petrolera»). Pi y Margall, que defendía un federalismo ordenado desde las Cortes, no quiso reprimirlos con las armas y dimitió. Salmerón y Castelar recurrieron al Ejército: <b>Cartagena resistió hasta enero de 1874</b>. En esos meses, el Ejército se reforzó y los carlistas ocuparon un amplio territorio del norte.</p>" +
+    "<p><b>Por qué fracasó la República:</b> (1) <b>sin apoyo social</b> sólido ni partido organizado; (2) <b>tres guerras a la vez</b> (carlista, Cuba, cantonal); (3) <b>división</b> de los propios republicanos (federales «benevolentes» frente a «intransigentes», federales frente a unitarios); (4) la oposición de la Iglesia, el Ejército, la aristocracia y la alta burguesía, que temían la revolución social; (5) la falta de tiempo y de dinero.</p>" +
+    "<h5>El final: Pavía y Martínez Campos</h5>" +
+    "<p>El <b>3 de enero de 1874</b>, cuando las Cortes iban a votar un nuevo presidente tras la caída de Castelar, el capitán general de Madrid, <b>Manuel Pavía</b>, ocupó el Congreso con la Guardia Civil y disolvió las Cortes. No pretendía acabar con la República: dio el poder a un gobierno de <b>Serrano</b> (una república unitaria y autoritaria, con las garantías constitucionales suspendidas) mientras se vencía a los carlistas. Pero fue el principio del fin: el Ejército ya decidía. El <b>29 de diciembre de 1874</b>, el general <b>Martínez Campos</b> se pronunció en <b>Sagunto</b> y proclamó rey a <b>Alfonso XII</b>, hijo de Isabel II. Lo había preparado el político <b>Cánovas del Castillo</b> con el <b>Manifiesto de Sandhurst</b> (1 de diciembre de 1874), firmado en nombre del príncipe Alfonso. Empezaba la <b>Restauración</b> (Tema 7).</p>" +
+    ojo("Pavía (3 de enero de 1874) acaba con la <b>República parlamentaria</b>, pero no la proclama como terminada: sigue habiendo república con Serrano hasta diciembre. Martínez Campos (29 de diciembre de 1874, Sagunto) <b>restaura la monarquía</b> con Alfonso XII. Son dos golpes distintos, con casi un año de diferencia.") +
+    tabla(["Fecha", "Hecho"], [
+      ["2 de enero de 1871", "Amadeo I, proclamado rey"],
+      ["11 de febrero de 1873", "Abdica Amadeo I; se proclama la República"],
+      ["11 de junio de 1873", "Pi y Margall, presidente"],
+      ["Julio de 1873", "Se levantan los cantones (Cartagena, el más duradero)"],
+      ["7 de septiembre de 1873", "Castelar, presidente"],
+      ["3 de enero de 1874", "Golpe del general Pavía"],
+      ["1 de diciembre de 1874", "Manifiesto de Sandhurst"],
+      ["29 de diciembre de 1874", "Pronunciamiento de Martínez Campos en Sagunto: Alfonso XII"]
+    ]) +
+    w("emparejar", "presidentes") +
+    "<h5>Balance del Sexenio</h5>" +
+    "<p>El Sexenio fracasó políticamente, pero dejó mucho: el <b>sufragio universal masculino</b>, la libertad de cultos y de asociación, la peseta, el matrimonio civil, los primeros sindicatos y una cultura republicana federal que sobreviviría hasta el siglo XX. Fracasó porque <b>no se encontró una forma de Estado</b> que apoyasen a la vez el Ejército, la Iglesia y las clases que mandaban. Esa lección la aprendió Cánovas: la Restauración (Tema 7) buscará un sistema estable que se apoye en esas fuerzas.</p>";
+
+  // ---------------------------------------------------------------- secciones nuevas
+  nuevas.push({ h: "6. Economía y sociedad en la España liberal", html:
+    "<p>Detrás de los gobiernos y las constituciones hay una <b>sociedad que cambia despacio</b>. España, en 1833, era un país de unos 12 millones de habitantes, muy rural y analfabeto, con una economía agraria de bajo rendimiento. En 1877 eran unos 16 millones, pero la mayoría seguía en el campo. Estas son las claves.</p>" +
+    "<h5>El campo: cambio de propietarios, no de estructura</h5>" +
+    "<p>El Antiguo Régimen había dejado la tierra concentrada en la nobleza, la Iglesia y los municipios. La <b>revolución liberal</b> acabó con los señoríos jurisdiccionales (derechos del señor sobre sus vasallos), los mayorazgos (que impedían vender las tierras de la nobleza) y las vinculaciones. Y la <b>desamortización</b> (Mendizábal, 1836; Madoz, 1855) puso en el mercado gran parte de las tierras de la Iglesia y de los municipios. Pero el resultado no fue un campo de pequeños propietarios: la tierra pasó a manos de <b>burgueses y nobles</b>, y los jornaleros perdieron además los bienes comunales. Se consolidó en el sur y en el centro el <b>latifundismo</b>, con enorme desigualdad y, en el siglo XX, conflictos agrarios. Hubo una cierta modernización (más superficie cultivada, vid y olivo), pero con un rendimiento bajo.</p>" +
+    "<h5>Industria y transportes: despegue limitado</h5>" +
+    "<p>El país tenía <b>dos focos industriales</b> importantes. En <b>Cataluña</b> triunfó la industria <b>textil algodonera</b> (con máquinas de vapor, desde 1830-1840), que pedía protección arancelaria contra los productos británicos, por eso odió el librecambismo de Espartero. En el <b>norte</b> (Asturias y luego Vizcaya) empezó la <b>siderurgia</b> y la minería del carbón y del hierro, pero la gran industria vasca llegará tras 1870. La falta de carbón barato de calidad, el pequeño mercado interior (campesinos pobres que casi no compraban) y la escasez de capitales explican el retraso.</p>" +
+    "<p>El <b>ferrocarril</b> fue la gran apuesta. La primera línea de la Península (Barcelona-Mataró) es de 1848 y la Ley General de Ferrocarriles de 1855 dio un gran impulso, con generosas ayudas a las compañías y la entrada de capital extranjero, sobre todo francés. La red tuvo forma radial (todas las líneas parten de Madrid) y el ancho de vía, diferente del europeo. Los ferrocarriles hicieron posible un mercado nacional (por ejemplo, el trigo castellano a Barcelona), aunque la propia construcción se hizo con material importado, lo que redujo su efecto sobre la industria española. La crisis de 1864-1866 fue el primer gran golpe a las compañías.</p>" +
+    "<h5>Una sociedad de clases</h5>" +
+    "<p>La sociedad de estamentos (nobleza, clero y pueblo llano con privilegios jurídicos) fue sustituida por una <b>sociedad de clases</b>, donde lo que importa es la riqueza. La <b>oligarquía</b> (nobleza titulada, grandes propietarios y alta burguesía) mandaba; las <b>clases medias</b> (comerciantes, profesionales, funcionarios) eran progresistas; y las <b>clases populares</b> (campesinos, jornaleros y obreros) quedaban sin derechos políticos. Entre ellas nacía el <b>movimiento obrero</b>: ya en 1840 se funda en Barcelona la primera asociación de obreros textiles, y en el Sexenio llegaron la Internacional y el anarquismo. Esta es la raíz de la «cuestión social» que dominará el siglo XX.</p>" +
+    ojo("No digas que la desamortización «repartió la tierra entre los campesinos». Fue al revés: <b>concentró</b> la propiedad en grandes propietarios y empeoró la situación de los jornaleros. Su efecto fue, sobre todo, <b>financiero y político</b>.") });
+
+  nuevas.push({ h: "7. Comparar las constituciones del siglo XIX", html:
+    "<p>La PAU pregunta casi cada año por la comparación de dos constituciones: se pide qué cambia en <b>soberanía, sufragio, Cortes, rey, derechos y religión</b>. Tienes una tabla para estudiarla y un interactivo para practicarla. Recuerda que todas se aprueban por una razón: cada partido que llega al poder intenta escribir una constitución que le dure.</p>" +
+    tabla(["", "Estatuto Real (1834)", "Constitución de 1837", "Constitución de 1845", "Constitución de 1869"], [
+      ["Tipo", "Carta otorgada", "Constitución pactada (progresista, con cesiones)", "Constitución moderada", "Constitución democrática"],
+      ["Soberanía", "Del rey (no se habla de soberanía)", "Nacional (en el preámbulo); leyes con el rey", "Compartida: rey y Cortes", "Nacional (art. 32)"],
+      ["Cortes", "Dos estamentos: próceres y procuradores", "Dos cámaras: Congreso y Senado (elegido)", "Dos cámaras: Congreso y Senado de nombramiento regio y vitalicio", "Dos cámaras elegidas: Congreso y Senado"],
+      ["Sufragio", "Muy restringido (renta alta)", "Censitario", "Censitario muy restringido (menos del 1 %)", "Universal masculino (mayores de 25 años)"],
+      ["Rey", "Convoca y disuelve las Cortes", "Veto absoluto y disolución", "Gran poder: veto, disolución, nombra a los senadores", "Muy limitado"],
+      ["Derechos", "No los declara", "Declarados (imprenta sin censura)", "Declarados, pero remitidos a leyes que los limitan", "Amplísimos y «naturales», con jurado"],
+      ["Religión", "Católica", "El Estado mantiene el culto (sin prohibir otros)", "Católica, oficial y del Estado", "Libertad de cultos"],
+      ["Poder local y fuerza armada", "—", "Alcaldes elegidos; Milicia Nacional", "Alcaldes nombrados; Guardia Civil", "Elección de ayuntamientos y diputaciones"]
+    ]) +
+    "<p>Una regla útil: <b>1837 y 1869</b> son las constituciones «de la nación»; <b>1845</b> es la constitución «del rey y de las Cortes». Y entre 1837 y 1869 el progreso es de grado: ambas hablan de soberanía nacional, pero la de 1869 añade el sufragio universal y la libertad de cultos.</p>" +
+    w("quiz", "const6") });
+
+  nuevas.push({ h: "8. Comentario de fuente resuelto: la Constitución de 1869", html:
+    "<p>Recuerda los cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>. Este es un texto muy probable en una prueba de Madrid.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (Constitución de la Monarquía española, 1 de junio de 1869; <b>fragmento adaptado y abreviado, con ortografía actualizada</b>):<br><em>«Art. 21. La Nación se obliga a mantener el culto y los ministros de la religión católica. El ejercicio público o privado de cualquier otro culto queda garantizado a todos los extranjeros residentes en España, sin más limitaciones que las reglas universales de la moral y del derecho. […] Art. 32. La soberanía reside esencialmente en la Nación, de la cual emanan todos los poderes. Art. 33. La forma de Gobierno de la Nación española es la Monarquía. Art. 34. La potestad de hacer las leyes reside en las Cortes. La potestad de ejecutar las leyes reside en el Rey, y la de aplicarlas en los Tribunales.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>jurídico-político</b>, <b>público</b> y <b>normativo</b>: artículos de una constitución. Autor colectivo: las Cortes constituyentes elegidas en 1869 por sufragio universal masculino. Destinatarios: los españoles y las instituciones del Estado. Finalidad: establecer una <b>monarquía democrática</b> tras la caída de Isabel II.</li>" +
+    "<li><b>2. Contexto.</b> Tras la <b>Revolución Gloriosa</b> (septiembre de 1868) cae Isabel II. El Gobierno Provisional de Serrano y Prim convoca las primeras elecciones con <b>sufragio universal masculino</b> (enero de 1869) y las Cortes constituyentes redactan la Constitución (1 de junio de 1869). Todavía no hay rey: Serrano es regente. Es el periodo del Sexenio Democrático (1868-1874).</li>" +
+    "<li><b>3. Ideas.</b> (a) <b>Soberanía nacional</b> (art. 32): todos los poderes emanan de la nación; el rey ya no es el origen del poder. (b) <b>División de poderes</b> (art. 34): legislativo (Cortes), ejecutivo (rey y ministros) y judicial (tribunales). (c) <b>Monarquía</b> como forma de gobierno (art. 33), pero una monarquía democrática y limitada. (d) <b>Libertad de cultos</b> (art. 21): la Constitución mantiene el culto católico, pero admite que se practiquen otras religiones, una novedad en España. Fíjate en el matiz: el texto garantiza el culto expresamente a los extranjeros, y por analogía a los españoles no católicos.</li>" +
+    "<li><b>4. Relación con el tema.</b> El texto resume la apuesta de la Gloriosa: romper con el sistema isabelino (soberanía compartida, censitario, catolicismo único de la Constitución de 1845). Se desarrolla con el <b>sufragio universal</b> y los derechos individuales. Es la base del reinado de <b>Amadeo I</b> y del paso a la <b>Primera República</b>, que preparó un proyecto federal. Con la Restauración (1876) se abandonó.</li>" +
+    "<li><b>5. Conclusión.</b> La Constitución de 1869 es el texto más avanzado del liberalismo español del XIX: introduce la <b>democracia</b> (sufragio universal masculino y soberanía nacional) y la <b>libertad religiosa</b>. Pero fue una constitución para una monarquía sin rey, apoyada por una coalición que se rompió, en un país en guerra (Cuba y carlistas). Duró solo cuatro años, hasta la proclamación de la República (1873), y sin embargo fue referencia en 1931.</li></ol>" +
+    ojo("Errores típicos: (1) decir que la Constitución de 1869 es republicana (era <b>monárquica</b>); (2) confundir la «libertad de cultos» con que el catolicismo dejara de sostenerse por el Estado (el art. 21 lo mantiene); (3) decir que votaban las mujeres (no, solo los varones mayores de 25 años); (4) mezclarla con la de 1845 (que defendía la soberanía compartida) o con la de 1873 (el proyecto federal, que nunca se aprobó).") +
+    "<p><b>Y si el documento es otro.</b> Con el <b>manifiesto de Cádiz «¡Viva España con honra!»</b> (septiembre de 1868): texto político de Prim, Serrano y Topete (fragmento adaptado: «queremos que una legalidad común, por todos creada, tenga implícito y constante el respeto de todos»); contexto de la crisis de 1866-1868; ideas: acusa a la dinastía y pide sufragio universal; consecuencia: Alcolea y el Sexenio. Con el <b>Manifiesto de Manzanares</b> (1854): texto del progresismo templado y de O'Donnell; ideas: regeneración, ley electoral y Milicia; consecuencia: Bienio Progresista. Con un <b>mapa</b> de la Primera Guerra Carlista: sitúa el País Vasco y Navarra (zona carlista), el Maestrazgo y las expediciones; fecha en Vergara (1839). Con una <b>gráfica</b> de población activa o de la red ferroviaria: lee los datos, explica la causa (ley de 1855) y el efecto. Con un <b>cartel o caricatura</b> de la República: identifica a Pi y Margall, el cantonalismo y la crisis.</p>" });
+
+  nuevas.push({ h: "9. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>La prueba de Madrid ofrece cada año una selección de temas y de comentarios; este tema 6 suele aparecer de cuatro maneras. Aquí tienes qué pide cada una y cómo estructurarlo.</p>" +
+    "<h5>1. Definiciones de términos (se valora la precisión en 3-4 líneas)</h5>" +
+    "<p>Los más probables: <b>carlismo, Estatuto Real, desamortización, moderados, progresistas, pronunciamiento, Guardia Civil, Concordato de 1851, Unión Liberal, cantonalismo, sufragio censitario, Vicalvarada, Gloriosa</b>. Plantilla: <i>qué es → cuándo → quién → para qué o con qué consecuencia</i>. Por ejemplo: «Pronunciamiento: sublevación de una parte del Ejército, en general con apoyo de políticos civiles, para obligar a cambiar el gobierno o el régimen, sin querer que gobierne el militar. Fue el método habitual de cambio político en el reinado de Isabel II (1840, 1843, 1854, 1868)».</p>" +
+    "<h5>2. Desarrollo de un tema</h5>" +
+    ejemplo("Pregunta 1. La Primera Guerra Carlista (1833-1840)", "Respuesta modelo:", [
+      "<b>Causas.</b> Muere Fernando VII (1833); Pragmática Sanción; Carlos María Isidro rechaza a Isabel II (Manifiesto de Abrantes); dos modelos de país (absolutismo foral contra liberalismo).",
+      "<b>Bandos.</b> Carlistas (campesinado vasco-navarro, bajo clero, fueros) frente a isabelinos o cristinos (burguesía, Ejército, liberales); Cuádruple Alianza (1834).",
+      "<b>Desarrollo.</b> Zumalacárregui y la guerrilla; Bilbao (1835); expediciones de Gómez (1836) y Real (1837); Cabrera en el Maestrazgo; Espartero.",
+      "<b>Final.</b> Convenio de Vergara (31 de agosto de 1839): reconocimiento de grados y mantenimiento de fueros; Cabrera cruza la frontera (1840).",
+      "<b>Consecuencias.</b> Peso del Ejército, quiebra de Hacienda y desamortización, y carlismo que reaparece en 1846 y 1872."
+    ]) +
+    ejemplo("Pregunta 2. Moderados y progresistas en el reinado de Isabel II", "Respuesta modelo:", [
+      "<b>Dos liberalismos.</b> Moderados (soberanía compartida, sufragio restringido, orden, acuerdo con la Iglesia) frente a progresistas (soberanía nacional, más libertades, Milicia, desamortización).",
+      "<b>Etapas.</b> Regencia de María Cristina y de Espartero (1833-1843); Década Moderada (1844-1854); Bienio Progresista (1854-1856); Unión Liberal (1856-1863); crisis (1863-1868).",
+      "<b>Constituciones.</b> 1837, de consenso, y 1845, moderada.",
+      "<b>Funcionamiento.</b> La reina elige el gobierno; elecciones amañadas; pronunciamientos.",
+      "<b>Conclusión.</b> Un sistema que excluía a demócratas y republicanos y cae en 1868."
+    ]) +
+    ejemplo("Pregunta 3. La desamortización en el siglo XIX", "Respuesta modelo:", [
+      "<b>Concepto.</b> Venta en subasta de bienes de «manos muertas» (Iglesia y municipios) para ponerlos en el mercado.",
+      "<b>Mendizábal (1836).</b> Bienes del clero regular; objetivos: financiar la guerra carlista, reducir la deuda y crear propietarios adeptos al liberalismo.",
+      "<b>Madoz (1855).</b> Bienes del Estado, municipios y Iglesia; financiar el ferrocarril.",
+      "<b>Consecuencias.</b> Hacienda y mercado de tierra, pero concentración en grandes propietarios, empobrecimiento de jornaleros, pérdida de patrimonio y conflicto con la Iglesia (resuelto en el Concordato de 1851).",
+      "<b>Conclusión.</b> Cumplió el objetivo político y fiscal; no hubo reforma agraria."
+    ]) +
+    ejemplo("Pregunta 4. El Sexenio Democrático (1868-1874)", "Respuesta modelo:", [
+      "<b>Causas.</b> Crisis económica y política del reinado de Isabel II; Pacto de Ostende (1866).",
+      "<b>Gloriosa.</b> Cádiz y Alcolea (septiembre de 1868); Isabel II, al exilio; Gobierno Provisional.",
+      "<b>Constitución de 1869.</b> Soberanía nacional, sufragio universal masculino, derechos y libertad de cultos; monarquía democrática.",
+      "<b>Amadeo I (1871-1873).</b> Sin apoyos; Cuba y carlistas; abdica.",
+      "<b>Primera República (1873-1874).</b> Cuatro presidentes, proyecto federal, cantonalismo; Pavía (3 de enero de 1874) y Martínez Campos (29 de diciembre de 1874).",
+      "<b>Conclusión.</b> Primer ensayo democrático, fracasó por la falta de apoyos y la guerra; abre la Restauración."
+    ]) +
+    "<h5>3. Comentario de texto, mapa o gráfica</h5>" +
+    "<p>Los cinco pasos del apartado anterior. En este tema tienen más probabilidad: Constitución de 1869 o de 1845, manifiesto de 1868, Estatuto Real, Convenio de Vergara, decreto de Mendizábal; un mapa de la Primera Guerra Carlista o de la desamortización.</p>" +
+    "<h5>4. Cronología y relación</h5>" +
+    "<p>«Ordena y sitúa» o «relaciona»: practica con las actividades de ordenar. Una regla útil: construye una <b>línea de tres tramos</b> (1833-1843 regencias y guerra; 1843-1868 reinado efectivo de Isabel II; 1868-1874 Sexenio).</p>" +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz6") + w("orden", "orden6c") + w("quiz", "errores") + w("tarjetas", "tarjetas6") });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 6 (parte C)
+   Ficha de un vistazo, resumen y datos de actividades (test, tarjetas, «encuentra el error», ordenar, clasificar, emparejar).
+   Todas las fechas se contrastan con la tabla HECHOS de herramientas/verificar_historia_esp_t6.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t6/" + ref); }
+  var A = B.parte.hesp6a, S = A.secciones;
+  S[1] += "<h5>Practica: personajes del tema</h5>" + w("emparejar", "personajes");
+
+  A.resumen = [
+    "Entre 1833 y 1874 España intenta construir un <b>Estado liberal</b> entre guerras y pronunciamientos: la regencia de <b>María Cristina</b> y la <b>Primera Guerra Carlista</b> (1833-1840, Convenio de Vergara en 1839), la regencia de <b>Espartero</b> (1841-1843) y el reinado de <b>Isabel II</b>.",
+    "<b>Moderados</b> (soberanía compartida, sufragio restringido, orden, Iglesia) frente a <b>progresistas</b> (soberanía nacional, libertades, Milicia): Estatuto Real (1834), Constituciones de <b>1837</b> y <b>1845</b>, y alternancia por pronunciamiento.",
+    "La <b>desamortización</b> de <b>Mendizábal</b> (1836, bienes del clero regular) y de <b>Madoz</b> (1855, bienes de municipios, Estado e Iglesia) llena la Hacienda, pero concentra la tierra en pocas manos.",
+    "<b>Década Moderada</b> (1844-1854: Guardia Civil, Concordato de 1851), <b>Bienio Progresista</b> (1854-1856), <b>Unión Liberal</b> (1856-1863) y crisis final del reinado (1863-1868).",
+    "<b>Sexenio Democrático</b>: Revolución Gloriosa (1868), Constitución de <b>1869</b> (soberanía nacional, sufragio universal masculino, libertad de cultos), Amadeo I (1871-1873) y Primera República (1873-1874, cuatro presidentes, cantonalismo) hasta el golpe de <b>Pavía</b> (1874) y el pronunciamiento de <b>Martínez Campos</b> (diciembre de 1874)."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  A.vistazo = {
+    titulo: "1833-1874 · de la muerte de Fernando VII a la Restauración",
+    autores: [
+      { n: "Isabel II", f: "Reina 1833-1868", l: "Regencias: María Cristina y Espartero hasta 1843" },
+      { n: "Amadeo I", f: "1871-1873", l: "Rey de la dinastía de Saboya" },
+      { n: "Primera República", f: "1873-1874", l: "Figueras, Pi y Margall, Salmerón, Castelar" }
+    ],
+    obras: ["Estatuto Real (1834)", "Constitución de 1837", "Constitución de 1845", "Constitución de 1869"],
+    bloques: [
+      { t: "Regencia y carlismo (1833-1840)", frases: ["Carlos María Isidro rechaza a Isabel II.", "Carlistas: campo del norte, fueros, absolutismo.", "Convenio de Vergara (1839) pone fin a la guerra en el norte."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1833", "Muere Fernando VII; empieza la guerra"], ["1834", "Estatuto Real"], ["1839", "Convenio de Vergara"]] } },
+      { t: "Dos liberalismos", frases: ["Moderados: orden, rey fuerte, sufragio muy restringido.", "Progresistas: soberanía nacional y más libertades.", "Se alternan por pronunciamiento, no por elecciones."],
+        tabla: { cab: ["Moderados", "Progresistas"], filas: [["Constitución de 1845", "Constitución de 1837"], ["Guardia Civil", "Milicia Nacional"], ["Alcaldes nombrados", "Alcaldes elegidos"]] } },
+      { t: "Desamortización y economía", frases: ["Mendizábal (1836): bienes del clero regular.", "Madoz (1855): bienes de municipios y Estado.", "Ferrocarril desde 1848; ley de 1855."],
+        tabla: { cab: ["Mendizábal", "Madoz"], filas: [["1836", "1855"], ["Guerra y deuda", "Ferrocarril y deuda"], ["Clero regular", "Municipios, Estado, Iglesia"]] } },
+      { t: "Isabel II (1843-1868)", frases: ["Década Moderada (1844-1854): Guardia Civil y Concordato de 1851.", "Bienio Progresista (1854-1856): Vicalvarada y Ley Madoz.", "Unión Liberal (1856-1863) y crisis (1863-1868)."],
+        tabla: { cab: ["Etapa", "Fechas"], filas: [["Década Moderada", "1844-1854"], ["Bienio Progresista", "1854-1856"], ["Unión Liberal", "1856-1863"]] } },
+      { t: "Sexenio Democrático (1868-1874)", frases: ["Gloriosa: Cádiz y Alcolea (1868).", "Constitución de 1869: sufragio universal masculino.", "Amadeo I abdica y llega la República."],
+        tabla: { cab: ["Presidente", "1873"], filas: [["Figueras", "febrero"], ["Pi y Margall", "junio"], ["Salmerón", "julio"], ["Castelar", "septiembre"]] } },
+      { t: "Final y herencia", frases: ["Cantonalismo y tres guerras a la vez.", "Pavía (3 de enero de 1874) disuelve las Cortes.", "Martínez Campos (29 de diciembre de 1874) proclama a Alfonso XII."],
+        tabla: { cab: ["Golpe", "Fecha"], filas: [["Pavía", "enero de 1874"], ["Martínez Campos", "diciembre de 1874"]] } }
+    ],
+    resumen: [
+      "España <b>levanta un Estado liberal</b> (administración, Hacienda, propiedad libre) pero no logra un régimen político <b>estable</b>: la política se decide con pronunciamientos.",
+      "El sistema isabelino <b>excluía</b> a demócratas y republicanos y cae en 1868; el Sexenio prueba la <b>democracia</b> y fracasa por falta de apoyos y por tres guerras.",
+      "En 1874 el Ejército restaura la monarquía con <b>Alfonso XII</b>: empieza la Restauración."
+    ],
+    conecta: [
+      { con: "Tema 5 (crisis del Antiguo Régimen):", rel: "Cádiz, Fernando VII y la Pragmática Sanción explican el carlismo." },
+      { con: "Tema 7 (Restauración):", rel: "Cánovas ordena el sistema que sigue a Sagunto." }
+    ],
+    claves: [
+      ["Carlismo", "Movimiento absolutista y foral que defiende a Carlos María Isidro"],
+      ["Estatuto Real", "Carta otorgada de 1834: Cortes de dos estamentos"],
+      ["Desamortización", "Venta en subasta de bienes de «manos muertas»"],
+      ["Pronunciamiento", "Sublevación militar con apoyo civil para cambiar el gobierno"],
+      ["Sufragio censitario", "Solo vota quien paga cierto nivel de impuestos"],
+      ["Guardia Civil", "Cuerpo militar de orden público creado en 1844"],
+      ["Concordato de 1851", "Acuerdo con la Iglesia: culto sostenido por el Estado"],
+      ["Unión Liberal", "Partido de centro de O'Donnell (1856-1863)"],
+      ["Gloriosa", "Revolución de septiembre de 1868 que derriba a Isabel II"],
+      ["Cantonalismo", "Rebelión de ciudades que se declaran cantones en 1873"]
+    ],
+    cita: { txt: "La soberanía reside esencialmente en la Nación, de la cual emanan todos los poderes.", autor: "Constitución de 1869", obra: "art. 32 (ortografía actualizada)" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  A.datos = {
+    personajes: {
+      titulo: "Personajes del tema",
+      consigna: "Une cada personaje con su papel.",
+      pares: [
+        ["Zumalacárregui", "General carlista que organiza la guerrilla en el norte"],
+        ["Maroto", "General carlista que firma el Convenio de Vergara"],
+        ["Espartero", "General vencedor del carlismo y regente de 1841 a 1843"],
+        ["Mendizábal", "Político progresista de la desamortización de 1836"],
+        ["Narváez", "General moderado, figura de la Década Moderada"],
+        ["O'Donnell", "General de la Vicalvarada y de la Unión Liberal"],
+        ["Prim", "General progresista de la Gloriosa; asesinado en 1870"],
+        ["Pavía", "Capitán general que disuelve las Cortes el 3 de enero de 1874"]
+      ]
+    },
+    presidentes: {
+      titulo: "Presidentes de la Primera República",
+      consigna: "Une cada presidente con lo que ocurrió con él.",
+      pares: [
+        ["Figueras", "Abre la República en febrero de 1873 y dimite en junio"],
+        ["Pi y Margall", "Federal: proyecto de constitución y estallido del cantonalismo"],
+        ["Salmerón", "Usa el Ejército contra los cantones y dimite por las penas de muerte"],
+        ["Castelar", "Gobierna hasta el golpe de Pavía de enero de 1874"]
+      ]
+    },
+    desam: {
+      titulo: "Dos desamortizaciones",
+      consigna: "Clasifica cada rasgo según la desamortización a la que pertenece.",
+      categorias: ["Mendizábal (1836)", "Madoz (1855)"],
+      items: [
+        { t: "Decreto de 19 de febrero de 1836", c: 0 },
+        { t: "Ley de 1 de mayo de 1855", c: 1 },
+        { t: "Afecta sobre todo al clero regular", c: 0 },
+        { t: "Vende los bienes de los ayuntamientos", c: 1 },
+        { t: "Busca dinero para la guerra carlista", c: 0 },
+        { t: "Busca dinero para el ferrocarril", c: 1 },
+        { t: "Se aplica durante la regencia de María Cristina", c: 0 },
+        { t: "Se aplica durante el Bienio Progresista", c: 1 }
+      ]
+    },
+    modprog: {
+      titulo: "Moderados o progresistas",
+      consigna: "Toca un rasgo y después el partido al que corresponde.",
+      categorias: ["Moderados", "Progresistas"],
+      items: [
+        { t: "Soberanía compartida entre el rey y las Cortes", c: 0 },
+        { t: "Soberanía nacional", c: 1 },
+        { t: "Milicia Nacional", c: 1 },
+        { t: "Guardia Civil", c: 0 },
+        { t: "Alcaldes nombrados por el gobierno", c: 0 },
+        { t: "Ayuntamientos elegidos", c: 1 },
+        { t: "Senado vitalicio y de nombramiento real", c: 0 },
+        { t: "Constitución de 1837", c: 1 }
+      ]
+    },
+    etapas6: {
+      titulo: "Las etapas del tema",
+      consigna: "Toca un hecho y después la etapa a la que corresponde.",
+      categorias: ["Regencias (1833-1843)", "Década Moderada y Bienio (1844-1856)", "Unión Liberal y crisis (1856-1868)", "Sexenio (1868-1874)"],
+      items: [
+        { t: "Estatuto Real (1834)", c: 0 },
+        { t: "Constitución de 1837", c: 0 },
+        { t: "Guardia Civil (1844)", c: 1 },
+        { t: "Concordato (1851)", c: 1 },
+        { t: "Ley Madoz (1855)", c: 1 },
+        { t: "Guerra de África (1859)", c: 2 },
+        { t: "Pacto de Ostende (1866)", c: 2 },
+        { t: "Constitución de 1869", c: 3 },
+        { t: "Cantonalismo (1873)", c: 3 },
+        { t: "Golpe de Pavía (1874)", c: 3 }
+      ]
+    },
+    orden6a: {
+      titulo: "De Abrantes a Espartero",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Manifiesto de Abrantes (1833)" },
+        { t: "Estatuto Real (1834)" },
+        { t: "Decreto de desamortización de Mendizábal (1836)" },
+        { t: "Constitución de 1837" },
+        { t: "Convenio de Vergara (1839)" },
+        { t: "Regencia de Espartero (1841)" }
+      ]
+    },
+    orden6b: {
+      titulo: "El Sexenio Democrático",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Revolución Gloriosa (1868)" },
+        { t: "Constitución de 1869" },
+        { t: "Las Cortes eligen a Amadeo de Saboya (1870)" },
+        { t: "Amadeo I, proclamado rey (1871)" },
+        { t: "Proclamación de la Primera República (1873)" },
+        { t: "Golpe de Pavía (1874)" }
+      ]
+    },
+    orden6c: {
+      titulo: "Seis fechas clave de 1839 a 1874",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Convenio de Vergara (1839)" },
+        { t: "Creación de la Guardia Civil (1844)" },
+        { t: "Ley Madoz (1855)" },
+        { t: "Pacto de Ostende (1866)" },
+        { t: "Primera República (1873)" },
+        { t: "Pronunciamiento de Martínez Campos en Sagunto (1874)" }
+      ]
+    },
+    poder: {
+      titulo: "Cómo se gobernaba",
+      preguntas: [
+        { q: "En el reinado de Isabel II, ¿quién elegía normalmente al jefe del gobierno?", op: ["La reina", "El Congreso por mayoría", "El Senado", "Los electores en las urnas"], ok: 0, porque: "La reina elegía al gobierno y este convocaba elecciones que ganaba con fraude." },
+        { q: "¿Qué hacía un partido excluido que quería llegar al poder?", op: ["Se pronunciaba con apoyo militar", "Ganaba las elecciones", "Esperaba al sufragio universal", "Pedía un referéndum"], ok: 0, porque: "El pronunciamiento fue el método habitual (1840, 1843, 1854, 1868)." },
+        { q: "El sistema electoral censitario significaba que…", op: ["solo votaban los que superaban un nivel de renta o impuestos", "votaban solo los militares", "votaban solo los mayores de 25 años", "votaban todos los varones"], ok: 0, porque: "Censitario viene de censo: votaba una minoría rica." },
+        { q: "¿Qué grupos quedaban fuera del sistema isabelino?", op: ["Demócratas, republicanos y carlistas", "Moderados y unionistas", "Los generales", "Los terratenientes"], ok: 0, porque: "No gobernaron hasta el Sexenio (y los carlistas, nunca en este periodo)." }
+      ]
+    },
+    const6: {
+      titulo: "Comparar constituciones",
+      preguntas: [
+        { q: "¿Cuál de estas constituciones establece el sufragio universal masculino?", op: ["La de 1869", "La de 1837", "La de 1845", "El Estatuto Real"], ok: 0, porque: "Solo la de 1869 (varones mayores de 25 años)." },
+        { q: "¿Qué constitución hace compartida la soberanía entre el rey y las Cortes?", op: ["La de 1845", "La de 1869", "La de 1837", "La de 1812"], ok: 0, porque: "Es el principio doctrinario de los moderados." },
+        { q: "El Senado de nombramiento real y vitalicio es propio de…", op: ["La Constitución de 1845", "La de 1869", "La de 1837", "El proyecto federal de 1873"], ok: 0, porque: "Los moderados controlaban así la cámara alta." },
+        { q: "¿Qué texto es una carta otorgada, no una constitución?", op: ["El Estatuto Real de 1834", "La Constitución de 1837", "La Constitución de 1869", "La Constitución de 1845"], ok: 0, porque: "María Cristina lo concede desde arriba, sin soberanía nacional." },
+        { q: "¿Qué constitución reconoce la libertad de cultos?", op: ["La de 1869", "La de 1845", "La de 1837", "El Estatuto Real"], ok: 0, porque: "El art. 21 de 1869 garantiza el culto de otras religiones." }
+      ]
+    },
+    quiz6: {
+      titulo: "Test del tema 6",
+      preguntas: [
+        { q: "¿Quién fue el pretendiente carlista en 1833?", op: ["Carlos María Isidro", "Francisco de Asís", "Amadeo de Saboya", "Alfonso, hijo de Isabel II"], ok: 0, porque: "Hermano de Fernando VII; su manifiesto de Abrantes es del 1 de octubre de 1833." },
+        { q: "¿Qué puso fin a la Primera Guerra Carlista en el norte?", op: ["El Convenio de Vergara (1839)", "La batalla de Alcolea (1868)", "El Concordato de 1851", "El Estatuto Real (1834)"], ok: 0, porque: "Lo firmaron Maroto y Espartero el 31 de agosto de 1839." },
+        { q: "El Estatuto Real de 1834 fue…", op: ["una carta otorgada con Cortes de dos estamentos", "una constitución democrática", "una constitución federal", "un decreto de desamortización"], ok: 0, porque: "Lo concede María Cristina; sin soberanía nacional ni derechos." },
+        { q: "¿Qué desamortización vendió bienes del clero regular en 1836?", op: ["La de Mendizábal", "La de Madoz", "La de Godoy", "La de Bravo Murillo"], ok: 0, porque: "El decreto de Mendizábal es del 19 de febrero de 1836." },
+        { q: "¿Quién fue regente de España entre 1841 y 1843?", op: ["Espartero", "María Cristina", "Narváez", "Prim"], ok: 0, porque: "Las Cortes eligieron a Espartero; cayó en 1843." },
+        { q: "¿Qué cuerpo se creó en 1844 para mantener el orden en el campo?", op: ["La Guardia Civil", "La Milicia Nacional", "Los Mossos", "Los Cien Mil Hijos de San Luis"], ok: 0, porque: "Fundada por el duque de Ahumada." },
+        { q: "El Concordato de 1851 fue un acuerdo entre…", op: ["el Estado español y la Santa Sede", "Narváez y Espartero", "los carlistas y los isabelinos", "España y Francia"], ok: 0, porque: "La Iglesia aceptaba la desamortización y el Estado sostenía el culto." },
+        { q: "¿Qué manifiesto prometió cambios al comienzo del Bienio Progresista?", op: ["El Manifiesto de Manzanares (1854)", "El Manifiesto de Abrantes", "El Manifiesto de los Persas", "El Manifiesto de Sandhurst"], ok: 0, porque: "Lo redactó Cánovas; el pronunciamiento fue la Vicalvarada." },
+        { q: "¿Qué ley de 1855 inició la desamortización general?", op: ["La Ley Madoz", "La Ley Moyano", "La Ley Sálica", "El Concordato"], ok: 0, porque: "Fue del 1 de mayo de 1855." },
+        { q: "¿Qué partido de O'Donnell gobernó entre 1858 y 1863?", op: ["La Unión Liberal", "El Partido Demócrata", "El Partido Moderado", "El Partido Republicano"], ok: 0, porque: "Era un partido de centro, que quería superar el enfrentamiento entre moderados y progresistas." },
+        { q: "¿Qué pacto de 1866 unió a progresistas y demócratas contra Isabel II?", op: ["El Pacto de Ostende", "El Convenio de Vergara", "El Pacto del Pardo", "El Tratado de Zanjón"], ok: 0, porque: "Prim y los demócratas acordaron destronar a la reina y convocar Cortes por sufragio universal." },
+        { q: "¿Dónde derrotó Serrano al ejército de Isabel II en 1868?", op: ["En Alcolea", "En Bailén", "En Vergara", "En Cartagena"], ok: 0, porque: "Alcolea, el 28 de septiembre de 1868." },
+        { q: "¿Qué novedad principal tuvo la Constitución de 1869?", op: ["Sufragio universal masculino y libertad de cultos", "Sufragio femenino", "República federal", "Senado vitalicio"], ok: 0, porque: "Era una monarquía democrática con soberanía nacional." },
+        { q: "¿Cuántos presidentes tuvo la Primera República?", op: ["Cuatro", "Dos", "Tres", "Seis"], ok: 0, porque: "Figueras, Pi y Margall, Salmerón y Castelar." },
+        { q: "¿Qué ciudad resistió más tiempo en el cantonalismo?", op: ["Cartagena", "Alcoy", "Sevilla", "Bilbao"], ok: 0, porque: "Cartagena resistió hasta enero de 1874." },
+        { q: "¿Quién proclamó rey a Alfonso XII en Sagunto?", op: ["Martínez Campos", "Pavía", "Serrano", "Prim"], ok: 0, porque: "El 29 de diciembre de 1874; Pavía había disuelto las Cortes en enero." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["La Primera Guerra Carlista terminó con la victoria militar de los carlistas", "Empezó en 1833", "El Convenio de Vergara es de 1839", "Los carlistas defendían los fueros"], ok: 0, porque: "Ganaron los isabelinos; el Convenio de Vergara reconoció a Isabel II." },
+        { q: "¿Cuál es FALSA?", op: ["El Estatuto Real de 1834 proclamó la soberanía nacional", "Era una carta otorgada", "Tenía Cortes de dos estamentos", "Lo promovió Martínez de la Rosa"], ok: 0, porque: "No habla de soberanía nacional: la regente concede el texto." },
+        { q: "¿Cuál es FALSA?", op: ["Mendizábal desamortizó los bienes de los ayuntamientos", "Mendizábal desamortizó bienes del clero regular", "Su decreto es de 1836", "Buscaba financiar la guerra carlista"], ok: 0, porque: "Los bienes municipales los vendió la Ley Madoz (1855)." },
+        { q: "¿Cuál es FALSA?", op: ["La Constitución de 1845 era más progresista que la de 1837", "La de 1845 hizo compartida la soberanía", "La de 1845 tenía Senado vitalicio", "La de 1845 era moderada"], ok: 0, porque: "La de 1845 es moderada; la progresista es la de 1837." },
+        { q: "¿Cuál es FALSA?", op: ["La Guardia Civil se creó durante el Bienio Progresista", "Se creó en 1844", "La fundó el duque de Ahumada", "Es un cuerpo militar de orden público"], ok: 0, porque: "Es de la Década Moderada (1844), no del Bienio." },
+        { q: "¿Cuál es FALSA?", op: ["La Vicalvarada fue un pronunciamiento de 1854", "O'Donnell la protagonizó", "El Manifiesto de Manzanares es de 1854", "Fue un golpe de los moderados de Narváez"], ok: 0, porque: "Fue un pronunciamiento contra el gobierno moderado, con apoyo progresista." },
+        { q: "¿Cuál es FALSA?", op: ["La Constitución de 1869 estableció la república", "Reconoció el sufragio universal masculino", "Proclamó la soberanía nacional", "Garantizó la libertad de cultos"], ok: 0, porque: "Era monárquica; la república llegó en 1873." },
+        { q: "¿Cuál es FALSA?", op: ["El golpe de Pavía restauró la monarquía borbónica", "Pavía disolvió las Cortes el 3 de enero de 1874", "Martínez Campos proclamó a Alfonso XII", "La Restauración empezó a finales de 1874"], ok: 0, porque: "Pavía mantuvo la república; la monarquía la restauró Martínez Campos en Sagunto." }
+      ]
+    },
+    tarjetas6: {
+      titulo: "Tarjetas del tema 6",
+      cartas: [
+        { a: "Carlismo", b: "Movimiento absolutista y foral de los partidarios de Carlos María Isidro" },
+        { a: "Manifiesto de Abrantes", b: "1 de octubre de 1833: Carlos se proclama rey" },
+        { a: "Convenio de Vergara", b: "31 de agosto de 1839: Maroto y Espartero; fin de la guerra en el norte" },
+        { a: "Estatuto Real", b: "10 de abril de 1834: carta otorgada, Cortes de dos estamentos" },
+        { a: "Constitución de 1837", b: "De consenso, progresista: soberanía nacional, Milicia y dos cámaras" },
+        { a: "Constitución de 1845", b: "Moderada: soberanía compartida y Senado vitalicio" },
+        { a: "Desamortización", b: "Venta en subasta de bienes de «manos muertas»" },
+        { a: "Mendizábal (1836)", b: "Vende bienes del clero regular para ganar la guerra y reducir la deuda" },
+        { a: "Madoz (1855)", b: "Desamortización general: municipios, Estado e Iglesia" },
+        { a: "Regencia de Espartero", b: "1841-1843; cae tras el bombardeo de Barcelona y el pronunciamiento de 1843" },
+        { a: "Narváez", b: "General moderado, el «espadón de Loja»" },
+        { a: "Guardia Civil", b: "Cuerpo militar de orden público creado en 1844" },
+        { a: "Concordato de 1851", b: "Acuerdo con la Santa Sede: la Iglesia acepta la desamortización" },
+        { a: "Vicalvarada", b: "Pronunciamiento de O'Donnell de junio de 1854" },
+        { a: "Manifiesto de Manzanares", b: "Programa del pronunciamiento de 1854, redactado por Cánovas" },
+        { a: "Bienio Progresista", b: "1854-1856: Espartero y O'Donnell; Ley Madoz y ferrocarriles" },
+        { a: "Unión Liberal", b: "Partido de centro de O'Donnell (1856-1863)" },
+        { a: "Ley Moyano", b: "1857: organiza la enseñanza con primaria obligatoria de 6 a 9 años" },
+        { a: "Pacto de Ostende", b: "1866: progresistas y demócratas contra Isabel II" },
+        { a: "Gloriosa", b: "Septiembre de 1868: Cádiz, Alcolea y exilio de Isabel II" },
+        { a: "Constitución de 1869", b: "Soberanía nacional, sufragio universal masculino y libertad de cultos" },
+        { a: "Amadeo I", b: "Rey de 1871 a 1873: sin apoyos, abdica" },
+        { a: "Proyecto federal de 1873", b: "República federal con diecisiete estados; no se aprobó" },
+        { a: "Cantonalismo", b: "Julio de 1873: ciudades que se declaran cantones; resiste Cartagena" },
+        { a: "Golpe de Pavía", b: "3 de enero de 1874: disuelve las Cortes republicanas" },
+        { a: "Sagunto", b: "29 de diciembre de 1874: Martínez Campos proclama a Alfonso XII" }
+      ]
+    }
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 6 (parte D)
+   Ejercicios, lámina y registro. Cada ejercicio de opción tiene UNA respuesta correcta y todas las fechas se contrastan con la
+   tabla HECHOS de herramientas/verificar_historia_esp_t6.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  var A = B.parte.hesp6a;
+
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, nv, enun, valor, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "num", etiqueta: "Años", valor: valor, unidad: "años" }, pasos: pasos, resultado: valor + " años" });
+  }
+
+  // ---- nivel 1
+  O("hg1", 1, "¿Quién fue la regente durante la minoría de edad de Isabel II?", ["María Cristina", "María Luisa de Parma", "Luisa Fernanda", "Eugenia de Montijo"], 0, ["Era la madre de Isabel II y regente desde 1833 hasta 1840."]);
+  O("hg2", 1, "¿Qué convenio puso fin a la Primera Guerra Carlista en el norte?", ["El Convenio de Vergara", "El Tratado de Fontainebleau", "El Pacto de Ostende", "El Concordato de 1851"], 0, ["Lo firmaron Maroto y Espartero en 1839."]);
+  T("hg3", 1, "Completa: el Convenio de Vergara se firmó en el año ______.", "Año =", ["1839"], ["31 de agosto de 1839."]);
+  O("hg4", 1, "El lema «Dios, Patria, Rey y Fueros» corresponde a…", ["los carlistas", "los progresistas", "los demócratas", "los republicanos federales"], 0, ["Resume el programa carlista: religión, tradición, rey absoluto y fueros."]);
+  T("hg5", 1, "Completa: la desamortización de 1836 lleva el nombre de Juan Álvarez ______.", "Apellido =", ["Mendizábal"], ["Fue presidente del gobierno desde septiembre de 1835."]);
+  M("hg6", 1, "Empareja cada personaje con su papel.", [
+    C("Zumalacárregui", ["Organiza la guerrilla carlista en el norte", "Firma el Convenio de Vergara por los carlistas", "Es regente de España de 1841 a 1843", "Dirige la desamortización de 1836"], 0),
+    C("Maroto", ["Organiza la guerrilla carlista en el norte", "Firma el Convenio de Vergara por los carlistas", "Es regente de España de 1841 a 1843", "Dirige la desamortización de 1836"], 1),
+    C("Espartero", ["Organiza la guerrilla carlista en el norte", "Firma el Convenio de Vergara por los carlistas", "Es regente de España de 1841 a 1843", "Dirige la desamortización de 1836"], 2),
+    C("Mendizábal", ["Organiza la guerrilla carlista en el norte", "Firma el Convenio de Vergara por los carlistas", "Es regente de España de 1841 a 1843", "Dirige la desamortización de 1836"], 3)],
+    ["Zumalacárregui, guerrilla; Maroto, Vergara; Espartero, regente; Mendizábal, desamortización."], "Zumalacárregui–guerrilla; Maroto–Vergara; Espartero–regencia; Mendizábal–desamortización");
+  O("hg7", 1, "¿En qué año se aprobó el Estatuto Real?", ["1834", "1812", "1837", "1845"], 0, ["10 de abril de 1834, con Martínez de la Rosa."]);
+  O("hg8", 1, "¿Qué cuerpo se creó en 1844 para vigilar el campo y los caminos?", ["La Guardia Civil", "La Milicia Nacional", "Los Cien Mil Hijos de San Luis", "La Junta Central"], 0, ["Lo fundó el duque de Ahumada durante la Década Moderada."]);
+  T("hg9", 1, "Completa: el Concordato con la Santa Sede se firmó en el año ______.", "Año =", ["1851"], ["Cerró el conflicto con la Iglesia por la desamortización."]);
+  O("hg10", 1, "¿Quién redactó el Manifiesto de Manzanares de 1854?", ["Cánovas del Castillo", "Narváez", "Espartero", "Prim"], 0, ["Era un joven político, futuro artífice de la Restauración."]);
+  O("hg11", 1, "¿En qué año se aprobó la Ley Madoz?", ["1855", "1836", "1869", "1851"], 0, ["1 de mayo de 1855, en el Bienio Progresista."]);
+  T("hg12", 1, "Completa: la Revolución Gloriosa estalló en el año ______.", "Año =", ["1868"], ["Septiembre de 1868: Cádiz y Alcolea."]);
+  O("hg13", 1, "¿Qué príncipe italiano fue elegido rey de España en 1870?", ["Amadeo de Saboya", "Leopoldo de Hohenzollern", "Carlos VII", "Alfonso de Borbón"], 0, ["Reinó como Amadeo I de 1871 a 1873."]);
+  O("hg14", 1, "¿Quién fue el primer presidente de la Primera República?", ["Estanislao Figueras", "Emilio Castelar", "Nicolás Salmerón", "Francisco Serrano"], 0, ["Figueras presidió de febrero a junio de 1873."]);
+  O("hg15", 1, "¿Qué general disolvió las Cortes republicanas el 3 de enero de 1874?", ["Pavía", "Martínez Campos", "Prim", "Narváez"], 0, ["Pavía era capitán general de Madrid."]);
+
+  // ---- nivel 2
+  V("hg16", 2, "Los carlistas ganaron la Primera Guerra Carlista.", false, [
+    "Es falso: ganaron los isabelinos y el Convenio de Vergara reconoció a Isabel II.",
+    "Es falso: la guerra terminó en empate sin acuerdo.",
+    "Es verdadero: Carlos llegó a Madrid.",
+    "Es verdadero: Vergara dio la corona a Carlos."], 0, ["Carlos no entró en Madrid: la Expedición Real de 1837 fracasó. Vergara (1839) pone fin a la guerra con la victoria isabelina."], "Falso: ganó Isabel II");
+  V("hg17", 2, "El Estatuto Real de 1834 fue una carta otorgada por la regente.", true, [
+    "Es verdadero: la regente lo concede, sin proclamar la soberanía nacional.",
+    "Es verdadero: lo aprobaron unas Cortes constituyentes.",
+    "Es falso: fue un pacto entre progresistas y moderados.",
+    "Es falso: lo impuso Espartero."], 0, ["Carta otorgada = concedida desde arriba, no votada por una asamblea constituyente."], "Verdadero: carta otorgada");
+  V("hg18", 2, "La desamortización de Mendizábal repartió las tierras de la Iglesia entre los campesinos pobres.", false, [
+    "Es falso: se vendieron en subasta y las compraron los que tenían dinero.",
+    "Es falso: no se vendió ninguna tierra.",
+    "Es verdadero: los jornaleros se hicieron propietarios.",
+    "Es verdadero: se entregaron gratis."], 0, ["Se subastaron; los compradores fueron nobles, burgueses y grandes propietarios."], "Falso: concentró la propiedad");
+  V("hg19", 2, "En la Constitución de 1845 la soberanía es compartida entre el rey y las Cortes.", true, [
+    "Es verdadero: es el principio de los moderados.",
+    "Es verdadero: la soberanía es nacional.",
+    "Es falso: reside solo en el rey absoluto.",
+    "Es falso: reside solo en las Cortes."], 0, ["Los moderados sustituyen la soberanía nacional por la soberanía compartida."], "Verdadero: soberanía compartida");
+  M("hg20", 2, "Empareja cada texto con su rasgo.", [
+    C("Estatuto Real (1834)", ["Carta otorgada con Cortes de dos estamentos", "Constitución de consenso con Senado electivo", "Senado vitalicio y soberanía compartida", "Sufragio universal masculino"], 0),
+    C("Constitución de 1837", ["Carta otorgada con Cortes de dos estamentos", "Constitución de consenso con Senado electivo", "Senado vitalicio y soberanía compartida", "Sufragio universal masculino"], 1),
+    C("Constitución de 1845", ["Carta otorgada con Cortes de dos estamentos", "Constitución de consenso con Senado electivo", "Senado vitalicio y soberanía compartida", "Sufragio universal masculino"], 2),
+    C("Constitución de 1869", ["Carta otorgada con Cortes de dos estamentos", "Constitución de consenso con Senado electivo", "Senado vitalicio y soberanía compartida", "Sufragio universal masculino"], 3)],
+    ["Cada texto tiene su rasgo más característico."], "1834–carta otorgada; 1837–consenso; 1845–moderada; 1869–sufragio universal");
+  O("hg21", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Estatuto Real → Mendizábal → Constitución de 1845 → Vicalvarada",
+    "Mendizábal → Estatuto Real → Vicalvarada → Constitución de 1845",
+    "Constitución de 1845 → Estatuto Real → Mendizábal → Vicalvarada",
+    "Estatuto Real → Constitución de 1845 → Mendizábal → Vicalvarada"], 0, ["1834, 1836, 1845 y 1854."]);
+  O("hg22", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Gloriosa → Amadeo I rey → Primera República → Pavía",
+    "Amadeo I rey → Gloriosa → Pavía → Primera República",
+    "Gloriosa → Primera República → Amadeo I rey → Pavía",
+    "Primera República → Gloriosa → Amadeo I rey → Pavía"], 0, ["1868, 1871, 1873 y 1874."]);
+  M("hg23", 2, "Empareja cada presidente de la Primera República con lo que ocurrió en su mandato.", [
+    C("Figueras", ["Abre la República y dimite en junio de 1873", "Estalla el cantonalismo; proyecto de constitución federal", "Usa el Ejército contra los cantones y dimite por las penas de muerte", "Gobierna hasta el golpe de Pavía"], 0),
+    C("Pi y Margall", ["Abre la República y dimite en junio de 1873", "Estalla el cantonalismo; proyecto de constitución federal", "Usa el Ejército contra los cantones y dimite por las penas de muerte", "Gobierna hasta el golpe de Pavía"], 1),
+    C("Salmerón", ["Abre la República y dimite en junio de 1873", "Estalla el cantonalismo; proyecto de constitución federal", "Usa el Ejército contra los cantones y dimite por las penas de muerte", "Gobierna hasta el golpe de Pavía"], 2),
+    C("Castelar", ["Abre la República y dimite en junio de 1873", "Estalla el cantonalismo; proyecto de constitución federal", "Usa el Ejército contra los cantones y dimite por las penas de muerte", "Gobierna hasta el golpe de Pavía"], 3)],
+    ["Figueras, Pi y Margall, Salmerón y Castelar, en ese orden."], "Figueras–abre; Pi–federal; Salmerón–Ejército; Castelar–Pavía");
+  O("hg24", 2, "¿Qué fuerza armada defendían los progresistas?", ["La Milicia Nacional", "La Guardia Civil", "Los Cien Mil Hijos de San Luis", "El Ejército carlista"], 0, ["Ciudadanos armados bajo control de los ayuntamientos; los moderados prefirieron la Guardia Civil."]);
+  O("hg25", 2, "¿Qué es un pronunciamiento?", ["Una sublevación militar con apoyo civil para cambiar el gobierno", "Un discurso de la reina en las Cortes", "Una votación en el Senado", "Un decreto de desamortización"], 0, ["El militar no quiere gobernar él: quiere que la reina cambie el gobierno."]);
+  V("hg26", 2, "El Bienio Progresista empezó con un pronunciamiento, la Vicalvarada.", true, [
+    "Es verdadero: lo dirigió O'Donnell en 1854.",
+    "Es verdadero: lo dirigió Prim en 1868.",
+    "Es falso: empezó con unas elecciones libres.",
+    "Es falso: empezó con la muerte de Narváez."], 0, ["La Vicalvarada (junio de 1854) y el Manifiesto de Manzanares abren el Bienio."], "Verdadero: Vicalvarada");
+  O("hg27", 2, "¿Qué fue la Unión Liberal?", ["Un partido de centro de O'Donnell que gobernó de 1858 a 1863", "Un partido carlista", "El partido republicano federal", "La coalición de la Gloriosa"], 0, ["Reunía a moderados y progresistas templados."]);
+  M("hg28", 2, "Empareja cada etapa con sus años.", [
+    C("Década Moderada", ["1844-1854", "1854-1856", "1856-1863", "1868-1874"], 0),
+    C("Bienio Progresista", ["1844-1854", "1854-1856", "1856-1863", "1868-1874"], 1),
+    C("Unión Liberal", ["1844-1854", "1854-1856", "1856-1863", "1868-1874"], 2),
+    C("Sexenio Democrático", ["1844-1854", "1854-1856", "1856-1863", "1868-1874"], 3)],
+    ["Década = diez años; Bienio = dos; Sexenio = seis."], "Década 1844-1854; Bienio 1854-1856; UL 1856-1863; Sexenio 1868-1874");
+  O("hg29", 2, "¿Qué ciudad resistió hasta enero de 1874 en el cantonalismo?", ["Cartagena", "Bilbao", "Valencia", "Zaragoza"], 0, ["Cartagena fue el último cantón en rendirse."]);
+  O("hg30", 2, "¿Qué supuso el Concordato de 1851?", ["La Iglesia aceptó la desamortización y el Estado se comprometió a sostener el culto", "La libertad de cultos", "La expulsión de los jesuitas", "El fin del carlismo"], 0, ["Fue el acuerdo entre moderados e Iglesia, tras el conflicto abierto desde 1835."]);
+  V("hg31", 2, "La Constitución de 1869 estableció la república.", false, [
+    "Es falso: era una monarquía democrática y Serrano fue regente hasta que llegó Amadeo.",
+    "Es falso: no tenía Cortes.",
+    "Es verdadero: la aprobó Pi y Margall.",
+    "Es verdadero: tenía un presidente."], 0, ["La república llegó en 1873, con la abdicación de Amadeo I."], "Falso: era monárquica");
+  O("hg32", 2, "¿Qué guerra de independencia estalló en Cuba en 1868?", ["La Guerra de los Diez Años", "La Guerra de África", "La Guerra de la Convención", "La guerra franco-prusiana"], 0, ["Se inició con el Grito de Yara y duró hasta 1878."]);
+
+  // ---- cálculos con fechas
+  NU("hg33", 2, "El Estatuto Real es de 1834 y la Constitución progresista es de 1837. ¿Cuántos años pasan entre ambos?", 3, ["1837 − 1834 = 3."]);
+  NU("hg34", 2, "La Primera Guerra Carlista empezó en 1833 y el Convenio de Vergara es de 1839. ¿Cuántos años pasaron?", 6, ["1839 − 1833 = 6."]);
+  NU("hg35", 2, "La Década Moderada va de 1844 a 1854. ¿Cuántos años dura?", 10, ["1854 − 1844 = 10."]);
+  NU("hg36", 2, "El Bienio Progresista va de 1854 a 1856. ¿Cuántos años dura?", 2, ["1856 − 1854 = 2."]);
+  NU("hg37", 3, "El Sexenio Democrático va de 1868 a 1874. ¿Cuántos años dura?", 6, ["1874 − 1868 = 6."]);
+  NU("hg38", 3, "Isabel II nació en 1830 y fue declarada mayor de edad en 1843. ¿Qué edad tenía?", 13, ["1843 − 1830 = 13."]);
+  NU("hg39", 3, "Entre la desamortización de Mendizábal (1836) y la de Madoz (1855), ¿cuántos años pasan?", 19, ["1855 − 1836 = 19."]);
+  NU("hg40", 3, "Entre la Constitución de 1845 y la de 1869, ¿cuántos años pasan?", 24, ["1869 − 1845 = 24."]);
+
+  // ---- nivel 3
+  O("hg41", 3, "Texto: «La soberanía reside esencialmente en la Nación, de la cual emanan todos los poderes» (ortografía actualizada). ¿Qué es?", [
+    "El art. 32 de la Constitución de 1869",
+    "El Estatuto Real de 1834",
+    "Un artículo de la Constitución de 1845",
+    "El Manifiesto de Manzanares"], 0, ["Texto jurídico-político: soberanía nacional, propia de 1869 (y de 1837 en el preámbulo)."], "Art. 32 de la Constitución de 1869");
+  O("hg42", 3, "Texto: «La religión de la Nación española es la católica, apostólica, romana. El Estado se obliga a mantener el culto y sus ministros» (fragmento adaptado). ¿De qué constitución y de qué partido es?", [
+    "De 1845, moderada",
+    "De 1869, progresista",
+    "De 1837, progresista",
+    "De 1873, republicana"], 0, ["Confesionalidad oficial y sostenimiento del culto: constitución moderada."], "Constitución de 1845, moderada");
+  O("hg43", 3, "Texto: «Queremos que una legalidad común, por todos creada, tenga implícito y constante el respeto de todos» (fragmento adaptado). ¿Qué es?", [
+    "El manifiesto de Cádiz de septiembre de 1868",
+    "El Manifiesto de Abrantes",
+    "El Estatuto Real",
+    "El Concordato de 1851"], 0, ["Texto político de la Gloriosa, firmado por Prim, Serrano y Topete."], "Manifiesto de Cádiz (1868)");
+  O("hg44", 3, "¿Cuál de estas NO fue causa de la crisis final de Isabel II?", [
+    "La derrota de España en la Guerra de África de 1859-1860",
+    "La crisis financiera y ferroviaria de 1864-1866",
+    "La exclusión de progresistas y demócratas del poder",
+    "El Pacto de Ostende (1866)"], 0, ["En la Guerra de África (1859-1860) España venció (Tetuán); no fue causa de la crisis."]);
+  O("hg45", 3, "¿Qué explica mejor el fracaso de la Primera República?", [
+    "Falta de apoyo social y organización, divisiones internas y tres guerras a la vez",
+    "La invasión de un ejército extranjero",
+    "Una derrota naval en Cuba",
+    "La oposición unánime del Congreso"], 0, ["Carlistas, Cuba y cantones, sin partido y sin apoyo del Ejército ni de la Iglesia."]);
+  V("hg46", 3, "La desamortización de Madoz perjudicó a muchos campesinos pobres que usaban las tierras comunales.", true, [
+    "Es verdadero: se vendieron los bienes de los municipios, incluidos los comunes.",
+    "Es verdadero: solo vendió bienes de la nobleza.",
+    "Es falso: solo afectó a la Iglesia.",
+    "Es falso: los campesinos fueron los compradores."], 0, ["Los propios y comunes eran de los ayuntamientos y los campesinos pobres los aprovechaban."], "Verdadero");
+  V("hg47", 3, "El golpe de Pavía y el pronunciamiento de Martínez Campos son el mismo acontecimiento.", false, [
+    "Es falso: Pavía (3 de enero de 1874) disuelve las Cortes republicanas; Martínez Campos (29 de diciembre de 1874) restaura la monarquía.",
+    "Es falso: los dos son de 1873.",
+    "Es verdadero: ambos proclaman a Alfonso XII.",
+    "Es verdadero: los dos ocurren en Sagunto."], 0, ["Son casi un año distintos: enero y diciembre de 1874."], "Falso: dos golpes distintos");
+  R("hg48", "Explica la Primera Guerra Carlista (1833-1840). (Pregunta tipo PAU)", 9, [
+    { t: "Causas: muerte de Fernando VII, Pragmática Sanción, Carlos María Isidro y dos modelos de país", p: 0.4 },
+    { t: "Bandos: carlistas (campo del norte, fueros, absolutismo) e isabelinos (liberales)", p: 0.4 },
+    { t: "Desarrollo: Zumalacárregui, expediciones, Espartero, Cabrera", p: 0.5 },
+    { t: "Final: Convenio de Vergara (1839) y fueros", p: 0.4 },
+    { t: "Consecuencias: Ejército, desamortización y carlismo posterior", p: 0.3 }],
+    ["Causas.", "Bandos.", "Desarrollo.", "Final.", "Consecuencias."], "Una guerra civil dinástica y de modelos de país, ganada por el liberalismo");
+  R("hg49", "Explica el reinado de Isabel II: moderados y progresistas. (Pregunta tipo PAU)", 9, [
+    { t: "Definir moderados y progresistas (soberanía, sufragio, Iglesia, fuerza armada)", p: 0.4 },
+    { t: "Constituciones: Estatuto Real, 1837 y 1845", p: 0.4 },
+    { t: "Etapas: regencias, Década Moderada, Bienio, Unión Liberal", p: 0.5 },
+    { t: "Funcionamiento: reina, pronunciamiento y fraude electoral", p: 0.4 },
+    { t: "Crisis final y conclusión (1868)", p: 0.3 }],
+    ["Dos liberalismos.", "Constituciones.", "Etapas.", "Funcionamiento.", "Conclusión."], "Un sistema que excluía a la oposición y cae por pronunciamiento");
+  R("hg50", "Explica las desamortizaciones de Mendizábal y de Madoz. (Pregunta tipo PAU)", 9, [
+    { t: "Concepto de desamortización y manos muertas", p: 0.4 },
+    { t: "Mendizábal (1836): clero regular, guerra y deuda", p: 0.4 },
+    { t: "Madoz (1855): municipios, Estado e Iglesia, ferrocarril", p: 0.5 },
+    { t: "Consecuencias: concentración de la tierra, jornaleros, patrimonio, Iglesia", p: 0.4 },
+    { t: "Conclusión: éxito fiscal y político, sin reforma agraria", p: 0.3 }],
+    ["Concepto.", "Mendizábal.", "Madoz.", "Consecuencias.", "Conclusión."], "Cambió los propietarios, no la estructura social del campo");
+  R("hg51", "Explica el Sexenio Democrático (1868-1874). (Pregunta tipo PAU)", 9, [
+    { t: "Causas: crisis final de Isabel II y Pacto de Ostende", p: 0.4 },
+    { t: "Gloriosa y Constitución de 1869 (soberanía nacional, sufragio universal masculino, derechos)", p: 0.4 },
+    { t: "Amadeo I (1871-1873) y sus problemas: Cuba y carlistas", p: 0.5 },
+    { t: "Primera República: cuatro presidentes, cantonalismo, proyecto federal", p: 0.4 },
+    { t: "Final: Pavía y Martínez Campos; conclusión", p: 0.3 }],
+    ["Causas.", "Gloriosa y Constitución.", "Amadeo I.", "República.", "Final."], "Un ensayo democrático que fracasa y abre la Restauración");
+  R("hg52", "Comenta los arts. 21 y 32-34 de la Constitución de 1869: clasifica el texto, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: texto jurídico-político, público y normativo (Cortes constituyentes, 1869)", p: 0.4 },
+    { t: "Contexto: Gloriosa, Gobierno Provisional, sufragio universal, regencia de Serrano", p: 0.4 },
+    { t: "Ideas: soberanía nacional, división de poderes, monarquía, libertad de cultos", p: 0.5 },
+    { t: "Relación: sistema isabelino, Amadeo I, Primera República, Restauración", p: 0.4 },
+    { t: "Conclusión: constitución más democrática del siglo XIX, de corta vida", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Primer texto democrático español, con límites y corta duración");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Primera Guerra Carlista", ancha: true,
+      tabla: { cab: ["Fecha", "Hecho"], filas: [
+        ["29 de septiembre de 1833", "Muere Fernando VII"],
+        ["1 de octubre de 1833", "Manifiesto de Abrantes"],
+        ["Junio de 1835", "Muere Zumalacárregui"],
+        ["31 de agosto de 1839", "Convenio de Vergara"],
+        ["Julio de 1840", "Cabrera cruza la frontera"]
+      ] } },
+    { titulo: "Moderados y progresistas", ancha: true,
+      tabla: { cab: ["", "Moderados", "Progresistas"], filas: [
+        ["Soberanía", "Compartida", "Nacional"],
+        ["Sufragio", "Muy restringido", "Censitario más amplio"],
+        ["Fuerza armada", "Guardia Civil", "Milicia Nacional"],
+        ["Alcaldes", "Nombrados", "Elegidos"],
+        ["Constitución", "1845", "1837"]
+      ] } },
+    { titulo: "Dos desamortizaciones", ancha: true,
+      tabla: { cab: ["", "Mendizábal", "Madoz"], filas: [
+        ["Año", "1836", "1855"],
+        ["Bienes", "Clero regular", "Municipios, Estado e Iglesia"],
+        ["Objetivo", "Guerra y deuda", "Ferrocarril y deuda"]
+      ] } },
+    { titulo: "Del reinado de Isabel II al Sexenio", ancha: true,
+      tabla: { cab: ["Etapa", "Fechas", "Rasgo"], filas: [
+        ["Década Moderada", "1844-1854", "Guardia Civil y Concordato"],
+        ["Bienio Progresista", "1854-1856", "Vicalvarada y Ley Madoz"],
+        ["Unión Liberal", "1856-1863", "O'Donnell y Guerra de África"],
+        ["Crisis", "1863-1868", "Ostende y Gloriosa"],
+        ["Sexenio", "1868-1874", "Constitución de 1869 y República"]
+      ] } },
+    { titulo: "Cómo cae Isabel II",
+      pasos: ["Se cierra el sistema: gobiernan moderados con fraude.", "Crisis financiera y de subsistencias (1864-1868).", "Pacto de Ostende (1866) y muerte de Narváez (1868).", "Cádiz (18 de septiembre de 1868) y Alcolea (28).", "La reina se exilia en Francia."],
+      nota: "Exclusión política + crisis económica + pérdida de apoyos." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "La Constitución de 1869 estableció la república", bien: "Era una monarquía democrática", por: "La República se proclama en 1873." },
+        { mal: "Mendizábal vendió los bienes de los ayuntamientos", bien: "Vendió sobre todo los del clero regular", por: "Los municipales los vendió Madoz (1855)." },
+        { mal: "Pavía proclamó a Alfonso XII", bien: "Pavía disolvió las Cortes (enero de 1874)", por: "A Alfonso XII lo proclamó Martínez Campos en diciembre de 1874." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t6", {
+    resumen: A.resumen,
+    vistazo: A.vistazo,
+    secciones: A.secciones,
+    nuevas: A.nuevas,
+    datos: A.datos,
     ejercicios: N,
     lamina: lamina
   });
