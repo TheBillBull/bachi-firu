@@ -14638,6 +14638,168 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 5 · dos interactivos
+   hesp_etapas: barra proporcional de las etapas de 1788 a 1833 + control deslizante por años: qué etapa es y qué hitos han pasado.
+   hesp_america: territorios de la América hispana; pulsa uno para ver cuándo y cómo se independizó; modo «Pregúntame».
+   Estilos inyectados desde aquí (no en estilos.css). Los datos se verifican con herramientas/verificar_historia_esp_t5.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".hf-barra { display: flex; gap: 2px; margin: 4px 0 6px; }",
+    ".hf-seg { flex: 0 0 auto; min-width: 18px; border: 1.5px solid var(--line); border-radius: 6px; height: 46px; padding: 0; cursor: pointer; background: var(--bg-soft, var(--sheet)); color: var(--ink); font: 700 11px/1 var(--body); overflow: hidden; }",
+    ".hf-seg:hover { border-color: var(--pen); }",
+    ".hf-seg.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hf-seg:focus-visible, .hf-op:focus-visible, .hf-ch:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".hf-eje { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); margin: 0 0 10px; }",
+    ".hf-det { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--sheet); margin-top: 8px; }",
+    ".hf-det h5 { margin: 0 0 4px; font: 700 16px/1.3 var(--body); color: var(--ink); }",
+    ".hf-det .hf-f { font-size: 12.5px; color: var(--pen); font-weight: 700; letter-spacing: .02em; }",
+    ".hf-det ul { margin: 6px 0 0 18px; padding: 0; } .hf-det li { margin: 3px 0; line-height: 1.45; }",
+    ".hf-sl { width: 100%; accent-color: var(--pen); }",
+    ".hf-ano { font: 700 22px/1.2 var(--body); color: var(--ink); margin-top: 8px; } .hf-ano small { font-size: 13px; color: var(--ink-faint); font-weight: 500; }",
+    ".hf-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".hf-lista li { padding: 6px 10px; margin: 4px 0; border-left: 3px solid var(--line); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }",
+    ".hf-lista li.ya { border-left-color: var(--ok); color: var(--ink); background: var(--sheet); }",
+    ".hf-lista li.ahora { border-left-color: var(--pen); font-weight: 600; }",
+    ".hf-lista b { margin-right: 6px; }",
+    ".hf-rey { text-align: center; font: 700 14px/1.3 var(--body); border: 2px solid var(--pen); color: var(--pen); border-radius: 10px; padding: 8px 10px; margin: 4px auto 10px; max-width: 320px; }",
+    ".hf-gr { margin: 8px 0 4px; font: 700 12px/1.3 var(--body); color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }",
+    ".hf-fich { display: flex; flex-wrap: wrap; gap: 6px; }",
+    ".hf-ch, .hf-op { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".hf-ch:hover, .hf-op:hover { border-color: var(--pen); }",
+    ".hf-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hf-op.ok { border-color: var(--ok); background: var(--ok); color: #fff; }",
+    ".hf-op.mal { border-color: var(--red, #c0392b); opacity: .6; }",
+    ".hf-q { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }",
+    ".hf-q p { margin: 0 0 8px; line-height: 1.45; }",
+    ".hf-res { margin-top: 8px; font-weight: 600; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("hf-css")) return;
+    var s = document.createElement("style"); s.id = "hf-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  // ---------------------------------------------------------------- etapas 1788-1833
+  var ETAPAS = [
+    { n: "Carlos IV", c: "Reinado de Carlos IV (hasta 1808)", d: 1788, h: 1808,
+      l: ["Godoy, primer ministro desde 1792; Revolución francesa (1789) y Guerra de la Convención (1793-1795).", "Alianza con Francia (San Ildefonso, 1796); Trafalgar (1805) y Fontainebleau (1807).", "Motín de Aranjuez y abdicaciones de Bayona (1808)."] },
+    { n: "Guerra", c: "Guerra de la Independencia", d: 1808, h: 1814,
+      l: ["Dos de Mayo (1808), Juntas y victoria de Bailén (1808); José I Bonaparte rey (1808-1813).", "Cortes de Cádiz (1810) y Constitución de 1812; guerrilla.", "Arapiles (1812), Vitoria (1813) y Tratado de Valençay (1813); el rey vuelve en 1814."] },
+    { n: "Sexenio", c: "Sexenio Absolutista", d: 1814, h: 1820,
+      l: ["Manifiesto de los Persas y decreto de Valencia (1814): Fernando VII deroga la Constitución.", "Represión de liberales y afrancesados; pronunciamientos fallidos.", "Se acaba con el pronunciamiento de Riego (1 de enero de 1820)."] },
+    { n: "Trienio", c: "Trienio Liberal", d: 1820, h: 1823,
+      l: ["El rey jura la Constitución de 1812 (9 de marzo de 1820).", "Liberales moderados contra exaltados; el rey conspira; partidas realistas.", "Cien Mil Hijos de San Luis (abril de 1823) y Trocadero (agosto)."] },
+    { n: "Década", c: "Década Ominosa", d: 1823, h: 1833,
+      l: ["Absolutismo de nuevo y represión; reformas de Hacienda de López Ballesteros.", "Ultras contra el rey: los Agraviados (1827).", "Pragmática Sanción (1830) y muerte de Fernando VII (29 de septiembre de 1833)."] }
+  ];
+  var HITOS = [
+    { a: 1789, t: "Revolución francesa" }, { a: 1795, t: "Paz de Basilea con Francia" },
+    { a: 1805, t: "Trafalgar" }, { a: 1807, t: "Tratado de Fontainebleau" },
+    { a: 1808, t: "Motín de Aranjuez, Dos de Mayo y abdicaciones de Bayona" }, { a: 1812, t: "Constitución de Cádiz" },
+    { a: 1814, t: "Fernando VII deroga la Constitución" }, { a: 1820, t: "Pronunciamiento de Riego" },
+    { a: 1823, t: "Cien Mil Hijos de San Luis" }, { a: 1830, t: "Pragmática Sanción" },
+    { a: 1833, t: "Muere Fernando VII" }
+  ];
+  var INI = 1788, FIN = 1833;
+  function etapaEn(a) {
+    for (var i = ETAPAS.length - 1; i >= 0; i--) if (a >= ETAPAS[i].d) return ETAPAS[i];
+    return ETAPAS[0];
+  }
+
+  B.w.hesp_etapas = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Los " + (FIN - INI) + " años de 1788 a 1833, etapa a etapa");
+    cuerpo.innerHTML = '<p class="w-intro">La barra respeta la duración real de cada etapa. Pulsa una para leer sus ideas clave o mueve el control para ver en qué etapa estás en cada año.</p>' +
+      '<div class="hf-barra">' + ETAPAS.map(function (r, i) {
+        return '<button type="button" class="hf-seg" data-i="' + i + '" style="flex-grow:' + (r.h - r.d) + '" title="' + r.c + '">' + r.n + "</button>";
+      }).join("") + '</div><div class="hf-eje"><span>1788</span><span>1808</span><span>1833</span></div>' +
+      '<div class="hf-det" aria-live="polite"></div>' +
+      '<div class="hf-ano"><span data-a>1788</span> <small data-r></small></div>' +
+      '<input class="hf-sl" type="range" min="' + INI + '" max="' + FIN + '" step="1" value="' + INI + '" aria-label="Año entre 1788 y 1833">' +
+      '<div class="lectura anch" data-z></div>' +
+      '<ul class="hf-lista">' + HITOS.map(function (h, i) { return '<li data-i="' + i + '"><b>' + h.a + "</b>" + h.t + "</li>"; }).join("") + "</ul>" +
+      '<p class="w-pie">En 45 años hay cinco etapas. La más corta (la Guerra, 6 años) y el Trienio (3 años) pesan más que la Década Ominosa (10 años).</p>';
+    var det = cuerpo.querySelector(".hf-det"), segs = cuerpo.querySelectorAll(".hf-seg"), sl = cuerpo.querySelector(".hf-sl"), lis = cuerpo.querySelectorAll(".hf-lista li");
+    function ficha(r) {
+      Array.prototype.forEach.call(segs, function (s, k) { s.classList.toggle("sel", ETAPAS[k] === r); });
+      det.innerHTML = "<h5>" + r.c + '</h5><div class="hf-f">' + r.d + " → " + r.h + " · " + (r.h - r.d) + " años</div><ul>" +
+        r.l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+    }
+    function pintar() {
+      var a = +sl.value, r = etapaEn(a);
+      var pas = HITOS.filter(function (h) { return h.a <= a; }), ult = pas.length - 1;
+      cuerpo.querySelector("[data-a]").textContent = a;
+      cuerpo.querySelector("[data-r]").textContent = "· " + r.c + " (año " + (a - r.d + 1) + " de la etapa)";
+      cuerpo.querySelector("[data-z]").textContent = "Hitos cumplidos: " + pas.length + " de " + HITOS.length + " · han pasado " + (a - INI) + " años desde 1788";
+      Array.prototype.forEach.call(lis, function (li, i) { li.classList.toggle("ya", i <= ult); li.classList.toggle("ahora", i === ult); });
+      ficha(r);
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var s = ev.target.closest(".hf-seg");
+      if (s) { var r = ETAPAS[+s.getAttribute("data-i")]; sl.value = r.d; pintar(); }
+    });
+    sl.addEventListener("input", pintar);
+    pintar();
+  };
+
+  // ---------------------------------------------------------------- independencia de la América hispana
+  var PAISES = [
+    { k: "México", a: 1821, h: "Plan de Iguala (1821)", p: "Iturbide", f: "Tras el Grito de Dolores (1810, Hidalgo) y Morelos, el militar realista Iturbide pacta con los insurgentes y México es independiente en 1821." },
+    { k: "Venezuela", a: 1821, h: "Carabobo (1821)", p: "Bolívar", f: "Declara la independencia en 1811, pero la guerra se decide con la victoria de Bolívar en Carabobo en 1821." },
+    { k: "Colombia", a: 1819, h: "Boyacá (1819)", p: "Bolívar", f: "Bolívar cruza los Andes y vence en Boyacá en 1819; nace la Gran Colombia." },
+    { k: "Ecuador", a: 1822, h: "Pichincha (1822)", p: "Sucre", f: "El mariscal Sucre vence en Pichincha, junto a Quito, en 1822." },
+    { k: "Argentina", a: 1816, h: "Congreso de Tucumán (1816)", p: "San Martín", f: "Declara la independencia en Tucumán en 1816; San Martín organiza desde allí el Ejército de los Andes." },
+    { k: "Chile", a: 1818, h: "Maipú (1818)", p: "San Martín", f: "San Martín cruza los Andes, vence en Chacabuco (1817) y asegura la independencia en Maipú (1818)." },
+    { k: "Perú", a: 1824, h: "Ayacucho (1824)", p: "Sucre", f: "San Martín proclama la independencia en Lima (1821), pero el virreinato resiste hasta que Sucre vence en Ayacucho (9 de diciembre de 1824)." },
+    { k: "Bolivia", a: 1825, h: "Proclamación en 1825", p: "Sucre", f: "Tras Ayacucho, el Alto Perú se declara independiente en 1825 y toma el nombre de Bolívar." }
+  ];
+  B.hesp5 = { ETAPAS: ETAPAS, HITOS: HITOS, PAISES: PAISES };
+
+  B.w.hesp_america = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Cómo se independizó cada país");
+    cuerpo.innerHTML = '<p class="w-intro">Pulsa un país para ver su fecha clave, su batalla o hito y su libertador. Después prueba el modo «Pregúntame».</p>' +
+      '<div class="hf-fich">' + PAISES.map(function (c, i) { return '<button type="button" class="hf-ch" data-i="' + i + '">' + c.k + "</button>"; }).join("") + "</div>" +
+      '<div class="hf-det" aria-live="polite" data-det><p>Pulsa un país.</p></div>' +
+      '<div class="hf-q"><button type="button" class="chip-btn" data-preg>Pregúntame</button> <span data-pt>Aciertos: 0 de 0</span><div data-qq></div></div>' +
+      '<p class="w-pie">Tres nombres que no debes mezclar: Bolívar (norte), San Martín (sur) y Sucre (el que gana Ayacucho).</p>';
+    var det = cuerpo.querySelector("[data-det]"), btns = cuerpo.querySelectorAll(".hf-ch"), qq = cuerpo.querySelector("[data-qq]");
+    var ac = 0, n = 0, turno = 0, actual = -1, contada = false;
+    cuerpo.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".hf-ch");
+      if (b) {
+        var c = PAISES[+b.getAttribute("data-i")];
+        Array.prototype.forEach.call(btns, function (x) { x.classList.toggle("sel", x === b); });
+        det.innerHTML = "<h5>" + c.k + '</h5><div class="hf-f">' + c.a + " · " + c.h + " · líder: " + c.p + "</div><p>" + c.f + "</p>";
+        return;
+      }
+      if (ev.target.closest("[data-preg]")) {
+        var orden = [6, 2, 4, 0, 3, 5, 1, 7];
+        actual = orden[turno % orden.length]; turno++; contada = false;
+        var ops = [actual], k = (actual + 3) % PAISES.length;
+        while (ops.length < 4) { if (ops.indexOf(k) < 0) ops.push(k); k = (k + 2) % PAISES.length; }
+        ops.sort(function (x, y) { return ((x * 7 + turno) % 11) - ((y * 7 + turno) % 11); });
+        qq.innerHTML = "<p><b>¿Qué país es?</b> Su hito: " + PAISES[actual].h + ". Líder: " + PAISES[actual].p + '.</p><div class="hf-fich">' +
+          ops.map(function (i) { return '<button type="button" class="hf-op" data-o="' + i + '">' + PAISES[i].k + "</button>"; }).join("") + '</div><div class="hf-res" data-res></div>';
+        return;
+      }
+      var o = ev.target.closest(".hf-op");
+      if (o && actual >= 0 && !qq.querySelector(".hf-op.ok")) {
+        var i = +o.getAttribute("data-o"), res = qq.querySelector("[data-res]");
+        if (!contada) { contada = true; n++; if (i === actual) ac++; }
+        if (i === actual) { o.classList.add("ok"); res.textContent = "Correcto: " + PAISES[actual].k + " (" + PAISES[actual].a + ")."; }
+        else { o.classList.add("mal"); res.textContent = "No es ese; prueba otra vez."; }
+        cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n;
+      }
+    });
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · laboratorio de límites y continuidad (Matemáticas I, tema 10)
    motor B.lab.lim (límites laterales, continuidad, asíntotas)
    + acercar · infinito · asintotas · bolzano · epsdelta · jerarquia
@@ -57662,6 +57824,679 @@
     vistazo: vistazo,
     secciones: B.parte.hesp4a.secciones,
     nuevas: B.parte.hesp4a.nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 5: La crisis del Antiguo Régimen (1788-1833)
+   (parte A: teoría. Parte B, historia_esp_t05b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Antes de 1808: Carlos IV, Godoy, la Revolución francesa y la dependencia de Napoleón (Trafalgar, Fontainebleau) → tabla de fechas + interactivo hesp_etapas.
+   2. Orden de los hechos de 1807-1808 (Fontainebleau, Aranjuez, Dos de Mayo, Bayona, Bailén) → «ordenar» y tabla.
+   3. La Guerra de la Independencia como tres cosas a la vez (guerra nacional, revolución y guerra civil): guerrilla, afrancesados, Estatuto de Bayona → tabla comparativa.
+   4. Juntas, Cortes de Cádiz y decretos: qué se cambió y qué NO (confesionalidad, sufragio indirecto) → tabla Antiguo Régimen / Cádiz.
+   5. La Constitución de 1812: soberanía nacional, división de poderes, sufragio, rey → comentario resuelto de artículos.
+   6. Las tres etapas de Fernando VII: quién manda y cómo se pasa de una a otra (1814, 1820, 1823) → tabla + «clasificar».
+   7. Pronunciamiento, Cien Mil Hijos de San Luis y Santa Alianza: cómo cae el Trienio → sección propia.
+   8. Cuestión sucesoria: Ley Sálica, Pragmática Sanción (1830) y origen del carlismo → sección propia.
+   9. La emancipación de América: causas, fases, protagonistas y Ayacucho (1824) → interactivo hesp_america.
+   10. Economía y sociedad: por qué el Antiguo Régimen ya no se sostiene → sección propia.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t5/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. La crisis de 1808
+  secciones[0] =
+    "<h5>Los 45 años de este tema, de un vistazo</h5>" +
+    "<p>Este tema va de 1788, cuando Carlos IV sube al trono, a 1833, cuando muere Fernando VII. Son <b>45 años</b> en los que cae el Antiguo Régimen: el rey absoluto, los privilegios de la nobleza y del clero, la sociedad estamental. Mueve el control: verás que la Guerra de la Independencia dura solo seis años, pero cambia más cosas que los treinta restantes.</p>" +
+    w("hesp_etapas") +
+    "<h5>Antes de 1808: un rey débil, un valido y una Revolución al otro lado de los Pirineos</h5>" +
+    "<p><b>Carlos IV</b> (1788-1808) heredó de su padre, Carlos III, un país reformado por la Ilustración, pero él no era un rey de estudios: prefería la caza y la música, y dejó el gobierno en manos de su esposa, María Luisa de Parma, y del favorito de ambos, <b>Manuel Godoy</b>, un guardia de corps que llegó a primer ministro en <b>1792</b>. Un <b>valido</b> o «favorito» es la persona de confianza del rey que gobierna en su nombre, sin haber sido elegida por nadie (ya viste otros en el tema 3).</p>" +
+    "<p>Pocos meses después de empezar su reinado estalló la <b>Revolución francesa (1789)</b>: la monarquía absoluta caía en el país vecino. Los gobiernos españoles reaccionaron con <b>miedo</b>. Floridablanca puso un «cordón sanitario» para que no entraran ni personas ni periódicos ni ideas; luego, Aranda y Godoy cambiaron varias veces de política. Cuando los franceses ejecutaron a Luis XVI (enero de 1793), España le declaró la guerra a la República (<b>Guerra de la Convención, 1793-1795</b>). Salió mal: los franceses invadieron Cataluña y el País Vasco, y la <b>Paz de Basilea (1795)</b> puso fin al conflicto. Godoy recibió el título de «Príncipe de la Paz», y España dio un giro: con el <b>Tratado de San Ildefonso (1796)</b> pasó a ser <b>aliada de Francia</b> contra Gran Bretaña, una alianza que ya no abandonaría hasta 1808.</p>" +
+    "<h5>El precio de la alianza francesa: Trafalgar y la bancarrota</h5>" +
+    "<p>Aliarse con Francia significó enfrentarse a la Marina británica, la mejor del mundo. El 21 de octubre de <b>1805</b>, frente al cabo de <b>Trafalgar</b> (Cádiz), la flota franco-española (Villeneuve, Gravina, Churruca) fue destruida por la de Nelson, que murió en la batalla. España perdió buena parte de su Armada y, con ella, la capacidad de defender sus rutas con América. Al mismo tiempo la guerra arruinó la Hacienda: el comercio con las colonias se cortaba, el Estado se endeudaba emitiendo <b>vales reales</b> (papel que perdía valor) y Godoy recurrió en <b>1798</b> a una desamortización de bienes de obras pías y hospitales, el primer intento serio de vender propiedades de la Iglesia (la gran desamortización, la de Mendizábal, llegará en el tema 6). Añade malas cosechas y hambrunas (1803-1804): el descontento popular crecía.</p>" +
+    "<h5>De Fontainebleau al Motín de Aranjuez: cómo se pierde un país en cinco meses</h5>" +
+    "<p>Napoleón, que dominaba Europa, quería cerrar los puertos a los británicos (el <b>Bloqueo Continental</b>) y Portugal seguía comerciando con ellos. Por el <b>Tratado de Fontainebleau</b> (27 de octubre de <b>1807</b>) Godoy aceptó que un ejército francés cruzase España para invadir Portugal, que se repartirían entre ambos países; Godoy esperaba quedarse con un principado en el sur. Pero los franceses no se fueron: ocuparon las principales plazas del norte (Pamplona, Barcelona, San Sebastián) a base de engaños, con decenas de miles de soldados. España era ya un país ocupado y casi nadie lo sabía.</p>" +
+    "<p>Había además una guerra dentro de la familia real. El príncipe de Asturias, <b>Fernando</b>, odiaba a Godoy y conspiraba contra él con su círculo (el «partido fernandino»): en el otoño de 1807 se descubrió el complot (<b>proceso de El Escorial</b>) y Fernando acabó pidiendo perdón a su padre. Los tres bandos (Godoy, Fernando, Napoleón) esperaban su oportunidad.</p>" +
+    "<p>La oportunidad llegó en marzo de <b>1808</b>. La Corte, en Aranjuez, se preparaba para huir hacia Andalucía (¡como la familia real portuguesa había huido a Brasil!). El pueblo y los partidarios de Fernando pensaron que Godoy quería llevarse al rey a América. Entre el <b>17 y el 19 de marzo de 1808</b> estalló el <b>Motín de Aranjuez</b>: una multitud asaltó el palacio de Godoy, que fue detenido, y Carlos IV, asustado, <b>abdicó el 19 de marzo en su hijo Fernando VII</b>. Fue una mezcla de motín popular y golpe de la nobleza fernandina, y es el primer acto de la crisis.</p>" +
+    ojo("Confusión típica: el Motín de Aranjuez es de <b>marzo de 1808</b> y el Dos de Mayo es de <b>mayo de 1808</b>. No fue un motín contra los franceses, sino contra Godoy; y quien abdicó fue Carlos IV, no Fernando VII.") +
+    "<h5>Las abdicaciones de Bayona (mayo de 1808)</h5>" +
+    "<p>Napoleón vio que tenía a la familia real dividida y se ofreció como árbitro: convocó a Carlos IV, a María Luisa, a Godoy y a Fernando VII a <b>Bayona</b> (Francia). Fernando VII, que acababa de entrar en Madrid (24 de marzo), se dejó engañar y salió hacia Francia. Allí, el <b>5 de mayo de 1808</b> Carlos IV cedió sus derechos a Napoleón y el <b>6 de mayo</b> Fernando VII <b>renunció a la corona</b> en favor de su padre, que ya no la tenía. Así, Napoleón dispuso de la corona de España y se la entregó a su hermano <b>José Bonaparte</b>, que reinó como <b>José I</b>. Es lo que llamamos las <b>abdicaciones de Bayona</b>: un rey que abdica en su padre, un padre que abdica en un extranjero. Los españoles consideraron nulos esos actos porque se hicieron bajo coacción y sin el consentimiento de la nación.</p>" +
+    tabla(["Fecha", "Hecho"], [
+      ["1788", "Sube al trono Carlos IV"],
+      ["1789", "Revolución francesa"],
+      ["1792", "Godoy, primer ministro"],
+      ["1793-1795", "Guerra de la Convención; termina con la Paz de Basilea (1795)"],
+      ["1796", "Tratado de San Ildefonso: alianza con Francia"],
+      ["21 de octubre de 1805", "Trafalgar: derrota naval franco-española"],
+      ["27 de octubre de 1807", "Tratado de Fontainebleau: paso de tropas francesas hacia Portugal"],
+      ["17-19 de marzo de 1808", "Motín de Aranjuez: cae Godoy y abdica Carlos IV"],
+      ["5-6 de mayo de 1808", "Abdicaciones de Bayona: la corona pasa a José I"]
+    ]);
+
+  // ---------------------------------------------------------------- 2. La Guerra de la Independencia
+  secciones[1] =
+    "<h5>Cómo empieza: el Dos de Mayo</h5>" +
+    "<p>El 2 de mayo de <b>1808</b> los madrileños se enteraron de que los últimos miembros de la familia real (los infantes) iban a ser llevados a Francia. Una multitud se concentró ante el Palacio Real y se lanzó contra los soldados franceses de Murat, entre ellos los temibles mamelucos. La revuelta fue aplastada en unas horas, y al día siguiente hubo fusilamientos (Goya los pintó en <i>El 2 de mayo de 1808 en Madrid</i> y <i>Los fusilamientos del 3 de mayo</i>, de 1814). Los oficiales <b>Daoíz y Velarde</b> resistieron en el Parque de Artillería de Monteleón; otro símbolo fue <b>Manuela Malasaña</b>. Los alcaldes de Móstoles, Andrés Torrejón y Simón Hernández, lanzaron un bando que llamaba a todos los españoles a levantarse contra los franceses: «La patria está en peligro».</p>" +
+    "<p>Lo importante es que <b>no empezó el Estado, empezó el pueblo</b>: la monarquía, el gobierno y gran parte de la nobleza estaban en manos de Napoleón o dispuestos a obedecerle. El levantamiento se propagó por toda España a lo largo de mayo y junio, sin un mando común.</p>" +
+    "<h5>Las Juntas: el pueblo se organiza solo</h5>" +
+    "<p>Sin rey y sin gobierno, cada ciudad y cada provincia formó una <b>Junta</b> (de defensa, de armamento) que asumió el poder en nombre de Fernando VII: reclutaba soldados, cobraba impuestos y dirigía la guerra. Fue un fenómeno nuevo, de soberanía <b>desde abajo</b>. En septiembre de <b>1808</b> las juntas provinciales enviaron representantes a una <b>Junta Suprema Central</b> (Aranjuez, 25 de septiembre), presidida por el anciano Floridablanca, que dirigió la guerra y convocó las Cortes.</p>" +
+    "<h5>Las fases de la guerra</h5>" +
+    tabla(["Fase", "Qué ocurre"], [
+      ["Verano de 1808: la sorpresa", "Los franceses fracasan en Zaragoza y Gerona (primeros sitios) y son derrotados en <b>Bailén</b> (19 de julio de 1808: capitula el general Dupont, con cerca de 18.000 soldados); José I huye de Madrid"],
+      ["Fin de 1808 y 1809: Napoleón en persona", "Napoleón entra en España con su gran ejército (noviembre de 1808), toma Madrid (4 de diciembre) y repone a su hermano; los ejércitos españoles son derrotados una y otra vez"],
+      ["1810-1811: el dominio francés", "Los franceses ocupan casi toda España, menos Cádiz (sitiada desde 1810); la resistencia pasa a la <b>guerrilla</b>"],
+      ["1812-1813: la reconquista", "Napoleón se debilita en Rusia; el inglés Wellington gana en <b>Arapiles</b> (22 de julio de 1812) y en <b>Vitoria</b> (21 de junio de 1813); José I huye definitivamente a Francia"],
+      ["Diciembre de 1813-1814: el final", "Por el Tratado de <b>Valençay</b> (11 de diciembre de 1813) Napoleón reconoce a Fernando VII como rey de España; este regresa en marzo de 1814 y la guerra termina ese año"]
+    ]) +
+    ojo("La fecha de Valençay confunde. El tratado se firma en <b>diciembre de 1813</b>; el rey vuelve a España en <b>marzo de 1814</b> y se da la guerra por terminada en <b>1814</b>. Por eso se dice «Guerra de la Independencia (1808-1814)»: son seis años, aunque el tratado sea de 1813.") +
+    "<h5>La guerrilla y la guerra de sitios</h5>" +
+    "<p>Los franceses tenían el mejor ejército de Europa, y los españoles solo podían ganarles en terreno propio. De ahí salió la <b>guerrilla</b> (en español, «guerra pequeña»; la palabra se extendió luego a todo el mundo): partidas de civiles, campesinos, curas y antiguos soldados que atacaban convoyes, cortaban caminos y desaparecían. Fueron famosos <b>Juan Martín «el Empecinado»</b>, <b>Espoz y Mina</b> y el cura <b>Merino</b>. Mantuvieron a decenas de miles de soldados franceses ocupados en vigilar las rutas, y obligaron a Napoleón a dispersar sus fuerzas. Además hubo <b>resistencias heroicas en ciudades</b>: los dos sitios de <b>Zaragoza</b> (con Palafox y Agustina de Aragón) y el de <b>Gerona</b> (1809).</p>" +
+    "<h5>Tres guerras en una</h5>" +
+    "<p>Para la PAU conviene explicar que fue más que una guerra «contra el invasor»:</p>" +
+    "<ul><li><b>Una guerra de independencia nacional</b> contra un ejército extranjero.</li>" +
+    "<li><b>Una guerra civil</b>, porque los españoles se dividieron: los «patriotas» frente a los <b>afrancesados</b>, partidarios de José I.</li>" +
+    "<li><b>Una revolución política</b>: la ausencia del rey dejó la soberanía en manos de las Cortes y creó el primer régimen liberal.</li></ul>" +
+    tabla(["Los patriotas", "Los afrancesados"], [
+      ["Defienden a Fernando VII y rechazan al rey impuesto", "Aceptan a José I (1808-1813) como rey legítimo"],
+      ["Mezcla de absolutistas (querían el regreso del Antiguo Régimen) y de liberales (querían una Constitución)", "Ilustrados, funcionarios y algunos nobles; querían reformas «desde arriba», sin revolución"],
+      ["Se organizan en Juntas y luego en las Cortes de Cádiz", "Gobiernan con el Estatuto de Bayona, que Napoleón impone en 1808"],
+      ["Ganan la guerra", "Al terminar, unos 10.000 se exilian a Francia: Moratín, Meléndez Valdés, Llorente"]
+    ]) +
+    "<h5>José I y el Estatuto de Bayona</h5>" +
+    "<p>José I, a quien los españoles llamaban «Pepe Botella» sin que bebiera, no era un mal gobernante y quiso reformar: abolió la Inquisición, suprimió los señoríos y los conventos con poca gente, y modernizó la administración. Pero no tenía legitimidad: había llegado en las bayonetas francesas y sus tropas saqueaban y robaban obras de arte. El <b>Estatuto de Bayona</b> (6 de julio de <b>1808</b>) era una <b>carta otorgada</b> (una constitución que concede el rey, no la nación) con un rey que concentraba el poder, un Senado, unas Cortes de estamentos y declaraba la religión católica la única; reconocía algunos derechos individuales, pero era autoritario. Ninguna parte de España lo aplicó por completo; fue más un papel que una realidad.</p>" +
+    "<h5>Consecuencias de la guerra</h5>" +
+    "<ul><li><b>Demográficas</b>: cientos de miles de muertos (guerra, hambre y epidemias; el «año del hambre» en Madrid fue 1812), y miles de exiliados.</li>" +
+    "<li><b>Económicas</b>: campos arrasados, ciudades destruidas, comercio hundido y Hacienda en quiebra; ya no había plata de América para sostenerla.</li>" +
+    "<li><b>Políticas</b>: se rompió la comunicación con América, nacieron las Cortes y se aprobó la primera Constitución.</li>" +
+    "<li><b>Culturales</b>: de aquí salen las imágenes más impresionantes de la guerra: <i>Los desastres de la guerra</i> de Goya.</li>" +
+    "<li><b>Sociales</b>: la guerrilla y el ejército popular dieron un nuevo poder a los militares, que intervendrán en política durante todo el siglo con los <b>pronunciamientos</b>.</li></ul>";
+
+  // ---------------------------------------------------------------- 3. Cádiz
+  secciones[2] =
+    "<h5>De las Juntas a las Cortes: cómo llega la soberanía a Cádiz</h5>" +
+    "<p>La Junta Central, agobiada por la derrota militar, se disolvió a principios de <b>1810</b> y dejó el poder a un <b>Consejo de Regencia</b>, que convocó Cortes. Las eligieron de manera especial: como una parte del país estaba ocupada, se eligieron diputados suplentes entre los gaditanos refugiados. El <b>24 de septiembre de 1810</b> se reunieron en la Isla de León (San Fernando) y poco después en <b>Cádiz</b>, una ciudad protegida por la flota británica y llena de comerciantes y burgueses, lo que ayudaba al liberalismo. Había unos 300 diputados a lo largo de las sesiones, entre ellos americanos, abogados, clérigos y escritores; y muy pocos nobles.</p>" +
+    "<p>Había tres grupos:</p>" +
+    "<ul><li>Los <b>liberales</b> (Muñoz Torrero, Argüelles, Toreno, Mejía Lequerica): querían una Constitución y que la soberanía fuese de la nación. Eran minoría, pero estaban bien organizados.</li>" +
+    "<li>Los <b>absolutistas</b>, llamados «serviles» por los liberales (Inguanzo, Borrull): querían volver al rey absoluto y a los privilegios.</li>" +
+    "<li>Los <b>americanos</b>: reclamaban igualdad de representación para las colonias (que se les negó), y suelen votar con los liberales.</li></ul>" +
+    "<h5>Las primeras decisiones: el decreto de soberanía (24 de septiembre de 1810)</h5>" +
+    "<p>La primera sesión proclamó que los diputados representaban a la nación y que la <b>soberanía nacional</b> residía en ellas: la autoridad ya no vendría del rey sino del pueblo. Era una revolución silenciosa. Siguieron decretos que desmontaban el Antiguo Régimen:</p>" +
+    tabla(["Decreto", "Fecha", "Qué cambia"], [
+      ["Libertad de imprenta", "10 de noviembre de 1810", "Se puede publicar sobre política sin censura previa (no sobre religión)"],
+      ["Abolición de los señoríos jurisdiccionales", "6 de agosto de 1811", "Los nobles dejan de impartir justicia en sus tierras; pero conservan la propiedad de las tierras"],
+      ["Abolición de la Inquisición", "22 de febrero de 1813", "Desaparece el tribunal de la fe"],
+      ["Supresión de gremios y libertad de industria", "1813", "Cualquiera puede ejercer un oficio; fin de los privilegios de los gremios"],
+      ["Abolición de la tortura", "1811", "Se humaniza la justicia"]
+    ]) +
+    "<h5>La Constitución de 1812: «la Pepa»</h5>" +
+    "<p>Se promulgó el <b>19 de marzo de 1812</b>, día de San José (por eso «la Pepa»). Tiene <b>384 artículos</b>, es la Constitución más larga del siglo XIX y la primera de España. Sus principios, que se piden en la PAU:</p>" +
+    "<ul><li><b>Soberanía nacional</b> (art. 3): la soberanía reside en la nación, no en el rey.</li>" +
+    "<li><b>División de poderes</b> (arts. 15-17): legislativo (Cortes con el rey), ejecutivo (el rey) y judicial (los tribunales).</li>" +
+    "<li><b>Cortes unicamerales</b> (una sola cámara), con diputados elegidos por <b>sufragio universal masculino indirecto</b> (en tres grados: parroquia, partido y provincia): voto a los varones mayores de 25 años, pero no a las mujeres, ni a los sirvientes ni a los descendientes de africanos.</li>" +
+    "<li><b>Monarquía moderada</b>: el rey conserva el poder ejecutivo y un <b>veto suspensivo</b> (puede retrasar una ley, pero no impedirla para siempre).</li>" +
+    "<li><b>Derechos</b>: igualdad ante la ley en lo civil, libertad de imprenta, propiedad, inviolabilidad del domicilio; se crea una <b>Milicia Nacional</b> y se establecen ayuntamientos y diputaciones electivos.</li>" +
+    "<li><b>Confesionalidad católica</b> (art. 12): la religión católica es la única permitida. Era un liberalismo moderado en lo religioso.</li></ul>" +
+    tabla(["", "Antiguo Régimen", "Constitución de 1812"], [
+      ["Soberanía", "En el rey (absoluta)", "En la nación"],
+      ["Poderes", "Concentrados en el rey", "Separados: Cortes, rey y tribunales"],
+      ["Cortes", "Por estamentos, convocadas por el rey", "Una cámara, elegida por los ciudadanos, que se reúne cada año"],
+      ["Sociedad", "Privilegios por nacimiento", "Igualdad ante la ley; fin de señoríos y gremios"],
+      ["Religión", "Católica, con Inquisición", "Católica y única, sin Inquisición (1813)"]
+    ]) +
+    ojo("La Constitución de 1812 no fue un texto tan radical como parece: mantenía la confesionalidad, dejaba el voto indirecto y dejaba al rey un papel importante. Pero para su tiempo era revolucionaria, y por eso Fernando VII la derogó. No confundas el <b>sufragio universal masculino</b> (todos los hombres, aunque en la práctica indirecto) con el <b>sufragio censitario</b> (solo los que pagaban determinada renta), que será el de las constituciones de 1834 y 1845.") +
+    "<h5>Vigencia, influencia y derogación</h5>" +
+    "<p>Estuvo vigente muy poco: de 1812 a 1814, después en el Trienio (1820-1823) y brevemente en 1836-1837. Pero su influencia fue inmensa: fue modelo de los liberales de Portugal, Nápoles, el Piamonte y América Latina, y fue el símbolo del liberalismo español durante todo el siglo. En México se hizo famosa y se incorporó a las constituciones americanas.</p>";
+
+  // ---------------------------------------------------------------- 4. Fernando VII
+  secciones[3] =
+    "<h5>Las tres etapas, un ciclo que se repite</h5>" +
+    "<p>Fernando VII es el rey que más dividió a los españoles. Lo llamaron «el Deseado» cuando volvió de Francia (porque había sido el símbolo de la lucha contra Napoleón), y al morir lo llamaron «el Rey Felón» (por traicionar a quienes habían luchado por él). Su reinado se divide en tres etapas, y lo que ocurre es siempre lo mismo: <b>el rey no acepta cambios y los liberales se rebelan con un pronunciamiento</b>.</p>" +
+    tabla(["Etapa", "Fechas", "Quién manda", "Cómo empieza", "Cómo acaba"], [
+      ["Sexenio Absolutista", "1814-1820", "Rey absoluto", "Decreto de Valencia (4 de mayo de 1814)", "Pronunciamiento de Riego (1820)"],
+      ["Trienio Liberal", "1820-1823", "Rey constitucional, Cortes", "El rey jura la Constitución de 1812 (9 de marzo de 1820)", "Cien Mil Hijos de San Luis (1823)"],
+      ["Década Ominosa", "1823-1833", "Rey absoluto", "El rey es liberado (1 de octubre de 1823)", "Muerte del rey (29 de septiembre de 1833)"]
+    ]) +
+    "<h5>Sexenio Absolutista (1814-1820)</h5>" +
+    "<p>Al volver, Fernando VII recibió el <b>Manifiesto de los Persas</b> (12 de abril de 1814), un escrito firmado por 69 diputados absolutistas que le pedían que anulase la Constitución y restableciese el absolutismo (se llama «de los Persas» porque empieza con una referencia a la antigua costumbre persa de pasar cinco días de anarquía a la muerte de un rey). Con el apoyo del ejército, el rey publicó en Valencia el <b>decreto del 4 de mayo de 1814</b>: la Constitución y todos los actos de las Cortes quedaban <b>nulos y sin ningún valor</b>, como si nunca hubieran existido. Restauró la Inquisición, los señoríos, los gremios y los privilegios; encarceló o exilió a los diputados liberales (Argüelles, Muñoz Torrero) y a los afrancesados.</p>" +
+    "<p>Sin dinero, con la Hacienda hundida y con la guerra de América en marcha, el régimen era frágil. Los liberales se organizaron en sociedades secretas, sobre todo la masonería, y probaron varios <b>pronunciamientos</b> (Espoz y Mina en 1814, Porlier en 1815, Lacy en 1817, Vidal en 1819): todos fracasaron. Un <b>pronunciamiento</b> es una sublevación militar contra el gobierno, con un manifiesto político, pero sin intención de que los militares gobiernen ellos: se «pronuncian» para que gobiernen otros.</p>" +
+    "<h5>El pronunciamiento de Riego y el Trienio Liberal (1820-1823)</h5>" +
+    "<p>El 1 de enero de <b>1820</b>, en Cabezas de San Juan (Sevilla), el comandante <b>Rafael del Riego</b> proclamó la Constitución de 1812 al frente de un ejército destinado a reprimir la independencia de América. Esta vez triunfó: otras guarniciones se sumaron y el 9 de marzo el rey, acorralado, <b>juró la Constitución</b>. Comenzó el <b>Trienio Liberal</b>. Las Cortes recuperaron la obra de Cádiz: suprimieron de nuevo señoríos y mayorazgos, abolieron la Inquisición, aprobaron un nuevo <b>Código Penal (1822)</b>, una primera división provincial (1822) y la <b>Milicia Nacional</b>.</p>" +
+    "<p>El Trienio no funcionó, por tres razones: (1) el rey <b>sabotaba</b> a los gobiernos con su veto y conspiraba con las potencias absolutistas; (2) los liberales se dividieron entre los <b>moderados</b> o «doceañistas» (los de Cádiz, como Martínez de la Rosa y Argüelles) y los <b>exaltados</b> (Riego, sociedades patrióticas, más radicales y populares); (3) <b>los absolutistas</b> (nobles, clero y campesinos descontentos) se alzaron en partidas realistas y formaron una Regencia en la Seo de Urgel (1822).</p>" +
+    "<h5>Los Cien Mil Hijos de San Luis (1823)</h5>" +
+    "<p>Las potencias europeas de la <b>Santa Alianza</b> (Rusia, Austria, Prusia y Francia), que luchaban contra las revoluciones desde el Congreso de Viena (1815), no podían tolerar un régimen liberal en España. En el <b>Congreso de Verona</b> (1822) acordaron que Francia interviniera. En abril de <b>1823</b> entró un ejército francés de unos 100.000 hombres al mando del <b>duque de Angulema</b>: los «<b>Cien Mil Hijos de San Luis</b>» (nombre que les dio la monarquía francesa por San Luis, rey de Francia). Casi nadie les opuso resistencia: el campesinado estaba cansado de la revolución. El gobierno huyó a Sevilla y luego a Cádiz con el rey; los franceses tomaron el fuerte del <b>Trocadero</b> (31 de agosto de 1823) y Fernando VII fue «liberado» el <b>1 de octubre de 1823</b>. Declaró nulo todo lo hecho en el Trienio. Riego fue ahorcado el 7 de noviembre.</p>" +
+    "<h5>La Década Ominosa (1823-1833)</h5>" +
+    "<p>«Ominosa» significa «mala, odiosa» (así la bautizaron los liberales). Hubo una <b>represión</b> durísima: depuraciones de funcionarios y militares, fusilamientos (Mariana Pineda en 1831 y Torrijos en 1831), exilio liberal (Londres y París, donde vivió Espronceda) y policía política. La <b>Inquisición</b> no se restableció oficialmente, pero se crearon unas Juntas de Fe y los <b>Voluntarios Realistas</b> hicieron de milicia absolutista.</p>" +
+    "<p>Pero el rey comprendió que sin reformas administrativas el Estado quebraba, y su ministro de Hacienda, <b>López Ballesteros</b>, hizo un presupuesto anual, creó el Banco de San Fernando (1829) y promulgó el <b>Código de Comercio</b> (1829) y la Bolsa de Madrid. No eran reformas liberales: el rey no cedió ni un milímetro de poder político. Además surgió una oposición por la derecha, los <b>ultras</b>, que consideraban que el rey no era lo bastante absolutista: la revuelta de los <b>Agraviados</b> (Cataluña, 1827) fue su primera manifestación, y de ahí saldrá el carlismo.</p>" +
+    "<h5>La cuestión sucesoria: de la Ley Sálica a la Pragmática Sanción de 1830</h5>" +
+    "<p>Felipe V había traído de Francia en <b>1713</b> la <b>Ley Sálica</b>, que excluía a las mujeres del trono si había varones en la familia. Por eso, cuando Fernando VII se casó con María Cristina de Borbón-Dos Sicilias (su cuarta esposa) sin hijos varones, el heredero parecía su hermano <b>Carlos María Isidro</b>, absolutista convencido. Pero el rey, para que reinase su hija, publicó el <b>29 de marzo de 1830</b> la <b>Pragmática Sanción</b>, un decreto aprobado en realidad por las Cortes de <b>1789</b> con Carlos IV, que derogaba la Ley Sálica y permitía reinar a las mujeres. El <b>10 de octubre de 1830</b> nació <b>Isabel</b>, la futura Isabel II.</p>" +
+    "<p>En septiembre de 1832, el rey enfermó gravemente y los partidarios de Carlos (en los llamados hechos de La Granja) lo convencieron de derogar la Pragmática; al recuperarse la restableció. El 29 de septiembre de <b>1833</b> murió Fernando VII; su hija, de tres años, fue proclamada reina bajo la regencia de su madre. Don Carlos se negó a reconocerla y comenzó la <b>Primera Guerra Carlista</b> (tema 6). Con la sucesión, además, se produjo un cambio político: María Cristina, para defender los derechos de su hija, tuvo que apoyarse en los liberales, y por eso la crisis dinástica abrió la puerta al liberalismo.</p>" +
+    ojo("La Pragmática Sanción no es de 1830 sin más: la aprobaron las Cortes en <b>1789</b> y no se publicó; Fernando VII la <b>publicó en 1830</b>. Y el origen del carlismo no es solo dinástico: Carlos defendía el <b>absolutismo</b> y la Iglesia frente al liberalismo.");
+
+  // ---------------------------------------------------------------- 5. América
+  secciones[4] =
+    "<h5>Causas: por qué una crisis europea acabó con un imperio</h5>" +
+    "<p>La independencia de la América española no estaba escrita, pero ya había causas profundas antes de 1808:</p>" +
+    "<ul><li><b>Causas políticas y económicas</b>: los <b>criollos</b> (blancos nacidos en América, ricos y cultos) estaban excluidos de los altos cargos, que se reservaban a los peninsulares, y chocaban con el monopolio comercial de España (que, tras la liberalización de 1778, seguía limitando su comercio libre).</li>" +
+    "<li><b>Ideas</b>: la Ilustración, la independencia de los Estados Unidos (1776) y la Revolución francesa (1789) mostraron que se podía romper con una metrópoli y construir una república.</li>" +
+    "<li><b>Contexto internacional</b>: Gran Bretaña quería abrir los mercados americanos y apoyó a los insurgentes; Estados Unidos reconoció las nuevas repúblicas (1822) y, con la Doctrina Monroe (1823), avisó a Europa de que no volviera a intervenir.</li>" +
+    "<li><b>El detonante, 1808</b>: con el rey prisionero de Napoleón, ¿a quién obedecer? Los criollos hicieron lo mismo que los peninsulares: crearon <b>juntas</b> en nombre de Fernando VII, pero ellos mismos se quedaron con el poder.</li></ul>" +
+    "<h5>Fases del proceso</h5>" +
+    tabla(["Fase", "Fechas", "Qué ocurre"], [
+      ["Juntas y primeras declaraciones", "1808-1815", "Juntas en Caracas (1810) y Buenos Aires (1810); el <b>Grito de Dolores</b> del cura Hidalgo (México, 1810); Venezuela declara su independencia en 1811. España envía a Morillo y recupera casi todo en 1815"],
+      ["Campañas libertadoras", "1816-1824", "San Martín cruza los Andes y libera Argentina (Tucumán, 1816) y Chile (Chacabuco, 1817 y Maipú, 1818), y llega a Perú; Bolívar libera Colombia (<b>Boyacá, 1819</b>) y Venezuela (<b>Carabobo, 1821</b>); Sucre gana en Pichincha (1822)"],
+      ["La batalla final", "1824", "Sucre derrota al virrey La Serna en <b>Ayacucho</b> (9 de diciembre de 1824), que pone fin al dominio español en el continente"]
+    ]) +
+    "<p>Dos líderes con dos proyectos: <b>Bolívar</b>, «el Libertador», soñaba con una gran unión de repúblicas (la Gran Colombia); <b>San Martín</b>, más moderado, prefería monarquías constitucionales; ambos se reunieron en Guayaquil en 1822 y San Martín se retiró. En México, el proceso fue distinto: el militar realista <b>Iturbide</b> pactó con los insurgentes el <b>Plan de Iguala</b> (1821) y México fue independiente ese año, primero como imperio.</p>" +
+    w("hesp_america") +
+    "<h5>El papel de la política española</h5>" +
+    "<p>Las <b>Cortes de Cádiz</b> declararon que los americanos eran ciudadanos iguales, pero les dieron menos diputados de los que les correspondían; Fernando VII en 1814 volvió al absolutismo y trató de reconquistar las colonias por la fuerza, sin negociar. Y fue el pronunciamiento de Riego, un ejército que debía embarcarse hacia América, el que mostró que España ya no podía sostener la guerra. El Trienio quiso negociar, pero era tarde.</p>" +
+    "<h5>Consecuencias</h5>" +
+    "<ul><li><b>Para España</b>: pierde sus colonias (conserva Cuba, Puerto Rico y Filipinas) y con ellas la plata y el mercado; la Hacienda queda arruinada; y se hunde su peso internacional. No reconocerá la independencia de México hasta 1836.</li>" +
+    "<li><b>Para América</b>: nacen países independientes, a menudo en guerras civiles; la economía queda ligada a Gran Bretaña y, luego, a Estados Unidos; se mantienen las desigualdades de la época colonial (los criollos heredan el poder).</li></ul>";
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Economía y sociedad: por qué el Antiguo Régimen no se sostenía", html:
+    "<p>Antes de los hechos políticos, conviene entender el suelo en que se apoyan. En 1788 España seguía siendo una <b>sociedad estamental</b> (nobleza, clero y estado llano), con una economía casi enteramente agraria. Tres problemas hacían que el sistema ya estuviese muy tocado antes de 1808:</p>" +
+    "<ul><li><b>La Hacienda</b>: el Estado gastaba más de lo que ingresaba. Los nobles y el clero no pagaban casi impuestos, y la guerra de 1793 y la alianza con Francia aumentaron el gasto. El resultado fueron los vales reales, la inflación y la desamortización de Godoy (1798).</li>" +
+    "<li><b>La tierra</b>: gran parte estaba «amortizada» (en manos de la Iglesia y de la nobleza, que no podían vender, y de los municipios), y los campesinos pagaban rentas y diezmos. Los liberales querían <b>propiedad libre</b>: tierra que se pudiese comprar y vender.</li>" +
+    "<li><b>Las ideas</b>: la burguesía, los abogados y los militares ilustrados admiraban un modelo de Estado nuevo, con leyes iguales para todos.</li></ul>" +
+    tabla(["Grupo", "Qué quería", "Dónde está en el tema"], [
+      ["Absolutistas", "Rey sin límites, Iglesia fuerte, privilegios", "Persas (1814), Década Ominosa, Carlos María Isidro"],
+      ["Liberales moderados (doceañistas)", "Constitución con rey fuerte, orden", "Cádiz, Trienio (Martínez de la Rosa)"],
+      ["Liberales exaltados", "Más soberanía popular, Milicia, libertad de reunión", "Trienio (Riego, sociedades patrióticas)"],
+      ["Afrancesados", "Reformas ilustradas sin revolución", "Estatuto de Bayona, José I"]
+    ]) +
+    "<p>El problema de fondo del liberalismo español es que <b>era minoritario</b>: lo defendían las clases medias de las ciudades (Cádiz, Madrid, Barcelona), pero la mayoría del país era campesina, analfabeta y católica, y vio en él una amenaza para la religión. Por eso el liberalismo necesitó al <b>ejército</b>, y por eso triunfó mediante pronunciamientos, no por elecciones.</p>" });
+
+  nuevas.push({ h: "7. Comentario de fuente resuelto: la Constitución de 1812", html:
+    "<p>Recuerda los cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>. En Madrid cae con frecuencia un texto de la Constitución de 1812; aquí tienes uno típico.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (Constitución política de la Monarquía española, Cádiz, 19 de marzo de 1812; <b>fragmento con ortografía actualizada</b>):<br><em>«Art. 1. La Nación española es la reunión de todos los españoles de ambos hemisferios. […] Art. 3. La soberanía reside esencialmente en la Nación, y por lo mismo pertenece a esta exclusivamente el derecho de establecer sus leyes fundamentales. […] Art. 12. La religión de la Nación española es y será perpetuamente la católica, apostólica, romana, única verdadera. La Nación la protege por leyes sabias y justas, y prohíbe el ejercicio de cualquiera otra. […] Art. 15. La potestad de hacer las leyes reside en las Cortes con el Rey. Art. 16. La potestad de hacer ejecutar las leyes reside en el Rey. Art. 17. La potestad de aplicar las leyes en las causas civiles y criminales reside en los tribunales establecidos por la ley.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>jurídico-político</b>, de carácter <b>público</b> y <b>normativo</b>: artículos de una constitución. Autor colectivo: las Cortes Generales y Extraordinarias reunidas en Cádiz (1810-1813). Destinatario: los españoles «de ambos hemisferios» (incluidos los de América). Finalidad: fundar un nuevo orden político basado en la nación.</li>" +
+    "<li><b>2. Contexto.</b> España está invadida por Napoleón (Guerra de la Independencia, 1808-1814), el rey Fernando VII está retenido en Francia tras las abdicaciones de Bayona, y gran parte del país está ocupado. En Cádiz, protegida por la flota británica, los diputados liberales aprovechan el vacío de poder para hacer una revolución legal. Es la respuesta liberal al Estatuto de Bayona.</li>" +
+    "<li><b>3. Ideas.</b> (a) La nación incluye a <b>todos los españoles de ambos hemisferios</b> (se reconoce a los americanos como parte de la nación). (b) La <b>soberanía nacional</b>: el poder reside en la nación y solo ella puede hacer sus leyes fundamentales; el rey deja de ser dueño del Estado. (c) La <b>confesionalidad</b>: la religión católica es la única permitida, lo que limita la libertad religiosa. (d) La <b>división de poderes</b>: legislativo (Cortes con el rey), ejecutivo (rey) y judicial (tribunales).</li>" +
+    "<li><b>4. Relación con el tema.</b> El texto resume los principios del liberalismo de Cádiz y es el contrapunto del absolutismo de Fernando VII. Sus principios se concretaron en los decretos de las Cortes (libertad de imprenta, abolición de señoríos, abolición de la Inquisición). Fernando VII lo derogó en 1814 (Sexenio), Riego lo restauró en 1820 (Trienio) y los Cien Mil Hijos de San Luis lo hicieron caer en 1823.</li>" +
+    "<li><b>5. Conclusión.</b> La Constitución de 1812 es el punto de partida del <b>constitucionalismo español</b>: la primera vez que se afirma que el poder viene de la nación. Aunque estuvo vigente muy poco, inspiró a los liberales españoles, portugueses e hispanoamericanos durante todo el siglo XIX. Su límite es la confesionalidad y el sufragio indirecto: era un liberalismo moderado.</li></ol>" +
+    ojo("Errores típicos: (1) decir que la Constitución de 1812 estableció la <b>república</b> o el sufragio femenino: era una monarquía y votaban solo los hombres; (2) olvidar que el art. 12 prohíbe otras religiones; (3) copiar los artículos sin explicar qué significan; (4) confundirla con el Estatuto de Bayona (una carta otorgada por Napoleón).") +
+    "<p><b>Y si el documento es otro.</b> Con el <b>Manifiesto de los Persas (1814)</b>: texto político de 69 diputados absolutistas; contexto del regreso del rey; idea: la Constitución es una usurpación de los derechos del rey; consecuencia: el decreto del 4 de mayo de 1814 y el Sexenio. Con el <b>bando de Móstles</b> o <i>Los fusilamientos del 3 de mayo</i> de Goya: la reacción popular contra la invasión. Con un <b>mapa</b> de la independencia: sitúa los países y las campañas de San Martín y Bolívar, y la batalla de Ayacucho (1824).</p>" });
+
+  nuevas.push({ h: "8. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Respuestas modelo en forma de esquema. Recuerda la estructura: <b>introducción (qué y cuándo) → desarrollo (apartados) → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. La crisis de 1808 y la Guerra de la Independencia", "Respuesta modelo:", [
+      "<b>Antecedentes.</b> Carlos IV y Godoy; alianza con Francia (San Ildefonso, 1796); Trafalgar (1805); Fontainebleau (1807).",
+      "<b>Crisis.</b> Motín de Aranjuez (marzo de 1808), abdicación de Carlos IV y abdicaciones de Bayona (mayo de 1808); José I.",
+      "<b>Guerra.</b> Dos de Mayo, Juntas, Bailén (1808), guerrilla y sitios; Arapiles y Vitoria; Valençay y regreso del rey (1814).",
+      "<b>Consecuencias.</b> Destrucción, exilio de afrancesados, Cortes de Cádiz, pérdida de América.",
+      "<b>Conclusión.</b> Una guerra nacional, civil y revolucionaria a la vez."
+    ]) +
+    ejemplo("Pregunta 2. Las Cortes de Cádiz y la Constitución de 1812", "Respuesta modelo:", [
+      "<b>Contexto.</b> Juntas, Junta Central, Regencia; reunión de las Cortes en la Isla de León y Cádiz (1810).",
+      "<b>Decretos.</b> Soberanía nacional, libertad de imprenta (1810), abolición de señoríos (1811), de la Inquisición (1813).",
+      "<b>Constitución.</b> 19 de marzo de 1812: soberanía nacional, división de poderes, Cortes de una cámara, sufragio masculino indirecto, monarquía moderada, confesionalidad católica.",
+      "<b>Destino.</b> Derogada en 1814, restaurada en 1820-1823; modelo del liberalismo.",
+      "<b>Conclusión.</b> Primera constitución española; punto de partida de la revolución liberal."
+    ]) +
+    ejemplo("Pregunta 3. El reinado de Fernando VII", "Respuesta modelo:", [
+      "<b>Sexenio absolutista (1814-1820).</b> Persas, decreto de Valencia (4 de mayo de 1814), represión y pronunciamientos fallidos.",
+      "<b>Trienio liberal (1820-1823).</b> Riego (1 de enero de 1820), juramento (9 de marzo), reformas, división liberal y presión absolutista.",
+      "<b>Década ominosa (1823-1833).</b> Cien Mil Hijos de San Luis, represión, reformas de López Ballesteros, ultras.",
+      "<b>Sucesión.</b> Pragmática Sanción (1830), nacimiento de Isabel, carlismo.",
+      "<b>Conclusión.</b> Un reinado que no logra restaurar el Antiguo Régimen y deja una guerra civil."
+    ]) +
+    ejemplo("Pregunta 4. La independencia de la América española", "Respuesta modelo:", [
+      "<b>Causas.</b> Criollos excluidos, monopolio comercial, ideas ilustradas, independencia de Estados Unidos, vacío de poder de 1808.",
+      "<b>Fases.</b> Juntas y Grito de Dolores (1810); reconquista de Morillo (1815); campañas de San Martín y Bolívar (1816-1824).",
+      "<b>Final.</b> Ayacucho (9 de diciembre de 1824).",
+      "<b>Consecuencias.</b> España solo conserva Cuba, Puerto Rico y Filipinas; Hacienda arruinada; nacen nuevos Estados."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz5") + w("orden", "orden5b") + w("quiz", "errores") + w("tarjetas", "tarjetas5") });
+
+  B.parte.hesp5a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 5 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta y todas las fechas se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t5.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t5/" + ref); }
+  var S = B.parte.hesp5a.secciones;
+  S[1] += "<h5>Practica: ordena los hechos de 1807 a 1814</h5>" + w("orden", "orden5");
+  S[2] += "<h5>Practica: ¿Estatuto de Bayona o Constitución de 1812?</h5>" + w("clasificar", "cadiz");
+  S[3] += "<h5>Practica: ¿en qué etapa de Fernando VII ocurrió?</h5>" + w("clasificar", "etapas");
+  S[4] += "<h5>Practica: personajes de la independencia</h5>" + w("emparejar", "personajes");
+
+  var resumen = [
+    "Entre 1788 y 1833 cae el <b>Antiguo Régimen</b>: <b>Carlos IV</b> y Godoy aliados con Francia (San Ildefonso, 1796), Trafalgar (1805) y Fontainebleau (1807) dejan al país a merced de Napoleón.",
+    "El <b>Motín de Aranjuez</b> (marzo de 1808) y las <b>abdicaciones de Bayona</b> (mayo) dan la corona a José I; el <b>Dos de Mayo</b> inicia la <b>Guerra de la Independencia</b> (1808-1814), con Juntas, Bailén, guerrilla y afrancesados.",
+    "Las <b>Cortes de Cádiz</b> proclaman la soberanía nacional y aprueban la <b>Constitución de 1812</b> (división de poderes, sufragio masculino indirecto, confesionalidad) y decretos contra los señoríos y la Inquisición.",
+    "<b>Fernando VII</b>: Sexenio absolutista (1814-1820), Trienio Liberal tras el pronunciamiento de Riego (1820-1823), Cien Mil Hijos de San Luis y Década Ominosa (1823-1833); la <b>Pragmática Sanción</b> (1830) abre el conflicto carlista.",
+    "La crisis de 1808 y la derrota de <b>Ayacucho</b> (1824) hacen perder a España la América continental; solo conserva Cuba, Puerto Rico y Filipinas."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "1788-1833 · de Carlos IV a la muerte de Fernando VII",
+    autores: [
+      { n: "Carlos IV", f: "1788-1808", l: "Valido: Godoy" },
+      { n: "José I Bonaparte", f: "1808-1813", l: "Rey impuesto por Napoleón" },
+      { n: "Fernando VII", f: "1808; 1814-1833", l: "Absolutista; Trienio Liberal 1820-1823" }
+    ],
+    obras: ["Constitución de 1812", "Manifiesto de los Persas (1814)"],
+    bloques: [
+      { t: "Antes de 1808", frases: ["Godoy gobierna; Revolución francesa en 1789.", "Alianza con Francia: Trafalgar (1805), Fontainebleau (1807).", "Hacienda en quiebra y hambre."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1796", "San Ildefonso: alianza con Francia"], ["1805", "Trafalgar"], ["1807", "Fontainebleau"]] } },
+      { t: "La crisis de 1808", frases: ["Aranjuez: cae Godoy y abdica Carlos IV.", "Bayona: la corona pasa a José I.", "Dos de Mayo: el pueblo se levanta."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["Marzo de 1808", "Motín de Aranjuez"], ["5-6 de mayo de 1808", "Abdicaciones de Bayona"], ["2 de mayo de 1808", "Dos de Mayo en Madrid"]] } },
+      { t: "Guerra de la Independencia", frases: ["Juntas, guerrilla y sitios de ciudades.", "Bailén (1808), Arapiles (1812), Vitoria (1813).", "Afrancesados frente a patriotas."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["19 de julio de 1808", "Bailén"], ["1813", "Valençay"], ["1814", "Vuelve Fernando VII"]] } },
+      { t: "Cortes de Cádiz", frases: ["Soberanía nacional (1810).", "Constitución de 1812: división de poderes, sufragio masculino indirecto.", "Libertad de imprenta, fin de señoríos e Inquisición."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1810", "Se reúnen las Cortes"], ["1812", "Constitución"], ["1813", "Se abole la Inquisición"]] } },
+      { t: "Fernando VII", frases: ["Sexenio (1814-1820): decreto de Valencia.", "Trienio (1820-1823): Riego y Constitución.", "Década Ominosa (1823-1833): Cien Mil Hijos y Pragmática."],
+        tabla: { cab: ["Etapa", "Régimen"], filas: [["1814-1820", "Absolutismo"], ["1820-1823", "Liberalismo"], ["1823-1833", "Absolutismo"]] } },
+      { t: "América", frases: ["Criollos, ideas ilustradas y vacío de poder de 1808.", "San Martín, Bolívar y Sucre.", "Ayacucho (1824): fin del dominio continental."] }
+    ],
+    resumen: [
+      "La invasión de Napoleón y la ausencia del rey (1808) <b>hunden el Antiguo Régimen</b>: nace el liberalismo con las Cortes de Cádiz.",
+      "Fernando VII intenta <b>volver atrás</b> (1814, 1823), pero tres pronunciamientos y una guerra mundial de ideas lo hacen imposible.",
+      "España pierde <b>América</b> (1824) y deja a su muerte (1833) una sucesión discutida y una guerra carlista."
+    ],
+    conecta: [
+      { con: "Tema 4 (siglo XVIII):", rel: "las reformas ilustradas preparan el liberalismo." },
+      { con: "Tema 6 (Isabel II):", rel: "la regencia de María Cristina y la Primera Guerra Carlista." }
+    ],
+    claves: [
+      ["Valido", "Persona de confianza del rey que gobierna en su nombre (Godoy)"],
+      ["Afrancesados", "Españoles que apoyaron a José I y las reformas ilustradas"],
+      ["Guerrilla", "Guerra de partidas de civiles contra el ejército ocupante"],
+      ["Soberanía nacional", "El poder pertenece a la nación y no al rey"],
+      ["Sufragio indirecto", "Los ciudadanos eligen electores y estos eligen diputados"],
+      ["Pronunciamiento", "Sublevación militar para cambiar el gobierno, no para gobernar los militares"],
+      ["Sexenio absolutista", "1814-1820: Fernando VII deroga la Constitución"],
+      ["Trienio liberal", "1820-1823: vuelve la Constitución de 1812"],
+      ["Cien Mil Hijos de San Luis", "Ejército francés que restaura el absolutismo (1823)"],
+      ["Pragmática Sanción", "Decreto (publicado en 1830) que permitía reinar a las mujeres"]
+    ],
+    cita: { txt: "La soberanía reside esencialmente en la Nación, y por lo mismo pertenece a esta exclusivamente el derecho de establecer sus leyes fundamentales.", autor: "Constitución de 1812", obra: "art. 3 (ortografía actualizada)" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    personajes: {
+      titulo: "Personajes del tema",
+      consigna: "Une cada personaje con su papel.",
+      pares: [
+        ["Manuel Godoy", "Valido de Carlos IV, «Príncipe de la Paz»"],
+        ["Daoíz y Velarde", "Oficiales que defienden el Parque de Monteleón el Dos de Mayo"],
+        ["Rafael del Riego", "Se pronuncia en Cabezas de San Juan (1820)"],
+        ["Duque de Angulema", "Manda los Cien Mil Hijos de San Luis"],
+        ["Carlos María Isidro", "Hermano de Fernando VII y pretendiente carlista"],
+        ["Simón Bolívar", "El Libertador: vence en Boyacá y Carabobo"],
+        ["José de San Martín", "Libera Argentina y Chile y cruza los Andes"],
+        ["Antonio José de Sucre", "Vence en Ayacucho (1824)"]
+      ]
+    },
+    cadiz: {
+      titulo: "Dos textos de 1808 y 1812",
+      consigna: "Clasifica cada rasgo según el texto al que pertenece.",
+      categorias: ["Estatuto de Bayona (1808)", "Constitución de 1812"],
+      items: [
+        { t: "Carta otorgada por Napoleón", c: 0 },
+        { t: "Redactada por las Cortes reunidas en Cádiz", c: 1 },
+        { t: "La soberanía reside en la nación", c: 1 },
+        { t: "Se concede en nombre del rey José I", c: 0 },
+        { t: "Cortes de una sola cámara elegidas por sufragio indirecto", c: 1 },
+        { t: "Declara a la religión católica la única", c: 0 },
+        { t: "Tiene 384 artículos", c: 1 },
+        { t: "Tiene un Senado nombrado por el rey", c: 0 }
+      ]
+    },
+    etapas: {
+      titulo: "Las tres etapas de Fernando VII",
+      consigna: "Toca un hecho y después la etapa a la que corresponde.",
+      categorias: ["Sexenio (1814-1820)", "Trienio (1820-1823)", "Década (1823-1833)"],
+      items: [
+        { t: "Manifiesto de los Persas (1814)", c: 0 },
+        { t: "Decreto de Valencia (4 de mayo de 1814)", c: 0 },
+        { t: "Pronunciamiento de Riego (1820)", c: 1 },
+        { t: "El rey jura la Constitución (1820)", c: 1 },
+        { t: "Regencia de la Seo de Urgel (1822)", c: 1 },
+        { t: "Entrada de los Cien Mil Hijos de San Luis (1823)", c: 2 },
+        { t: "Fusilamiento de Torrijos (1831)", c: 2 },
+        { t: "Pragmática Sanción publicada (1830)", c: 2 }
+      ]
+    },
+    orden5: {
+      titulo: "De Fontainebleau al final de la guerra",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Tratado de Fontainebleau (1807)" },
+        { t: "Motín de Aranjuez (1808)" },
+        { t: "Estatuto de Bayona (1808)" },
+        { t: "Constitución de Cádiz (1812)" },
+        { t: "Batalla de Vitoria (1813)" },
+        { t: "Fernando VII deroga la Constitución (1814)" }
+      ]
+    },
+    orden5b: {
+      titulo: "Del reinado de Carlos IV a la muerte de Fernando VII",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Paz de Basilea (1795)" },
+        { t: "Batalla de Trafalgar (1805)" },
+        { t: "Pronunciamiento de Riego (1820)" },
+        { t: "Cien Mil Hijos de San Luis (1823)" },
+        { t: "Pragmática Sanción (1830)" },
+        { t: "Muerte de Fernando VII (1833)" }
+      ]
+    },
+    quiz5: {
+      titulo: "Test del tema 5",
+      preguntas: [
+        { q: "¿Quién fue el valido de Carlos IV?", op: ["Manuel Godoy", "Floridablanca", "Jovellanos", "Olivares"], ok: 0, porque: "Godoy fue primer ministro desde 1792; Olivares fue valido de Felipe IV." },
+        { q: "El Motín de Aranjuez (1808) provocó…", op: ["la caída de Godoy y la abdicación de Carlos IV", "la entrada de Napoleón en Madrid", "la derogación de la Constitución", "la expulsión de los franceses"], ok: 0, porque: "El 19 de marzo de 1808 Carlos IV abdicó en Fernando VII." },
+        { q: "Las abdicaciones de Bayona entregaron la corona a…", op: ["José Bonaparte", "Luis XVIII", "Carlos María Isidro", "Murat"], ok: 0, porque: "Napoleón la cedió a su hermano José, que fue José I." },
+        { q: "¿Qué batalla de 1808 supuso la primera gran derrota de un ejército napoleónico en campo abierto?", op: ["Bailén", "Vitoria", "Trafalgar", "Arapiles"], ok: 0, porque: "Bailén, el 19 de julio de 1808: capituló el general Dupont." },
+        { q: "La guerrilla consistía en…", op: ["partidas de civiles que hostigaban al ejército francés", "un ejército regular de reclutas", "una flota británica", "la milicia nacional del Trienio"], ok: 0, porque: "Guerrilla = «guerra pequeña»: ataques por sorpresa y huida." },
+        { q: "¿Qué eran los afrancesados?", op: ["Españoles que apoyaron a José I", "Soldados franceses", "Liberales de Cádiz", "Guerrilleros"], ok: 0, porque: "Eran sobre todo ilustrados que preferían reformas sin revolución." },
+        { q: "¿Qué decretaron las Cortes de Cádiz en 1810?", op: ["Que la soberanía reside en la nación", "El regreso de la Inquisición", "El absolutismo", "La república"], ok: 0, porque: "El 24 de septiembre de 1810 proclamaron la soberanía nacional." },
+        { q: "El sufragio de la Constitución de 1812 era…", op: ["masculino e indirecto", "femenino", "censitario y directo", "inexistente"], ok: 0, porque: "Votaban los varones, en tres grados: parroquia, partido y provincia." },
+        { q: "¿Qué artículo de la Constitución de 1812 declaraba católica a la Nación?", op: ["El art. 12", "El art. 3", "El art. 15", "El art. 1"], ok: 0, porque: "El art. 12 la declara católica y prohíbe cualquier otra." },
+        { q: "El Manifiesto de los Persas se dirigió a…", op: ["Fernando VII, para que anulase la Constitución", "José I", "Carlos IV", "Napoleón"], ok: 0, porque: "Fue firmado por 69 diputados absolutistas en abril de 1814." },
+        { q: "¿Qué ejército acabó con el Trienio Liberal?", op: ["Los Cien Mil Hijos de San Luis", "Los comuneros", "Los carlistas", "Los afrancesados"], ok: 0, porque: "Fueron enviados por Francia con el aval de la Santa Alianza." },
+        { q: "La Pragmática Sanción de 1830 permitía…", op: ["que reinase una mujer", "que reinase Carlos María Isidro", "volver al régimen de Cádiz", "la independencia de América"], ok: 0, porque: "Derogaba la Ley Sálica de 1713; Isabel nació el 10 de octubre de 1830." },
+        { q: "La última gran batalla de la independencia hispanoamericana fue…", op: ["Ayacucho (1824)", "Boyacá (1819)", "Maipú (1818)", "Carabobo (1821)"], ok: 0, porque: "En Ayacucho (9 de diciembre de 1824) Sucre derrotó al virrey La Serna." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["El Motín de Aranjuez fue una revuelta contra los franceses", "El Motín de Aranjuez fue en marzo de 1808", "En él cayó Godoy", "Carlos IV abdicó en su hijo"], ok: 0, porque: "El motín fue contra Godoy; el levantamiento contra los franceses es el Dos de Mayo." },
+        { q: "¿Cuál es FALSA?", op: ["Fernando VII abdicó en Napoleón en Aranjuez", "Carlos IV cedió sus derechos a Napoleón en Bayona", "Fernando VII renunció en su padre en Bayona", "José Bonaparte fue proclamado rey"], ok: 0, porque: "Las abdicaciones fueron en Bayona (Francia), no en Aranjuez, y Fernando renunció en su padre." },
+        { q: "¿Cuál es FALSA?", op: ["La Constitución de 1812 proclamó la república", "Proclamó la soberanía nacional", "Mantuvo la monarquía", "Declaró católica la religión"], ok: 0, porque: "Era una monarquía moderada." },
+        { q: "¿Cuál es FALSA?", op: ["Las Cortes de Cádiz votaron por estamentos", "Las Cortes de Cádiz tenían una sola cámara", "Se reunieron en Cádiz desde 1810", "Eran una respuesta a la ausencia del rey"], ok: 0, porque: "Votaron como nación, un diputado un voto, en una sola cámara." },
+        { q: "¿Cuál es FALSA?", op: ["El Trienio Liberal duró de 1820 a 1833", "Empezó con el pronunciamiento de Riego", "Terminó con los Cien Mil Hijos de San Luis", "El rey juró la Constitución de 1812"], ok: 0, porque: "El Trienio acabó en 1823; la Década Ominosa va de 1823 a 1833." },
+        { q: "¿Cuál es FALSA?", op: ["La Pragmática Sanción fue una invención de 1830 sin antecedentes", "La aprobaron las Cortes de 1789", "Derogaba la Ley Sálica", "Se publicó en 1830"], ok: 0, porque: "Las Cortes la aprobaron en 1789 con Carlos IV; solo se publicó en 1830." },
+        { q: "¿Cuál es FALSA?", op: ["Bolívar ganó la batalla de Ayacucho", "Sucre ganó en Ayacucho", "Ayacucho es de 1824", "San Martín liberó Chile"], ok: 0, porque: "Ayacucho la ganó Sucre, lugarteniente de Bolívar." },
+        { q: "¿Cuál es FALSA?", op: ["España perdió Cuba y Puerto Rico con Ayacucho", "España mantuvo Cuba y Puerto Rico", "México fue independiente en 1821", "Bolívar defendió la Gran Colombia"], ok: 0, porque: "Cuba, Puerto Rico y Filipinas siguieron siendo españolas hasta 1898." }
+      ]
+    },
+    tarjetas5: {
+      titulo: "Tarjetas del tema 5",
+      cartas: [
+        { a: "Carlos IV", b: "1788-1808: rey débil; gobierna Godoy" },
+        { a: "Godoy", b: "Valido de Carlos IV; primer ministro desde 1792" },
+        { a: "San Ildefonso (1796)", b: "Alianza de España con Francia contra Gran Bretaña" },
+        { a: "Trafalgar (1805)", b: "Derrota naval de la flota franco-española ante Nelson" },
+        { a: "Fontainebleau (1807)", b: "Permite el paso de tropas francesas para invadir Portugal" },
+        { a: "Motín de Aranjuez", b: "Marzo de 1808: cae Godoy y abdica Carlos IV" },
+        { a: "Abdicaciones de Bayona", b: "Mayo de 1808: la corona pasa a José Bonaparte" },
+        { a: "Dos de Mayo", b: "1808: levantamiento de Madrid contra los franceses" },
+        { a: "Bailén", b: "19 de julio de 1808: capitula el general Dupont" },
+        { a: "Guerrilla", b: "Partidas de civiles contra el ejército francés" },
+        { a: "Afrancesados", b: "Españoles partidarios de José I" },
+        { a: "Estatuto de Bayona", b: "Carta otorgada por Napoleón en 1808" },
+        { a: "Junta Suprema Central", b: "Septiembre de 1808: gobierno de las Juntas, en Aranjuez" },
+        { a: "Cortes de Cádiz", b: "1810-1813: proclaman la soberanía nacional" },
+        { a: "Constitución de 1812", b: "«La Pepa»: 384 artículos, soberanía nacional y división de poderes" },
+        { a: "Decretos de Cádiz", b: "Imprenta (1810), señoríos (1811), Inquisición (1813)" },
+        { a: "Manifiesto de los Persas", b: "1814: diputados absolutistas piden anular la Constitución" },
+        { a: "Decreto de Valencia", b: "4 de mayo de 1814: Fernando VII deroga la Constitución" },
+        { a: "Riego", b: "Pronunciamiento de 1820 en Cabezas de San Juan" },
+        { a: "Trienio Liberal", b: "1820-1823: vuelve la Constitución de 1812" },
+        { a: "Cien Mil Hijos de San Luis", b: "Ejército francés que restaura el absolutismo (1823)" },
+        { a: "Década Ominosa", b: "1823-1833: absolutismo y represión" },
+        { a: "Pragmática Sanción", b: "Publicada en 1830: permite reinar a las mujeres" },
+        { a: "Carlos María Isidro", b: "Hermano del rey y pretendiente carlista" },
+        { a: "Ayacucho", b: "9 de diciembre de 1824: Sucre vence y acaba el dominio español en el continente" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, nv, enun, valor, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "num", etiqueta: "Años", valor: valor, unidad: "años" }, pasos: pasos, resultado: valor + " años" });
+  }
+
+  // ---- nivel 1
+  O("hf1", 1, "¿Qué rey abdicó en marzo de 1808 tras el Motín de Aranjuez?", ["Carlos IV", "Fernando VII", "José I", "Carlos III"], 0, ["Carlos IV abdicó en su hijo Fernando VII el 19 de marzo de 1808."]);
+  O("hf2", 1, "¿De qué rey fue valido Manuel Godoy?", ["Carlos IV", "Felipe IV", "Fernando VII", "Carlos III"], 0, ["Godoy fue primer ministro de Carlos IV desde 1792."]);
+  O("hf3", 1, "¿En qué año fue la batalla de Trafalgar?", ["1805", "1808", "1812", "1793"], 0, ["Trafalgar: 21 de octubre de 1805."]);
+  O("hf4", 1, "¿Qué tratado de 1807 permitió el paso de tropas francesas para invadir Portugal?", ["Fontainebleau", "Basilea", "Valençay", "San Ildefonso"], 0, ["Fontainebleau (27 de octubre de 1807). Valençay es de 1813."]);
+  M("hf5", 1, "Empareja cada personaje con su hazaña.", [
+    C("Rafael del Riego", ["Se pronuncia en 1820", "Dirige los Cien Mil Hijos de San Luis", "Vence en Boyacá (1819)", "Vence en Ayacucho (1824)"], 0),
+    C("Duque de Angulema", ["Se pronuncia en 1820", "Dirige los Cien Mil Hijos de San Luis", "Vence en Boyacá (1819)", "Vence en Ayacucho (1824)"], 1),
+    C("Simón Bolívar", ["Se pronuncia en 1820", "Dirige los Cien Mil Hijos de San Luis", "Vence en Boyacá (1819)", "Vence en Ayacucho (1824)"], 2),
+    C("Antonio José de Sucre", ["Se pronuncia en 1820", "Dirige los Cien Mil Hijos de San Luis", "Vence en Boyacá (1819)", "Vence en Ayacucho (1824)"], 3)],
+    ["Riego, 1820; Angulema, 1823; Bolívar, Boyacá 1819; Sucre, Ayacucho 1824."], "Riego–1820; Angulema–San Luis; Bolívar–Boyacá; Sucre–Ayacucho");
+  O("hf6", 1, "¿En qué ciudad estalló el levantamiento del Dos de Mayo de 1808?", ["Madrid", "Cádiz", "Zaragoza", "Bailén"], 0, ["En Madrid; Zaragoza y Gerona resistieron los sitios después."]);
+  O("hf7", 1, "¿Qué apodo recibió la Constitución de 1812?", ["La Pepa", "La Niña", "La Gloriosa", "La Pepona"], 0, ["Se proclamó el día de San José, el 19 de marzo."]);
+  T("hf8", 1, "Completa: la Constitución de 1812 se aprobó en la ciudad de ______.", "Ciudad =", ["Cádiz"], ["Cádiz era la única ciudad importante no ocupada por los franceses."]);
+  O("hf9", 1, "Según la Constitución de 1812, ¿en quién reside la soberanía?", ["En la Nación", "En el rey", "En la Iglesia", "En las Juntas"], 0, ["Art. 3: la soberanía reside esencialmente en la Nación."]);
+  O("hf10", 1, "¿En qué ciudad firmó Fernando VII el decreto del 4 de mayo de 1814 que derogaba la Constitución?", ["Valencia", "Cádiz", "Sevilla", "Bayona"], 0, ["Se publicó en Valencia, con el apoyo del ejército."]);
+  T("hf11", 1, "Completa: Riego se pronunció en el año ______.", "Año =", ["1820"], ["1 de enero de 1820, Cabezas de San Juan (Sevilla)."]);
+  O("hf12", 1, "¿Quiénes eran los afrancesados?", ["Españoles partidarios de José I", "Guerrilleros", "Liberales de Cádiz", "Soldados de Napoleón"], 0, ["Eran sobre todo ilustrados que preferían reformas sin revolución."]);
+  O("hf13", 1, "Los Cien Mil Hijos de San Luis eran un ejército…", ["francés", "británico", "ruso", "español"], 0, ["Mandado por el duque de Angulema con el aval de la Santa Alianza (1823)."]);
+  O("hf14", 1, "¿Dónde se libró la batalla que puso fin al dominio español en el continente americano en 1824?", ["Ayacucho", "Bailén", "Carabobo", "Maipú"], 0, ["Ayacucho (Perú), 9 de diciembre de 1824."]);
+  O("hf15", 1, "¿Cómo se llamó la hija de Fernando VII que nació en 1830 y reinaría después?", ["Isabel", "María Luisa", "Luisa Fernanda", "Mariana"], 0, ["Isabel nació el 10 de octubre de 1830; Luisa Fernanda es su hermana."]);
+
+  // ---- nivel 2
+  V("hf16", 2, "El Motín de Aranjuez fue una sublevación contra los franceses.", false, [
+    "Es falso: fue contra Godoy, y acabó con la abdicación de Carlos IV.",
+    "Es falso: fue contra José I.",
+    "Es verdadero: ocurrió después del Dos de Mayo.",
+    "Es verdadero: lo dirigió Murat."], 0, ["El Dos de Mayo es el levantamiento contra los franceses (mayo de 1808); Aranjuez fue en marzo, contra Godoy."], "Falso: Aranjuez es contra Godoy");
+  V("hf17", 2, "En Bayona, Fernando VII renunció a la corona en favor de su padre Carlos IV.", true, [
+    "Es verdadero: el 6 de mayo de 1808, y Carlos IV ya había cedido sus derechos a Napoleón.",
+    "Es falso: renunció directamente en José Bonaparte.",
+    "Es falso: no hubo abdicaciones en Bayona.",
+    "Es verdadero, pero ocurrió en Aranjuez."], 0, ["Carlos IV cede a Napoleón el 5 de mayo y Fernando renuncia en su padre el 6; Napoleón da la corona a José."], "Verdadero");
+  V("hf18", 2, "La Constitución de 1812 concedió el voto a las mujeres.", false, [
+    "Es falso: votaban solo los varones, y de forma indirecta.",
+    "Es verdadero: era la más avanzada de Europa.",
+    "Es verdadero, pero solo a las viudas.",
+    "Es falso, porque no había elecciones."], 0, ["Sufragio masculino indirecto: parroquia, partido y provincia."], "Falso");
+  V("hf19", 2, "La Constitución de 1812 declaraba la religión católica como la única permitida.", true, [
+    "Es verdadero: lo establece el art. 12.",
+    "Es falso: proclamaba la libertad de cultos.",
+    "Es falso: era laica.",
+    "Es verdadero, pero solo para el rey."], 0, ["Art. 12: la religión «es y será perpetuamente la católica» y prohíbe cualquier otra."], "Verdadero");
+  M("hf20", 2, "Empareja cada decreto o texto de Cádiz con su año.", [
+    C("Libertad de imprenta", ["1810", "1811", "1812", "1813"], 0),
+    C("Abolición de los señoríos jurisdiccionales", ["1810", "1811", "1812", "1813"], 1),
+    C("Constitución de Cádiz", ["1810", "1811", "1812", "1813"], 2),
+    C("Abolición de la Inquisición", ["1810", "1811", "1812", "1813"], 3)],
+    ["Imprenta, 10-nov-1810; señoríos, 6-ago-1811; Constitución, 19-mar-1812; Inquisición, 22-feb-1813."], "Imprenta 1810; señoríos 1811; Constitución 1812; Inquisición 1813");
+  O("hf21", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Fontainebleau → Aranjuez → Bayona → Bailén",
+    "Aranjuez → Fontainebleau → Bailén → Bayona",
+    "Bayona → Aranjuez → Fontainebleau → Bailén",
+    "Fontainebleau → Bayona → Aranjuez → Bailén"], 0, ["1807, marzo de 1808, mayo de 1808, julio de 1808."]);
+  O("hf22", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Persas → Riego → Cien Mil Hijos de San Luis → Pragmática Sanción",
+    "Riego → Persas → Pragmática Sanción → Cien Mil Hijos de San Luis",
+    "Persas → Cien Mil Hijos de San Luis → Riego → Pragmática Sanción",
+    "Pragmática Sanción → Persas → Riego → Cien Mil Hijos de San Luis"], 0, ["1814, 1820, 1823, 1830."]);
+  M("hf23", 2, "Empareja cada etapa de Fernando VII con su rasgo.", [
+    C("Sexenio absolutista (1814-1820)", ["Derogación de la Constitución y represión", "Vigencia de la Constitución de 1812", "Cien Mil Hijos de San Luis ya han entrado", "Guerra carlista"], 0),
+    C("Trienio liberal (1820-1823)", ["Derogación de la Constitución y represión", "Vigencia de la Constitución de 1812", "Cien Mil Hijos de San Luis ya han entrado", "Guerra carlista"], 1),
+    C("Década ominosa (1823-1833)", ["Derogación de la Constitución y represión", "Vigencia de la Constitución de 1812", "Restauración absolutista tras 1823", "Guerra carlista"], 2)],
+    ["Sexenio: absolutismo; Trienio: Constitución; Década: absolutismo de nuevo."], "Sexenio – derogación; Trienio – Constitución; Década – absolutismo restaurado");
+  O("hf24", 2, "La guerrilla consistía en…", ["partidas de civiles que atacaban por sorpresa al ejército francés", "una guerra de trincheras", "ejércitos regulares de la Junta Central", "una flota británica"], 0, ["Es una guerra irregular: ataques rápidos y huida."]);
+  O("hf25", 2, "¿Quién fue el pretendiente al trono que se enfrentó a Isabel II?", ["Carlos María Isidro", "Godoy", "Francisco de Paula", "Murat"], 0, ["Hermano de Fernando VII; sus partidarios fueron los carlistas."]);
+  T("hf26", 2, "Completa: la ley traída por Felipe V que excluía a las mujeres del trono se llama Ley ______.", "Ley =", ["Sálica", "salica"], ["Es de 1713; la Pragmática Sanción la derogó."]);
+  O("hf27", 2, "El Estatuto de Bayona (1808) era…", ["una carta otorgada por Napoleón", "la primera constitución liberal", "un decreto de las Cortes de Cádiz", "un manifiesto absolutista"], 0, ["Una constitución concedida, no votada por la nación."]);
+  O("hf28", 2, "¿Qué potencias formaban la Santa Alianza que autorizó la intervención de 1823?", ["Rusia, Austria y Prusia (con Francia)", "Gran Bretaña y Estados Unidos", "España y Portugal", "Italia y Turquía"], 0, ["Era una alianza absolutista contra las revoluciones; Francia ejecutó la intervención."]);
+  V("hf29", 2, "Los afrancesados eran, en general, ilustrados partidarios de reformas «desde arriba».", true, [
+    "Es verdadero: apoyaron a José I para modernizar sin revolución.",
+    "Es falso: eran soldados franceses.",
+    "Es falso: eran absolutistas puros.",
+    "Es verdadero, pero ganaron la guerra."], 0, ["Al terminar la guerra, unos 10.000 se exiliaron."], "Verdadero");
+  M("hf30", 2, "Empareja cada libertador con su territorio.", [
+    C("José de San Martín", ["Argentina y Chile", "Venezuela y Colombia", "México", "Perú (Ayacucho)"], 0),
+    C("Simón Bolívar", ["Argentina y Chile", "Venezuela y Colombia", "México", "Perú (Ayacucho)"], 1),
+    C("Agustín de Iturbide", ["Argentina y Chile", "Venezuela y Colombia", "México", "Perú (Ayacucho)"], 2),
+    C("Antonio José de Sucre", ["Argentina y Chile", "Venezuela y Colombia", "México", "Perú (Ayacucho)"], 3)],
+    ["San Martín, sur; Bolívar, norte; Iturbide, México; Sucre, Ayacucho."], "San Martín–Argentina y Chile; Bolívar–Venezuela y Colombia; Iturbide–México; Sucre–Perú");
+  O("hf31", 2, "¿Qué reconoció Napoleón en el Tratado de Valençay (1813)?", ["A Fernando VII como rey de España", "A José I como rey de España", "La independencia de América", "La Constitución de 1812"], 0, ["Fernando VII volvió en marzo de 1814."]);
+  O("hf32", 2, "¿Quién presidió la Junta Suprema Central (1808)?", ["Floridablanca", "Godoy", "Riego", "Argüelles"], 0, ["El anciano conde de Floridablanca; se constituyó en Aranjuez el 25 de septiembre de 1808."]);
+
+  // ---- nivel 3 (cálculo, comentario y razonamiento)
+  NU("hf33", 2, "Carlos IV reinó de 1788 a 1808. ¿Cuántos años duró su reinado?", 20, ["1808 − 1788 = 20."]);
+  NU("hf34", 2, "La Constitución de 1812 fue derogada en 1814. ¿Cuántos años estuvo vigente (contando años enteros)?", 2, ["1814 − 1812 = 2."]);
+  NU("hf35", 3, "La Década Ominosa va de 1823 a 1833. ¿Cuántos años dura?", 10, ["1833 − 1823 = 10."]);
+  NU("hf36", 3, "La Pragmática Sanción la aprobaron las Cortes en 1789 y se publicó en 1830. ¿Cuántos años pasaron?", 41, ["1830 − 1789 = 41."]);
+  NU("hf37", 3, "Desde el Tratado de Fontainebleau (1807) hasta Ayacucho (1824), ¿cuántos años pasaron?", 17, ["1824 − 1807 = 17."]);
+  O("hf38", 3, "Texto: «La soberanía reside esencialmente en la Nación, y por lo mismo pertenece a esta exclusivamente el derecho de establecer sus leyes fundamentales» (ortografía actualizada). ¿Qué es?", [
+    "El art. 3 de la Constitución de 1812",
+    "El Estatuto de Bayona",
+    "El Manifiesto de los Persas",
+    "El decreto de Valencia de 1814"], 0, ["Texto jurídico-político de Cádiz (1812): soberanía nacional."], "Art. 3 de la Constitución de 1812");
+  O("hf39", 3, "Texto: «Declaro nula y sin ningún valor ni efecto dicha Constitución y los decretos de las Cortes» (fragmento adaptado). ¿Qué es?", [
+    "El decreto de Fernando VII del 4 de mayo de 1814",
+    "El Estatuto de Bayona",
+    "La Pragmática Sanción",
+    "El bando de Móstoles"], 0, ["Es el decreto de Valencia, que abre el Sexenio absolutista."], "Decreto de Valencia (1814)");
+  O("hf40", 3, "Texto: «La patria está en peligro; Madrid perece víctima de la perfidia francesa. Españoles, acudid a salvarla» (fragmento adaptado). ¿Qué es?", [
+    "El bando de los alcaldes de Móstoles (2 de mayo de 1808)",
+    "El Manifiesto de los Persas",
+    "La Constitución de 1812",
+    "El Tratado de Valençay"], 0, ["Llama a la guerra tras el Dos de Mayo."], "Bando de Móstoles");
+  O("hf41", 3, "¿Cuál de estas NO fue causa de la independencia de la América española?", [
+    "Que las Cortes de Cádiz concedieran una representación igual a América",
+    "El monopolio comercial de España",
+    "La exclusión de los criollos de los altos cargos",
+    "El vacío de poder creado en 1808"], 0, ["Las Cortes rechazaron la igualdad de representación, lo cual alimentó el descontento."]);
+  O("hf42", 3, "¿Qué distingue la Constitución de 1812 del Estatuto de Bayona?", [
+    "La Constitución afirma la soberanía de la nación; el Estatuto es una carta otorgada por el rey",
+    "El Estatuto es más liberal",
+    "Ambos establecen el sufragio universal",
+    "La Constitución es de 1808"], 0, ["Origen distinto: pueblo en Cortes (Cádiz) frente a Napoleón (Bayona)."]);
+  O("hf43", 3, "¿Por qué fracasó el Trienio Liberal?", [
+    "El rey conspiraba, los liberales se dividieron y la Santa Alianza envió un ejército",
+    "Porque Riego traicionó a los liberales",
+    "Porque España perdió América",
+    "Porque Carlos María Isidro invadió el país"], 0, ["Hostilidad del rey, división moderados/exaltados e intervención francesa en 1823."]);
+  O("hf44", 3, "¿Qué ley de 1713 impedía que reinase Isabel sin la Pragmática Sanción?", ["La Ley Sálica", "La Ley de Cortes", "El decreto de Valencia", "La Constitución de 1812"], 0, ["La Ley Sálica de Felipe V excluía a las mujeres si había varones."]);
+  V("hf45", 3, "Las Cortes de Cádiz quitaron a la nobleza la propiedad de todas sus tierras.", false, [
+    "Es falso: solo abolieron los señoríos jurisdiccionales (justicia); la propiedad de la tierra se mantuvo.",
+    "Es verdadero: el decreto de 1811 expropió a los nobles.",
+    "Es verdadero: se repartieron entre los campesinos.",
+    "Es falso: no abolieron nada."], 0, ["Decreto de 6 de agosto de 1811: fin de la jurisdicción señorial, no de la propiedad."], "Falso");
+  V("hf46", 3, "El pronunciamiento de Riego (1820) triunfó porque otras guarniciones y ciudades se sumaron.", true, [
+    "Es verdadero: el rey acabó jurando la Constitución el 9 de marzo.",
+    "Es falso: fracasó igual que los anteriores.",
+    "Es falso: lo apoyó Francia.",
+    "Es verdadero: pero lo restauró el pueblo."], 0, ["A diferencia de los pronunciamientos fallidos de 1814-1819, este triunfó."], "Verdadero");
+  R("hf47", "Explica la crisis de 1808 y el desarrollo de la Guerra de la Independencia. (Pregunta tipo PAU)", 9, [
+    { t: "Antecedentes: Godoy, alianza con Francia, Trafalgar (1805), Fontainebleau (1807)", p: 0.4 },
+    { t: "Crisis de 1808: Aranjuez y abdicaciones de Bayona; José I", p: 0.4 },
+    { t: "Desarrollo: Dos de Mayo, Juntas, Bailén, guerrilla, fases hasta 1814", p: 0.5 },
+    { t: "Carácter: guerra nacional, civil (afrancesados) y revolución", p: 0.4 },
+    { t: "Consecuencias y conclusión", p: 0.3 }],
+    ["Antecedentes.", "Crisis.", "Desarrollo.", "Carácter.", "Consecuencias."], "Una crisis de la monarquía que se convierte en guerra y revolución");
+  R("hf48", "Explica las Cortes de Cádiz y la Constitución de 1812. (Pregunta tipo PAU)", 9, [
+    { t: "Contexto: Juntas, Regencia y Cortes (1810)", p: 0.3 },
+    { t: "Grupos: liberales, absolutistas y americanos", p: 0.3 },
+    { t: "Decretos: soberanía, imprenta, señoríos, Inquisición", p: 0.5 },
+    { t: "Constitución: principios (soberanía, división de poderes, sufragio, confesionalidad)", p: 0.6 },
+    { t: "Vigencia, derogación e influencia", p: 0.3 }],
+    ["Contexto.", "Grupos.", "Decretos.", "Constitución.", "Vigencia."], "Primera constitución liberal, de breve vigencia pero gran influencia");
+  R("hf49", "Explica el reinado de Fernando VII (1814-1833). (Pregunta tipo PAU)", 9, [
+    { t: "Sexenio: Persas, decreto de Valencia y represión", p: 0.5 },
+    { t: "Trienio: Riego, Constitución, reformas y división liberal", p: 0.5 },
+    { t: "Fin del Trienio: Santa Alianza y Cien Mil Hijos de San Luis", p: 0.4 },
+    { t: "Década Ominosa: represión y reformas administrativas", p: 0.3 },
+    { t: "Sucesión: Pragmática Sanción (1830) y carlismo", p: 0.3 }],
+    ["Sexenio.", "Trienio.", "Cien Mil Hijos.", "Década.", "Sucesión."], "Un absolutismo que no puede restaurar el pasado y deja un conflicto dinástico");
+  R("hf50", "Explica la emancipación de la América española. (Pregunta tipo PAU)", 9, [
+    { t: "Causas: criollos, monopolio, ideas, vacío de 1808", p: 0.5 },
+    { t: "Fases: juntas (1810), reconquista (1815), campañas de San Martín y Bolívar", p: 0.5 },
+    { t: "Ayacucho (1824) y final", p: 0.3 },
+    { t: "Líderes: Bolívar, San Martín, Sucre, Iturbide", p: 0.3 },
+    { t: "Consecuencias para España y América", p: 0.4 }],
+    ["Causas.", "Fases.", "Ayacucho.", "Líderes.", "Consecuencias."], "Una independencia que pierde el imperio continental español");
+  R("hf51", "Comenta los artículos 1, 3, 12 y 15-17 de la Constitución de 1812: clasifica el texto, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: texto jurídico-político, público y normativo (Cortes de Cádiz, 1812)", p: 0.4 },
+    { t: "Contexto: guerra contra Napoleón y ausencia del rey", p: 0.4 },
+    { t: "Ideas: soberanía nacional, confesionalidad, división de poderes", p: 0.5 },
+    { t: "Relación: decretos de Cádiz, derogación de 1814, Trienio", p: 0.4 },
+    { t: "Conclusión: inicio del constitucionalismo y límites (católica única)", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Fundación del régimen liberal con límites confesionales");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "De Carlos IV a Bayona", ancha: true,
+      tabla: { cab: ["Fecha", "Hecho"], filas: [
+        ["1796", "San Ildefonso"],
+        ["21 de octubre de 1805", "Trafalgar"],
+        ["27 de octubre de 1807", "Fontainebleau"],
+        ["17-19 de marzo de 1808", "Aranjuez"],
+        ["5-6 de mayo de 1808", "Bayona"]
+      ] } },
+    { titulo: "Constitución de 1812", ancha: true,
+      tabla: { cab: ["Principio", "Qué dice"], filas: [
+        ["Soberanía nacional", "Reside en la Nación (art. 3)"],
+        ["División de poderes", "Cortes con el rey, rey, tribunales (arts. 15-17)"],
+        ["Sufragio", "Masculino e indirecto"],
+        ["Religión", "Católica, única (art. 12)"]
+      ] } },
+    { titulo: "Fernando VII", ancha: true,
+      tabla: { cab: ["Etapa", "Fechas", "Fin"], filas: [
+        ["Sexenio absolutista", "1814-1820", "Riego"],
+        ["Trienio liberal", "1820-1823", "Cien Mil Hijos de San Luis"],
+        ["Década Ominosa", "1823-1833", "Muerte del rey"]
+      ] } },
+    { titulo: "Cómo cae el Trienio",
+      pasos: ["Riego se pronuncia (1820) y el rey jura la Constitución.", "Moderados y exaltados se pelean; el rey conspira.", "Congreso de Verona (1822): la Santa Alianza decide intervenir.", "Cien Mil Hijos de San Luis (abril de 1823).", "Fernando VII, absoluto de nuevo (1 de octubre de 1823)."],
+      nota: "División interna + presión exterior." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "El Motín de Aranjuez fue contra los franceses", bien: "Fue contra Godoy (marzo de 1808)", por: "El levantamiento contra los franceses es el Dos de Mayo." },
+        { mal: "La Constitución de 1812 proclamó la república", bien: "Era una monarquía moderada", por: "Con soberanía nacional y rey con veto suspensivo." },
+        { mal: "El Trienio Liberal fue de 1820 a 1833", bien: "De 1820 a 1823", por: "De 1823 a 1833 es la Década Ominosa." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t5", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: S,
+    nuevas: B.parte.hesp5a.nuevas,
     datos: datos,
     ejercicios: N,
     lamina: lamina
