@@ -10012,6 +10012,182 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 2: campo eléctrico (widgets nuevos)
+   f2e_superpos → principio de superposición con cargas de distinto signo: E (vector) y V (escalar con signo) en un punto P
+   f2e_lineas   → líneas de campo y superficies equipotenciales de una o dos cargas (positivas y negativas)
+   f2e_uniforme → partícula cargada que entra en un campo eléctrico uniforme (trayectoria parabólica, energía ganada)
+   Constantes de Madrid: k = 9·10⁹ N·m²/C², e = 1,6·10⁻¹⁹ C, mₑ = 9,1·10⁻³¹ kg, mₚ = 1,67·10⁻²⁷ kg.
+   Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var K = 9e9, QE = 1.6e-19, ME = 9.1e-31, MP = 1.67e-27, PI = Math.PI;
+  function cient(x, d) { return U.cient(x, d == null ? 3 : d); }
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function sg(x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), 0); }
+
+  // ============================================================
+  // F2E_SUPERPOS: campo de dos cargas puntuales en P
+  // ============================================================
+  var PRE = [
+    { t: "+5 y −3 (problema resuelto)", q1: 5, q2: -3, x: 0, y: 3 },
+    { t: "Dipolo +/−", q1: 4, q2: -4, x: 0, y: 3 },
+    { t: "Dos positivas iguales", q1: 4, q2: 4, x: 0, y: 3 },
+    { t: "+9 y −1 (punto neutro fuera)", q1: 9, q2: -1, x: 0, y: 0 }
+  ];
+  B.w.f2e_superpos = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Superposición: el campo de dos cargas en un punto");
+    cuerpo.innerHTML = '<div data-pre class="chips"></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { q1: 5, q2: -3, x: 0, y: 3 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sl = {};
+    var A = [-4, 0], Bp = [4, 0];   // metros
+    function fq(v) { return sg(v) + " µC"; }
+    sl.q1 = U.slider(ctl, { et: "q₁ (azul)", min: -10, max: 10, step: 1, val: st.q1, on: function (v) { st.q1 = v; pinta(); }, fmt: fq });
+    sl.q2 = U.slider(ctl, { et: "q₂ (roja)", min: -10, max: 10, step: 1, val: st.q2, on: function (v) { st.q2 = v; pinta(); }, fmt: fq });
+    sl.x = U.slider(ctl, { et: "P: x", min: -10, max: 10, step: 0.5, val: st.x, on: function (v) { st.x = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    sl.y = U.slider(ctl, { et: "P: y", min: -8, max: 8, step: 0.5, val: st.y, on: function (v) { st.y = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    function campo(q, C) {   // campo en P de la carga q (µC) en C: sale de q si q > 0, entra si q < 0
+      var dx = st.x - C[0], dy = st.y - C[1], r = Math.max(Math.hypot(dx, dy), 0.3), m = K * Math.abs(q) * 1e-6 / (r * r), s = q >= 0 ? 1 : -1;
+      return { v: [s * m * dx / r, s * m * dy / r], m: m, r: r };
+    }
+    function pinta() {
+      var c1 = campo(st.q1, A), c2 = campo(st.q2, Bp), ex = c1.v[0] + c2.v[0], ey = c1.v[1] + c2.v[1], em = Math.hypot(ex, ey);
+      var V1 = K * st.q1 * 1e-6 / c1.r, V2 = K * st.q2 * 1e-6 / c2.r, mx = Math.max(c1.m, c2.m, em, 1e-12), L = 5 / mx;
+      g.limpiar();
+      g.punto(A[0], A[1], { r: 6 + Math.abs(st.q1) * 0.8, clase: st.q1 >= 0 ? "c-pen" : "c-red" }); g.texto(A[0], A[1], "q₁ " + sg(st.q1), { dy: 22, ancla: "middle", clase: "pen" });
+      g.punto(Bp[0], Bp[1], { r: 6 + Math.abs(st.q2) * 0.8, clase: st.q2 >= 0 ? "c-pen" : "c-red" }); g.texto(Bp[0], Bp[1], "q₂ " + sg(st.q2), { dy: 22, ancla: "middle", clase: "red" });
+      g.segmento(st.x, st.y, A[0], A[1], { clase: "c-faint", dash: "2 4" }); g.segmento(st.x, st.y, Bp[0], Bp[1], { clase: "c-faint", dash: "2 4" });
+      var t1 = [st.x + L * c1.v[0], st.y + L * c1.v[1]], t2 = [st.x + L * c2.v[0], st.y + L * c2.v[1]], tg = [st.x + L * ex, st.y + L * ey];
+      g.segmento(t1[0], t1[1], tg[0], tg[1], { clase: "c-faint", dash: "4 3" }); g.segmento(t2[0], t2[1], tg[0], tg[1], { clase: "c-faint", dash: "4 3" });
+      if (st.q1 !== 0) U.flecha(g, st.x, st.y, t1[0], t1[1], { clase: "c-pen", grosor: 3 });
+      if (st.q2 !== 0) U.flecha(g, st.x, st.y, t2[0], t2[1], { clase: "c-red", grosor: 3 });
+      if (em > 1e-12 * mx) U.flecha(g, st.x, st.y, tg[0], tg[1], { clase: "c-ok", grosor: 4 });
+      g.punto(st.x, st.y, { r: 6, clase: "c-ok" }); g.texto(st.x, st.y, "P", { dx: 8, dy: -8, clase: "ok" });
+      var nulo = em < 1e-3 * mx, Vt = V1 + V2;
+      lectura.innerHTML =
+        lec("E₁ = k|q₁|/r₁² (" + (st.q1 >= 0 ? "se aleja de q₁" : "apunta a q₁") + ")", cient(c1.m, 3) + " N/C  (r₁ = " + fmt(c1.r, 2) + " m)", "pen") +
+        lec("E₂ = k|q₂|/r₂² (" + (st.q2 >= 0 ? "se aleja de q₂" : "apunta a q₂") + ")", cient(c2.m, 3) + " N/C  (r₂ = " + fmt(c2.r, 2) + " m)", "red") +
+        lec("E = E₁ + E₂ (vectorial)", "(" + cient(ex, 3) + " , " + cient(ey, 3) + ") N/C", "ok") +
+        lec("|E|", cient(em, 3) + " N/C" + (em > 1e-30 ? " · ángulo " + fmt(Math.atan2(ey, ex) * 180 / PI, 1) + "° con el eje x" : ""), "ok") +
+        lec("|E₁| + |E₂| (¡no es |E|!)", cient(c1.m + c2.m, 3) + " N/C") +
+        lec("V = V₁ + V₂ = k(q₁/r₁ + q₂/r₂)", cient(Vt, 3) + " V", "pen") +
+        lec("Punto neutro (E = 0)", nulo ? "aquí E ≈ 0: los dos campos se anulan" : "no es un punto neutro", "ancho") +
+        lec("¿V = 0 aquí?", Math.abs(Vt) < 1e-3 * Math.max(Math.abs(V1), Math.abs(V2), 1e-9) ? "sí: V = 0 y, aun así, E " + (nulo ? "también es 0" : "≠ 0") : "no", "ancho");
+      pie.innerHTML = "Cada carga crea su campo en P <b>como si la otra no existiera</b>: se aleja de las positivas y apunta hacia las negativas. El campo total es la suma de <b>vectores</b> (paralelogramo, líneas discontinuas); el potencial es un <b>escalar</b> y se suma con su signo. Prueba el dipolo con P en x = 0: V = 0 y E ≠ 0. En «+9 y −1» busca el punto neutro: está <b>fuera</b> del segmento, al lado de la carga menor (x = 8 m).";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -12, xmax: 12, ymin: -9, ymax: 9, w: 600, h: 320, etx: "x (m)", ety: "y (m)", etiqueta: "Campo de dos cargas en el punto P" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), PRE.map(function (p, i) { return { k: String(i), t: p.t }; }), "0", function (k) {
+      var p = PRE[+k]; st.q1 = p.q1; st.q2 = p.q2; st.x = p.x; st.y = p.y; sl.q1.set(p.q1); sl.q2.set(p.q2); sl.x.set(p.x); sl.y.set(p.y); pinta();
+    });
+    pinta();
+  };
+
+  // ============================================================
+  // F2E_LINEAS: líneas de campo y equipotenciales (cargas + y −)
+  // ============================================================
+  var CASOS = [
+    { t: "Carga positiva", cs: [[0, 0, 1]] },
+    { t: "Carga negativa", cs: [[0, 0, -1]] },
+    { t: "Dipolo +/−", cs: [[-1.2, 0, 1], [1.2, 0, -1]] },
+    { t: "Dos positivas", cs: [[-1.2, 0, 1], [1.2, 0, 1]] },
+    { t: "+3 y −1", cs: [[-1.4, 0, 3], [1.4, 0, -1]] }
+  ];
+  B.w.f2e_lineas = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Líneas de campo y superficies equipotenciales");
+    cuerpo.innerHTML = '<div data-pre class="chips"></div><div class="w-plot"></div><div data-ctl class="chips"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { i: 0, lin: true, equi: true }, g, lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function Vf(cs, x, y) { var s = 0; cs.forEach(function (c) { s += c[2] / Math.max(Math.hypot(x - c[0], y - c[1]), 0.05); }); return s; }
+    function Ef(cs, x, y) { var ex = 0, ey = 0; cs.forEach(function (c) { var dx = x - c[0], dy = y - c[1], r = Math.max(Math.hypot(dx, dy), 0.05); ex += c[2] * dx / (r * r * r); ey += c[2] * dy / (r * r * r); }); return [ex, ey]; }
+    function trazar(cs, x0, y0, s) {   // s = +1 sigue E (sale de una positiva); s = −1 va contra E (sale de una negativa)
+      var pts = [[x0, y0]], x = x0, y = y0, k, f, h = 0.06;
+      for (k = 0; k < 600; k++) {
+        f = Ef(cs, x, y); var n = Math.hypot(f[0], f[1]); if (n < 1e-9) break;
+        x += s * h * f[0] / n; y += s * h * f[1] / n; pts.push([x, y]);
+        if (Math.abs(x) > 4.2 || Math.abs(y) > 3.1) break;
+        if (cs.some(function (c) { return Math.hypot(x - c[0], y - c[1]) < 0.13; })) break;
+      }
+      return pts;
+    }
+    function pinta() {
+      var C = CASOS[st.i], cs = C.cs, hayPos = cs.some(function (c) { return c[2] > 0; }), qmax = Math.max.apply(null, cs.map(function (c) { return Math.abs(c[2]); }));
+      g.limpiar();
+      if (st.equi) {
+        var nx = 70, ny = 52, x0 = -4, y0 = -3, dx = 8 / nx, dy = 6 / ny, F = [], i, j, niveles = [-3, -1.5, -0.9, -0.55, -0.3, 0, 0.3, 0.55, 0.9, 1.5, 3];
+        for (i = 0; i <= nx; i++) { F[i] = []; for (j = 0; j <= ny; j++) F[i][j] = Vf(cs, x0 + i * dx, y0 + j * dy); }
+        niveles.forEach(function (lv) {
+          var cl = lv === 0 ? "c-ok" : "c-red", da = lv < 0 ? "5 4" : null;
+          for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) {
+            var v = [F[i][j] - lv, F[i + 1][j] - lv, F[i + 1][j + 1] - lv, F[i][j + 1] - lv], P = [], q = [[x0 + i * dx, y0 + j * dy], [x0 + (i + 1) * dx, y0 + j * dy], [x0 + (i + 1) * dx, y0 + (j + 1) * dy], [x0 + i * dx, y0 + (j + 1) * dy]], e;
+            for (e = 0; e < 4; e++) { var a = v[e], b = v[(e + 1) % 4]; if ((a < 0) !== (b < 0)) { var t = a / (a - b); P.push([q[e][0] + t * (q[(e + 1) % 4][0] - q[e][0]), q[e][1] + t * (q[(e + 1) % 4][1] - q[e][1])]); } }
+            if (P.length === 2) g.segmento(P[0][0], P[0][1], P[1][0], P[1][1], da ? { clase: cl, dash: da } : { clase: cl });
+          }
+        });
+      }
+      if (st.lin) {
+        cs.forEach(function (c) {
+          if (hayPos && c[2] < 0) return;   // las líneas se trazan desde las positivas; si solo hay negativas, desde ellas hacia atrás
+          var n = Math.max(4, Math.round(12 * Math.abs(c[2]) / qmax)), k, s = c[2] > 0 ? 1 : -1;
+          for (k = 0; k < n; k++) {
+            var a = 2 * PI * (k + 0.5) / n, p = trazar(cs, c[0] + 0.16 * Math.cos(a), c[1] + 0.16 * Math.sin(a), s);
+            if (p.length > 3) {
+              g.polilinea(p, { clase: "c-pen" });
+              var m = Math.floor(p.length / 2), h = p[m], h2 = p[m - 1];
+              if (s > 0) U.flecha(g, h2[0], h2[1], h[0], h[1], { clase: "c-pen", grosor: 1.5, punta: 7 });
+              else U.flecha(g, h[0], h[1], h2[0], h2[1], { clase: "c-pen", grosor: 1.5, punta: 7 });
+            }
+          }
+        });
+      }
+      cs.forEach(function (c) { g.punto(c[0], c[1], { r: 6 + 3 * Math.abs(c[2]), clase: c[2] > 0 ? "c-pen" : "c-red" }); g.texto(c[0], c[1], c[2] > 0 ? "+" : "−", { dy: 22, ancla: "middle" }); });
+      lectura.innerHTML = lec("Líneas de campo (azul)", "<b>salen de las cargas positivas y entran en las negativas</b>; nunca se cortan", "ancho") +
+        lec("Equipotenciales (rojo)", "V = cte; <b>perpendiculares a las líneas</b>; rayadas si V &lt; 0; la verde es V = 0", "ancho") +
+        lec("En este caso", C.t === "Dos positivas" ? "las líneas se repelen: punto neutro en el centro (E = 0) y V nunca vale 0" : C.t === "Dipolo +/−" ? "el plano medio es la equipotencial V = 0, y ahí E sí es ≠ 0 (perpendicular a ella)" : C.t === "+3 y −1" ? "más líneas salen de la carga mayor; parte de ellas escapa al infinito" : "campo radial; equipotenciales circulares (esferas en 3D)", "ancho");
+      pie.innerHTML = "En el campo gravitatorio las líneas solo <b>entraban</b> en las masas; aquí hay fuentes (+) y sumideros (−). Las flechas indican el sentido de E, la fuerza que sentiría una carga de prueba <b>positiva</b>. Donde las líneas están más juntas, E es mayor.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -4, xmax: 4, ymin: -3, ymax: 3, w: 600, h: 320, limpio: true, etiqueta: "Líneas de campo y equipotenciales de cargas puntuales" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), CASOS.map(function (c, i) { return { k: String(i), t: c.t }; }), "0", function (k) { st.i = +k; pinta(); });
+    U.fichas(cuerpo.querySelector("[data-ctl]"), [{ k: "ambas", t: "Líneas y equipotenciales" }, { k: "lin", t: "Solo líneas de campo" }, { k: "equi", t: "Solo equipotenciales" }], "ambas", function (k) { st.lin = k !== "equi"; st.equi = k !== "lin"; pinta(); });
+    pinta();
+  };
+
+  // ============================================================
+  // F2E_UNIFORME: partícula en un campo uniforme (placas paralelas)
+  // ============================================================
+  B.w.f2e_uniforme = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Una carga entra en un campo eléctrico uniforme");
+    cuerpo.innerHTML = '<div data-pre class="chips"></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { p: "e", E: 15, v0: 40 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var L = 0.05, D = 0.02;   // placas de 5 cm separadas 2 cm (campo hacia arriba)
+    U.slider(ctl, { et: "Campo E", min: 1, max: 30, step: 1, val: st.E, on: function (v) { st.E = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " kN/C"; } });
+    U.slider(ctl, { et: "Veloc. v₀", min: 1, max: 60, step: 1, val: st.v0, on: function (v) { st.v0 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "·10⁶ m/s"; } });
+    function pinta() {
+      var el = st.p === "e", m = el ? ME : MP, s = el ? -1 : 1, E = st.E * 1e3, v0 = st.v0 * 1e6;
+      var a = QE * E / m, t = L / v0, yf = 0.5 * a * t * t, choca = yf > D / 2, tc = choca ? Math.sqrt(2 * (D / 2) / a) : t, y = 0.5 * a * tc * tc, vy = a * tc;
+      var pts = [], k, n = 60;
+      for (k = 0; k <= n; k++) { var tt = tc * k / n; pts.push([v0 * tt * 100, s * 0.5 * a * tt * tt * 1000]); }   // x en cm, y en mm
+      g.limpiar();
+      g.segmento(0, D * 500, L * 100, D * 500, { clase: "c-red" }); g.segmento(0, -D * 500, L * 100, -D * 500, { clase: "c-pen" });
+      g.texto(L * 50, D * 500, "placa +", { dy: -8, ancla: "middle", clase: "red" }); g.texto(L * 50, -D * 500, "placa −", { dy: 16, ancla: "middle", clase: "pen" });
+      for (k = 1; k < 6; k++) U.flecha(g, k * L * 100 / 6, -D * 350, k * L * 100 / 6, D * 350, { clase: "c-faint", grosor: 1.2, punta: 6 });
+      g.polilinea(pts, { clase: "c-ok" }); g.punto(pts[n][0], pts[n][1], { r: 5, clase: "c-ok" });
+      var Ec = QE * E * y, ang = Math.atan2(vy, v0) * 180 / PI, peso = m * 9.8;
+      lectura.innerHTML =
+        lec("Fuerza F = qE", cient(QE * E, 3) + " N  (" + (el ? "hacia abajo: q < 0, opuesta a E" : "hacia arriba: q > 0, como E") + ")", "pen") +
+        lec("Aceleración a = qE/m", cient(a, 3) + " m/s²  (≈ " + cient(a / 9.8, 2) + " g)", "pen") +
+        lec("Tiempo en las placas t = L/v₀", cient(t, 3) + " s", "") +
+        lec("Desviación y = ½at²", choca ? "choca con la placa tras recorrer " + fmt(v0 * tc * 100, 2) + " cm" : cient(y, 3) + " m (" + fmt(y * 1000, 2) + " mm)", choca ? "red" : "ok") +
+        lec("Ángulo de salida", choca ? "—" : fmt(ang, 2) + "° (tg θ = v_y/v₀)", "") +
+        lec("Energía cinética ganada = qEy", cient(Ec, 3) + " J = " + cient(Ec / QE, 3) + " eV", "ok") +
+        lec("Peso / fuerza eléctrica", cient(peso / (QE * E), 2) + "  → el peso es despreciable", "ancho");
+      pie.innerHTML = "Es un <b>tiro horizontal</b>: a lo largo de x la velocidad es constante (v₀), y en vertical hay una aceleración constante a = qE/m, así que la trayectoria es una <b>parábola</b>. El electrón y el protón se desvían en sentidos opuestos, y el protón mucho menos (1 836 veces más masivo): cambia a protón y baja v₀ a 1·10⁶ m/s si quieres verlo desviarse.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -0.5, xmax: 5.5, ymin: -12, ymax: 12, w: 600, h: 300, etx: "x (cm)", ety: "y (mm)", etiqueta: "Trayectoria entre placas paralelas" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "e", t: "Electrón" }, { k: "p", t: "Protón" }], "e", function (k) { st.p = k; pinta(); });
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -42000,6 +42176,533 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis1a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 2: Campo eléctrico
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t02b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t2.js (f2e_superpos, f2e_lineas, f2e_uniforme).
+   Constantes (las de los exámenes de Madrid): k = 9·10⁹ N·m²/C²; e = 1,6·10⁻¹⁹ C; mₑ = 9,1·10⁻³¹ kg; mₚ = 1,67·10⁻²⁷ kg;
+   ε₀ = 8,85·10⁻¹² C²/(N·m²) (= 1/4πk); G = 6,67·10⁻¹¹ (solo para comparar con la gravedad).
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Signos: F, E, V y Ep dependen del signo de las cargas; Ep = qV con q con su signo → sección 3 + ojos + «encuentra el error».
+   2. Superposición vectorial de E de cargas de distinto signo (hacia / desde cada carga) → sección 2 + widget f2e_superpos + problema 1.
+   3. Potencial como suma de escalares con signo; V = 0 no implica E = 0 (dipolo) y E = 0 no implica V = 0 → sección 2/3 + widget + rúbrica.
+   4. Punto neutro: dónde está según los signos (entre cargas iguales, fuera si son opuestas) → sección 2 + problema 1b.
+   5. Líneas de campo y equipotenciales: salen de + y entran en −, perpendiculares entre sí → widget f2e_lineas + lámina.
+   6. Trabajo del campo W = q(V_A − V_B) y qué hace espontáneamente cada signo de carga → sección 3 y 5 + problema 1.
+   7. Carga acelerada por una ddp (v = √(2qΔV/m)) y electronvoltio → sección 5 + problema 2.
+   8. Carga en campo uniforme: parábola, como un tiro horizontal → sección 5 + widget f2e_uniforme + problema 2b.
+   9. Teorema de Gauss: campo dentro y fuera de un conductor esférico; jaula de Faraday → sección 4.
+   10. Comparación con el campo gravitatorio (qué se parece y qué no) → sección 6 + tabla + ficha.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t2/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Carga y Coulomb
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Constante", "Valor (SI)"], [
+      ["Constante de Coulomb, <i>k</i> = 1/(4π<i>ε</i><sub>0</sub>)", "9·10<sup>9</sup> N·m²/C²"],
+      ["Permitividad del vacío, <i>ε</i><sub>0</sub>", "8,85·10<sup>−12</sup> C²/(N·m²)"],
+      ["Carga elemental, <i>e</i>", "1,6·10<sup>−19</sup> C"],
+      ["Masa del electrón, <i>m</i><sub>e</sub>", "9,1·10<sup>−31</sup> kg"],
+      ["Masa del protón, <i>m</i><sub>p</sub>", "1,67·10<sup>−27</sup> kg"],
+      ["Constante de gravitación, <i>G</i> (solo para comparar)", "6,67·10<sup>−11</sup> N·m²/kg²"],
+      ["Prefijos habituales", "1 µC = 10<sup>−6</sup> C · 1 nC = 10<sup>−9</sup> C · 1 pC = 10<sup>−12</sup> C"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. Si en tu libro <i>k</i> aparece como 8,99·10<sup>9</sup> el resultado cambia en la tercera cifra: no pasa nada, pero <b>usa siempre los datos del enunciado</b>.</p>" +
+    "<h5>Qué es la carga y por qué solo hay «unidades enteras»</h5>" +
+    "<p>La carga eléctrica es una propiedad de las partículas. Hay dos clases, que por convenio llamamos <b>positiva</b> (protón) y <b>negativa</b> (electrón). Dos propiedades fundamentales:</p>" +
+    "<ul><li><b>Se conserva</b>: la carga total de un sistema aislado no cambia. Al frotar un peine con un jersey no se «crea» carga; los electrones pasan de un material a otro, uno queda con defecto (+) y el otro con exceso (−).</li>" +
+    "<li><b>Está cuantizada</b>: toda carga es un múltiplo entero de <i>e</i> = 1,6·10<sup>−19</sup> C (<i>q</i> = <i>n</i>·<i>e</i>). Millikan lo midió entre 1909 y 1913 con gotitas de aceite: siempre salían múltiplos de ese valor. Por eso 1 C equivale a 6,25·10<sup>18</sup> electrones, y por eso los coulombios «cotidianos» son enormes: un peine frotado ronda los 10<sup>−8</sup> C.</li></ul>" +
+    "<p><b>Ejemplos cotidianos.</b> Los pelos de punta con un globo, la chispa al tocar el pomo de una puerta, el papel que se queda pegado a una regla frotada, el rayo (nubes con ~10<sup>9</sup> V respecto al suelo), la fotocopiadora y los filtros electrostáticos de las chimeneas (que cargan las partículas de humo y las atraen hacia placas) son todos fuerza de Coulomb en acción.</p>" +
+    "<h5>La ley de Coulomb en forma vectorial</h5>" +
+    "<p>En módulo, <i>F</i> = <i>k</i>·|<i>q</i><sub>1</sub>·<i>q</i><sub>2</sub>|/<i>r</i>². Como vector, sobre la carga <i>q</i><sub>2</sub> debida a <i>q</i><sub>1</sub>, con <b>u</b><sub>r</sub> el vector unitario que va de <i>q</i><sub>1</sub> hacia <i>q</i><sub>2</sub>:</p>" +
+    "<div class='formula-wrap'><div class='formula'><b>F</b><sub>12</sub> = <i>k</i>·<i>q</i><sub>1</sub>·<i>q</i><sub>2</sub>/<i>r</i>² · <b>u</b><sub>r</sub></div></div>" +
+    "<p>Aquí <b>las cargas se escriben con su signo</b>: si <i>q</i><sub>1</sub>·<i>q</i><sub>2</sub> &gt; 0 (mismo signo), la fuerza tiene el sentido de <b>u</b><sub>r</sub>: <b>repulsión</b>. Si &lt; 0, tiene el sentido contrario: <b>atracción</b>. (Compáralo con la gravedad, donde aparecía un «−» fijo porque la gravedad siempre atrae.) Se cumple la tercera ley de Newton: <b>F</b><sub>21</sub> = −<b>F</b><sub>12</sub>.</p>" +
+    "<p>Charles-Augustin de Coulomb midió esta fuerza en 1785 con una balanza de torsión. La constante se escribe también <i>k</i> = 1/(4π<i>ε</i><sub>0</sub>), con <i>ε</i><sub>0</sub> = 8,85·10<sup>−12</sup> C²/(N·m²). Para varias cargas rige el <b>principio de superposición</b>: la fuerza sobre una carga es la suma vectorial de las fuerzas de cada una de las otras, como si las demás no estuvieran.</p>" +
+    ojo("Dos cargas de 1 µC separadas 1 m se repelen con solo <i>F</i> = 9·10<sup>9</sup>·10<sup>−12</sup>/1 = 9·10<sup>−3</sup> N. Con 1 C a 1 m serían 9·10<sup>9</sup> N, el peso de casi un millón de toneladas. Si te sale una carga de varios coulombios en un problema, comprueba las potencias de diez: en los ejercicios casi siempre son µC o nC.") +
+    "<h5>Eléctrica frente a gravitatoria: el átomo de hidrógeno</h5>" +
+    "<p>En el átomo de hidrógeno el electrón y el protón están a unos <i>r</i> = 5,3·10<sup>−11</sup> m. La fuerza eléctrica es <i>F</i><sub>e</sub> = <i>k e</i>²/<i>r</i>² = 8,2·10<sup>−8</sup> N; la gravitatoria entre sus masas es <i>G m</i><sub>e</sub><i>m</i><sub>p</sub>/<i>r</i>² = 3,6·10<sup>−47</sup> N. El cociente vale <b>2,27·10<sup>39</sup></b>, y no depende de <i>r</i> porque ambas fuerzas varían como 1/<i>r</i>². Por eso en física atómica la gravedad se desprecia por completo; y si en la vida diaria la gravedad manda es porque los cuerpos grandes son <b>neutros</b>: las cargas + y − casi se cancelan, mientras que las masas siempre se suman.</p>");
+
+  // ---------------------------------------------------------------- 2. Campo eléctrico
+  secciones[1] = env(
+    "<h5>Campo: lo que una carga hace al espacio que la rodea</h5>" +
+    "<p>Una carga <i>Q</i> modifica el espacio: en cada punto, una <b>carga de prueba</b> <i>q</i> (pequeña y positiva, para no perturbar) sentiría una fuerza. La intensidad de campo es esa fuerza <b>por unidad de carga</b>: <b>E</b> = <b>F</b>/<i>q</i>, en N/C (que equivale a V/m). Para una carga puntual,</p>" +
+    "<div class='formula-wrap'><div class='formula'><b>E</b> = <i>k</i>·<i>Q</i>/<i>r</i>² · <b>u</b><sub>r</sub> &nbsp;&nbsp; (<b>u</b><sub>r</sub> va de la carga al punto)</div></div>" +
+    "<p>Con <i>Q</i> &gt; 0 el campo <b>se aleja</b> de la carga; con <i>Q</i> &lt; 0 <b>apunta hacia ella</b>. Una vez conocido <b>E</b>, la fuerza sobre cualquier carga es <b>F</b> = <i>q</i>·<b>E</b>: <b>misma dirección que E si q &gt; 0, opuesta si q &lt; 0</b>. Esta es la razón de que un electrón en un campo vaya «al revés» de las líneas.</p>" +
+    "<h5>Principio de superposición con cargas de distinto signo</h5>" +
+    "<p>El campo total es la suma <b>vectorial</b> de los creados por cada carga. Con dos cargas, el método seguro:</p>" +
+    "<ol><li>Dibuja las cargas y el punto <i>P</i> con unos ejes, y calcula las distancias <i>r</i><sub>1</sub> y <i>r</i><sub>2</sub>.</li>" +
+    "<li>Calcula los <b>módulos</b> <i>E</i><sub>i</sub> = <i>k</i>|<i>q</i><sub>i</sub>|/<i>r</i><sub>i</sub>² (sin signos).</li>" +
+    "<li>Decide el <b>sentido</b> de cada uno: <b>sale de las cargas +</b>, <b>entra en las cargas −</b>; dibuja las flechas.</li>" +
+    "<li>Descompón en componentes (con el triángulo del dibujo: senos y cosenos de ángulos que salen de los datos) y suma componente a componente.</li>" +
+    "<li>Módulo = √(<i>E</i><sub>x</sub>² + <i>E</i><sub>y</sub>²) y ángulo con la tangente. <b>Nunca sumes módulos</b> salvo que los vectores sean paralelos.</li></ol>" +
+    w("f2e_superpos") +
+    "<h5>¿Dónde está el punto neutro?</h5>" +
+    "<p>Es el punto donde <i>E</i> = 0 porque los campos de las cargas se compensan. Para que sean opuestos:</p>" +
+    tabla(["Cargas", "Dónde puede estar el punto neutro", "Distancia a la carga mayor, <i>q</i><sub>1</sub> (separación <i>d</i>)"], [
+      ["Mismo signo (+ y +, o − y −)", "<b>Entre</b> ellas, más cerca de la menor", "<i>x</i> = <i>d</i>/(1 + √(<i>q</i><sub>2</sub>/<i>q</i><sub>1</sub>))"],
+      ["Signo opuesto (+ y −)", "<b>Fuera</b> del segmento, del lado de la menor (en valor absoluto)", "<i>x</i> = <i>d</i>/(1 − √(|<i>q</i><sub>2</sub>|/<i>q</i><sub>1</sub>))"],
+      ["Signo opuesto e iguales en valor absoluto", "No existe (a distancia finita)", "—"]
+    ], "q3t") +
+    "<p>Se obtiene igualando <i>k q</i><sub>1</sub>/<i>x</i>² = <i>k</i>|<i>q</i><sub>2</sub>|/(<i>x</i> ∓ <i>d</i>)² y extrayendo la raíz. En la PAU conviene plantearlo directamente con la ecuación y no memorizar la fórmula. Entre cargas de signo opuesto el campo no se anula: los dos vectores apuntan al mismo lado (salen de la + y entran en la −), así que se suman.</p>" +
+    ojo("El punto neutro tiene <i>E</i> = 0, pero su potencial <b>no</b> tiene por qué ser 0. Y al revés: en el plano que equidista de un dipolo, <i>V</i> = 0 y <i>E</i> ≠ 0 (apunta de la + a la −). <i>E</i> y <i>V</i> son magnitudes distintas: <i>E</i> es un vector que mide cómo <b>cambia</b> <i>V</i>, no el valor de <i>V</i>.") +
+    "<h5>Líneas de campo: cómo se dibujan y qué dicen</h5>" +
+    "<p>Una línea de campo es una curva cuya tangente en cada punto marca la dirección de <b>E</b>. Reglas que hay que saber:</p>" +
+    "<ul><li>Salen de las cargas <b>positivas</b> (o del infinito) y llegan a las <b>negativas</b> (o al infinito). En gravedad solo había «sumideros»; aquí hay fuentes y sumideros.</li>" +
+    "<li><b>Nunca se cortan</b> (en un punto, <b>E</b> tiene una sola dirección); en un punto neutro no hay línea porque E = 0.</li>" +
+    "<li>Cuanto más <b>juntas</b>, más intenso es el campo; el número de líneas que salen de una carga es proporcional a su valor.</li>" +
+    "<li>Son <b>perpendiculares a las superficies equipotenciales</b> y apuntan hacia donde V disminuye.</li></ul>" +
+    w("f2e_lineas") +
+    "<h5>Campo uniforme y dipolo</h5>" +
+    "<p>Entre dos placas paralelas muy grandes con cargas opuestas (un <b>condensador</b>) el campo es <b>uniforme</b>: líneas paralelas y equiespaciadas, mismo módulo y dirección en todos los puntos (de la placa + a la −). Es el «campo constante» que usarás para mover cargas, igual que <i>g</i> es constante cerca del suelo. Un <b>dipolo</b> son dos cargas iguales y opuestas muy próximas; la molécula de agua se comporta como uno, y por eso el agua líquida disuelve las sales: sus extremos (+) y (−) rodean a los iones.</p>");
+
+  // ---------------------------------------------------------------- 3. Potencial
+  secciones[2] = env(
+    "<h5>Potencial y energía potencial, con el signo bien puesto</h5>" +
+    "<p>La fuerza eléctrica es <b>conservativa</b> (central, como la gravitatoria), así que tiene energía potencial. Para una carga puntual <i>Q</i>, con el origen de energías en el infinito:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>V</i> = <i>k</i>·<i>Q</i>/<i>r</i> &nbsp;&nbsp; <i>E</i><sub>p</sub> = <i>q</i>·<i>V</i> = <i>k</i>·<i>Q</i>·<i>q</i>/<i>r</i></div></div>" +
+    "<p>Diferencia clave con la gravedad: aquí <i>Q</i> y <i>q</i> llevan <b>su signo</b>, así que <i>V</i> y <i>E</i><sub>p</sub> pueden ser positivos o negativos. Si <i>Q</i> &gt; 0, <i>V</i> &gt; 0 y decrece al alejarse hasta 0; si <i>Q</i> &lt; 0, <i>V</i> &lt; 0 y crece hasta 0. La energía potencial de <b>dos cargas del mismo signo es positiva</b> (repulsión: hay que gastar energía para acercarlas) y <b>la de signo opuesto, negativa</b> (atracción: están «ligadas», como un satélite). El potencial se mide en voltios, 1 V = 1 J/C.</p>" +
+    "<p>Con varias cargas, <b>el potencial se suma como escalar</b>: <i>V</i> = Σ <i>k q</i><sub>i</sub>/<i>r</i><sub>i</sub>, con signos y sin vectores. La energía de un sistema de cargas es la suma de las <i>k q</i><sub>i</sub><i>q</i><sub>j</sub>/<i>r</i><sub>ij</sub> de <b>cada pareja</b> (para tres cargas, tres términos).</p>" +
+    ojo("Cuando sustituyas en <i>E</i><sub>p</sub> = <i>kQq</i>/<i>r</i> o en <i>V</i> = <i>kQ</i>/<i>r</i>, <b>mete el signo de las cargas</b>. Cuando sustituyas en el módulo del campo <i>E</i> = <i>k</i>|<i>Q</i>|/<i>r</i>², no lo metas: el sentido lo decides con el dibujo. Mezclar las dos reglas es la fuente más común de errores de signo.") +
+    "<h5>Trabajo del campo y movimiento espontáneo</h5>" +
+    "<p>El trabajo que hace el <b>campo</b> al llevar <i>q</i> de A a B es <i>W</i><sub>A→B</sub> = −Δ<i>E</i><sub>p</sub> = <i>q</i>·(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>): no depende del camino, y es <b>nulo sobre una equipotencial</b> (<i>V</i> constante) y en una trayectoria cerrada. Consecuencias para razonar sin cuentas:</p>" +
+    tabla(["Carga", "Se mueve espontáneamente hacia…", "Entonces el campo hace…"], [
+      ["<i>q</i> &gt; 0", "potenciales <b>menores</b> (a favor de E)", "trabajo <b>positivo</b>; <i>E</i><sub>p</sub> baja, <i>E</i><sub>c</sub> sube"],
+      ["<i>q</i> &lt; 0", "potenciales <b>mayores</b> (contra E)", "trabajo <b>positivo</b>; <i>E</i><sub>p</sub> baja, <i>E</i><sub>c</sub> sube"]
+    ], "q3t") +
+    "<p>Si una fuerza externa (tú, una pila) mueve la carga <b>sin variar su energía cinética</b>, el trabajo externo es el opuesto al del campo: <i>W</i><sub>ext</sub> = +Δ<i>E</i><sub>p</sub>. En un problema, lee quién hace el trabajo y no mezcles los dos signos.</p>" +
+    "<h5>Relación entre campo y potencial</h5>" +
+    "<p><b>E</b> apunta hacia donde <i>V</i> disminuye más deprisa, y es perpendicular a las equipotenciales; en una dimensión <i>E</i> = −d<i>V</i>/d<i>r</i> (comprueba que con <i>V</i> = <i>kQ</i>/<i>r</i> sale <i>kQ</i>/<i>r</i>²). Para un campo <b>uniforme</b> la relación es simple: <i>E</i> = |Δ<i>V</i>|/<i>d</i>. Dos placas con 300 V de diferencia y 1,5 cm de separación dan <i>E</i> = 300/0,015 = 2·10<sup>4</sup> V/m = 2·10<sup>4</sup> N/C. Una consecuencia útil: las unidades V/m y N/C son lo mismo.</p>" +
+    "<h5>Superficies equipotenciales</h5>" +
+    "<p>Son los puntos con el mismo <i>V</i>. Alrededor de una carga puntual, esferas concéntricas (circunferencias en el dibujo); en un campo uniforme, planos paralelos a las placas; en un dipolo, el plano medio es la equipotencial <i>V</i> = 0. Se dibujan <b>perpendiculares a las líneas de campo</b>, y más juntas donde <i>E</i> es mayor, porque allí <i>V</i> cambia más rápido. Dos equipotenciales distintas nunca se cortan.</p>" +
+    "<h5>El electronvoltio</h5>" +
+    "<p>Para partículas atómicas el julio es absurdamente grande. Se usa el <b>electronvoltio</b>: la energía que gana un electrón (o un protón) al recorrer 1 V de diferencia de potencial. 1 eV = 1,6·10<sup>−19</sup> C · 1 V = <b>1,6·10<sup>−19</sup> J</b>. Una partícula de carga <i>e</i> acelerada con 1 000 V gana 1 000 eV = 1,6·10<sup>−16</sup> J; una de carga 2<i>e</i>, el doble, con la misma ddp.</p>");
+
+  // ---------------------------------------------------------------- 4. Gauss
+  secciones[3] = env(
+    "<h5>Flujo del campo eléctrico</h5>" +
+    "<p>El <b>flujo</b> mide «cuántas líneas atraviesan» una superficie: Φ = ∮<b>E</b>·d<b>S</b> (con d<b>S</b> perpendicular a la superficie y hacia fuera). Para un campo uniforme y una superficie plana de área <i>S</i> con el campo formando un ángulo <i>θ</i> con la normal, Φ = <i>E S</i> cos <i>θ</i>. Se mide en N·m²/C. Si las líneas «salen» de la superficie cerrada, el flujo es positivo; si «entran», negativo.</p>" +
+    "<h5>Teorema de Gauss</h5>" +
+    "<div class='formula-wrap'><div class='formula'>Φ = ∮ <b>E</b>·d<b>S</b> = <i>Q</i><sub>enc</sub>/<i>ε</i><sub>0</sub></div></div>" +
+    "<p>El flujo a través de <b>cualquier superficie cerrada</b> solo depende de la carga <b>encerrada</b>, no de cómo es la superficie ni de dónde están las cargas dentro (ni de las de fuera, que contribuyen con flujo de entrada y de salida que se compensan). Es consecuencia de la dependencia 1/<i>r</i>² y es equivalente a la ley de Coulomb. Su utilidad: si hay <b>simetría</b>, se elige una superficie donde <i>E</i> sea constante y perpendicular, y <i>E</i> sale fuera de la integral.</p>" +
+    "<h5>Carga puntual y esfera: demostrar que E = kQ/r²</h5>" +
+    "<p>Con una superficie esférica de radio <i>r</i> centrada en la carga, <i>E</i> es radial y constante: Φ = <i>E</i>·4π<i>r</i>² = <i>Q</i>/<i>ε</i><sub>0</sub>, luego <i>E</i> = <i>Q</i>/(4π<i>ε</i><sub>0</sub><i>r</i>²) = <i>k Q</i>/<i>r</i>². Lo mismo vale para una esfera de carga con distribución esférica, <b>en los puntos exteriores</b>: se comporta como una carga puntual en el centro. (Es el mismo argumento que para la gravedad de una esfera.)</p>" +
+    "<h5>Conductor en equilibrio: la carga vive en la superficie</h5>" +
+    "<p>En un conductor las cargas se mueven libremente hasta que dejan de moverse (equilibrio electrostático). Eso exige:</p>" +
+    "<ul><li><b>E = 0 en el interior</b>: si no, las cargas seguirían moviéndose.</li>" +
+    "<li>Por Gauss, una superficie interior no encierra carga, así que <b>toda la carga está en la superficie</b>.</li>" +
+    "<li><b>V es constante</b> en todo el conductor (volumen y superficie): es un volumen equipotencial, con V = <i>kQ</i>/<i>R</i> para una esfera de radio <i>R</i>.</li>" +
+    "<li>En la superficie, <b>E es perpendicular</b> a ella y vale <i>E</i> = <i>σ</i>/<i>ε</i><sub>0</sub> (<i>σ</i> = densidad superficial de carga); es mayor donde la superficie es más puntiaguda: efecto de las puntas, que usa el pararrayos.</li></ul>" +
+    tabla(["Esfera conductora de radio <i>R</i>, carga <i>Q</i>", "<i>E</i>", "<i>V</i>"], [
+      ["Interior (<i>r</i> &lt; <i>R</i>)", "0", "<i>kQ</i>/<i>R</i> (constante)"],
+      ["Superficie (<i>r</i> = <i>R</i>)", "<i>kQ</i>/<i>R</i>² (salto brusco: de 0 a este valor)", "<i>kQ</i>/<i>R</i>"],
+      ["Exterior (<i>r</i> &gt; <i>R</i>)", "<i>kQ</i>/<i>r</i>²", "<i>kQ</i>/<i>r</i>"]
+    ], "q3t") +
+    "<p><b>Jaula de Faraday</b> (Faraday, 1836). Dentro de una cavidad rodeada de metal el campo exterior no entra: las cargas del metal se reordenan y lo cancelan. Por eso estás a salvo en un coche durante una tormenta (las cargas del rayo circulan por la carrocería) y por eso se pierde la cobertura en un ascensor metálico.</p>" +
+    "<h5>Ampliación: otras distribuciones con simetría</h5>" +
+    tabla(["Distribución", "Campo (módulo)", "Observación"], [
+      ["Esfera aislante con carga uniforme, <i>r</i> &lt; <i>R</i>", "<i>kQr</i>/<i>R</i>³", "crece linealmente desde 0; fuera es <i>kQ</i>/<i>r</i>²"],
+      ["Hilo infinito, <i>λ</i> = carga por unidad de longitud", "<i>λ</i>/(2π<i>ε</i><sub>0</sub><i>r</i>)", "decrece como 1/<i>r</i>, no 1/<i>r</i>²"],
+      ["Plano infinito, <i>σ</i>", "<i>σ</i>/(2<i>ε</i><sub>0</sub>)", "uniforme: no depende de la distancia"],
+      ["Entre las placas de un condensador", "<i>σ</i>/<i>ε</i><sub>0</sub>", "dos planos: los campos se suman entre ellos y se anulan fuera"]
+    ], "q3t") +
+    ojo("Gauss no dice «E = 0 si Φ = 0». Que el flujo total por una superficie sea nulo solo significa que la carga encerrada es nula (entra tanto como sale), pero el campo puede ser enorme en cada punto de la superficie. Y a la inversa: <i>E</i> = 0 dentro del conductor <b>sí</b> viene de las cargas libres, no de que no haya carga alrededor.") +
+    "<p><b>Gauss gravitatorio.</b> La misma construcción da <i>g</i> = <i>GM</i>/<i>r</i>² fuera de una esfera: es la prueba de que «toda la masa se puede concentrar en el centro». La diferencia: dentro de un conductor <i>E</i> = 0 porque las cargas <b>se apartan</b> a la superficie; con masas no hay conductores que lo hagan (y no existe «jaula» antigravitatoria, porque no hay masas negativas).</p>");
+
+  // ---------------------------------------------------------------- 5. Movimiento de cargas
+  secciones[4] = env(
+    "<h5>Energía: una carga entre dos puntos</h5>" +
+    "<p>Con solo la fuerza eléctrica, la energía mecánica se conserva: Δ<i>E</i><sub>c</sub> + Δ<i>E</i><sub>p</sub> = 0, es decir, ½<i>mv</i><sub>B</sub>² − ½<i>mv</i><sub>A</sub>² = <i>q</i>(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>) = <i>W</i><sub>campo</sub>. Fíjate en que <i>q</i> y la diferencia de potencial llevan signo: si el resultado es positivo, la partícula acelera; si es negativo, frena (y puede pararse y volver).</p>" +
+    "<h5>Cargas aceleradas por una diferencia de potencial</h5>" +
+    "<p>Una partícula de carga <i>q</i> y masa <i>m</i> que parte del reposo y atraviesa una ddp Δ<i>V</i> adquiere</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>E</i><sub>c</sub> = |<i>q</i>|·Δ<i>V</i> &nbsp;⇒&nbsp; <i>v</i> = √(2|<i>q</i>|Δ<i>V</i>/<i>m</i>)</div></div>" +
+    "<p>Es el principio del experimento con que J. J. Thomson midió en 1897 la relación carga/masa del electrón, del tubo de rayos catódicos de las viejas televisiones, del microscopio electrónico y de los aceleradores de partículas. Para un electrón con 100 V: <i>v</i> = 5,9·10<sup>6</sup> m/s (2 % de <i>c</i>). Para el mismo ΔV, un protón sale mucho más lento, porque tiene la misma energía y 1 836 veces más masa. Con voltajes de decenas de kV la fórmula clásica deja de valer (efectos relativistas), pero la PAU no llega ahí.</p>" +
+    "<h5>Un campo uniforme es como la gravedad cerca del suelo</h5>" +
+    "<p>En un campo uniforme <b>E</b>, la fuerza <i>qE</i> es constante y la partícula tiene aceleración <i>a</i> = <i>qE</i>/<i>m</i>, con el sentido de <b>E</b> si <i>q</i> &gt; 0 y el contrario si <i>q</i> &lt; 0. Si entra <b>perpendicularmente</b> al campo con <i>v</i><sub>0</sub>, es un <b>tiro horizontal</b>:</p>" +
+    "<ul><li>Eje x (sin fuerza): <i>x</i> = <i>v</i><sub>0</sub><i>t</i>, velocidad constante.</li><li>Eje y (fuerza constante): <i>v</i><sub>y</sub> = <i>at</i>, <i>y</i> = ½<i>at</i>²; trayectoria <b>parabólica</b>: <i>y</i> = (<i>a</i>/2<i>v</i><sub>0</sub>²)·<i>x</i>².</li><li>A la salida de unas placas de longitud <i>L</i>: <i>t</i> = <i>L</i>/<i>v</i><sub>0</sub>, desviación <i>y</i> = ½<i>a</i>(<i>L</i>/<i>v</i><sub>0</sub>)², ángulo tg <i>θ</i> = <i>v</i><sub>y</sub>/<i>v</i><sub>0</sub>.</li></ul>" +
+    w("f2e_uniforme") +
+    "<p>Si la partícula entra <b>paralelamente</b> al campo, el movimiento es rectilíneo uniformemente acelerado (o decelerado): se resuelve con la energía o con <i>v</i>² = <i>v</i><sub>0</sub>² + 2<i>ad</i>. En una órbita circular dentro de un campo magnético, que verás en el tema 3, la fuerza no hace trabajo; aquí, en cambio, sí lo hace.</p>" +
+    "<h5>¿Y el peso? Despreciable</h5>" +
+    "<p>Para un electrón en un campo de 25 000 N/C, la fuerza eléctrica es 4·10<sup>−15</sup> N y su peso es <i>mg</i> = 8,9·10<sup>−30</sup> N: ¡la fuerza eléctrica es 4,5·10<sup>14</sup> veces mayor! En problemas con partículas elementales se ignora el peso. Solo cuenta en partículas macroscópicas, como la gota de aceite de Millikan, donde la fuerza eléctrica equilibra el peso: <i>qE</i> = <i>mg</i>.</p>" +
+    "<h5>Consejo de método</h5>" +
+    "<p>¿Te dan la ddp o las posiciones? Con <b>ddp</b>, usa energía (más rápido). Con <b>campo y geometría</b> (tiempos, desviaciones), usa cinemática con <i>a</i> = <i>qE</i>/<i>m</i>. Si hay dos formas de hacerlo, haz la segunda como comprobación: te da la nota de «interpretación» sin esfuerzo.</p>");
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Gravitatorio y eléctrico frente a frente", html: env(
+    "<p>El campo eléctrico es, matemáticamente, un «calco» del gravitatorio con una diferencia fundamental: hay dos signos. Si dominas el tema 1, dominas casi todo este: sustituye <i>G</i> por <i>k</i> y las masas por cargas, y <b>vuelve a mirar cada signo</b>.</p>" +
+    tabla(["Magnitud", "Campo gravitatorio (T1)", "Campo eléctrico (T2)"], [
+      ["Fuente", "masa <i>M</i> (siempre positiva)", "carga <i>Q</i> (positiva o negativa)"],
+      ["Fuerza", "<i>F</i> = <i>GMm</i>/<i>r</i>², siempre atractiva", "<i>F</i> = <i>kQq</i>/<i>r</i>², atractiva o repulsiva"],
+      ["Constante", "<i>G</i> = 6,67·10<sup>−11</sup> (muy pequeña)", "<i>k</i> = 9·10<sup>9</sup> (enorme)"],
+      ["Campo", "<b>g</b> = −<i>GM</i>/<i>r</i>²·<b>u</b><sub>r</sub> (hacia <i>M</i>)", "<b>E</b> = <i>kQ</i>/<i>r</i>²·<b>u</b><sub>r</sub> (sale de +, entra en −)"],
+      ["Potencial", "<i>V</i> = −<i>GM</i>/<i>r</i> (siempre &lt; 0)", "<i>V</i> = <i>kQ</i>/<i>r</i> (signo de <i>Q</i>)"],
+      ["Energía potencial", "−<i>GMm</i>/<i>r</i> (siempre &lt; 0, ligado)", "<i>kQq</i>/<i>r</i> (&lt; 0 si se atraen, &gt; 0 si se repelen)"],
+      ["Trabajo del campo", "<i>m</i>(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>)", "<i>q</i>(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>)"],
+      ["Líneas de campo", "solo entran en las masas", "salen de + y entran en −"],
+      ["Apantallamiento", "imposible: no hay masa negativa", "posible (conductor, jaula de Faraday)"],
+      ["Aceleración de la partícula", "<i>g</i>, <b>independiente de <i>m</i></b>", "<i>qE</i>/<i>m</i>: depende de <i>q</i> y de <i>m</i>"],
+      ["Gauss", "Φ<sub>g</sub> = −4π<i>G M</i><sub>enc</sub>", "Φ = <i>Q</i><sub>enc</sub>/<i>ε</i><sub>0</sub>"]
+    ], "q3t") +
+    "<h5>La diferencia que más se pregunta: la aceleración</h5>" +
+    "<p>En gravedad, el campo da la <b>misma aceleración a todos los cuerpos</b> (la masa inercial y la gravitatoria se cancelan): una pluma y un martillo caen igual en el vacío. En electricidad la aceleración es <i>a</i> = <i>qE</i>/<i>m</i>: un electrón y un protón en el mismo campo van en sentidos contrarios y con aceleraciones que difieren en un factor 1 836 (más el cociente de cargas). Por eso se puede <b>separar</b> partículas con campos eléctricos y no con la gravedad.</p>" +
+    ojo("Aviso para el examen: si una pregunta pide «razone qué se parece y qué se diferencia entre el campo gravitatorio y el eléctrico», responde con tres ideas: <b>(1)</b> ambos son conservativos y centrales, con <i>r</i><sup>−2</sup> y potencial <i>r</i><sup>−1</sup>; <b>(2)</b> la gravedad solo atrae y la fuerza eléctrica atrae o repele; <b>(3)</b> <i>k</i> ≫ <i>G</i>, de modo que a escala atómica la gravedad es despreciable y en la vida diaria domina porque los cuerpos son neutros.")) });
+
+  nuevas.push({ h: "7. Problema PAU 1: campo, potencial y trabajo con cargas de distinto signo", html: env(
+    "<p>Es el esquema más repetido: dos cargas, un punto, y luego una tercera carga que se mueve. Orden de trabajo: dibujo → módulos → sentidos → componentes → suma → potencial (escalar) → trabajo.</p>" +
+    ejemplo("Una carga positiva y otra negativa",
+      "Se colocan q<sub>1</sub> = +5 µC en A(−4, 0) m y q<sub>2</sub> = −3 µC en B(4, 0) m. Calcula: a) el campo eléctrico en P(0, 3) m; b) el potencial en P; c) la fuerza sobre una carga q = −2 nC situada en P; d) el trabajo del campo al llevar esa carga de P al origen O(0, 0). Datos: k = 9·10<sup>9</sup> N·m²/C².",
+      ["<b>Esquema:</b> las distancias son <i>r</i><sub>1</sub> = <i>r</i><sub>2</sub> = √(4² + 3²) = 5 m. De A (carga +) sale <b>E</b><sub>1</sub>, que se aleja de A: apunta en la dirección de A a P, (4, 3)/5. Hacia B (carga −) apunta <b>E</b><sub>2</sub>: dirección de P a B, (4, −3)/5.",
+       "<b>a) Módulos:</b> <i>E</i><sub>1</sub> = 9·10<sup>9</sup>·5·10<sup>−6</sup>/5² = 1 800 N/C; <i>E</i><sub>2</sub> = 9·10<sup>9</sup>·3·10<sup>−6</sup>/5² = 1 080 N/C.",
+       "<b>Vectores:</b> <b>E</b><sub>1</sub> = 1 800·(0,8; 0,6) = (1 440; 1 080) N/C; <b>E</b><sub>2</sub> = 1 080·(0,8; −0,6) = (864; −648) N/C.",
+       "<b>Suma:</b> <b>E</b> = (2 304; 432) N/C ⇒ |<b>E</b>| = √(2 304² + 432²) = <b>2,34·10<sup>3</sup> N/C</b>, con ángulo arctg(432/2 304) = 10,6° sobre el eje x (nota: 1 800 + 1 080 = 2 880 ≠ 2 344).",
+       "<b>b) Potencial (escalar):</b> <i>V</i> = 9·10<sup>9</sup>·(5·10<sup>−6</sup> − 3·10<sup>−6</sup>)/5 = <b>3,6·10<sup>3</sup> V</b> (positivo: gana la carga positiva, mayor).",
+       "<b>c) Fuerza:</b> <b>F</b> = <i>q</i><b>E</b> = −2·10<sup>−9</sup>·(2 304; 432) = (−4,61·10<sup>−6</sup>; −8,64·10<sup>−7</sup>) N; |<b>F</b>| = <b>4,69·10<sup>−6</sup> N</b>. Como <i>q</i> &lt; 0, <b>F</b> tiene sentido opuesto al campo.",
+       "<b>d) Trabajo:</b> en O, <i>r</i> = 4 m para las dos: <i>V</i><sub>O</sub> = 9·10<sup>9</sup>·(5 − 3)·10<sup>−6</sup>/4 = 4,5·10<sup>3</sup> V. <i>W</i> = <i>q</i>(<i>V</i><sub>P</sub> − <i>V</i><sub>O</sub>) = −2·10<sup>−9</sup>·(3 600 − 4 500) = <b>+1,8·10<sup>−6</sup> J</b>.",
+       "<b>Interpretación:</b> el trabajo es positivo: una carga <b>negativa</b> se mueve espontáneamente hacia potenciales <b>mayores</b> (de 3 600 V a 4 500 V), y el campo hace el trabajo; la energía cinética subiría 1,8 µJ si no hubiese otra fuerza."]) +
+    "<p>Pruébalo con el simulador de la sección 2: selecciona «+5 y −3 (problema resuelto)» y comprueba que salen estos números.</p>" +
+    ejemplo("Punto neutro y puntos de potencial nulo",
+      "Dos cargas, q<sub>1</sub> = +4 µC en x = 0 y q<sub>2</sub> = −1 µC en x = 0,6 m. a) ¿En qué punto del eje x se anula el campo? b) ¿Cuánto vale ahí el potencial? c) ¿En qué puntos del eje es nulo el potencial?",
+      ["<b>Dónde buscar:</b> entre las cargas los campos apuntan en el mismo sentido (salen de + y entran en −): no puede anularse. Tiene que estar <b>fuera</b>, del lado de la carga menor (q<sub>2</sub>), es decir, <i>x</i> &gt; 0,6 m.",
+       "<b>a) Planteamiento:</b> <i>k</i>·4/<i>x</i>² = <i>k</i>·1/(<i>x</i> − 0,6)² ⇒ 2(<i>x</i> − 0,6) = <i>x</i> ⇒ <b><i>x</i> = 1,2 m</b>. Comprobación: <i>E</i><sub>1</sub> = 9·10<sup>9</sup>·4·10<sup>−6</sup>/1,44 = 2,5·10<sup>4</sup> N/C (hacia +x); <i>E</i><sub>2</sub> = 9·10<sup>9</sup>·10<sup>−6</sup>/0,36 = 2,5·10<sup>4</sup> N/C (hacia −x). ✓",
+       "<b>b)</b> <i>V</i> = 9·10<sup>9</sup>·(4·10<sup>−6</sup>/1,2 − 10<sup>−6</sup>/0,6) = 9·10<sup>9</sup>·(3,33 − 1,67)·10<sup>−6</sup> = <b>1,5·10<sup>4</sup> V</b>: <i>E</i> = 0 y <i>V</i> ≠ 0.",
+       "<b>c)</b> <i>V</i> = 0 ⇒ 4/|<i>x</i>| = 1/|<i>x</i> − 0,6|. Entre las cargas: 4(0,6 − <i>x</i>) = <i>x</i> ⇒ <b><i>x</i> = 0,48 m</b>. Fuera, a la derecha: 4(<i>x</i> − 0,6) = <i>x</i> ⇒ <b><i>x</i> = 0,80 m</b>. En ambos <i>V</i> = 0 pero el campo no es nulo.",
+       "<b>Interpretación:</b> los dos conceptos no coinciden: el campo se anula en x = 1,2 m, y el potencial en 0,48 m y 0,80 m. Es la pregunta de teoría más típica del tema."])) });
+
+  nuevas.push({ h: "8. Problema PAU 2: cargas aceleradas y desviadas", html: env(
+    ejemplo("Un electrón entre dos placas",
+      "Entre dos placas paralelas separadas 2 cm hay una diferencia de potencial de 500 V. Un electrón parte del reposo de la placa negativa. Calcula: a) el campo entre las placas; b) el trabajo del campo y la velocidad con que llega a la placa positiva; c) la aceleración y el tiempo que tarda; d) cuántas veces mayor es la fuerza eléctrica que el peso. Datos: e = 1,6·10<sup>−19</sup> C; m<sub>e</sub> = 9,1·10<sup>−31</sup> kg; g = 9,8 m/s².",
+      ["<b>a)</b> Campo uniforme: <i>E</i> = Δ<i>V</i>/<i>d</i> = 500/0,02 = <b>2,5·10<sup>4</sup> V/m</b>, dirigido de la placa positiva a la negativa.",
+       "<b>b)</b> El electrón (negativo) se mueve contra el campo, hacia la placa positiva (potencial mayor): <i>W</i> = <i>q</i>(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>) = (−1,6·10<sup>−19</sup>)·(0 − 500) = <b>8·10<sup>−17</sup> J</b> (= 500 eV). Como parte del reposo, <i>E</i><sub>c</sub> = <i>W</i>: <i>v</i> = √(2·8·10<sup>−17</sup>/9,1·10<sup>−31</sup>) = <b>1,33·10<sup>7</sup> m/s</b> (4,4 % de <i>c</i>).",
+       "<b>c)</b> <i>a</i> = <i>eE</i>/<i>m</i> = 1,6·10<sup>−19</sup>·2,5·10<sup>4</sup>/9,1·10<sup>−31</sup> = <b>4,40·10<sup>15</sup> m/s²</b>; <i>t</i> = <i>v</i>/<i>a</i> = 1,33·10<sup>7</sup>/4,40·10<sup>15</sup> = <b>3,0·10<sup>−9</sup> s</b>. Comprobación: <i>d</i> = ½<i>at</i>² = 0,5·4,40·10<sup>15</sup>·(3,02·10<sup>−9</sup>)² = 0,020 m ✓.",
+       "<b>d)</b> <i>F</i><sub>e</sub> = <i>eE</i> = 4,0·10<sup>−15</sup> N; <i>P</i> = <i>mg</i> = 8,9·10<sup>−30</sup> N; cociente ≈ <b>4,5·10<sup>14</sup></b>.",
+       "<b>Interpretación:</b> un electrón alcanza 13 000 km/s en tres milmillonésimas de segundo, y el peso se puede olvidar sin cometer error apreciable."]) +
+    ejemplo("Un electrón desviado en un campo uniforme",
+      "Un electrón entra con v<sub>0</sub> = 4·10<sup>7</sup> m/s, perpendicularmente a un campo uniforme de 1,5·10<sup>4</sup> N/C, en una región de longitud L = 5 cm. Calcula: a) la aceleración; b) el tiempo en el campo; c) la desviación vertical a la salida y el ángulo de salida; d) la energía cinética ganada (comprueba con qEy).",
+      ["<b>Planteamiento:</b> tiro horizontal: en x velocidad constante; en y, aceleración constante <i>a</i> = <i>eE</i>/<i>m</i> (hacia abajo si el campo va hacia arriba, porque <i>q</i> &lt; 0).",
+       "<b>a)</b> <i>a</i> = 1,6·10<sup>−19</sup>·1,5·10<sup>4</sup>/9,1·10<sup>−31</sup> = <b>2,64·10<sup>15</sup> m/s²</b>.",
+       "<b>b)</b> <i>t</i> = <i>L</i>/<i>v</i><sub>0</sub> = 0,05/4·10<sup>7</sup> = <b>1,25·10<sup>−9</sup> s</b>.",
+       "<b>c)</b> <i>y</i> = ½<i>at</i>² = 0,5·2,64·10<sup>15</sup>·(1,25·10<sup>−9</sup>)² = <b>2,06·10<sup>−3</sup> m</b> (2,1 mm). <i>v</i><sub>y</sub> = <i>at</i> = 3,30·10<sup>6</sup> m/s; tg <i>θ</i> = 3,30·10<sup>6</sup>/4·10<sup>7</sup> = 0,0824 ⇒ <b><i>θ</i> = 4,7°</b>.",
+       "<b>d)</b> Δ<i>E</i><sub>c</sub> = ½<i>m v</i><sub>y</sub>² = 0,5·9,1·10<sup>−31</sup>·(3,30·10<sup>6</sup>)² = <b>4,9·10<sup>−18</sup> J</b>. Con la energía: <i>eEy</i> = 1,6·10<sup>−19</sup>·1,5·10<sup>4</sup>·2,06·10<sup>−3</sup> = 4,9·10<sup>−18</sup> J ✓ (el campo solo hace trabajo a lo largo de la desviación vertical).",
+       "<b>Interpretación:</b> el electrón sale desviado 4,7° hacia la placa positiva, y su rapidez aumenta solo de 4,00·10<sup>7</sup> a 4,01·10<sup>7</sup> m/s: la mayor parte de su energía sigue siendo horizontal."]) +
+    ojo("Cuando una partícula entra perpendicular al campo, <b>no</b> le sumes la ddp «a ojo» a la energía: solo hay trabajo por la caída de potencial recorrida (<i>Ey</i>), no por toda la ddp entre las placas. Y la velocidad final es el módulo de las dos componentes: <i>v</i> = √(<i>v</i><sub>0</sub>² + <i>v</i><sub>y</sub>²).")) });
+
+  nuevas.push({ h: "9. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<h5>Cuestiones teóricas de «razone»</h5>" +
+    tabla(["Pregunta típica", "Respuesta en una línea (argumento clave)"], [
+      ["¿Puede ser nulo el campo en un punto donde el potencial no lo es? ¿Y al revés?", "Sí a las dos: <i>E</i> es un vector que se suma por componentes y <i>V</i> un escalar con signos. Punto neutro: <i>E</i> = 0, <i>V</i> ≠ 0. Dipolo, plano medio: <i>V</i> = 0, <i>E</i> ≠ 0."],
+      ["¿Qué trabajo hace el campo al mover una carga sobre una equipotencial?", "Cero: <i>W</i> = <i>q</i>(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>) = 0, porque la fuerza es perpendicular al desplazamiento."],
+      ["Una carga negativa se suelta en reposo en un campo. ¿Hacia dónde va?", "Hacia potenciales mayores (contra <b>E</b>): ahí su <i>E</i><sub>p</sub> = <i>qV</i> es menor."],
+      ["¿Por qué las líneas de campo no se cortan?", "En cada punto <b>E</b> tiene una dirección única; si se cortaran habría dos."],
+      ["¿Qué campo hay dentro de un conductor cargado en equilibrio y por qué?", "Nulo: si no, las cargas libres se moverían; la carga está en la superficie (Gauss)."],
+      ["¿Qué se parece y qué difiere entre campo eléctrico y gravitatorio?", "Ambos conservativos, centrales y ∝ 1/<i>r</i>²; el eléctrico puede repeler, la gravedad solo atrae; <i>k</i> ≫ <i>G</i>."],
+      ["¿Cómo se mueve un electrón entre dos placas si entra perpendicular al campo?", "Parábola: <i>v</i> constante en x y <i>a</i> = <i>eE</i>/<i>m</i> en y; sale desviado hacia la placa +."],
+      ["¿Cuánta energía gana una partícula de carga 2<i>e</i> acelerada con 1 000 V?", "2 000 eV = 3,2·10<sup>−16</sup> J: Δ<i>E</i><sub>c</sub> = |<i>q</i>|Δ<i>V</i>, sin importar la masa."]
+    ], "q3t") +
+    "<h5>Plantilla para responder bien</h5>" +
+    "<ol><li><b>Dibujo</b> con ejes, cargas (con su signo) y vectores en el punto.</li><li><b>Principio</b> que usas: Coulomb, superposición, conservación de la energía, Gauss.</li><li><b>Fórmula literal</b> antes de sustituir; datos en el SI (µC → 10<sup>−6</sup> C, cm → 10<sup>−2</sup> m).</li><li><b>Signos</b>: en <i>V</i> y <i>E</i><sub>p</sub> con el signo de las cargas; en el módulo de <i>E</i> sin signo y el sentido del dibujo.</li><li><b>Resultado</b> con unidades y una frase de interpretación (¿tiene sentido el signo? ¿es la carga la que acelera o frena?).</li></ol>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "quiz2") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis2a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 2 (parte B): Campo eléctrico
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (las de los exámenes de Madrid): k = 9·10⁹ N·m²/C²; e = 1,6·10⁻¹⁹ C; mₑ = 9,1·10⁻³¹ kg; mₚ = 1,67·10⁻²⁷ kg;
+   ε₀ = 8,85·10⁻¹² C²/(N·m²); G = 6,67·10⁻¹¹; g = 9,8 m/s².
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t2.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t2/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "La ley de Coulomb <b>F = kq₁q₂/r²</b> repele si las cargas tienen el mismo signo y atrae si son opuestas; el campo <b>E = kQ/r²</b> sale de las cargas + y entra en las −, y con varias cargas se <b>suman vectores</b>.",
+    "<b>V = kQ/r</b> y <b>Ep = qV</b> llevan el signo de las cargas; el trabajo del campo es <b>W = q(V<sub>A</sub> − V<sub>B</sub>)</b>, nulo sobre una equipotencial. Las cargas + van a V menor y las − a V mayor.",
+    "Gauss: <b>Φ = Q<sub>enc</sub>/ε₀</b>. Un conductor en equilibrio tiene E = 0 dentro, V constante y toda la carga en la superficie; fuera se comporta como una carga puntual.",
+    "Una carga acelerada por una ddp gana <b>Ec = |q|ΔV</b>; en un campo uniforme describe una <b>parábola</b> con a = qE/m. Frente a la gravedad: mismo esquema, pero con dos signos y k ≫ G."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "Campo eléctrico",
+    autores: [
+      { n: "Qué estudia", f: "la interacción entre cargas: campo, potencial y movimiento", l: "q (C) · E (N/C = V/m) · V (V) · Ep, W (J) · Φ (N·m²/C)" },
+      { n: "Coulomb", f: "1785", l: "ley de fuerza entre cargas (balanza de torsión)" },
+      { n: "Faraday", f: "1836", l: "jaula de Faraday: el campo no entra en un conductor hueco" },
+      { n: "Thomson", f: "1897", l: "relación carga/masa del electrón desviándolo en campos" },
+      { n: "Millikan", f: "1909–1913", l: "la carga está cuantizada: q = n·e" }
+    ],
+    obras: ["k = 9·10⁹ N·m²/C²", "e = 1,6·10⁻¹⁹ C", "mₑ = 9,1·10⁻³¹ kg", "ε₀ = 8,85·10⁻¹² C²/(N·m²)"],
+    bloques: [
+      { t: "Carga y ley de Coulomb", frases: ["<b>F = kq₁q₂/r²</b>: repele si mismo signo, atrae si distinto.", "La carga se conserva y está cuantizada (q = n·e).", "Con varias cargas: superposición de fuerzas (vectores)."],
+        tabla: { cab: ["Gravitatorio (T1)", "Eléctrico (T2)"], filas: [["masa (siempre +)", "carga (+ o −)"], ["solo atrae", "atrae o repele"], ["G = 6,67·10⁻¹¹", "k = 9·10⁹"]] } },
+      { t: "Campo eléctrico", frases: ["<b>E = F/q = kQ/r²</b>: sale de + y entra en −.", "Fuerza sobre q: <b>F = qE</b> (opuesta a E si q &lt; 0).", "Varias cargas: suma de <b>vectores</b>; punto neutro con E = 0."] },
+      { t: "Potencial y energía", frases: ["<b>V = kQ/r</b> y <b>Ep = qV</b>, con el signo de las cargas.", "Varias cargas: V se suma como <b>escalar</b>.", "<b>W</b><sub>campo</sub> = q(V<sub>A</sub> − V<sub>B</sub>) = −ΔEp; sobre equipotencial, 0."],
+        tabla: { cab: ["Carga", "Va espontáneamente a…"], filas: [["q &gt; 0", "V menor (a favor de E)"], ["q &lt; 0", "V mayor (contra E)"]] } },
+      { t: "Líneas y equipotenciales", frases: ["Las líneas salen de + y llegan a −; nunca se cortan.", "Las equipotenciales son perpendiculares a las líneas.", "Campo uniforme: E = ΔV/d, de la placa + a la −."] },
+      { t: "Teorema de Gauss", frases: ["<b>Φ = Q<sub>enc</sub>/ε₀</b> para una superficie cerrada.", "Conductor en equilibrio: E = 0 dentro; carga en la superficie.", "Fuera de una esfera, E = kQ/r² (como una carga puntual)."],
+        tabla: { cab: ["Esfera conductora", "E y V"], filas: [["r &lt; R", "E = 0; V = kQ/R"], ["r = R", "E = kQ/R²"], ["r &gt; R", "E = kQ/r²; V = kQ/r"]] } },
+      { t: "Movimiento de cargas", frases: ["Acelerada por ΔV: <b>Ec = |q|ΔV</b>; v = √(2|q|ΔV/m).", "1 eV = 1,6·10⁻¹⁹ J.", "En campo uniforme: a = qE/m y trayectoria parabólica."] }
+    ],
+    resumen: [
+      "Misma estructura que la gravedad, pero con <b>dos signos</b>: hay repulsión y V, Ep pueden ser + o −.",
+      "E es un <b>vector</b> (se suma por componentes); V y Ep son <b>escalares</b> (se suman con su signo).",
+      "<b>E = 0 no implica V = 0</b> (punto neutro) ni V = 0 implica E = 0 (plano medio de un dipolo).",
+      "Dentro de un conductor, E = 0 y V es constante; el peso de una partícula atómica es despreciable."
+    ],
+    conecta: [
+      { con: "Tema 1 (campo gravitatorio):", rel: "calco de fórmulas con k en lugar de G y signos de carga." },
+      { con: "Tema 3 (campo magnético):", rel: "fuerza de Lorentz F = q(E + v×B) y la partícula en E y B." },
+      { con: "Mates II (vectores y integrales):", rel: "superposición por componentes y flujo como integral." },
+      { con: "FyQ I (trabajo y energía):", rel: "teorema trabajo–energía cinética, conservación de Em." }
+    ],
+    claves: [
+      ["Carga elemental", "e = 1,6·10⁻¹⁹ C; toda carga es múltiplo entero de e"],
+      ["Ley de Coulomb", "fuerza entre cargas puntuales, ∝ q₁q₂/r²"],
+      ["Intensidad de campo", "fuerza por unidad de carga positiva: E = F/q (N/C)"],
+      ["Principio de superposición", "el campo total es la suma vectorial de los de cada carga"],
+      ["Potencial eléctrico", "energía potencial por unidad de carga: V = kQ/r (V)"],
+      ["Superficie equipotencial", "puntos con igual V; perpendicular a las líneas de campo"],
+      ["Diferencia de potencial", "ΔV = V_A − V_B; el campo trabaja q(V_A − V_B)"],
+      ["Flujo y teorema de Gauss", "Φ = Q_enc/ε₀ por cualquier superficie cerrada"],
+      ["Electronvoltio", "energía de un electrón al pasar 1 V: 1,6·10⁻¹⁹ J"],
+      ["Jaula de Faraday", "cavidad metálica en cuyo interior E = 0"]
+    ],
+    cita: { txt: "El campo y el potencial no se anulan a la vez: E = 0 no es V = 0.", autor: "Dato para recordar", obra: "dipolo: V = 0 y E ≠ 0; punto neutro: E = 0 y V ≠ 0" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    quiz1: { titulo: "Test: campo eléctrico", preguntas: [
+      { q: "Si se duplica la distancia a una carga puntual, el campo eléctrico…", op: ["se reduce a la cuarta parte", "se reduce a la mitad", "no cambia", "se duplica"], ok: 0, porque: "E = kQ/r²: al duplicar r, E se divide por 2² = 4." },
+      { q: "Una carga negativa crea un campo que…", op: ["apunta hacia ella", "se aleja de ella", "es circular", "es nulo"], ok: 0, porque: "El campo apunta hacia donde iría una carga de prueba positiva: atraída por la negativa." },
+      { q: "Un electrón se abandona en reposo en un campo uniforme. Se mueve…", op: ["en sentido contrario a las líneas de campo", "a favor de las líneas de campo", "perpendicular al campo", "no se mueve"], ok: 0, porque: "F = qE con q < 0: la fuerza es opuesta a E." },
+      { q: "Entre dos cargas de igual valor y signo opuesto, el campo en el punto medio…", op: ["no es nulo: es doble del de cada una", "es nulo", "es el de una sola carga", "depende de la masa"], ok: 0, porque: "Ambos campos apuntan de la + a la − y se suman." },
+      { q: "El potencial en el punto medio entre dos cargas +q y −q es…", op: ["cero", "2kq/r", "−2kq/r", "kq/r"], ok: 0, porque: "V = kq/r − kq/r = 0 (escalares con signo)." },
+      { q: "El trabajo del campo al mover una carga por una superficie equipotencial es…", op: ["cero", "positivo", "negativo", "depende del camino"], ok: 0, porque: "W = q(V_A − V_B) = 0 porque V es constante." },
+      { q: "En el interior de un conductor cargado en equilibrio, el campo vale…", op: ["cero", "kQ/R²", "kQ/r²", "σ/ε₀"], ok: 0, porque: "Si no fuera cero, las cargas libres se moverían y no habría equilibrio." },
+      { q: "Una carga positiva se mueve espontáneamente hacia…", op: ["potenciales menores", "potenciales mayores", "la superficie equipotencial más cercana", "las cargas positivas"], ok: 0, porque: "Es la dirección de E y de menor Ep = qV." }
+    ] },
+    quiz2: { titulo: "Test: potencial, Gauss y movimiento de cargas", preguntas: [
+      { q: "La energía potencial de dos cargas del mismo signo es…", op: ["positiva", "negativa", "nula", "depende de las masas"], ok: 0, porque: "Ep = kq₁q₂/r > 0 si q₁q₂ > 0: hay que gastar energía para acercarlas." },
+      { q: "Un protón y una partícula de carga 2e se aceleran desde el reposo con la misma ddp. Ganan…", op: ["más energía la de carga 2e (el doble)", "la misma energía", "más energía el protón", "más velocidad la de 2e"], ok: 0, porque: "Ec = |q|ΔV: depende de la carga, no de la masa." },
+      { q: "El campo entre dos placas paralelas separadas d con ddp ΔV vale…", op: ["ΔV/d", "ΔV·d", "d/ΔV", "ΔV/d²"], ok: 0, porque: "En un campo uniforme, E = |ΔV|/d (V/m = N/C)." },
+      { q: "El flujo de E a través de una superficie cerrada que encierra +4 µC es…", op: ["4·10⁻⁶/ε₀, sea cual sea la forma de la superficie", "cero", "kQ/r²", "depende del tamaño de la superficie"], ok: 0, porque: "Gauss: Φ = Q_enc/ε₀." },
+      { q: "En el tiro horizontal de un electrón entre placas, su trayectoria es…", op: ["una parábola", "una recta", "una circunferencia", "una hipérbola"], ok: 0, porque: "x uniforme e y con aceleración constante da y ∝ x²." },
+      { q: "Un electronvoltio equivale a…", op: ["1,6·10⁻¹⁹ J", "1,6·10⁻¹⁹ V", "9,1·10⁻³¹ J", "1 J/C"], ok: 0, porque: "1 eV = e·(1 V) = 1,6·10⁻¹⁹ J." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«Campo de +5 µC y −3 µC en un punto: E = 1 800 + 1 080 = 2 880 N/C» (sin tener en cuenta el ángulo).", op: ["Los campos son vectores: hay que sumar componentes", "Falta multiplicar por k", "Debe restarse siempre", "No hay error"], ok: 0, porque: "Solo se suman módulos si los vectores son paralelos y del mismo sentido." },
+      { q: "«V = kq₁/r₁ + kq₂/r₂ con q₂ = −3 µC: V = 9·10⁹·(5 + 3)·10⁻⁶/5».", op: ["Hay que usar el signo de q₂: (5 − 3)", "Hay que elevar r al cuadrado", "V es un vector", "No hay error"], ok: 0, porque: "En V y Ep, las cargas van con su signo: V = 9·10⁹·(5 − 3)·10⁻⁶/5 = 3 600 V." },
+      { q: "«La fuerza de Coulomb es F = k·q₁q₂/r, porque el campo es kq/r».", op: ["Va dividida por r², no por r", "Falta una constante", "Es correcta", "Debe ir multiplicada por r"], ok: 0, porque: "La ley de Coulomb es F = kq₁q₂/r²; el potencial es el que lleva 1/r." },
+      { q: "«Un electrón en un campo hacia la derecha se acelera hacia la derecha».", op: ["Se acelera hacia la izquierda: q < 0", "Es correcto", "No se acelera", "Gira alrededor del campo"], ok: 0, porque: "F = qE: con q negativa, F y E son opuestos." },
+      { q: "«El trabajo del campo vale W = q(V_B − V_A)».", op: ["Es W = q(V_A − V_B) = −ΔEp", "Es correcto", "Es q·ΔV sin signo", "Es q/ΔV"], ok: 0, porque: "El campo trabaja con W = −ΔEp = q(V_inicial − V_final)." },
+      { q: "«En el punto neutro entre una carga +4 µC y una −1 µC, a 0,3 m de cada una, E = 0».", op: ["Entre cargas opuestas los campos se suman: no hay punto neutro ahí", "Es correcto", "Falta la constante k", "Debe valer V = 0"], ok: 0, porque: "El campo apunta de + a − entre las dos: ambos vectores van en el mismo sentido." },
+      { q: "«Con 30 cm de separación entre placas: r = 30 → E = ΔV/r con r = 30».", op: ["Hay que pasar a metros: 0,30 m", "Falta elevar al cuadrado", "Se divide por ΔV", "No hay error"], ok: 0, porque: "Siempre en el SI: 30 cm = 0,30 m; µC = 10⁻⁶ C." }
+    ] },
+    tj1: { titulo: "Tarjetas: campo eléctrico", cartas: [
+      { a: "Ley de Coulomb", b: "F = kq₁q₂/r² (k = 9·10⁹); repele si q₁q₂ > 0" },
+      { a: "Campo de una carga puntual", b: "E = kQ/r² (sale de + y entra en −)" },
+      { a: "Fuerza sobre una carga en un campo", b: "F = qE (opuesta a E si q < 0)" },
+      { a: "Potencial y energía potencial", b: "V = kQ/r; Ep = qV = kQq/r (con signos)" },
+      { a: "Trabajo del campo entre A y B", b: "W = q(V_A − V_B) = −ΔEp" },
+      { a: "Campo uniforme entre placas", b: "E = ΔV/d (V/m = N/C)" },
+      { a: "Teorema de Gauss", b: "Φ = ∮E·dS = Q_enc/ε₀" },
+      { a: "Esfera conductora", b: "E = 0 dentro; V = kQ/R constante; fuera E = kQ/r²" },
+      { a: "Carga acelerada por ΔV", b: "Ec = |q|ΔV → v = √(2|q|ΔV/m)" },
+      { a: "Carga en campo uniforme", b: "a = qE/m; parábola en el tiro horizontal" },
+      { a: "Electronvoltio", b: "1 eV = 1,6·10⁻¹⁹ J" },
+      { a: "Punto neutro", b: "E = 0; entre cargas iguales, fuera si son opuestas (lado de la menor)" }
+    ] },
+    emp1: { titulo: "Magnitud y unidad", consigna: "Une cada magnitud con su unidad en el SI.", pares: [
+      ["Intensidad de campo E", "N/C = V/m"],
+      ["Potencial V", "V = J/C"],
+      ["Carga q", "C (culombio)"],
+      ["Energía potencial Ep", "J (julio)"],
+      ["Constante k", "N·m²/C²"],
+      ["Flujo Φ", "N·m²/C"]
+    ] },
+    cla1: { titulo: "Escalar o vectorial", consigna: "Clasifica cada magnitud.", categorias: ["Vectorial", "Escalar"], items: [
+      { t: "Campo eléctrico E", c: 0 }, { t: "Fuerza eléctrica", c: 0 }, { t: "Desplazamiento de la carga", c: 0 },
+      { t: "Potencial V", c: 1 }, { t: "Energía potencial", c: 1 }, { t: "Flujo Φ", c: 1 }
+    ] },
+    cla2: { titulo: "¿Gravitatorio, eléctrico o ambos?", consigna: "Clasifica cada afirmación.", categorias: ["Solo gravitatorio", "Solo eléctrico", "Ambos"], items: [
+      { t: "La fuerza solo puede ser atractiva", c: 0 }, { t: "Existe una jaula que blinda el campo", c: 1 },
+      { t: "La fuerza es conservativa y central", c: 2 }, { t: "El campo disminuye como 1/r²", c: 2 },
+      { t: "Las líneas de campo pueden salir de la fuente", c: 1 }, { t: "La aceleración no depende de la masa de la partícula", c: 0 }
+    ] },
+    orden1: { titulo: "Problema de dos cargas: los pasos", consigna: "Ordena el método para calcular el campo y el potencial en un punto.", items: [
+      { t: "Dibuja las cargas con su signo y el punto P; calcula r₁ y r₂." },
+      { t: "Calcula los módulos E₁ = k|q₁|/r₁² y E₂ = k|q₂|/r₂²." },
+      { t: "Dibuja cada E: sale de las + y entra en las −." },
+      { t: "Descompón en componentes y suma: E = E₁ + E₂." },
+      { t: "Calcula V = kq₁/r₁ + kq₂/r₂ con los signos de las cargas." },
+      { t: "Da el resultado con unidades e interpreta el signo." }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var K9 = " (k = 9·10<sup>9</sup> N·m²/C²)";
+  var CE = " (e = 1,6·10<sup>−19</sup> C; m<sub>e</sub> = 9,1·10<sup>−31</sup> kg)";
+
+  // ---- nivel 1
+  X("a1", 1, "Calcula la fuerza entre dos cargas puntuales q<sub>1</sub> = +3 µC y q<sub>2</sub> = −5 µC separadas 0,3 m. ¿Es atractiva o repulsiva?" + K9, "F =", 1.5, "N", ["F = k|q₁q₂|/r².", "= 9·10⁹·3·10⁻⁶·5·10⁻⁶/0,3² = 0,135/0,09."], "F = 1,5 N, atractiva (signos opuestos)", { ph: "1,5" });
+  X("a2", 1, "Calcula el campo eléctrico creado por una carga de +2 nC a 0,1 m." + K9, "E =", 1800, "N/C", ["E = kQ/r² = 9·10⁹·2·10⁻⁹/0,1²."], "E = 1,8·10³ N/C, alejándose de la carga", { ph: "1,8*10^3" });
+  X("a3", 1, "Calcula el módulo de la fuerza que actúa sobre un electrón situado en un campo eléctrico de 5 000 N/C." + CE, "F =", 8e-16, "N", ["F = |q|E = 1,6·10⁻¹⁹·5 000."], "F = 8·10⁻¹⁶ N (sentido contrario al campo)", { ph: "8*10^-16" });
+  X("a4", 1, "Calcula el potencial eléctrico creado por una carga de −6 nC a 0,3 m." + K9, "V =", -180, "V", ["V = kQ/r con Q negativa: 9·10⁹·(−6·10⁻⁹)/0,3."], "V = −180 V", { ph: "-180" });
+  X("a5", 1, "Calcula la energía potencial electrostática de dos cargas de +4 µC y +1 µC separadas 0,2 m." + K9, "E<sub>p</sub> =", 0.18, "J", ["Ep = kq₁q₂/r = 9·10⁹·4·10⁻⁶·10⁻⁶/0,2."], "Ep = 0,18 J (positiva: se repelen)", { ph: "0,18" });
+  X("a6", 1, "Entre dos placas paralelas separadas 1,5 cm hay una diferencia de potencial de 300 V. Calcula el campo eléctrico (uniforme) entre ellas.", "E =", 20000, "V/m", ["E = ΔV/d = 300/0,015 (¡en metros!)."], "E = 2·10⁴ V/m = 2·10⁴ N/C", { ph: "2*10^4" });
+  X("a7", 1, "Una carga de +3 µC se mueve del punto A (V<sub>A</sub> = 200 V) al punto B (V<sub>B</sub> = 50 V). Calcula el trabajo que realiza el campo.", "W =", 4.5e-4, "J", ["W = q(V_A − V_B) = 3·10⁻⁶·(200 − 50)."], "W = 4,5·10⁻⁴ J (positivo: la carga + baja de potencial)", { ph: "4,5*10^-4" });
+  X("a8", 1, "Un protón se acelera desde el reposo con una diferencia de potencial de 1 000 V. ¿Qué energía cinética adquiere? (e = 1,6·10<sup>−19</sup> C)", "E<sub>c</sub> =", 1.6e-16, "J", ["Ec = qΔV = 1,6·10⁻¹⁹·1 000.", "= 1 000 eV."], "Ec = 1,6·10⁻¹⁶ J (= 1 keV)", { ph: "1,6*10^-16" });
+  X("a9", 1, "Un electrón parte del reposo y se acelera con 100 V. Calcula su velocidad final." + CE, "v =", 5.93e6, "m/s", ["½mv² = eΔV ⇒ v = √(2eΔV/m).", "= √(2·1,6·10⁻¹⁹·100/9,1·10⁻³¹)."], "v = 5,93·10⁶ m/s", { ph: "5,93*10^6" });
+  X("a10", 1, "¿A qué distancia deben estar dos cargas de +1 µC para que se repelan con una fuerza de 0,9 N?" + K9, "r =", 0.1, "m", ["r² = kq²/F = 9·10⁹·10⁻¹²/0,9 = 10⁻².", "r = 0,1 m."], "r = 0,1 m", { ph: "0,1" });
+  X("a11", 1, "Una esfera conductora de radio 0,1 m tiene una carga de +2 µC. Calcula el campo eléctrico en un punto de su superficie." + K9, "E =", 1.8e6, "N/C", ["Fuera (y en la superficie) E = kQ/R² = 9·10⁹·2·10⁻⁶/0,1²."], "E = 1,8·10⁶ N/C, perpendicular a la superficie", { ph: "1,8*10^6" });
+  X("a12", 1, "¿Cuántos electrones en exceso hay en un cuerpo con una carga de −1 µC? (e = 1,6·10<sup>−19</sup> C)", "n =", 6.25e12, "electrones", ["n = |q|/e = 10⁻⁶/1,6·10⁻¹⁹."], "n = 6,25·10¹² electrones", { ph: "6,25*10^12" });
+  O("b1", 1, "Si la distancia a una carga puntual se triplica, el campo eléctrico…", ["se reduce a la novena parte", "se reduce a la tercera parte", "se triplica", "no cambia"], 0, ["E = kQ/r² ∝ 1/r²: 1/3² = 1/9."]);
+  O("b2", 1, "Las líneas de campo de una carga puntual negativa son…", ["radiales y entrantes", "radiales y salientes", "circunferencias", "paralelas"], 0, ["Salen de las + y entran en las −."]);
+  O("b3", 1, "La unidad N/C del campo eléctrico es equivalente a…", ["V/m", "J/C", "C/m", "V·m"], 0, ["V = J/C y J = N·m ⇒ V/m = N·m/(C·m) = N/C."]);
+  O("b4", 1, "Dos cargas del mismo signo tienen una energía potencial…", ["positiva", "negativa", "nula", "igual a la cinética"], 0, ["Ep = kq₁q₂/r &gt; 0 si q₁q₂ &gt; 0."]);
+  V("v1", 1, "El campo eléctrico dentro de un conductor cargado en equilibrio es nulo.", true, ["si no, las cargas libres seguirían moviéndose", "porque no hay carga en el conductor", "solo si el conductor es esférico", "solo si está a tierra"], 0, ["Equilibrio electrostático ⇒ E = 0 en el interior."]);
+  V("v2", 1, "Dos líneas de campo eléctrico pueden cortarse en un punto neutro.", false, ["en cada punto E tiene una única dirección, y en el punto neutro no hay línea", "porque las líneas son rectas", "porque las cargas se repelen", "solo en campos uniformes"], 0, ["Si se cortaran, E tendría dos direcciones en ese punto."]);
+  V("v3", 1, "Una carga negativa abandonada en reposo se mueve hacia potenciales menores.", false, ["se mueve hacia potenciales mayores, donde su Ep = qV es menor", "la fuerza va en el sentido del campo", "no se mueve", "depende de su masa"], 0, ["F = qE con q &lt; 0 va contra E, hacia mayor V."]);
+  V("v4", 1, "Si una de dos cargas que interactúan se duplica, la fuerza entre ellas se duplica.", true, ["F = kq₁q₂/r² es proporcional a cada carga", "F es proporcional al cuadrado de la carga", "F no cambia", "F se reduce a la mitad"], 0, ["F ∝ q₁q₂."]);
+
+  // ---- nivel 2
+  X("m1", 2, "Dos cargas positivas, q<sub>1</sub> = +2 µC y q<sub>2</sub> = +8 µC, están separadas 0,6 m. ¿A qué distancia de q<sub>1</sub> (sobre la recta que las une) el campo es nulo?", "x =", 0.2, "m", ["Entre ellas: k·2/x² = k·8/(0,6 − x)² ⇒ (0,6 − x) = 2x.", "x = 0,2 m."], "x = 0,2 m de q₁", { ph: "0,2" });
+  X("m2", 2, "Una carga de +9 µC está en x = 0 y otra de −4 µC en x = 1 m. ¿En qué punto del eje x se anula el campo?", "x =", 3, "m", ["Cargas opuestas ⇒ fuera, del lado de la menor (x &gt; 1).", "9/x² = 4/(x − 1)² ⇒ 3(x − 1) = 2x ⇒ x = 3 m."], "x = 3 m", { ph: "3" });
+  X("m3", 2, "Dos cargas, +3 µC y −3 µC, están separadas 0,4 m. Calcula el módulo del campo en el punto medio." + K9, "E =", 1.35e6, "N/C", ["Cada una a 0,2 m: E₁ = E₂ = 9·10⁹·3·10⁻⁶/0,04 = 6,75·10⁵.", "Los dos apuntan de + a −: se suman."], "E = 1,35·10⁶ N/C (de la + a la −)", { ph: "1,35*10^6" });
+  X("m4", 2, "Dos cargas, +3 µC y −1 µC, están separadas 0,4 m. Calcula el potencial en el punto medio." + K9, "V =", 90000, "V", ["V = k(q₁ + q₂)/0,2 = 9·10⁹·(3 − 1)·10⁻⁶/0,2."], "V = 9·10⁴ V", { ph: "9*10^4" });
+  X("m5", 2, "Una carga q<sub>1</sub> = +3 µC está en A(0, 0) m y q<sub>2</sub> = −3 µC en B(0,3; 0) m. Calcula el módulo de la fuerza sobre una carga q = +2 µC situada en C(0; 0,4) m." + K9, "|F| =", 0.20958, "N", ["F₁ (repulsión desde A): 9·10⁹·3·10⁻⁶·2·10⁻⁶/0,4² = 0,3375 N hacia +y.", "F₂ (atracción hacia B, r = 0,5): 0,216 N en la dirección (0,6; −0,8) = (0,1296; −0,1728).", "Suma: (0,1296; 0,1647) ⇒ módulo 0,2096 N."], "|F| = 0,210 N", { ph: "0,21" });
+  X("m6", 2, "Un campo uniforme de 500 N/C desplaza una carga de +2 µC una distancia de 0,3 m en el sentido del campo. Calcula el trabajo del campo.", "W =", 3e-4, "J", ["W = F·d = qEd = 2·10⁻⁶·500·0,3."], "W = 3·10⁻⁴ J", { ph: "3*10^-4" });
+  X("m7", 2, "Un protón parte del reposo y se acelera con una ddp de 2 000 V. Calcula su velocidad (m<sub>p</sub> = 1,67·10<sup>−27</sup> kg; e = 1,6·10<sup>−19</sup> C).", "v =", 6.19e5, "m/s", ["v = √(2eΔV/mₚ) = √(2·1,6·10⁻¹⁹·2 000/1,67·10⁻²⁷)."], "v = 6,19·10⁵ m/s", { ph: "6,19*10^5" });
+  X("m8", 2, "Calcula la aceleración de un electrón en un campo uniforme de 1 000 N/C." + CE, "a =", 1.758e14, "m/s²", ["a = eE/m = 1,6·10⁻¹⁹·1 000/9,1·10⁻³¹."], "a = 1,76·10¹⁴ m/s²", { ph: "1,76*10^14" });
+  M("m9", 2, "Una esfera conductora de radio 5 cm tiene una carga de −8 nC. Calcula: a) el módulo del campo a 10 cm de su centro; b) el potencial en su superficie." + K9,
+    [Nn("a) |E| =", 7200, "N/C", { ph: "7,2*10^3" }), Nn("b) V =", -1440, "V", { ph: "-1440" })],
+    ["a) Exterior: E = k|Q|/r² = 9·10⁹·8·10⁻⁹/0,1² (apunta hacia la esfera).", "b) V = kQ/R = 9·10⁹·(−8·10⁻⁹)/0,05 (con signo)."], "|E| = 7,2·10³ N/C · V = −1 440 V");
+  X("m10", 2, "¿Qué trabajo debe realizar una fuerza externa para traer, muy despacio, una carga de +1 µC desde el infinito hasta 0,5 m de otra carga fija de +2 µC?" + K9, "W<sub>ext</sub> =", 0.036, "J", ["Sin variar Ec: Wext = ΔEp = kQq/r − 0.", "= 9·10⁹·2·10⁻⁶·10⁻⁶/0,5."], "Wext = 0,036 J (positivo: se repelen)", { ph: "0,036" });
+  X("m11", 2, "Un electrón con 3·10<sup>6</sup> m/s se mueve contra una diferencia de potencial retardadora de 20 V (va hacia un potencial 20 V menor). Calcula su velocidad al final." + CE, "v =", 1.4025e6, "m/s", ["½mv² = ½mv₀² − e·20.", "Ec₀ = 4,095·10⁻¹⁸ J; e·20 = 3,2·10⁻¹⁸ J ⇒ Ec = 8,95·10⁻¹⁹ J."], "v = 1,40·10⁶ m/s", { ph: "1,40*10^6" });
+  X("m12", 2, "Calcula el cociente entre la fuerza eléctrica y la gravitatoria entre dos protones (m<sub>p</sub> = 1,67·10<sup>−27</sup> kg; e = 1,6·10<sup>−19</sup> C; G = 6,67·10<sup>−11</sup>; k = 9·10<sup>9</sup>).", "F<sub>e</sub>/F<sub>g</sub> =", 1.2386e36, "", ["Fe/Fg = ke²/(G mₚ²), independiente de r.", "= 2,304·10⁻²⁸/1,860·10⁻⁶⁴."], "Fe/Fg = 1,24·10³⁶", { ph: "1,24*10^36" });
+  M("m13", 2, "Una carga de +5 µC crea un potencial de 1 500 V en un punto. Calcula: a) la distancia de ese punto a la carga; b) el campo eléctrico en él." + K9,
+    [Nn("a) r =", 30, "m", { ph: "30" }), Nn("b) E =", 50, "N/C", { ph: "50" })],
+    ["a) r = kQ/V = 9·10⁹·5·10⁻⁶/1 500.", "b) E = V/r = 1 500/30 (o kQ/r²)."], "r = 30 m · E = 50 N/C");
+  M("m14", 2, "Una gotita de aceite de 1,0·10<sup>−15</sup> kg con 2 electrones de más (q = −3,2·10<sup>−19</sup> C) flota en equilibrio entre dos placas horizontales separadas 1 cm (g = 9,8 m/s²). Calcula: a) el campo; b) la ddp entre las placas.",
+    [Nn("a) E =", 30625, "N/C", { ph: "3,06*10^4" }), Nn("b) ΔV =", 306.25, "V", { ph: "306" })],
+    ["a) |q|E = mg ⇒ E = mg/|q| = 10⁻¹⁵·9,8/3,2·10⁻¹⁹ (el campo va hacia abajo, para que la fuerza sobre q &lt; 0 sea hacia arriba).", "b) ΔV = E·d = 30 625·0,01."], "E = 3,06·10⁴ N/C · ΔV = 306 V");
+  X("m15", 2, "Un electrón recorre 2 cm a favor de la fuerza en un campo uniforme de 3 000 N/C. ¿Cuántos electronvoltios gana de energía cinética?", "ΔE<sub>c</sub> =", 60, "eV", ["ΔV = E·d = 3 000·0,02 = 60 V.", "ΔEc = |q|ΔV = 60 eV."], "ΔEc = 60 eV = 9,6·10⁻¹⁸ J", { ph: "60" });
+  O("b5", 2, "Entre una carga +Q y una carga −Q, el potencial en cualquier punto del plano que las separa a igual distancia es…", ["0, pero el campo no es nulo", "0 y el campo es nulo", "no nulo y el campo es nulo", "no nulo y el campo no es nulo"], 0, ["V = kQ/r − kQ/r = 0.", "El campo apunta de + a −, perpendicular al plano."]);
+  O("b6", 2, "Una carga positiva se mueve a favor de un campo eléctrico. Su energía potencial…", ["disminuye y su energía cinética aumenta", "aumenta y su energía cinética aumenta", "disminuye y su energía cinética disminuye", "no cambia"], 0, ["W = −ΔEp &gt; 0: Ep baja, Ec sube (la energía mecánica se conserva)."]);
+  O("b7", 2, "Un electrón y un protón, soltados en reposo en el mismo campo uniforme, tienen aceleraciones…", ["opuestas y la del electrón 1 836 veces mayor", "iguales", "opuestas e iguales en módulo", "en el mismo sentido y distintas"], 0, ["a = qE/m: |q| igual, signos opuestos, m_e ≪ m_p."]);
+  V("v5", 2, "En un punto en el que el campo eléctrico es nulo, el potencial es necesariamente nulo.", false, ["E = 0 no implica V = 0: por ejemplo, el punto neutro entre dos cargas iguales", "porque E = −dV/dr y V es la integral", "solo si las cargas son positivas", "porque V = E·r"], 0, ["E y V son magnitudes distintas."]);
+  V("v6", 2, "La energía potencial electrostática de dos cargas de signo opuesto es negativa.", true, ["Ep = kq₁q₂/r con q₁q₂ &lt; 0: están ligadas", "porque la fuerza es repulsiva", "porque r es negativa", "solo si las masas son iguales"], 0, ["Hay que aportar energía para separarlas."]);
+
+  // ---- nivel 3
+  M("p1", 3, "Se colocan una carga q<sub>1</sub> = +6 µC en A(0, 0) m y una carga q<sub>2</sub> = −2 µC en B(0,6; 0) m. Calcula: a) el módulo del campo en P(0,3; 0,4) m; b) el ángulo que forma con el eje x; c) el potencial en P; d) el trabajo del campo al llevar una carga de +5 nC desde P hasta M(0,3; 0) m." + K9,
+    [Nn("a) |E| =", 207680, "N/C", { ph: "2,08*10^5" }), Nn("b) θ =", 33.69, "°", { ph: "33,7", tol: 0.01 }), Nn("c) V<sub>P</sub> =", 72000, "V", { ph: "7,2*10^4" }), Nn("d) W =", -2.4e-4, "J", { ph: "-2,4*10^-4" })],
+    ["r₁ = r₂ = 0,5 m. E₁ = 9·10⁹·6·10⁻⁶/0,25 = 2,16·10⁵ N/C, dirección (0,6; 0,8); E₂ = 7,2·10⁴ N/C hacia B: (0,6; −0,8).", "E = (1,296 + 0,432; 1,728 − 0,576)·10⁵ = (1,728; 1,152)·10⁵ ⇒ |E| = 2,08·10⁵ N/C, θ = arctg(1,152/1,728) = 33,7°.", "V_P = 9·10⁹·(6 − 2)·10⁻⁶/0,5 = 7,2·10⁴ V; en M: r = 0,3 para las dos: V_M = 9·10⁹·(6 − 2)·10⁻⁶/0,3 = 1,2·10⁵ V.", "W = q(V_P − V_M) = 5·10⁻⁹·(7,2 − 12)·10⁴ = −2,4·10⁻⁴ J."], "|E| = 2,08·10⁵ N/C a 33,7° · V = 7,2·10⁴ V · W = −2,4·10⁻⁴ J (el campo se opone: va a mayor V)");
+  M("p2", 3, "Una esfera conductora de 20 cm de radio tiene una carga de +8 µC. Calcula: a) el campo a 50 cm del centro; b) el potencial en el centro de la esfera; c) el trabajo del campo al llevar una carga de +1 nC desde la superficie hasta ese punto a 50 cm." + K9,
+    [Nn("a) E =", 288000, "N/C", { ph: "2,88*10^5" }), Nn("b) V<sub>centro</sub> =", 360000, "V", { ph: "3,6*10^5" }), Nn("c) W =", 2.16e-4, "J", { ph: "2,16*10^-4" })],
+    ["a) E = kQ/r² = 9·10⁹·8·10⁻⁶/0,5².", "b) Dentro del conductor V es constante e igual al de la superficie: kQ/R = 9·10⁹·8·10⁻⁶/0,2.", "c) V(0,5) = kQ/0,5 = 1,44·10⁵ V; W = q(V_sup − V_0,5) = 10⁻⁹·(3,6 − 1,44)·10⁵."], "E = 2,88·10⁵ N/C · V = 3,6·10⁵ V · W = 2,16·10⁻⁴ J");
+  M("p3", 3, "Cuatro cargas de ±2 µC ocupan los vértices de un cuadrado de 0,4 m de lado: +2 µC en (0, 0) y (0,4; 0), y −2 µC en (0; 0,4) y (0,4; 0,4). Calcula el campo en el centro del cuadrado e indica cuánto vale el potencial ahí." + K9,
+    [Nn("|E| centro =", 636400, "N/C", { ph: "6,36*10^5" }), C("Potencial en el centro", ["V = 0", "V = 4kq/r &gt; 0", "V &lt; 0", "no se puede calcular"], 0)],
+    ["Cada carga está a r = 0,4/√2 = 0,283 m del centro: E₀ = kq/r² = 9·10⁹·2·10⁻⁶/0,08 = 2,25·10⁵ N/C.", "Las componentes x se anulan por simetría; las cuatro componentes y (+) suman 4·E₀/√2 = 6,36·10⁵ N/C (de las + a las −, hacia +y).", "V = k(2 + 2 − 2 − 2)·10⁻⁶/r = 0."], "E = 6,36·10⁵ N/C hacia +y · V = 0 (¡y E ≠ 0!)");
+  M("p4", 3, "Un electrón entra con v<sub>0</sub> = 3·10<sup>7</sup> m/s perpendicularmente a un campo uniforme de 2·10<sup>4</sup> N/C que ocupa una región de 4 cm de longitud. Calcula: a) la desviación vertical a la salida; b) el ángulo de salida; c) la energía cinética que gana el electrón." + CE,
+    [Nn("a) y =", 3.126e-3, "m", { ph: "3,13*10^-3" }), Nn("b) θ =", 8.883, "°", { ph: "8,88", tol: 0.01 }), Nn("c) ΔE<sub>c</sub> =", 1.0002e-17, "J", { ph: "1,0*10^-17" })],
+    ["a = eE/m = 3,52·10¹⁵ m/s²; t = L/v₀ = 1,33·10⁻⁹ s.", "y = ½at² = 3,13·10⁻³ m; v_y = at = 4,69·10⁶ m/s; tg θ = v_y/v₀ = 0,156 ⇒ θ = 8,88°.", "ΔEc = ½m v_y² = eEy = 1,0·10⁻¹⁷ J."], "y = 3,13 mm · θ = 8,9° · ΔEc = 1,0·10⁻¹⁷ J");
+  X("p5", 3, "Un protón se lanza con 10<sup>6</sup> m/s directamente hacia otro protón que se mantiene fijo, desde muy lejos. Calcula la distancia mínima a la que se acerca (m<sub>p</sub> = 1,67·10<sup>−27</sup> kg; e = 1,6·10<sup>−19</sup> C; k = 9·10<sup>9</sup>).", "r<sub>mín</sub> =", 2.7593e-13, "m", ["Ec inicial = ½·1,67·10⁻²⁷·10¹² = 8,35·10⁻¹⁶ J, que se convierte en Ep = ke²/r.", "r = ke²/Ec = 2,304·10⁻²⁸/8,35·10⁻¹⁶."], "r_mín = 2,76·10⁻¹³ m", { ph: "2,76*10^-13" });
+  X("p6", 3, "Tres cargas iguales de +2 µC están en los vértices de un triángulo equilátero de 0,3 m de lado. Calcula la energía potencial electrostática del sistema (trabajo necesario para formarlo desde el infinito)." + K9, "E<sub>p</sub> =", 0.36, "J", ["Tres parejas, cada una con Ep = kq²/a = 9·10⁹·4·10⁻¹²/0,3 = 0,12 J.", "Total = 3·0,12."], "Ep = 0,36 J", { ph: "0,36" });
+  M("p7", 3, "Una esfera conductora de 10 cm de radio tiene una carga de +5 µC. Con el teorema de Gauss (ε<sub>0</sub> = 8,85·10<sup>−12</sup> C²/(N·m²)) calcula: a) el flujo eléctrico a través de una superficie esférica de 30 cm de radio concéntrica con ella; b) el campo en esa superficie.",
+    [Nn("a) Φ =", 564972, "N·m²/C", { ph: "5,65*10^5", tol: 0.01 }), Nn("b) E =", 499540, "N/C", { ph: "5,0*10^5", tol: 0.01 })],
+    ["a) Φ = Q_enc/ε₀ = 5·10⁻⁶/8,85·10⁻¹².", "b) Φ = E·4πr² ⇒ E = Φ/(4π·0,3²) = 5,65·10⁵/1,131 ≈ 5,0·10⁵ N/C (coincide con kQ/r² = 5,0·10⁵)."], "Φ = 5,65·10⁵ N·m²/C · E = 5,0·10⁵ N/C");
+  X("p8", 3, "Una partícula de 2 g con una carga de +3 µC se suelta en reposo a 0,2 m de una carga fija de +5 µC. ¿Qué velocidad tiene cuando está a 1 m de ella? Desprecia el peso." + K9, "v =", 23.238, "m/s", ["Conservación de la energía: ½mv² = kQq(1/0,2 − 1/1).", "= 9·10⁹·5·10⁻⁶·3·10⁻⁶·4 = 0,54 J ⇒ v = √(2·0,54/0,002)."], "v = 23,2 m/s", { ph: "23,2" });
+  R("c1", "Razone si pueden coincidir un punto con campo eléctrico nulo y potencial distinto de cero, y al revés. Ponga un ejemplo con dos cargas.",
+    [{ t: "Dice que E y V son magnitudes distintas (vector y escalar)", p: 0.25 }, { t: "Ejemplo E = 0 y V ≠ 0: punto neutro entre dos cargas iguales del mismo signo", p: 0.25 }, { t: "Ejemplo V = 0 y E ≠ 0: plano medio de un dipolo (+q, −q)", p: 0.25 }, { t: "Justifica: E se suma por componentes, V se suma con signo", p: 0.25 }],
+    ["Dos cargas iguales positivas: en el punto medio E₁ = −E₂, pero V = 2kq/r &gt; 0.", "Dipolo: V = kq/r − kq/r = 0, pero los campos apuntan los dos de + a −."], "Sí a ambos: con dos cargas iguales y positivas, en el punto medio E = 0 y V = 2kq/r ≠ 0. En un dipolo, en el plano medio V = 0 y E ≠ 0 (suma de dos vectores paralelos).");
+  R("c2", "Un electrón se abandona en reposo en un campo eléctrico uniforme. Describa su movimiento y razone qué ocurre con su energía potencial y su energía cinética.",
+    [{ t: "F = qE con q &lt; 0: sentido contrario al campo", p: 0.25 }, { t: "MRUA con a = eE/m", p: 0.25 }, { t: "Se mueve hacia potenciales mayores", p: 0.25 }, { t: "Ep disminuye y Ec aumenta (Em constante)", p: 0.25 }],
+    ["Fuerza constante ⇒ aceleración constante.", "W = q(V_A − V_B) &gt; 0 si V_B &gt; V_A."], "Se acelera en sentido contrario a E, hacia los potenciales mayores, con a = eE/m. W = −ΔEp &gt; 0: Ep disminuye y Ec aumenta en la misma cantidad.");
+  R("c3", "Enuncie el teorema de Gauss y utilícelo para demostrar que el campo de una carga puntual es E = kQ/r².",
+    [{ t: "Φ = Q_enc/ε₀ para una superficie cerrada", p: 0.25 }, { t: "Elige una esfera de radio r centrada en la carga (simetría)", p: 0.25 }, { t: "E es radial y constante: Φ = E·4πr²", p: 0.25 }, { t: "Despeja E = Q/(4πε₀r²) = kQ/r² con k = 1/4πε₀", p: 0.25 }],
+    ["En la esfera, E y dS son paralelos."], "Φ = ∮E·dS = E·4πr² = Q/ε₀ ⇒ E = Q/(4πε₀ r²) = kQ/r².");
+  R("c4", "¿Qué campo hay en el interior de un conductor cargado en equilibrio? ¿Dónde se sitúa la carga y cómo es el potencial? Razone con el teorema de Gauss.",
+    [{ t: "E = 0 en el interior", p: 0.25 }, { t: "Gauss: superficie interior sin flujo ⇒ Q_enc = 0", p: 0.25 }, { t: "La carga está en la superficie", p: 0.25 }, { t: "V constante en todo el conductor", p: 0.25 }],
+    ["Equilibrio: cargas libres en reposo ⇒ E = 0 dentro."], "E = 0 dentro, porque si no las cargas se moverían. Una superficie gaussiana interior tiene flujo nulo, luego no encierra carga: toda la carga está en la superficie. Como E = 0, V es constante en todo el conductor.");
+  R("c5", "Dibuje y describa las líneas de campo y las superficies equipotenciales de dos cargas puntuales iguales y opuestas. ¿Qué trabajo hace el campo sobre el plano medio?",
+    [{ t: "Líneas: salen de + y llegan a −, sin cortarse", p: 0.25 }, { t: "Equipotenciales perpendiculares a las líneas", p: 0.25 }, { t: "El plano medio es V = 0", p: 0.25 }, { t: "Trabajo nulo sobre una equipotencial (aunque E ≠ 0)", p: 0.25 }],
+    ["W = q(V_A − V_B) con V constante."], "Las líneas van de la carga + a la −; las equipotenciales las cortan perpendicularmente y el plano medio es V = 0. Mover una carga por él no cuesta trabajo, aunque allí E ≠ 0 (perpendicular al plano).");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Fórmulas del campo eléctrico", ancha: true,
+      tabla: { cab: ["Magnitud", "Expresión"], filas: [
+        ["Fuerza (Coulomb)", "F = kq₁q₂/r²"], ["Campo", "E = kQ/r² (sale de +)"], ["Potencial", "V = kQ/r"],
+        ["Energía potencial", "Ep = qV = kQq/r"], ["Trabajo del campo", "W = q(V_A − V_B) = −ΔEp"], ["Gauss", "Φ = Q_enc/ε₀"]
+      ] } },
+    { titulo: "Cargas en movimiento", ancha: true,
+      tabla: { cab: ["Situación", "Fórmulas"], filas: [
+        ["Acelerada por ΔV", "Ec = |q|ΔV; v = √(2|q|ΔV/m)"], ["Campo uniforme", "E = ΔV/d; a = qE/m"],
+        ["Entra ⟂ al campo", "t = L/v₀; y = ½at²; tg θ = v_y/v₀"], ["Electronvoltio", "1 eV = 1,6·10⁻¹⁹ J"]
+      ] } },
+    { titulo: "Resolver un problema de cargas",
+      pasos: ["Dibuja cargas (con signo) y punto P.", "Calcula distancias y módulos.", "Sentido: sale de +, entra en −.", "Suma vectorial; V con signos.", "Interpreta el signo."],
+      nota: "Todo en unidades del SI." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "|E| = |E₁| + |E₂|", bien: "suma vectorial", por: "Los campos son vectores." },
+        { mal: "V sin signo de q", bien: "V = kq₁/r₁ + kq₂/r₂", por: "El signo va en V y Ep." },
+        { mal: "F = kq₁q₂/r", bien: "F = kq₁q₂/r²", por: "Coulomb va con r²." },
+        { mal: "Electrón a favor del campo", bien: "contra el campo", por: "q negativa." },
+        { mal: "E = 0 ⇒ V = 0", bien: "no implica", por: "Magnitudes distintas." },
+        { mal: "cm sin pasar a m", bien: "SI siempre", por: "r en metros." }
+      ] }
+  ];
+
+  // ---------------------------------------------------------------- sección final de práctica (se añade a las nuevas de la parte A)
+  var nuevas = B.parte.fis2a.nuevas;
+  nuevas.push({ h: "10. Practica con actividades", html: env(
+    "<p>Cuatro actividades cortas para fijar unidades, el carácter escalar o vectorial, las diferencias entre gravedad y electricidad y el método de los problemas de cargas.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("clasificar", "cla2") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t2", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis2a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
