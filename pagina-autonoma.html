@@ -13485,6 +13485,203 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 9: física cuántica (widgets nuevos)
+   f2_cuerpo        → cuerpo negro: curva de Planck y ley de Wien (λmax·T = 2,898·10⁻³ m·K)
+   f2_fotoelectrico → efecto fotoeléctrico: metal, f e intensidad; Ec = h·f − W, f₀, potencial de frenado y gráfica Ec–f (pendiente h)
+   f2_bohr          → átomo de hidrógeno de Bohr: niveles Eₙ = −13,6/n² eV, saltos, λ del fotón y series
+   f2_debroglie     → λ = h/(m·v) de un electrón acelerado por V, de un protón y de objetos cotidianos
+   f2_incert        → principio de incertidumbre: Δp ≥ h/(4π·Δx) y la hipérbola prohibida
+   Constantes de Madrid: h = 6,63·10⁻³⁴ J·s, c = 3·10⁸ m/s, e = 1,6·10⁻¹⁹ C, mₑ = 9,1·10⁻³¹ kg, mₚ = 1,67·10⁻²⁷ kg,
+   k_B = 1,38·10⁻²³ J/K, σ = 5,67·10⁻⁸ W/(m²·K⁴), b(Wien) = 2,898·10⁻³ m·K, E₁(H) = −13,6 eV. Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var PI = Math.PI, C = 3e8, HP = 6.63e-34, QE = 1.6e-19, ME = 9.1e-31, MP = 1.67e-27, KB = 1.38e-23, SIG = 5.67e-8, WIEN = 2.898e-3, E1 = 13.6;
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function ci(x, d) { if (x === 0) return "0"; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (Math.abs(m) >= 9.995) { m = 1; e++; } return fmt(m, d == null ? 2 : d) + "·10" + U.sup(e); }
+  function colorLuz(lamNm) { var h = 270 - 270 * (lamNm - 380) / (750 - 380); return "hsl(" + Math.max(0, Math.min(270, h)).toFixed(0) + ",90%,50%)"; }
+  function lon(l) { return l >= 1e-3 ? fmt(l * 1e3, 2) + " mm" : l >= 1e-6 ? fmt(l * 1e6, 2) + " µm" : l >= 1e-9 ? fmt(l * 1e9, 1) + " nm" : l >= 1e-12 ? fmt(l * 1e12, 2) + " pm" : ci(l) + " m"; }
+
+  // ============================================================
+  // F2_CUERPO: radiación del cuerpo negro
+  // ============================================================
+  B.w.f2_cuerpo = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Cuerpo negro: la curva de Planck y la ley de Wien");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { T: 5800 }, sl, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 2, xmax: 4.3, ymin: 0, ymax: 1.18, w: 600, h: 260, etx: "log₁₀ λ (nm)", sinY: true, etiqueta: "Curva de emisión del cuerpo negro, normalizada, frente a la longitud de onda" });
+    var pre = [{ k: "310", t: "Cuerpo humano" }, { k: "1000", t: "Metal al rojo" }, { k: "2800", t: "Filamento" }, { k: "5800", t: "Sol" }, { k: "9900", t: "Sirio" }];
+    U.fichas(cuerpo.querySelector("[data-pre]"), pre, "5800", function (k) { st.T = +k; sl.set(st.T); pinta(); });
+    sl = U.slider(ctl, { et: "T", etq: "Temperatura del cuerpo", min: 300, max: 10000, step: 10, val: st.T, on: function (v) { st.T = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " K"; } });
+    function planck(l, T) { return 1 / (Math.pow(l, 5) * (Math.exp(HP * C / (l * KB * T)) - 1)); }
+    function pinta() {
+      var T = st.T, lm = WIEN / T, i, pts = [], pk = planck(lm, T), r;
+      g.limpiar();
+      r = g.rect(Math.log10(380), 0, Math.log10(750), 1.18, { clase: "z-ok" }); r.style.fillOpacity = 0.35;
+      for (i = 0; i <= 200; i++) { var x = 2 + 2.3 * i / 200; pts.push([x, planck(Math.pow(10, x) * 1e-9, T) / pk]); }
+      g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      var xm = Math.log10(lm * 1e9);
+      if (xm >= 2 && xm <= 4.3) { g.punto(xm, 1, { r: 7, clase: "c-red" }); g.segmento(xm, 0, xm, 1, { clase: "c-red", dash: "4 4" }); }
+      g.texto(Math.log10(380) + 0.02, 1.1, "visible", { dy: 4 });
+      var Ef = HP * C / lm / QE, P = SIG * Math.pow(T, 4);
+      var quien = lm * 1e9 > 750 ? (lm * 1e9 > 1500 ? "infrarrojo lejano: no se ve, se nota como calor" : "infrarrojo cercano: lo que se ve es la cola roja") : lm * 1e9 < 380 ? "ultravioleta" : "luz visible";
+      var color = T < 800 ? "no brilla (solo infrarrojo)" : T < 2000 ? "rojo apagado" : T < 4000 ? "naranja amarillento" : T < 7000 ? "blanco amarillento" : "blanco azulado";
+      lectura.innerHTML =
+        lec("Ley de Wien: λmax = 2,898·10⁻³/T", lon(lm) + "  (" + quien + ")", "red") +
+        lec("Frecuencia del máximo f = c/λmax", ci(C / lm) + " Hz", "pen") +
+        lec("Energía del fotón del máximo h·f", fmt(Ef, 3) + " eV", "pen") +
+        lec("Color aparente", color, "ok") +
+        lec("Potencia por m² (Stefan: σ·T⁴)", ci(P) + " W/m²", "");
+      pie.innerHTML = "<b>Qué ver:</b> al subir T, el máximo se desplaza a longitudes de onda <b>más cortas</b> (Wien: λmax·T = constante) y la curva se hace mucho más alta (σT⁴). A 310 K casi toda la emisión es infrarroja: tu cuerpo no brilla, pero una cámara térmica sí lo ve. Planck explicó la forma de la curva suponiendo que la energía se intercambia en cuantos E = h·f; con energía continua, la teoría clásica daba infinito en el ultravioleta («catástrofe ultravioleta»).";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_FOTOELECTRICO
+  // ============================================================
+  var METALES = { cs: { n: "Cesio", W: 2.1 }, na: { n: "Sodio", W: 2.3 }, zn: { n: "Cinc", W: 4.3 }, cu: { n: "Cobre", W: 4.7 }, pt: { n: "Platino", W: 6.3 } };
+  B.w.f2_fotoelectrico = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Efecto fotoeléctrico: frecuencia, intensidad y metal");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { m: "na", f: 8, I: 50 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 20, ymin: -7, ymax: 7, w: 600, h: 280, etx: "f (·10¹⁴ Hz)", ety: "Ec máx (eV)", etiqueta: "Energía cinética máxima de los electrones frente a la frecuencia de la luz" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(METALES).map(function (k) { return { k: k, t: METALES[k].n + " (W = " + fmt(METALES[k].W, 1) + " eV)" }; }), "na", function (k) { st.m = k; pinta(); });
+    U.slider(ctl, { et: "f", etq: "Frecuencia de la luz", min: 2, max: 20, step: 0.5, val: st.f, on: function (v) { st.f = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + "·10¹⁴ Hz"; } });
+    U.slider(ctl, { et: "Intensidad", etq: "Intensidad de la luz", min: 0, max: 100, step: 10, val: st.I, on: function (v) { st.I = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " %"; } });
+    function pinta() {
+      var m = METALES[st.m], f = st.f * 1e14, W = m.W * QE, Eph = HP * f, f0 = W / HP, Ec = Eph - W, sale = Ec > 0, i;
+      var s = HP / QE * 1e14;   // eV por cada 10^14 Hz
+      g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      g.segmento(0, -m.W, 20, s * 20 - m.W, { clase: "c-faint", dash: "5 4" });
+      g.segmento(f0 / 1e14, 0, 20, s * 20 - m.W, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      g.punto(0, -m.W, { r: 4, clase: "c-faint" });
+      g.texto(0.3, -m.W + 0.5, "−W", { dy: 4 });
+      g.punto(f0 / 1e14, 0, { r: 5, clase: "c-ok" });
+      g.texto(f0 / 1e14, 0.75, "f₀", { ancla: "middle", clase: "ok" });
+      var y = s * st.f - m.W;
+      g.punto(st.f, Math.max(y, 0), { r: 7, clase: sale ? "c-red" : "c-faint" });
+      if (!sale) g.texto(st.f, 1.6, "no sale nada", { ancla: "middle", clase: "red" });
+      var Ev = Ec / QE;
+      lectura.innerHTML =
+        lec("Energía de cada fotón h·f", ci(Eph) + " J = " + fmt(Eph / QE, 2) + " eV", "pen") +
+        lec("Trabajo de extracción W · f₀ = W/h", fmt(m.W, 1) + " eV = " + ci(W) + " J · " + ci(f0) + " Hz", "pen") +
+        lec("¿Hay emisión?", sale ? "Sí: h·f > W" : (st.f * 1e14 === f0 ? "Justo en el umbral" : "No: h·f < W, aunque aumentes la intensidad"), sale ? "ok" : "red") +
+        lec("Ec máxima = h·f − W", sale ? ci(Ec) + " J = " + fmt(Ev, 2) + " eV" : "0 (no hay electrones)", "red") +
+        lec("Potencial de frenado V = Ec/e", sale ? fmt(Ev, 2) + " V" : "—", "red") +
+        lec("Velocidad máxima ½mv² = Ec", sale ? ci(Math.sqrt(2 * Ec / ME)) + " m/s" : "—", "") +
+        lec("Corriente (∝ nº de fotones)", sale ? fmt(st.I, 0) + " % (relativa)" : "0", "ok");
+      pie.innerHTML = "<b>Qué ver:</b> la recta Ec = h·f − W tiene <b>pendiente h</b> (la misma para todos los metales: cambia solo de metal y se desplaza) y corta el eje de Ec en <b>−W</b>. Por debajo de f₀ no sale nada. Con f fija, mueve la <b>intensidad</b>: la energía de cada electrón no cambia (Ec y V de frenado igual); solo cambia el <b>número</b> de electrones, es decir, la corriente. Pendiente de la recta: h = 6,63·10⁻³⁴ J·s = 4,14·10⁻¹⁵ eV·s.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_BOHR
+  // ============================================================
+  var SERIES = { 1: "Lyman (ultravioleta)", 2: "Balmer (visible)", 3: "Paschen (infrarrojo)", 4: "Brackett (infrarrojo)", 5: "Pfund (infrarrojo)" };
+  B.w.f2_bohr = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Átomo de Bohr: niveles y saltos del hidrógeno");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { ni: 3, nf: 2 }, sli, slf, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 10, ymin: -15, ymax: 1.5, w: 600, h: 290, ety: "E (eV)", etx: " ", sinX: true, etiqueta: "Niveles de energía del átomo de hidrógeno y salto del electrón" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "3-2", t: "Hα (3→2)" }, { k: "4-2", t: "Hβ (4→2)" }, { k: "2-1", t: "Lyα (2→1)" }, { k: "4-3", t: "Paschen (4→3)" }, { k: "1-3", t: "Absorción 1→3" }], "3-2", function (k) { var a = k.split("-"); st.ni = +a[0]; st.nf = +a[1]; sli.set(st.ni); slf.set(st.nf); pinta(); });
+    sli = U.slider(ctl, { et: "n inicial", etq: "Nivel inicial", min: 1, max: 7, step: 1, val: st.ni, on: function (v) { st.ni = v; pinta(); }, fmt: function (v) { return "n = " + v; } });
+    slf = U.slider(ctl, { et: "n final", etq: "Nivel final", min: 1, max: 7, step: 1, val: st.nf, on: function (v) { st.nf = v; pinta(); }, fmt: function (v) { return "n = " + v; } });
+    function En(n) { return -E1 / (n * n); }
+    function pinta() {
+      var ni = st.ni, nf = st.nf, n, dE = En(ni) - En(nf), emite = dE > 0;
+      g.limpiar();
+      for (n = 1; n <= 7; n++) { g.segmento(1, En(n), 7, En(n), { clase: (n === ni || n === nf) ? "c-pen" : "c-faint" }).setAttribute("stroke-width", (n === ni || n === nf) ? 3 : 1.5); if (n <= 3) g.texto(7.15, En(n), "n=" + n, { dy: n === 3 ? 10 : 4 }); else if (n === 4) g.texto(7.15, En(n), "n=4…7", { dy: -2 }); }
+      g.horizontal(0, { clase: "c-faint", dash: "4 4" });
+      g.texto(2, 0.6, "E = 0: libre (ionizado)", {});
+      if (ni !== nf) { U.flecha(g, 4, En(ni), 4, En(nf), { clase: emite ? "c-red" : "c-ok", grosor: 3 }); g.texto(4.3, (En(ni) + En(nf)) / 2, emite ? "emite un fotón" : "absorbe un fotón", { clase: emite ? "red" : "ok" }); }
+      var l = ni === nf ? 0 : HP * C / (Math.abs(dE) * QE), nm = l * 1e9;
+      var reg = nm < 10 ? "rayos X" : nm < 380 ? "ultravioleta" : nm <= 750 ? "visible" : "infrarrojo";
+      lectura.innerHTML = ni === nf ? lec("Sin salto", "n inicial = n final: el electrón no cambia de nivel", "red") + lec("Energía del nivel Eₙ = −13,6/n²", fmt(En(ni), 2) + " eV", "pen") :
+        lec("Eᵢ y E_f", fmt(En(ni), 3) + " eV  y  " + fmt(En(nf), 3) + " eV", "pen") +
+        lec("|ΔE| = |E_f − Eᵢ|", fmt(Math.abs(dE), 3) + " eV = " + ci(Math.abs(dE) * QE) + " J", "red") +
+        lec(emite ? "Fotón emitido: λ = h·c/ΔE" : "Fotón absorbido: λ = h·c/ΔE", fmt(nm, 1) + " nm  (" + reg + ")", "red") +
+        lec("Frecuencia f = ΔE/h", ci(Math.abs(dE) * QE / HP) + " Hz", "pen") +
+        lec("Serie", emite ? (SERIES[nf] || "") : "absorción (la serie al revés: " + (SERIES[ni] || "") + ")", "ok") +
+        lec("Radio de la órbita rₙ = 0,053·n² nm", "r(" + ni + ") = " + fmt(0.053 * ni * ni, 3) + " nm · r(" + nf + ") = " + fmt(0.053 * nf * nf, 3) + " nm", "");
+      pie.innerHTML = "<b>Qué ver:</b> los niveles se juntan al subir n (E = −13,6/n² eV). El electrón <b>solo</b> puede estar en un nivel: al bajar emite un fotón de energía exactamente ΔE; para subir hay que darle justo esa energía (otro valor no sirve). Por eso el espectro del hidrógeno tiene líneas sueltas y no una banda continua: cada elemento tiene sus niveles y su «código de barras». Para arrancar el electrón desde n = 1 hacen falta 13,6 eV (energía de ionización).";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_DEBROGLIE
+  // ============================================================
+  var PART = {
+    e: { n: "Electrón", m: ME, micro: true }, p: { n: "Protón", m: MP, micro: true },
+    b: { n: "Pelota de tenis (57 g)", m: 0.057, v: 40 }, c: { n: "Persona (70 kg)", m: 70, v: 1.5 }
+  };
+  B.w.f2_debroglie = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "De Broglie: λ = h/(m·v)");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { k: "e", lv: 2, v: 40 }, slV, slv, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -38, xmax: -6, ymin: 0, ymax: 1, w: 600, h: 190, etx: "log₁₀ λ (λ en metros)", sinY: true, etiqueta: "Longitud de onda de De Broglie comparada con tamaños conocidos" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(PART).map(function (k) { return { k: k, t: PART[k].n }; }), "e", function (k) { st.k = k; if (!PART[k].micro) { st.v = PART[k].v; slv.set(st.v); } pinta(); });
+    slV = U.slider(ctl, { et: "Tensión V", etq: "Diferencia de potencial acelerador", min: 0, max: 4, step: 0.05, val: st.lv, on: function (v) { st.lv = v; pinta(); }, fmt: function (v) { return ci(Math.pow(10, v), 2) + " V"; } });
+    slv = U.slider(ctl, { et: "Velocidad", etq: "Velocidad del objeto", min: 1, max: 100, step: 1, val: st.v, on: function (v) { st.v = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " m/s"; } });
+    function pinta() {
+      var P = PART[st.k], v, V = Math.pow(10, st.lv);
+      slV.el.style.display = P.micro ? "" : "none"; slv.el.style.display = P.micro ? "none" : "";
+      v = P.micro ? Math.sqrt(2 * QE * V / P.m) : st.v;
+      var p = P.m * v, lam = HP / p, x = Math.log10(lam), i;
+      g.limpiar();
+      var refs = [[-15, "núcleo"], [-10, "átomo"]];
+      for (i = 0; i < refs.length; i++) { g.vertical(refs[i][0], { clase: "c-faint", dash: "4 4" }); g.texto(refs[i][0] + 0.3, 0.9, refs[i][1], { dy: 4 }); }
+      g.vertical(Math.max(-38, Math.min(-6, x)), { clase: "c-red" }).setAttribute("stroke-width", 4);
+      g.punto(Math.max(-38, Math.min(-6, x)), 0.5, { r: 7, clase: "c-red" });
+      var nota = lam > 3e-11 ? "comparable a la distancia entre átomos: se nota (difracción de electrones)" : lam > 1e-16 ? "mucho menor que un átomo: solo se aprecia con obstáculos diminutos" : "diminuta, mucho menor que un núcleo: nunca se observa";
+      lectura.innerHTML =
+        lec("Velocidad v" + (P.micro ? " = √(2·e·V/m)" : ""), ci(v) + " m/s" + (P.micro && v > 3e7 ? "  (relativista: cálculo aproximado)" : ""), "pen") +
+        lec("Momento p = m·v", ci(p) + " kg·m/s", "pen") +
+        lec("Longitud de onda λ = h/p", ci(lam) + " m" + (lam >= 1e-13 ? "  (" + lon(lam) + ")" : ""), "red") +
+        lec("Comparación", nota, "ok") +
+        (P.micro ? lec("Energía cinética Ec = e·V", fmt(V, 0) + " eV = " + ci(QE * V) + " J", "") : "");
+      pie.innerHTML = "<b>Qué ver:</b> un electrón acelerado con 100 V tiene λ ≈ 0,12 nm, parecida a la distancia entre átomos de un cristal: por eso los cristales difractan electrones. Una pelota o una persona tiene λ ≈ 10⁻³⁴ m o menos: la onda existe, pero no hay nada tan pequeño que pueda difractarla. Subir la tensión (o la velocidad) reduce λ: es el principio del microscopio electrónico, que ve detalles mucho más finos que la luz.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_INCERT
+  // ============================================================
+  var PI2 = { e: { n: "Electrón", m: ME }, p: { n: "Protón", m: MP }, b: { n: "Pelota (57 g)", m: 0.057 } };
+  B.w.f2_incert = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Incertidumbre de Heisenberg: Δx·Δp ≥ h/4π");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { k: "e", lx: -10 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -15, xmax: -0.5, ymin: -40, ymax: -15, w: 600, h: 260, etx: "log₁₀ Δx (m)", etiqueta: "Región permitida por el principio de incertidumbre en escala logarítmica" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(PI2).map(function (k) { return { k: k, t: PI2[k].n }; }), "e", function (k) { st.k = k; pinta(); });
+    U.slider(ctl, { et: "Δx", etq: "Incertidumbre en la posición", min: -15, max: -1, step: 0.5, val: st.lx, on: function (v) { st.lx = v; pinta(); }, fmt: function (v) { return ci(Math.pow(10, v), 1) + " m"; } });
+    var K = HP / (4 * PI);
+    function pinta() {
+      var m = PI2[st.k].m, dx = Math.pow(10, st.lx), dp = K / dx, dv = dp / m, i, pts = [];
+      g.limpiar();
+      for (i = 0; i <= 60; i++) { var x = -15 + 14.5 * i / 60; pts.push([x, Math.log10(K) - x]); }
+            g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      g.texto(-14.6, -39, "debajo de la curva: prohibido", { clase: "red" });
+      g.texto(-14.6, -18.6, "eje vertical: log₁₀ Δp (kg·m/s)", {});
+      g.texto(-6, -20.5, "permitido", { clase: "ok", ancla: "middle" });
+      g.punto(st.lx, Math.log10(dp), { r: 7, clase: "c-red" });
+      lectura.innerHTML =
+        lec("Δp mínima = h/(4π·Δx)", ci(dp) + " kg·m/s", "red") +
+        lec("Δv mínima = Δp/m", ci(dv) + " m/s", "red") +
+        lec("Producto Δx·Δp", ci(dx * dp) + " J·s  (= h/4π = " + ci(K) + ")", "pen") +
+        lec("¿Importa?", dv > 1 ? "Sí: la incertidumbre en v es enorme" : dv > 1e-3 ? "Algo, pero poco" : "No: imperceptible para una persona", "ok");
+      pie.innerHTML = "<b>Qué ver:</b> si precisas más la posición (Δx menor) te mueves a la izquierda y el Δp mínimo sube: ambas incertidumbres no pueden ser pequeñas a la vez (la zona bajo la curva es imposible). Un electrón en un átomo (Δx ≈ 10⁻¹⁰ m) tiene Δv ≈ 5,8·10⁵ m/s: no puede tener «órbita» definida. Con una pelota, Δv sale ridículo (10⁻³⁰ m/s): la mecánica clásica funciona. Es una propiedad del mundo, no un fallo del aparato.";
+    }
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -48943,6 +49140,534 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis8a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 9: Física cuántica
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t09b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t9.js: f2_cuerpo, f2_fotoelectrico, f2_bohr, f2_debroglie, f2_incert.
+   Constantes: h = 6,63·10⁻³⁴ J·s; c = 3·10⁸ m/s; e = 1,6·10⁻¹⁹ C (1 eV = 1,6·10⁻¹⁹ J); mₑ = 9,1·10⁻³¹ kg; mₚ = 1,67·10⁻²⁷ kg;
+   Wien: λmax·T = 2,898·10⁻³ m·K; hidrógeno de Bohr: Eₙ = −13,6/n² eV.
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Efecto fotoeléctrico: Ec = h·f − W, frecuencia umbral, por qué por debajo de f₀ no sale nada aunque suba la intensidad → sección 2 + f2_fotoelectrico + problema 1.
+   2. La intensidad cambia el NÚMERO de electrones (corriente), no su energía; la frecuencia cambia la energía → sección 2 + f2_fotoelectrico.
+   3. Potencial de frenado V₀ = Ec/e y gráfica Ec–f (pendiente h, corte −W, corte con el eje f en f₀) → sección 2 + problema 4.
+   4. Conversión J ↔ eV y órdenes de magnitud (1 eV = 1,6·10⁻¹⁹ J) → sección 1.
+   5. Cuerpo negro: Wien (λmax·T = cte), catástrofe ultravioleta, hipótesis de Planck → sección 1 + f2_cuerpo.
+   6. Espectros atómicos y modelo de Bohr: ΔE = h·f, líneas de emisión/absorción, series → sección 5 + f2_bohr + problema 3.
+   7. De Broglie: λ = h/(m·v); electrón acelerado por V: λ = h/√(2·m·e·V) → sección 3 + f2_debroglie + problema 2.
+   8. Por qué no vemos la onda de una pelota; difracción de electrones → sección 3.
+   9. Principio de incertidumbre: Δx·Δp ≥ h/4π; es una propiedad de la naturaleza, no del aparato → sección 4 + f2_incert.
+   10. Cuestiones teóricas «razone»: qué explicó Einstein que no explicaba la física clásica → sección 11.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t9/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Planck, cuerpo negro, eV
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Magnitud", "Valor"], [
+      ["Constante de Planck, <i>h</i>", "6,63·10<sup>−34</sup> J·s"],
+      ["Velocidad de la luz, <i>c</i>", "3·10<sup>8</sup> m/s"],
+      ["Carga elemental, <i>e</i> (y 1 eV)", "1,6·10<sup>−19</sup> C (1 eV = 1,6·10<sup>−19</sup> J)"],
+      ["Masa del electrón, <i>m</i><sub>e</sub>", "9,1·10<sup>−31</sup> kg"],
+      ["Masa del protón, <i>m</i><sub>p</sub>", "1,67·10<sup>−27</sup> kg"],
+      ["Energía del nivel <i>n</i> del hidrógeno", "<i>E</i><sub><i>n</i></sub> = −13,6/<i>n</i>² eV"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. Si tu libro da <i>h</i> = 6,626·10<sup>−34</sup> J·s, los resultados cambian en la tercera cifra: la corrección acepta esas pequeñas diferencias.</p>" +
+    "<h5>El problema que nadie sabía resolver: la luz de un cuerpo caliente</h5>" +
+    "<p>Una barra de hierro que se calienta pasa de no brillar a un rojo apagado, luego a naranja y, si pudieras seguir, a blanco azulado. Todo cuerpo emite radiación por estar a una temperatura <i>T</i>, y la forma en que reparte esa energía entre las distintas longitudes de onda (su <b>espectro</b>) depende casi solo de <i>T</i>. El caso ideal es el <b>cuerpo negro</b>: un objeto que absorbe toda la radiación que le llega y, al calentarse, emite la máxima posible (una cavidad con un agujerito pequeño se comporta así). El Sol, una estufa o el filamento de una bombilla se parecen mucho a un cuerpo negro.</p>" +
+    "<p>Lo que se observaba era sencillo de describir: al subir <i>T</i>, la curva de emisión crece mucho y su <b>máximo se desplaza hacia longitudes de onda más cortas</b>. Esa regla tiene nombre y una fórmula que sí piden en la PAU:</p>" +
+    "<div class='formula-wrap'><div class='formula'><b>Ley de Wien:</b> &nbsp; <i>λ</i><sub>máx</sub>·<i>T</i> = 2,898·10<sup>−3</sup> m·K</div></div>" +
+    "<p>Ejemplos: el Sol (<i>T</i> ≈ 5800 K) tiene <i>λ</i><sub>máx</sub> = 2,898·10<sup>−3</sup>/5800 ≈ 500 nm, justo en el centro del visible (verde-amarillo): no es casualidad, nuestros ojos evolucionaron para ver la luz que más abunda. Una persona (310 K) tiene <i>λ</i><sub>máx</sub> ≈ 9,35 µm: infrarrojo, por eso no nos vemos brillar pero una cámara térmica sí. Una estrella azulada como Sirio (≈ 9900 K) tiene el máximo en el ultravioleta cercano (≈ 293 nm). Si <i>T</i> se duplica, <i>λ</i><sub>máx</sub> se reduce a la mitad.</p>" +
+    w("f2_cuerpo") +
+    "<h5>La catástrofe ultravioleta y la idea de Planck (1900)</h5>" +
+    "<p>La física clásica (la de los temas anteriores) trataba la energía de las ondas como algo <b>continuo</b>, que se puede dar en cualquier cantidad. Con esa idea, la teoría predecía que un cuerpo negro emitiría una cantidad <i>infinita</i> de energía en el ultravioleta: la llamada <b>catástrofe ultravioleta</b>. Es evidente que no ocurre (si no, una tostadora nos mataría), así que algo fallaba en la base.</p>" +
+    "<p><b>Max Planck</b> lo arregló con una hipótesis que a él mismo le parecía un truco matemático: los átomos de las paredes solo pueden emitir o absorber energía en «paquetes» llamados <b>cuantos</b>, y la energía de cada cuanto es proporcional a la frecuencia:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>E</i> = <i>h</i>·<i>f</i> &nbsp; = &nbsp; <i>h</i>·<i>c</i>/<i>λ</i> &nbsp; (<i>h</i> = 6,63·10<sup>−34</sup> J·s)</div></div>" +
+    "<p>Con ella, las frecuencias altas exigen cuantos muy grandes que casi nunca se emiten, y la curva cae en el ultravioleta como en los experimentos. La constante <i>h</i> es diminuta; por eso en la vida cotidiana la energía parece continua: una bombilla emite ≈ 10<sup>19</sup> fotones por segundo y no notas los «escalones». Piensa en comprar arena con una pala (continuo) o en comprar monedas (solo múltiplos de la moneda mínima).</p>" +
+    "<h5>El electronvoltio (eV): la unidad cómoda</h5>" +
+    "<p>Un julio es enorme para un fotón (≈ 10<sup>−19</sup> J). Por eso en física atómica se usa el <b>electronvoltio</b>: la energía que gana un electrón al acelerarse con una diferencia de potencial de 1 V, <i>E</i> = <i>q</i>·<i>V</i> = 1,6·10<sup>−19</sup> C · 1 V:</p>" +
+    "<div class='formula-wrap'><div class='formula'>1 eV = 1,6·10<sup>−19</sup> J &nbsp;&nbsp; ⇒ &nbsp;&nbsp; J → eV: divide entre 1,6·10<sup>−19</sup> &nbsp;·&nbsp; eV → J: multiplica</div></div>" +
+    "<p>Ejemplo: un fotón de luz de 600 nm tiene <i>E</i> = <i>h·c</i>/<i>λ</i> = 6,63·10<sup>−34</sup>·3·10<sup>8</sup>/(600·10<sup>−9</sup>) = 3,315·10<sup>−19</sup> J = 2,07 eV. Un truco útil: <i>E</i>(eV) ≈ 1243/<i>λ</i>(nm); así 600 nm → 2,07 eV y 400 nm → 3,1 eV. Los fotones visibles tienen entre ≈ 1,7 y 3,3 eV; los rayos X, miles de eV.</p>" +
+    ojo("Un error muy frecuente: usar eV en una fórmula con <i>h</i> en J·s. Elige un sistema y no lo mezcles: o todo en julios (y <i>h</i> = 6,63·10<sup>−34</sup>) o pasa <i>h·f</i> a eV dividiendo entre 1,6·10<sup>−19</sup>. Y no confundas el <b>voltio</b> (potencial) con el <b>electronvoltio</b> (energía): <i>E</i> = <i>e</i>·<i>V</i>.")
+  );
+
+  // ---------------------------------------------------------------- 2. Fotoeléctrico
+  secciones[1] = env(
+    "<h5>El experimento y lo que desconcertó a los físicos</h5>" +
+    "<p>En 1887 Hertz y después Hallwachs vieron que una placa de metal limpia, al iluminarla con luz ultravioleta, perdía carga: la luz arrancaba <b>electrones</b>. Con un montaje sencillo (una célula con el metal como «cátodo», un «ánodo» enfrente y un amperímetro) se mide la corriente. Los resultados, descritos con la teoría ondulatoria clásica, no tenían sentido:</p>" +
+    tabla(["Observación experimental", "Predicción de la física clásica"], [
+      ["Hay una <b>frecuencia umbral</b> <i>f</i><sub>0</sub>: por debajo de ella no sale ningún electrón, ¡aunque la luz sea muy intensa!", "Una luz más intensa (más energía) debería acabar arrancando electrones con cualquier frecuencia."],
+      ["La <b>energía cinética</b> de los electrones depende de la frecuencia y <b>no de la intensidad</b>.", "Más intensidad ⇒ electrones más rápidos."],
+      ["La emisión es <b>instantánea</b> (&lt; 10<sup>−9</sup> s), incluso con luz muy débil, si <i>f</i> &gt; <i>f</i><sub>0</sub>.", "Con luz débil el electrón tardaría tiempo en acumular energía."],
+      ["Más intensidad (con <i>f</i> &gt; <i>f</i><sub>0</sub>) ⇒ <b>más electrones</b> (más corriente).", "(Sí lo explica.)"]
+    ], "q3t") +
+    "<h5>La explicación de Einstein (1905)</h5>" +
+    "<p>Einstein llevó la idea de Planck más lejos: <b>la propia luz está formada por cuantos</b>, llamados <b>fotones</b>, cada uno con energía <i>E</i> = <i>h·f</i>. Un fotón choca con <i>un</i> electrón y le cede toda su energía de golpe (o todo o nada). El electrón gasta una parte, el <b>trabajo de extracción</b> <i>W</i> (la «entrada» que hay que pagar para salir del metal, distinta en cada metal), y el resto es su energía cinética. Balance de energía:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>h</i>·<i>f</i> = <i>W</i> + <i>E</i><sub>c máx</sub> &nbsp; ⇒ &nbsp; <i>E</i><sub>c máx</sub> = <i>h</i>·<i>f</i> − <i>W</i></div></div>" +
+    "<p>Es una <b>energía cinética máxima</b> porque los electrones que estaban en la superficie salen con todo ese exceso, y los de más adentro pierden algo por el camino. De esta ecuación salen las cuatro observaciones:</p>" +
+    "<ul><li><b>Frecuencia umbral:</b> el electrón sale si <i>h·f</i> ≥ <i>W</i>, es decir, si <i>f</i> ≥ <i>f</i><sub>0</sub> = <i>W</i>/<i>h</i>. Equivale a una <b>longitud de onda umbral</b> <i>λ</i><sub>0</sub> = <i>c</i>/<i>f</i><sub>0</sub> = <i>h·c</i>/<i>W</i>: la luz debe tener <i>λ</i> ≤ <i>λ</i><sub>0</sub> (¡mayor frecuencia = menor longitud de onda!).</li>" +
+    "<li><b>La intensidad no cambia la <i>E</i><sub>c</sub>:</b> una luz más intensa trae <i>más fotones</i>, no fotones más energéticos. Cada electrón recibe de <i>un</i> fotón. Con 1000 fotones de 2 eV no arrancas un electrón de <i>W</i> = 4 eV: no se suman entre sí (es como intentar saltar una valla de 2 m con 1000 personas que saltan 1 m cada una, por separado).</li>" +
+    "<li><b>Instantáneo:</b> no hay que «acumular» energía: o el fotón basta o no.</li>" +
+    "<li><b>Corriente:</b> a más fotones (más intensidad), más electrones arrancados por segundo: la corriente es proporcional a la intensidad (mientras <i>f</i> &gt; <i>f</i><sub>0</sub>).</li></ul>" +
+    w("f2_fotoelectrico") +
+    "<h5>Potencial de frenado</h5>" +
+    "<p>Para medir <i>E</i><sub>c máx</sub> se aplica una tensión que <b>frena</b> los electrones (ánodo negativo respecto al cátodo). El <b>potencial de frenado</b> <i>V</i><sub>0</sub> es la tensión mínima que anula la corriente: el campo eléctrico realiza un trabajo −<i>e·V</i><sub>0</sub> que detiene hasta al electrón más rápido, así que</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>e</i>·<i>V</i><sub>0</sub> = <i>E</i><sub>c máx</sub> = <i>h</i>·<i>f</i> − <i>W</i> &nbsp; ⇒ &nbsp; <i>V</i><sub>0</sub> = (<i>h</i>·<i>f</i> − <i>W</i>)/<i>e</i></div></div>" +
+    "<p>Si <i>E</i><sub>c</sub> = 2,0 eV, <i>V</i><sub>0</sub> = 2,0 V: numéricamente coinciden (eV ↔ V) porque el electrón tiene carga <i>e</i>. Y <i>V</i><sub>0</sub> depende de <i>f</i>, no de la intensidad.</p>" +
+    "<h5>La gráfica Ec–f (la que más cae)</h5>" +
+    "<p>La ecuación <i>E</i><sub>c máx</sub> = <i>h·f</i> − <i>W</i> es una <b>recta</b> <i>y</i> = <i>m·x</i> + <i>n</i> con <i>x</i> = <i>f</i> e <i>y</i> = <i>E</i><sub>c</sub>. Aprende a leerla:</p>" +
+    tabla(["Elemento de la gráfica", "Qué es"], [
+      ["Pendiente", "<b><i>h</i></b> = 6,63·10<sup>−34</sup> J·s: es <b>la misma para todos los metales</b> (rectas paralelas)"],
+      ["Corte con el eje de frecuencias (<i>E</i><sub>c</sub> = 0)", "<b>frecuencia umbral</b> <i>f</i><sub>0</sub> = <i>W</i>/<i>h</i>"],
+      ["Corte con el eje de energías (prolongando a <i>f</i> = 0)", "<b>−<i>W</i></b> (el trabajo de extracción, con signo negativo)"],
+      ["Otro metal con más <i>W</i>", "recta paralela, desplazada a la derecha (<i>f</i><sub>0</sub> mayor)"],
+      ["Más intensidad", "<b>la recta no cambia</b>; solo sube la corriente"]
+    ], "q3t") +
+    "<p>Para <i>f</i> &lt; <i>f</i><sub>0</sub> la recta no existe (no hay electrones): la prolongación hacia abajo se dibuja discontinua. <b>Millikan</b> (1916) comprobó con medidas muy cuidadas la ecuación de Einstein y obtuvo <i>h</i> con ese método: la pendiente de la recta. Einstein recibió el Nobel de 1921 por esta explicación, no por la relatividad.</p>" +
+    ojo("Tres confusiones clásicas: (1) «más intensidad ⇒ electrones más rápidos»: falso, más <i>cantidad</i>; (2) «con la luz roja muy intensa saldrán electrones»: si <i>f</i> &lt; <i>f</i><sub>0</sub>, no, nunca; (3) usar <i>λ</i> donde va <i>f</i>: <i>E</i> = <i>h·c</i>/<i>λ</i>. Además, <i>W</i> es una propiedad del <b>metal</b>, no de la luz.") +
+    "<h5>Aplicaciones</h5>" +
+    "<p>Las <b>células fotoeléctricas</b> abren puertas automáticas y encienden farolas al anochecer (un haz de luz que se interrumpe corta la corriente); los <b>sensores de las cámaras digitales</b> (CCD/CMOS) y las <b>placas solares</b> usan una versión del mismo principio en materiales semiconductores (efecto fotovoltaico): fotón que entra, electrón que se libera y corriente. Los sensores de humo y la lectura del sonido de las películas antiguas también.</p>"
+  );
+
+  // ---------------------------------------------------------------- 3. De Broglie
+  secciones[2] = env(
+    "<h5>Si la luz tiene cara de partícula, ¿y la materia tiene cara de onda?</h5>" +
+    "<p>En 1924, <b>Louis de Broglie</b> razonó por simetría. Un fotón tiene energía <i>E</i> = <i>h·f</i> y, además, una cantidad de movimiento <i>p</i> = <i>E</i>/<i>c</i> = <i>h·f</i>/<i>c</i> = <i>h</i>/<i>λ</i>. Proponer que <b>cualquier partícula</b> con momento lineal <i>p</i> = <i>m·v</i> lleva asociada una onda cuya longitud de onda es</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>λ</i> = <i>h</i>/<i>p</i> = <i>h</i>/(<i>m</i>·<i>v</i>)</div></div>" +
+    "<p>Es la <b>hipótesis de De Broglie</b>. Cuanto mayor es el momento, menor es <i>λ</i>. En 1927, Davisson y Germer (y G. P. Thomson) vieron que los electrones <b>difractan</b> al atravesar o rebotar en un cristal, igual que los rayos X: el comportamiento ondulatorio de la materia era real.</p>" +
+    w("f2_debroglie") +
+    "<h5>Órdenes de magnitud: ¿por qué no ves la onda de una pelota?</h5>" +
+    tabla(["Objeto", "Momento (kg·m/s)", "<i>λ</i> de De Broglie"], [
+      ["Pelota de tenis (0,057 kg, 40 m/s)", "2,28", "2,9·10<sup>−34</sup> m"],
+      ["Electrón (v = 10<sup>6</sup> m/s)", "9,1·10<sup>−25</sup>", "7,3·10<sup>−10</sup> m (≈ tamaño de un átomo)"],
+      ["Electrón acelerado con 150 V", "6,6·10<sup>−24</sup>", "1,0·10<sup>−10</sup> m (0,1 nm)"],
+      ["Protón acelerado con 150 V", "2,8·10<sup>−22</sup>", "2,3·10<sup>−12</sup> m"]
+    ], "q3t") +
+    "<p>Para ver los efectos ondulatorios, la <i>λ</i> debe ser comparable al tamaño de los obstáculos o rendijas (tema 5 y 6: difracción). Una pelota tiene una <i>λ</i> unas 10<sup>23</sup> veces menor que un átomo: no hay rendija en el universo tan estrecha. Un electrón sí: los espacios entre átomos de un cristal (≈ 0,1–0,3 nm) son perfectos. De ahí el <b>microscopio electrónico</b>: la resolución de un microscopio depende de <i>λ</i>, y los electrones rápidos tienen <i>λ</i> miles de veces menor que la luz visible (400–700 nm), así que ven detalles de átomos.</p>" +
+    "<h5>Electrón acelerado por una diferencia de potencial</h5>" +
+    "<p>Es <b>el cálculo más habitual</b>. Un electrón parte del reposo y se acelera con una tensión <i>V</i>: el campo eléctrico realiza un trabajo <i>e·V</i> que se convierte en energía cinética (si <i>v</i> ≪ <i>c</i>):</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>e</i>·<i>V</i> = ½<i>m</i><i>v</i>² &nbsp; ⇒ &nbsp; <i>v</i> = √(2<i>eV</i>/<i>m</i>) &nbsp; ⇒ &nbsp; <i>λ</i> = <i>h</i>/<i>p</i> = <i>h</i>/√(2·<i>m</i>·<i>e</i>·<i>V</i>)</div></div>" +
+    "<p>Como <i>p</i> = √(2<i>m</i>·<i>E</i><sub>c</sub>), también vale <i>λ</i> = <i>h</i>/√(2<i>m</i>·<i>E</i><sub>c</sub>) para cualquier partícula. Con <i>V</i> = 150 V da <i>λ</i> ≈ 1,0·10<sup>−10</sup> m; en general, para un electrón <i>λ</i> ≈ 1,23/√<i>V</i> nm (con <i>V</i> en voltios).</p>" +
+    "<h5>Fotón y electrón con la misma <i>λ</i>: ¡no tienen la misma energía!</h5>" +
+    "<p>Un fotón de <i>λ</i> = 0,1 nm tiene <i>E</i> = <i>h·c</i>/<i>λ</i> ≈ 12 400 eV (es un rayo X). Un electrón con la misma <i>λ</i> tiene <i>E</i><sub>c</sub> = <i>p</i>²/(2<i>m</i>) ≈ 150 eV. El fotón tiene mucha más energía porque su <i>E</i> = <i>p·c</i> (va a la velocidad de la luz) mientras la del electrón es <i>p</i>²/2<i>m</i>. Por eso los electrones son más «suaves» que los rayos X para observar muestras delicadas.</p>" +
+    ojo("(1) Si usas <i>m</i> = 9,1·10<sup>−31</sup> kg la velocidad debe ir en m/s y la masa en kg. (2) La <i>λ</i> de De Broglie no es el «tamaño de la partícula»; es la longitud de la onda asociada. (3) Si <i>v</i> se acerca a <i>c</i> (tensiones de más de unos 50 kV) hay que usar relatividad; en Madrid no se pide.")
+  );
+
+  // ---------------------------------------------------------------- 4. Heisenberg
+  secciones[3] = env(
+    "<h5>Medir sin perturbar es imposible a escala atómica</h5>" +
+    "<p>Para conocer a la vez posición y velocidad de un electrón habría que «verlo»: iluminarlo. Para precisar bien <i>dónde</i> está necesitas luz de longitud de onda muy pequeña (si no, la imagen es borrosa), pero esos fotones tienen mucha energía y momento (<i>p</i> = <i>h</i>/<i>λ</i>) y le dan un golpe que cambia su velocidad de forma impredecible. Cuanto mejor mides la posición, más desconoces el momento. El razonamiento de Heisenberg (1927) es más profundo que este «golpe» (viene de la propia naturaleza ondulatoria: una onda muy localizada es una suma de muchas longitudes de onda) y se enuncia así:</p>" +
+    "<div class='formula-wrap'><div class='formula'><b>Principio de incertidumbre:</b> &nbsp; Δ<i>x</i>·Δ<i>p</i> ≥ <i>h</i>/(4π) &nbsp; (≈ 5,28·10<sup>−35</sup> J·s)</div></div>" +
+    "<p>Δ<i>x</i> es la incertidumbre en la posición y Δ<i>p</i> en el momento (Δ<i>p</i> = <i>m</i>·Δ<i>v</i>). Hay otra forma equivalente con energía y tiempo: Δ<i>E</i>·Δ<i>t</i> ≥ <i>h</i>/4π (un estado que dura poco tiempo tiene la energía mal definida; por eso las líneas espectrales tienen una anchura natural).</p>" +
+    w("f2_incert") +
+    "<p>Ejemplos: un electrón en un átomo (Δ<i>x</i> ≈ 10<sup>−10</sup> m) tiene Δ<i>v</i> ≥ 5,8·10<sup>5</sup> m/s: es enorme, así que no se puede hablar de «órbita» con trayectoria exacta (más bien de <b>orbital</b>, una zona de probabilidad). Un electrón dentro de un núcleo (Δ<i>x</i> ≈ 10<sup>−15</sup> m) tendría Δ<i>v</i> ≥ 5,8·10<sup>10</sup> m/s, mayor que <i>c</i>: es imposible que haya electrones «dentro» del núcleo. Una pelota de 57 g localizada con 1 mm de precisión tiene Δ<i>v</i> ≥ 9·10<sup>−31</sup> m/s: la incertidumbre no se nota jamás.</p>" +
+    ojo("Lo que NO dice el principio: no es un defecto de los instrumentos (con aparatos perfectos seguiría valiendo), ni dice que no se pueda medir bien <i>solo</i> la posición. Dice que <b>los dos a la vez</b> tienen un límite conjunto. Tampoco significa «todo es incierto»: afecta a lo muy pequeño (<i>h</i> es diminuta).") +
+    "<h5>La idea de fondo: de las trayectorias a las probabilidades</h5>" +
+    "<p>La mecánica cuántica abandona la idea de trayectoria y describe cada partícula con una <b>función de onda</b> Ψ: su cuadrado |Ψ|² da la <b>probabilidad</b> de encontrarla en cada lugar (Born). Si Ψ está concentrada en un punto (posición precisa) es una mezcla de muchas longitudes de onda (momento impreciso): de ahí sale Heisenberg. Es una consecuencia de la dualidad onda-corpúsculo, no una regla suelta. Este tema solo exige que conozcas el principio, sepas calcular Δ<i>p</i> y Δ<i>v</i> mínimos y expliques por qué no afecta a lo cotidiano.</p>"
+  );
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "5. Espectros atómicos y modelo de Bohr", html: env(
+    "<h5>El «código de barras» de cada elemento</h5>" +
+    "<p>Si calientas un gas (hidrógeno, neón, sodio…) y miras su luz con un prisma no ves un arcoíris continuo, sino unas <b>líneas brillantes</b> en colores concretos: es el <b>espectro de emisión</b> (las farolas amarillas de sodio, los carteles de neón). Y si haces pasar luz blanca a través del gas frío, faltan justo esas mismas líneas, que aparecen oscuras: <b>espectro de absorción</b>. Cada elemento tiene sus líneas, como una huella dactilar: así se sabe de qué está hecho el Sol.</p>" +
+    "<p>Para el hidrógeno, <b>Balmer</b> halló en 1885 (visible) y <b>Rydberg</b> generalizó una fórmula empírica: 1/<i>λ</i> = <i>R</i>(1/<i>n</i><sub>f</sub>² − 1/<i>n</i><sub>i</sub>²). Nadie sabía por qué funcionaba. Con la física clásica era además un desastre: un electrón orbitando emite radiación, perdería energía y caería en espiral al núcleo en 10<sup>−11</sup> s: los átomos no serían estables.</p>" +
+    "<h5>Los postulados de Bohr (1913)</h5>" +
+    "<ol><li>El electrón gira alrededor del núcleo solo en ciertas <b>órbitas permitidas</b> (estados estacionarios); en ellas <b>no radia</b>.</li>" +
+    "<li>Solo son posibles las órbitas con momento angular <i>L</i> = <i>m·v·r</i> = <i>n</i>·<i>h</i>/2π (<i>n</i> = 1, 2, 3… <b>cuantización</b>).</li>" +
+    "<li>El electrón puede <b>saltar</b> de un nivel a otro. Al bajar emite un fotón; para subir hay que absorber uno, y la energía debe ser <b>exactamente</b> la diferencia entre los niveles:</li></ol>" +
+    "<div class='formula-wrap'><div class='formula'>|Δ<i>E</i>| = |<i>E</i><sub>f</sub> − <i>E</i><sub>i</sub>| = <i>h</i>·<i>f</i> = <i>h</i>·<i>c</i>/<i>λ</i></div></div>" +
+    "<p>Para el hidrógeno, las energías y los radios son <b><i>E</i><sub><i>n</i></sub> = −13,6/<i>n</i>² eV</b> y <i>r</i><sub><i>n</i></sub> = 0,053·<i>n</i>² nm. La energía es <b>negativa</b> porque el electrón está ligado al núcleo; <i>E</i> = 0 corresponde al electrón libre (átomo ionizado). Nivel fundamental (<i>n</i> = 1): −13,6 eV, por lo que la <b>energía de ionización</b> del hidrógeno es 13,6 eV. El nivel <i>n</i> = 2 es −3,4 eV, el 3 es −1,51 eV…, y los niveles se «apelmazan» al crecer <i>n</i>.</p>" +
+    w("f2_bohr") +
+    tabla(["Serie (nivel final)", "Región", "Línea típica"], [
+      ["Lyman (<i>n</i><sub>f</sub> = 1)", "ultravioleta", "2 → 1: 10,2 eV, 121,9 nm"],
+      ["Balmer (<i>n</i><sub>f</sub> = 2)", "visible", "3 → 2 (Hα): 1,89 eV, 658 nm (roja) · 4 → 2 (Hβ): 2,55 eV, 487,5 nm (azul-verdosa)"],
+      ["Paschen (<i>n</i><sub>f</sub> = 3)", "infrarrojo", "4 → 3: 0,66 eV, 1880 nm"]
+    ], "q3t") +
+    "<p>Una consecuencia directa: desde <i>n</i> = 4 son posibles <b>6 saltos</b> hacia abajo (4→3, 4→2, 4→1, 3→2, 3→1, 2→1), luego se pueden ver hasta 6 líneas distintas. Y la absorción es el camino contrario: un fotón de 10,2 eV puede ser absorbido por un átomo en <i>n</i> = 1 (lo sube a <i>n</i> = 2), pero uno de 10 eV <b>no</b>: no coincide con ningún salto y el átomo lo deja pasar. Un fotón con más de 13,6 eV sí ioniza el átomo (el resto se lo lleva el electrón como energía cinética, exactamente igual que en el efecto fotoeléctrico).</p>" +
+    ojo("(1) En un salto, <i>λ</i> se calcula con la <b>diferencia</b> de energías, no con las energías por separado. (2) Emisión = bajar de nivel (ΔE &lt; 0 para el átomo); la energía del fotón es |ΔE| &gt; 0. (3) Los signos: <i>E</i><sub>2</sub> = −3,4 eV es <i>mayor</i> que <i>E</i><sub>1</sub> = −13,6 eV. (4) El modelo de Bohr solo funciona bien para el hidrógeno (e iones con un electrón); la mecánica cuántica lo sustituyó por los orbitales, que son consistentes con De Broglie: el electrón en la órbita <i>n</i> es una onda estacionaria cuya longitud de circunferencia contiene <i>n</i> longitudes de onda (2π<i>r</i> = <i>n·λ</i>), y de ahí sale justamente <i>L</i> = <i>n·h</i>/2π.")
+  ) });
+
+  nuevas.push({ h: "6. Láser, qué es un fotón y otras aplicaciones", html: env(
+    "<p>Muchos aparatos son «física cuántica con enchufe». Los más citados:</p>" +
+    "<ul><li><b>Láser:</b> los átomos excitados caen a un nivel inferior emitiendo fotones; un fotón que pasa cerca provoca otra emisión <i>idéntica</i> (emisión estimulada, Einstein 1917). Resultado: luz de una sola frecuencia, en fase y muy direccional. Lectores de código de barras, cirugía, fibra óptica.</li>" +
+    "<li><b>Placas solares y cámaras:</b> efecto fotoeléctrico interno en semiconductores (sección 2).</li>" +
+    "<li><b>Microscopio electrónico:</b> usa <i>λ</i> de De Broglie de electrones (sección 3): resolución ≈ <i>λ</i> ≈ 0,01 nm.</li>" +
+    "<li><b>Análisis espectral:</b> las líneas de absorción del Sol revelaron el helio (1868) antes de aislarlo en la Tierra (1895). Hoy se identifican elementos en estrellas lejanas.</li>" +
+    "<li><b>Efecto túnel:</b> consecuencia ondulatoria (la onda «se filtra» en barreras): permite al Sol fusionar hidrógeno y funciona en el microscopio de efecto túnel.</li></ul>" +
+    "<h5>¿Un fotón es una bola o una onda?</h5>" +
+    "<p>Ninguna de las dos del todo. La luz se propaga, interfiere y difracta como una onda (tema 6: Young), pero intercambia energía con la materia en paquetes localizados (fotoeléctrico). Un solo fotón en el experimento de Young va dejando puntos sueltos en la pantalla (partícula) que, al sumarse miles, dibujan las franjas (onda). La dualidad no es «a veces una cosa, a veces otra por capricho»: según el experimento que hagas, se manifiesta un aspecto u otro. Y ocurre lo mismo con electrones, neutrones y hasta moléculas grandes.</p>" +
+    tabla(["Magnitud del fotón", "Fórmula", "Un fotón de 500 nm"], [
+      ["Energía", "<i>E</i> = <i>h·f</i> = <i>h·c</i>/<i>λ</i>", "3,98·10<sup>−19</sup> J = 2,49 eV"],
+      ["Momento lineal", "<i>p</i> = <i>h</i>/<i>λ</i>", "1,33·10<sup>−27</sup> kg·m/s"],
+      ["Masa en reposo", "0", "0 (pero tiene <i>p</i> y <i>E</i>)"]
+    ], "q3t") +
+    "<p>Fotones por segundo de una fuente de potencia <i>P</i> que emite luz de longitud de onda <i>λ</i>: <i>N</i> = <i>P</i>/(<i>h·c</i>/<i>λ</i>). Un puntero láser de 1 mW rojo (650 nm) emite ≈ 3,3·10<sup>15</sup> fotones cada segundo. Que sea un número tan grande explica por qué la luz parece continua.</p>"
+  ) });
+
+  nuevas.push({ h: "7. Problema PAU 1: efecto fotoeléctrico en el cinc", html: env(
+    ejemplo("Luz ultravioleta sobre una lámina de cinc",
+      "Sobre una lámina de cinc, cuyo trabajo de extracción es 4,3 eV, incide luz de longitud de onda 250 nm. Calcula: a) la frecuencia y la energía de los fotones; b) la energía cinética máxima de los electrones y el potencial de frenado; c) la frecuencia y la longitud de onda umbral; d) ¿qué pasaría si la longitud de onda fuese 350 nm? (<i>h</i> = 6,63·10⁻³⁴ J·s, <i>c</i> = 3·10⁸ m/s, <i>e</i> = 1,6·10⁻¹⁹ C)",
+      ["<b>Datos:</b> <i>W</i> = 4,3 eV = 4,3·1,6·10⁻¹⁹ = 6,88·10⁻¹⁹ J; <i>λ</i> = 250·10⁻⁹ m.",
+       "<b>a)</b> <i>f</i> = <i>c</i>/<i>λ</i> = 3·10⁸/(250·10⁻⁹) = <b>1,2·10¹⁵ Hz</b>. <i>E</i> = <i>h·f</i> = 6,63·10⁻³⁴·1,2·10¹⁵ = <b>7,96·10⁻¹⁹ J</b> = 4,97 eV.",
+       "<b>b)</b> <i>E</i><sub>c máx</sub> = <i>h·f</i> − <i>W</i> = 7,956·10⁻¹⁹ − 6,88·10⁻¹⁹ = <b>1,08·10⁻¹⁹ J</b> (0,67 eV). Como <i>e·V</i><sub>0</sub> = <i>E</i><sub>c máx</sub>: <i>V</i><sub>0</sub> = 1,076·10⁻¹⁹/1,6·10⁻¹⁹ = <b>0,67 V</b>.",
+       "<b>c)</b> <i>f</i><sub>0</sub> = <i>W</i>/<i>h</i> = 6,88·10⁻¹⁹/6,63·10⁻³⁴ = <b>1,04·10¹⁵ Hz</b>; <i>λ</i><sub>0</sub> = <i>c</i>/<i>f</i><sub>0</sub> = <b>289 nm</b>. Comprobación: 250 nm &lt; 289 nm ✓ (hay emisión).",
+       "<b>d)</b> 350 nm &gt; 289 nm ⇒ <i>f</i> = 8,57·10¹⁴ Hz &lt; <i>f</i><sub>0</sub>: <b>no sale ningún electrón</b>, por intensa que sea la luz (<i>E</i> fotón = 3,55 eV &lt; 4,3 eV).",
+       "<b>Interpretación:</b> con luz UV de 250 nm cada fotón sobra 0,67 eV; con 350 nm cada fotón se queda corto 0,75 eV y, por mucho que se junten, un electrón no se arranca."]) +
+    ejemplo("Si se duplica la intensidad",
+      "En el apartado anterior, ¿qué cambia si se duplica la intensidad de la luz de 250 nm?",
+      ["La energía de cada fotón (7,96·10⁻¹⁹ J) no cambia, así que <i>E</i><sub>c máx</sub> = 1,08·10⁻¹⁹ J y <i>V</i><sub>0</sub> = 0,67 V <b>siguen igual</b>.",
+       "Llegan el doble de fotones por segundo ⇒ se arrancan el doble de electrones ⇒ la <b>corriente</b> (fotocorriente) se duplica."])
+  ) });
+
+  nuevas.push({ h: "8. Problema PAU 2: De Broglie de un electrón acelerado", html: env(
+    ejemplo("Electrones en un microscopio",
+      "Un electrón parte del reposo y se acelera con una diferencia de potencial de 150 V. Calcula: a) su velocidad; b) su longitud de onda de De Broglie; c) la longitud de onda de De Broglie de un protón acelerado con la misma tensión; d) la energía de un fotón de la misma longitud de onda que el electrón. (<i>m</i><sub>e</sub> = 9,1·10⁻³¹ kg, <i>m</i><sub>p</sub> = 1,67·10⁻²⁷ kg, <i>e</i> = 1,6·10⁻¹⁹ C, <i>h</i> = 6,63·10⁻³⁴ J·s, <i>c</i> = 3·10⁸ m/s)",
+      ["<b>Planteamiento:</b> el trabajo eléctrico se convierte en energía cinética: <i>e·V</i> = ½<i>m</i><i>v</i>².",
+       "<b>a)</b> <i>v</i> = √(2·<i>e</i>·<i>V</i>/<i>m</i><sub>e</sub>) = √(2·1,6·10⁻¹⁹·150/9,1·10⁻³¹) = <b>7,26·10⁶ m/s</b> (un 2,4 % de <i>c</i>: cálculo no relativista válido).",
+       "<b>b)</b> <i>p</i> = <i>m</i><sub>e</sub>·<i>v</i> = 9,1·10⁻³¹·7,26·10⁶ = 6,61·10⁻²⁴ kg·m/s. <i>λ</i> = <i>h</i>/<i>p</i> = 6,63·10⁻³⁴/6,61·10⁻²⁴ = <b>1,00·10⁻¹⁰ m</b> (0,1 nm, como la distancia entre átomos).",
+       "<b>c)</b> Misma energía <i>e·V</i>, pero <i>p</i> = √(2<i>m</i>·<i>eV</i>): <i>λ</i><sub>p</sub> = <i>h</i>/√(2·1,67·10⁻²⁷·1,6·10⁻¹⁹·150) = <b>2,34·10⁻¹² m</b>. Es <i>λ</i><sub>e</sub>·√(<i>m</i><sub>e</sub>/<i>m</i><sub>p</sub>) ≈ 1/43 veces menor.",
+       "<b>d)</b> <i>E</i> = <i>h·c</i>/<i>λ</i> = 6,63·10⁻³⁴·3·10⁸/1,003·10⁻¹⁰ = 1,98·10⁻¹⁵ J ≈ <b>12 400 eV</b>, unas 83 veces la del electrón (150 eV).",
+       "<b>Interpretación:</b> con solo 150 V, un electrón tiene una λ del tamaño de un átomo y puede difractarse en un cristal; un protón, a la misma energía, la tiene mucho menor porque es mucho más pesado."])
+  ) });
+
+  nuevas.push({ h: "9. Problema PAU 3: saltos en el átomo de hidrógeno", html: env(
+    ejemplo("Del nivel 4 al 2 y ionización",
+      "En el átomo de hidrógeno, <i>E</i><sub><i>n</i></sub> = −13,6/<i>n</i>² eV. Un electrón salta del nivel <i>n</i> = 4 al <i>n</i> = 2. Calcula: a) la energía, frecuencia y longitud de onda del fotón emitido y la región del espectro; b) cuántas líneas distintas pueden emitirse desde <i>n</i> = 4; c) la energía mínima y la longitud de onda máxima de un fotón capaz de ionizar el átomo desde <i>n</i> = 2. (<i>h</i> = 6,63·10⁻³⁴ J·s, <i>c</i> = 3·10⁸ m/s, 1 eV = 1,6·10⁻¹⁹ J)",
+      ["<b>Niveles:</b> <i>E</i><sub>4</sub> = −13,6/16 = −0,85 eV; <i>E</i><sub>2</sub> = −13,6/4 = −3,4 eV.",
+       "<b>a)</b> |Δ<i>E</i>| = |−3,4 − (−0,85)| = <b>2,55 eV</b> = 2,55·1,6·10⁻¹⁹ = 4,08·10⁻¹⁹ J (se emite porque el electrón baja). <i>f</i> = Δ<i>E</i>/<i>h</i> = 4,08·10⁻¹⁹/6,63·10⁻³⁴ = <b>6,15·10¹⁴ Hz</b>. <i>λ</i> = <i>c</i>/<i>f</i> = <b>487,5 nm</b>: <b>visible</b> (azul-verdosa), línea Hβ de la serie de Balmer.",
+       "<b>b)</b> Desde <i>n</i> = 4 se puede bajar a 3, 2 o 1; desde 3 a 2 o 1; desde 2 a 1: 3 + 2 + 1 = <b>6 líneas</b> posibles.",
+       "<b>c)</b> Ionizar = llevar el electrón a <i>E</i> = 0: Δ<i>E</i> = 0 − (−3,4) = <b>3,4 eV</b> = 5,44·10⁻¹⁹ J. Es la energía mínima; con más, el sobrante es energía cinética del electrón. <i>λ</i><sub>máx</sub> = <i>h·c</i>/Δ<i>E</i> = 6,63·10⁻³⁴·3·10⁸/5,44·10⁻¹⁹ = <b>366 nm</b> (ultravioleta cercano).",
+       "<b>Interpretación:</b> todo fotón de <i>λ</i> mayor de 366 nm no ioniza un átomo de hidrógeno que está en <i>n</i> = 2, por muy intensa que sea la luz: la misma lógica del umbral fotoeléctrico."])
+  ) });
+
+  nuevas.push({ h: "10. Problema PAU 4: leer una gráfica Ec–f", html: env(
+    ejemplo("Gráfica de un experimento fotoeléctrico",
+      "En un experimento con un metal se mide la energía cinética máxima de los electrones emitidos para varias frecuencias y se obtiene una recta que corta el eje de frecuencias en 5,0·10¹⁴ Hz y pasa por el punto (9,0·10¹⁴ Hz; 2,65·10⁻¹⁹ J). Calcula: a) el trabajo de extracción; b) la pendiente de la recta y su significado; c) la energía cinética máxima y el potencial de frenado para luz de 400 nm; d) la longitud de onda umbral. (<i>c</i> = 3·10⁸ m/s, <i>e</i> = 1,6·10⁻¹⁹ C)",
+      ["<b>a)</b> La recta corta el eje de frecuencias donde <i>E</i><sub>c</sub> = 0, es decir, en <i>f</i><sub>0</sub> = 5,0·10¹⁴ Hz. Entonces <i>W</i> = <i>h·f</i><sub>0</sub> = 6,63·10⁻³⁴·5,0·10¹⁴ = <b>3,3·10⁻¹⁹ J</b> (2,07 eV).",
+       "<b>b)</b> Pendiente = Δ<i>E</i><sub>c</sub>/Δ<i>f</i> = (2,65·10⁻¹⁹ − 0)/(9,0·10¹⁴ − 5,0·10¹⁴) = 2,65·10⁻¹⁹/4,0·10¹⁴ = <b>6,6·10⁻³⁴ J·s</b> ≈ <i>h</i> (la constante de Planck, igual para cualquier metal).",
+       "<b>c)</b> <i>f</i> = <i>c</i>/<i>λ</i> = 3·10⁸/(400·10⁻⁹) = 7,5·10¹⁴ Hz &gt; <i>f</i><sub>0</sub>: hay emisión. <i>E</i><sub>c máx</sub> = <i>h</i>(<i>f</i> − <i>f</i><sub>0</sub>) = 6,63·10⁻³⁴·2,5·10¹⁴ = <b>1,66·10⁻¹⁹ J</b>; <i>V</i><sub>0</sub> = 1,66·10⁻¹⁹/1,6·10⁻¹⁹ = <b>1,04 V</b>.",
+       "<b>d)</b> <i>λ</i><sub>0</sub> = <i>c</i>/<i>f</i><sub>0</sub> = 3·10⁸/5,0·10¹⁴ = <b>600 nm</b> (luz naranja): con luz más roja que ésta, nada.",
+       "<b>Interpretación:</b> la recta fija el metal (<i>f</i><sub>0</sub>, <i>W</i>) y la pendiente es una constante universal. Con otro metal de <i>W</i> mayor, la recta sería paralela pero más a la derecha."])
+  ) });
+
+  nuevas.push({ h: "11. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid esta parte aparece como un <b>problema</b> (fotoeléctrico, De Broglie, un salto de Bohr…) o como una <b>cuestión</b> «razone». Recomendaciones:</p>" +
+    "<ul><li><b>Escribe la ecuación base y las unidades.</b> «<i>E</i><sub>c máx</sub> = <i>h·f</i> − <i>W</i>». Convierte <i>W</i> de eV a J (×1,6·10⁻¹⁹) <b>antes</b> de operar.</li>" +
+    "<li><b>Cuestiones tipo.</b> «Razone por qué no se emiten electrones aunque aumentemos la intensidad»: cada fotón individual debe tener <i>h·f</i> ≥ <i>W</i>; la intensidad solo aumenta el número de fotones, no su energía. «¿Cómo cambia <i>E</i><sub>c</sub> al duplicar <i>f</i>?»: <i>E</i><sub>c</sub> = <i>h·f</i> − <i>W</i> no es proporcional a <i>f</i>; duplicar <i>f</i> más que duplica <i>E</i><sub>c</sub> (cuando hay emisión).</li>" +
+    "<li><b>Gráficas:</b> pendiente = <i>h</i>; corte en <i>f</i> = <i>f</i><sub>0</sub>; corte en <i>E</i><sub>c</sub> = −<i>W</i>; para otro metal, recta paralela.</li>" +
+    "<li><b>Bohr:</b> calcula los niveles, resta con signo y trabaja con |Δ<i>E</i>|. Di si es emisión o absorción.</li>" +
+    "<li><b>De Broglie:</b> <i>p</i> primero (con <i>E</i><sub>c</sub> o con <i>V</i>), luego <i>λ</i> = <i>h</i>/<i>p</i>.</li>" +
+    "<li><b>Cifras:</b> 3 cifras significativas y la unidad. Frases de interpretación al final («es visible», «la onda es indetectable»).</li></ul>" +
+    "<h5>Lo que pide la Comunidad de Madrid (resumen)</h5>" +
+    tabla(["Tema", "Qué debes saber hacer"], [
+      ["Fotoeléctrico", "Explicar con fotones; <i>E</i><sub>c</sub> = <i>h·f</i> − <i>W</i>; <i>f</i><sub>0</sub>, <i>λ</i><sub>0</sub>, <i>V</i><sub>0</sub>; leer la gráfica"],
+      ["Dualidad", "<i>λ</i> = <i>h</i>/(<i>m·v</i>), electrón acelerado; razonar por qué no se ve en objetos grandes"],
+      ["Espectros / Bohr", "Δ<i>E</i> = <i>h·f</i> con <i>E</i><sub><i>n</i></sub> = −13,6/<i>n</i>²; emisión y absorción"],
+      ["Incertidumbre", "Δ<i>x</i>·Δ<i>p</i> ≥ <i>h</i>/4π; interpretar"],
+      ["Cuerpo negro / Planck", "Idea de cuanto, <i>E</i> = <i>h·f</i>, ley de Wien"]
+    ], "q3t") +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis9a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 9 (parte B): Física cuántica
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (Madrid): h = 6,63·10⁻³⁴ J·s; c = 3·10⁸ m/s; e = 1,6·10⁻¹⁹ C (1 eV = 1,6·10⁻¹⁹ J); mₑ = 9,1·10⁻³¹ kg; mₚ = 1,67·10⁻²⁷ kg.
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t9.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t9/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  var HP = 6.63e-34, CC = 3e8, QE = 1.6e-19, ME = 9.1e-31, MP = 1.67e-27, PI = Math.PI;
+
+  var resumen = [
+    "<b>Planck:</b> la energía se intercambia en cuantos, <b>E = h·f = h·c/λ</b> (h = 6,63·10⁻³⁴ J·s). 1 eV = 1,6·10⁻¹⁹ J. Cuerpo negro: al subir T el máximo se desplaza a menor λ (<b>Wien: λmax·T = 2,898·10⁻³ m·K</b>).",
+    "<b>Fotoeléctrico (Einstein):</b> un fotón arranca un electrón; <b>Ec máx = h·f − W</b>. Solo hay emisión si f ≥ f₀ = W/h, por intensa que sea la luz. La intensidad cambia el <b>número</b> de electrones (corriente), no su energía. eV₀ = Ec máx.",
+    "<b>Gráfica Ec–f:</b> recta de pendiente h (igual para todos los metales), corte con el eje f en f₀ y con el eje Ec en −W. Otro metal: recta paralela desplazada.",
+    "<b>Bohr:</b> Eₙ = −13,6/n² eV; el electrón salta entre niveles y el fotón cumple |ΔE| = h·f = h·c/λ. Emisión al bajar, absorción al subir; espectros de líneas (Lyman UV, Balmer visible, Paschen IR). Ionización desde n = 1: 13,6 eV.",
+    "<b>De Broglie:</b> λ = h/(m·v). Electrón acelerado por V: λ = h/√(2·m·e·V). Para objetos grandes λ es indetectable. <b>Heisenberg:</b> Δx·Δp ≥ h/4π: límite conjunto de la naturaleza, no fallo del aparato."
+  ];
+
+  var vistazo = {
+    titulo: "Física cuántica",
+    autores: [
+      { n: "Qué estudia", f: "cómo la energía y la materia se comportan en lo muy pequeño: cuantos, fotones, niveles de energía y dualidad onda-corpúsculo", l: "E (J, eV) · f (Hz) · λ (m, nm) · W (J, eV) · V₀ (V) · p (kg·m/s) · h (J·s)" },
+      { n: "Max Planck", f: "1900", l: "cuantos de energía, E = h·f" },
+      { n: "Albert Einstein", f: "1905", l: "fotones y efecto fotoeléctrico (Nobel 1921)" },
+      { n: "Niels Bohr", f: "1913", l: "átomo con niveles de energía" },
+      { n: "Louis de Broglie", f: "1924", l: "ondas de materia" },
+      { n: "Werner Heisenberg", f: "1927", l: "principio de incertidumbre" }
+    ],
+    obras: ["h = 6,63·10⁻³⁴ J·s", "1 eV = 1,6·10⁻¹⁹ J", "Eₙ = −13,6/n² eV"],
+    bloques: [
+      { t: "Cuantos y cuerpo negro", frases: ["Planck: la energía se emite en paquetes <b>E = h·f</b>.", "Wien: <b>λmax·T = 2,898·10⁻³ m·K</b>.", "Al subir T, el máximo pasa a menor λ."],
+        tabla: { cab: ["Clásica", "Cuántica"], filas: [["energía continua", "cuantos E = h·f"], ["catástrofe ultravioleta", "curva que cae en el UV"]] } },
+      { t: "Efecto fotoeléctrico", frases: ["<b>Ec máx = h·f − W</b>; sale si f ≥ f₀ = W/h.", "Potencial de frenado: <b>e·V₀ = Ec máx</b>.", "Intensidad ⇒ más electrones, no más Ec."],
+        tabla: { cab: ["Sube la frecuencia", "Sube la intensidad"], filas: [["sube Ec y V₀", "Ec y V₀ igual"], ["no cambia el número", "sube la corriente"]] } },
+      { t: "Gráfica Ec–f", frases: ["Pendiente = <b>h</b> para todos los metales.", "Corte con el eje f: f₀. Corte con Ec: −W.", "Otro metal: recta paralela."],
+        tabla: { cab: ["Elemento", "Significado"], filas: [["pendiente", "h"], ["corte en f", "f₀ = W/h"], ["corte en Ec", "−W"]] } },
+      { t: "Átomo de Bohr", frases: ["<b>Eₙ = −13,6/n² eV</b>; el electrón salta entre niveles.", "Fotón: <b>|ΔE| = h·f = h·c/λ</b>.", "Emisión al bajar; absorción al subir."],
+        tabla: { cab: ["Serie", "Región"], filas: [["Lyman (→1)", "ultravioleta"], ["Balmer (→2)", "visible"], ["Paschen (→3)", "infrarrojo"]] } },
+      { t: "De Broglie", frases: ["<b>λ = h/(m·v)</b>: toda partícula tiene onda.", "Electrón con V: <b>λ = h/√(2·m·e·V)</b>.", "Una pelota: λ ≈ 10⁻³⁴ m, indetectable."] },
+      { t: "Incertidumbre", frases: ["<b>Δx·Δp ≥ h/4π</b>.", "Es de la naturaleza, no del aparato.", "Importa en lo atómico, no en lo cotidiano."] }
+    ],
+    resumen: [
+      "Luz y materia son <b>a la vez</b> onda y partícula: según el experimento, se ve una u otra cara.",
+      "El fotoeléctrico se explica solo con fotones: <b>o hf ≥ W, o no sale nada</b>.",
+      "Los niveles de energía explican los espectros de <b>líneas</b>.",
+      "No se pueden conocer a la vez posición y momento con precisión ilimitada."
+    ],
+    conecta: [
+      { con: "Tema 6 (ondas electromagnéticas):", rel: "el espectro, E = h·f y la difracción de Young se reinterpretan con fotones." },
+      { con: "Tema 10 (física nuclear):", rel: "las energías en MeV y E = mc² usan el mismo eV." },
+      { con: "Matemáticas II (funciones y rectas):", rel: "la gráfica Ec–f es una recta: pendiente y ordenada en el origen." },
+      { con: "Física y Química I (átomo, estructura de la materia):", rel: "modelos atómicos y espectros." }
+    ],
+    claves: [
+      ["Cuanto / fotón", "paquete mínimo de energía de la luz, E = h·f"],
+      ["Constante de Planck", "h = 6,63·10⁻³⁴ J·s; une energía y frecuencia"],
+      ["Trabajo de extracción", "W: energía mínima para arrancar un electrón del metal"],
+      ["Frecuencia umbral", "f₀ = W/h: por debajo no hay emisión"],
+      ["Potencial de frenado", "V₀ con e·V₀ = Ec máx"],
+      ["Ley de Wien", "λmax·T = constante: el máximo se desplaza al subir T"],
+      ["Nivel de energía", "valor permitido de E del electrón: Eₙ = −13,6/n² eV"],
+      ["Espectro de líneas", "emisión o absorción en saltos entre niveles"],
+      ["Longitud de De Broglie", "λ = h/(m·v), de la onda asociada a una partícula"],
+      ["Principio de incertidumbre", "Δx·Δp ≥ h/4π: límite conjunto de la naturaleza"]
+    ],
+    cita: { txt: "Un fotón no se divide: o le da toda su energía a un electrón o no le da nada.", autor: "Dato para recordar", obra: "por eso la intensidad no sustituye a la frecuencia" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    quiz1: { titulo: "Test: física cuántica", preguntas: [
+      { q: "Al duplicar la intensidad de la luz que incide sobre un metal (con f &gt; f₀), la energía cinética máxima de los electrones…", op: ["no cambia, pero aumenta el número de electrones", "se duplica", "se reduce a la mitad", "aumenta y disminuye el número de electrones"], ok: 0, porque: "La energía de cada fotón h·f no depende de la intensidad; más intensidad = más fotones." },
+      { q: "Con luz de f &lt; f₀ y mucha intensidad…", op: ["no se emite ningún electrón", "se emiten electrones lentos", "se emiten tras un tiempo", "se emiten con Ec = h·f"], ok: 0, porque: "Ningún fotón tiene energía suficiente y no se suman." },
+      { q: "La pendiente de la gráfica Ec–f en el efecto fotoeléctrico es…", op: ["la constante de Planck, igual para todos los metales", "el trabajo de extracción", "la frecuencia umbral", "la intensidad de la luz"], ok: 0, porque: "Ec = h·f − W: pendiente h." },
+      { q: "La energía de un fotón de luz verde (550 nm) es del orden de…", op: ["2·10⁻¹⁹ J", "2·10⁻³⁴ J", "2·10⁻¹⁰ J", "2·10⁻¹ J"], ok: 0, porque: "h·c/λ = 3,6·10⁻¹⁹ J ≈ 2,3 eV." },
+      { q: "Un electrón del átomo de hidrógeno baja de n = 3 a n = 1. El átomo…", op: ["emite un fotón de 12,1 eV", "absorbe un fotón de 12,1 eV", "emite un fotón de 1,5 eV", "no cambia de energía"], ok: 0, porque: "Baja ⇒ emite; |ΔE| = 13,6(1 − 1/9) = 12,09 eV." },
+      { q: "La longitud de onda de De Broglie de una partícula…", op: ["disminuye al aumentar su momento lineal", "aumenta al aumentar su masa", "no depende de la velocidad", "es igual para todas las partículas"], ok: 0, porque: "λ = h/p." },
+      { q: "¿Por qué no observamos la onda asociada a una pelota?", op: ["su λ es inmensamente menor que cualquier obstáculo", "las pelotas no tienen onda asociada", "su λ es mayor que el estadio", "porque h es muy grande"], ok: 0, porque: "λ ≈ 10⁻³⁴ m; no hay rendija tan pequeña." },
+      { q: "El principio de incertidumbre afirma que…", op: ["no se pueden conocer a la vez, con precisión ilimitada, la posición y el momento", "los aparatos de medida son defectuosos", "la energía no se conserva", "no se puede medir la posición"], ok: 0, porque: "Δx·Δp ≥ h/4π es un límite de la naturaleza." },
+      { q: "Si se calienta un cuerpo negro, el máximo de su emisión…", op: ["se desplaza a menor longitud de onda", "se desplaza a mayor longitud de onda", "no se mueve", "desaparece"], ok: 0, porque: "Wien: λmax = cte/T." },
+      { q: "La energía de ionización del hidrógeno (desde n = 1) es…", op: ["13,6 eV", "3,4 eV", "−13,6 eV", "1,51 eV"], ok: 0, porque: "Hay que llevar el electrón de −13,6 eV a 0." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«Luz de f = 1,0·10¹⁵ Hz sobre un metal de W = 3,0·10⁻¹⁹ J: Ec = h·f = 6,63·10⁻¹⁹ J».", op: ["Falta restar W: Ec = 6,63·10⁻¹⁹ − 3,0·10⁻¹⁹ = 3,63·10⁻¹⁹ J", "Es correcto", "Ec = h·f + W", "Ec = f/h − W"], ok: 0, porque: "Ec máx = h·f − W; h·f es la energía del fotón, no la del electrón." },
+      { q: "«Si duplico la intensidad, los electrones salen con el doble de energía cinética».", op: ["No: sale el doble de electrones, con la misma Ec", "Es correcto", "Salen con la mitad", "Salen igual y en igual número"], ok: 0, porque: "La intensidad cambia el número de fotones, no su energía." },
+      { q: "«Fotón de 3 eV sobre un metal de W = 4 eV: Ec = −1 eV, los electrones salen frenados».", op: ["No sale ningún electrón: Ec no puede ser negativa", "Es correcto", "Salen con 1 eV", "Salen con 7 eV"], ok: 0, porque: "Si h·f &lt; W no hay emisión." },
+      { q: "«De n = 3 a n = 2 el átomo absorbe un fotón».", op: ["Baja de nivel: emite un fotón de 1,89 eV", "Es correcto", "Emite un fotón de 3,4 eV", "No ocurre nada"], ok: 0, porque: "Absorción = subir; emisión = bajar." },
+      { q: "«La energía del nivel n = 2 del hidrógeno es −13,6/2 = −6,8 eV».", op: ["E₂ = −13,6/2² = −3,4 eV (hay que elevar al cuadrado)", "Es correcto", "E₂ = −13,6·4 eV", "E₂ = −27,2 eV"], ok: 0, porque: "Eₙ = −13,6/n²." },
+      { q: "«Convierto 2,5 eV a julios dividiendo entre 1,6·10⁻¹⁹: 1,56·10¹⁹ J».", op: ["Hay que multiplicar: 2,5·1,6·10⁻¹⁹ = 4,0·10⁻¹⁹ J", "Es correcto", "2,5·1,6·10¹⁹ J", "2,5/1,6 J"], ok: 0, porque: "eV → J: multiplica; J → eV: divide." },
+      { q: "«La pendiente de la gráfica Ec–f es el trabajo de extracción».", op: ["La pendiente es h; W es el corte con el eje de Ec (con signo −)", "Es correcto", "La pendiente es f₀", "La pendiente es e"], ok: 0, porque: "Ec = h·f − W: pendiente h, ordenada −W." },
+      { q: "«Un electrón y un protón con la misma velocidad tienen la misma longitud de onda de De Broglie».", op: ["No: λ = h/(m·v); el electrón, con menos masa, tiene mayor λ", "Es correcto", "El protón tiene mayor λ", "Ninguno tiene onda asociada"], ok: 0, porque: "Con igual v, λ es inversamente proporcional a la masa." },
+      { q: "«El principio de incertidumbre se debe a que nuestros aparatos no son lo bastante precisos».", op: ["Es un límite fundamental de la naturaleza, no del instrumento", "Es correcto", "Se evita con aparatos mejores", "Solo vale para la energía"], ok: 0, porque: "Δx·Δp ≥ h/4π es una ley, no un fallo técnico." }
+    ] },
+    tj1: { titulo: "Tarjetas: física cuántica", cartas: [
+      { a: "Energía de un fotón", b: "E = h·f = h·c/λ, con h = 6,63·10⁻³⁴ J·s" },
+      { a: "1 electronvoltio", b: "1 eV = 1,6·10⁻¹⁹ J (eV → J: multiplica; J → eV: divide)" },
+      { a: "Ley de Wien", b: "λmax·T = 2,898·10⁻³ m·K: al subir T el máximo pasa a menor λ" },
+      { a: "Ecuación de Einstein del fotoeléctrico", b: "Ec máx = h·f − W" },
+      { a: "Frecuencia umbral", b: "f₀ = W/h; λ₀ = h·c/W; por debajo no se emite nada" },
+      { a: "Potencial de frenado", b: "e·V₀ = Ec máx ⇒ V₀ = (h·f − W)/e" },
+      { a: "Gráfica Ec–f", b: "recta de pendiente h, corte con f en f₀ y con Ec en −W" },
+      { a: "Efecto de la intensidad", b: "más fotones ⇒ más electrones (corriente); la Ec no cambia" },
+      { a: "Niveles del hidrógeno (Bohr)", b: "Eₙ = −13,6/n² eV; E₁ = −13,6, E₂ = −3,4, E₃ = −1,51" },
+      { a: "Salto entre niveles", b: "|ΔE| = h·f = h·c/λ; baja = emite, sube = absorbe" },
+      { a: "Series del hidrógeno", b: "Lyman (→1, UV), Balmer (→2, visible), Paschen (→3, IR)" },
+      { a: "Longitud de onda de De Broglie", b: "λ = h/(m·v); electrón con V: λ = h/√(2·m·e·V)" },
+      { a: "Principio de incertidumbre", b: "Δx·Δp ≥ h/4π ≈ 5,28·10⁻³⁵ J·s" },
+      { a: "Dualidad onda-corpúsculo", b: "luz y materia muestran las dos naturalezas según el experimento" }
+    ] },
+    emp1: { titulo: "Fenómeno y científico", consigna: "Une cada idea con su autor o su explicación.", pares: [
+      ["Cuantos de energía, E = h·f", "Planck (1900)"],
+      ["Explicación del efecto fotoeléctrico con fotones", "Einstein (1905)"],
+      ["Órbitas estacionarias y saltos entre niveles", "Bohr (1913)"],
+      ["Ondas asociadas a la materia", "De Broglie (1924)"],
+      ["Límite a conocer a la vez x y p", "Heisenberg (1927)"],
+      ["Difracción de electrones en un cristal", "Davisson y Germer (1927)"]
+    ] },
+    cla1: { titulo: "¿Qué cambia: la intensidad o la frecuencia?", consigna: "Clasifica cada consecuencia según de qué parámetro de la luz depende (con f &gt; f₀).", categorias: ["Depende de la frecuencia", "Depende de la intensidad"], items: [
+      { t: "La energía cinética máxima de los electrones", c: 0 }, { t: "El potencial de frenado", c: 0 }, { t: "Que haya o no emisión (umbral)", c: 0 },
+      { t: "La corriente (nº de electrones por segundo)", c: 1 }, { t: "El número de fotones por segundo", c: 1 }, { t: "La potencia total absorbida", c: 1 }
+    ] },
+    orden1: { titulo: "Problema fotoeléctrico: los pasos", consigna: "Ordena el método.", items: [
+      { t: "Pasa los datos a unidades del SI (λ → f = c/λ; W de eV a J)." },
+      { t: "Calcula la energía del fotón E = h·f." },
+      { t: "Compara con W: ¿hay emisión (h·f ≥ W)?" },
+      { t: "Calcula Ec máx = h·f − W." },
+      { t: "Obtén V₀ = Ec/e o la velocidad con ½mv²." },
+      { t: "Interpreta y comprueba el orden de magnitud." }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTE = " (h = 6,63·10<sup>−34</sup> J·s; c = 3·10<sup>8</sup> m/s; e = 1,6·10<sup>−19</sup> C)";
+  var CTM = " (h = 6,63·10<sup>−34</sup> J·s; m<sub>e</sub> = 9,1·10<sup>−31</sup> kg; e = 1,6·10<sup>−19</sup> C)";
+
+  // ---- nivel 1
+  X("a1", 1, "Calcula la energía de un fotón de frecuencia 6·10¹⁴ Hz (h = 6,63·10<sup>−34</sup> J·s).", "E =", HP * 6e14, "J", ["E = h·f = 6,63·10⁻³⁴·6·10¹⁴."], "E = 3,98·10⁻¹⁹ J", { ph: "3,98*10^-19" });
+  X("a2", 1, "Calcula en eV la energía de un fotón de luz de 500 nm." + CTE, "E =", HP * CC / 500e-9 / QE, "eV", ["E = h·c/λ = 6,63·10⁻³⁴·3·10⁸/(500·10⁻⁹) = 3,978·10⁻¹⁹ J.", "En eV: 3,978·10⁻¹⁹/1,6·10⁻¹⁹."], "E = 2,49 eV", { ph: "2,49" });
+  X("a3", 1, "Expresa 3,2·10<sup>−19</sup> J en electronvoltios (e = 1,6·10<sup>−19</sup> C).", "E =", 2, "eV", ["J → eV: divide entre 1,6·10⁻¹⁹."], "E = 2 eV", { ph: "2" });
+  X("a4", 1, "Expresa 2,5 eV en julios (1 eV = 1,6·10<sup>−19</sup> J).", "E =", 2.5 * QE, "J", ["eV → J: multiplica por 1,6·10⁻¹⁹."], "E = 4·10⁻¹⁹ J", { ph: "4*10^-19" });
+  X("a5", 1, "El trabajo de extracción de un metal es 3,315·10<sup>−19</sup> J. Calcula su frecuencia umbral (h = 6,63·10<sup>−34</sup> J·s).", "f₀ =", 3.315e-19 / HP, "Hz", ["f₀ = W/h = 3,315·10⁻¹⁹/6,63·10⁻³⁴."], "f₀ = 5·10¹⁴ Hz", { ph: "5*10^14" });
+  X("a6", 1, "El trabajo de extracción del sodio es 2,3 eV. Exprésalo en julios (1 eV = 1,6·10<sup>−19</sup> J).", "W =", 2.3 * QE, "J", ["W = 2,3·1,6·10⁻¹⁹."], "W = 3,68·10⁻¹⁹ J", { ph: "3,68*10^-19" });
+  X("a7", 1, "Sobre un metal de W = 3,68·10<sup>−19</sup> J incide luz de frecuencia 10¹⁵ Hz. Calcula la energía cinética máxima de los electrones emitidos (h = 6,63·10<sup>−34</sup> J·s).", "Ec máx =", HP * 1e15 - 3.68e-19, "J", ["h·f = 6,63·10⁻³⁴·10¹⁵ = 6,63·10⁻¹⁹ J.", "Ec = 6,63·10⁻¹⁹ − 3,68·10⁻¹⁹."], "Ec máx = 2,95·10⁻¹⁹ J", { ph: "2,95*10^-19" });
+  X("a8", 1, "Los electrones de un fotocátodo salen con una energía cinética máxima de 3,2·10<sup>−19</sup> J. Calcula el potencial de frenado (e = 1,6·10<sup>−19</sup> C).", "V₀ =", 2, "V", ["e·V₀ = Ec máx ⇒ V₀ = 3,2·10⁻¹⁹/1,6·10⁻¹⁹."], "V₀ = 2 V", { ph: "2" });
+  X("a9", 1, "Calcula la longitud de onda de De Broglie de un electrón que se mueve a 10<sup>6</sup> m/s" + CTM + ".", "λ =", HP / (ME * 1e6), "m", ["λ = h/(m·v) = 6,63·10⁻³⁴/(9,1·10⁻³¹·10⁶)."], "λ = 7,29·10⁻¹⁰ m", { ph: "7,29*10^-10" });
+  X("a10", 1, "La posición de un electrón se conoce con una incertidumbre Δx = 10<sup>−9</sup> m. Calcula la incertidumbre mínima en su momento (h = 6,63·10<sup>−34</sup> J·s).", "Δp ≥", HP / (4 * PI * 1e-9), "kg·m/s", ["Δp ≥ h/(4π·Δx) = 6,63·10⁻³⁴/(4π·10⁻⁹)."], "Δp ≥ 5,28·10⁻²⁶ kg·m/s", { ph: "5,28*10^-26" });
+  X("a11", 1, "Un horno a 3000 K se comporta como un cuerpo negro. Calcula la longitud de onda del máximo de emisión (ley de Wien: λmax·T = 2,898·10<sup>−3</sup> m·K).", "λmax =", 2.898e-3 / 3000 * 1e9, "nm", ["λmax = 2,898·10⁻³/3000 = 9,66·10⁻⁷ m."], "λmax = 966 nm (infrarrojo cercano)", { ph: "966" });
+  X("a12", 1, "Calcula la energía del electrón del hidrógeno en el nivel n = 3 (Eₙ = −13,6/n² eV).", "E₃ =", -13.6 / 9, "eV", ["E₃ = −13,6/3² = −13,6/9."], "E₃ = −1,51 eV", { ph: "-1,51" });
+  X("a13", 1, "Calcula la energía del fotón emitido en el salto n = 2 → n = 1 del hidrógeno.", "E =", 13.6 * (1 - 1 / 4), "eV", ["E₂ = −3,4 eV; E₁ = −13,6 eV.", "|ΔE| = 13,6 − 3,4."], "E = 10,2 eV (ultravioleta, serie de Lyman)", { ph: "10,2" });
+  O("b1", 1, "Al aumentar la intensidad de la luz incidente (con f &gt; f₀), en el efecto fotoeléctrico aumenta…", ["el número de electrones emitidos", "la energía cinética de cada electrón", "el trabajo de extracción", "la frecuencia umbral"], 0, ["Más intensidad = más fotones = más electrones."]);
+  O("b2", 1, "La longitud de onda umbral de un metal es 300 nm. Una luz de 400 nm…", ["no arranca electrones", "sí arranca electrones", "arranca electrones si es muy intensa", "arranca electrones con Ec = 0"], 0, ["400 nm &gt; λ₀ ⇒ f &lt; f₀."]);
+  O("b3", 1, "La difracción de electrones por un cristal demuestra que…", ["los electrones tienen comportamiento ondulatorio", "los electrones son más pequeños que el átomo", "la luz es una partícula", "el electrón no tiene masa"], 0, ["Es la confirmación de De Broglie."]);
+  O("b4", 1, "Si se calienta un cuerpo negro, el máximo de su emisión se desplaza hacia…", ["longitudes de onda más cortas", "longitudes de onda más largas", "ninguna: no depende de T", "frecuencias más bajas"], 0, ["Wien: λmax·T = cte."]);
+  V("v1", 1, "Con luz roja (f &lt; f₀) bastante intensa acabarán saliendo electrones de un metal.", false, ["no: cada fotón individual debe superar W", "sí, la energía se acumula", "sí, tras un tiempo suficiente", "depende del tamaño del metal"], 0, ["Los fotones no se suman."]);
+  V("v2", 1, "La energía del nivel n = 2 del hidrógeno (−3,4 eV) es mayor que la del nivel n = 1 (−13,6 eV).", true, ["−3,4 &gt; −13,6: el electrón está menos ligado", "es menor porque 3,4 &lt; 13,6", "son iguales", "depende del signo del campo"], 0, ["Mayor n, menos negativa."]);
+  V("v3", 1, "Un electrón y un protón con la misma velocidad tienen la misma longitud de onda de De Broglie.", false, ["λ = h/(m·v): con m menor, el electrón tiene mayor λ", "sí, porque tienen igual carga", "sí, porque tienen igual v", "el protón tiene mayor λ"], 0, ["λ ∝ 1/m."]);
+
+  // ---- nivel 2
+  X("p1", 2, "Calcula la longitud de onda umbral del cinc, de trabajo de extracción 4,3 eV" + CTE + ".", "λ₀ =", HP * CC / (4.3 * QE) * 1e9, "nm", ["W = 4,3·1,6·10⁻¹⁹ = 6,88·10⁻¹⁹ J.", "λ₀ = h·c/W = 6,63·10⁻³⁴·3·10⁸/6,88·10⁻¹⁹."], "λ₀ ≈ 289 nm (ultravioleta)", { ph: "289" });
+  M("p2", 2, "Sobre sodio (W = 2,3 eV) incide luz de 400 nm. Calcula la energía cinética máxima de los electrones (en julios) y el potencial de frenado." + CTE,
+    [Nn("Ec máx =", HP * CC / 400e-9 - 2.3 * QE, "J", { ph: "1,29*10^-19", tol: 0.01 }), Nn("V₀ =", (HP * CC / 400e-9 - 2.3 * QE) / QE, "V", { ph: "0,81", tol: 0.01 })],
+    ["E fotón = h·c/λ = 4,9725·10⁻¹⁹ J = 3,108 eV.", "Ec = 3,108 − 2,3 = 0,808 eV = 1,29·10⁻¹⁹ J.", "V₀ = Ec/e = 0,808 V."], "Ec máx = 1,29·10⁻¹⁹ J · V₀ = 0,81 V");
+  M("p3", 2, "Al iluminar un metal con luz de frecuencia 10¹⁵ Hz, los electrones salen con una energía cinética máxima de 3·10<sup>−19</sup> J. Calcula el trabajo de extracción y la frecuencia umbral (h = 6,63·10<sup>−34</sup> J·s).",
+    [Nn("W =", HP * 1e15 - 3e-19, "J", { ph: "3,63*10^-19" }), Nn("f₀ =", (HP * 1e15 - 3e-19) / HP, "Hz", { ph: "5,47*10^14" })],
+    ["W = h·f − Ec = 6,63·10⁻¹⁹ − 3·10⁻¹⁹ = 3,63·10⁻¹⁹ J.", "f₀ = W/h = 3,63·10⁻¹⁹/6,63·10⁻³⁴."], "W = 3,63·10⁻¹⁹ J (2,27 eV) · f₀ = 5,47·10¹⁴ Hz");
+  X("p4", 2, "Al iluminar un metal con luz de 300 nm hay que aplicar un potencial de frenado de 1,2 V para anular la corriente. Calcula el trabajo de extracción en eV" + CTE + ".", "W =", HP * CC / 300e-9 / QE - 1.2, "eV", ["E fotón = h·c/λ = 6,63·10⁻¹⁹ J = 4,144 eV.", "Ec = e·V₀ = 1,2 eV.", "W = 4,144 − 1,2."], "W ≈ 2,94 eV", { ph: "2,94" });
+  M("p5", 2, "Un experimento da estos puntos Ec máx–f: (8·10¹⁴ Hz; 1,989·10<sup>−19</sup> J) y (1,2·10¹⁵ Hz; 4,641·10<sup>−19</sup> J). Calcula la pendiente de la recta (la constante de Planck) y el trabajo de extracción.",
+    [Nn("h =", (4.641e-19 - 1.989e-19) / (1.2e15 - 8e14), "J·s", { ph: "6,63*10^-34" }), Nn("W =", HP * 8e14 - 1.989e-19, "J", { ph: "3,315*10^-19" })],
+    ["Pendiente = ΔEc/Δf = (4,641 − 1,989)·10⁻¹⁹/(4·10¹⁴) = 6,63·10⁻³⁴ J·s.", "W = h·f − Ec = 6,63·10⁻³⁴·8·10¹⁴ − 1,989·10⁻¹⁹ = 3,315·10⁻¹⁹ J (f₀ = 5·10¹⁴ Hz)."], "h = 6,63·10⁻³⁴ J·s · W = 3,315·10⁻¹⁹ J");
+  M("p6", 2, "Un electrón parte del reposo y se acelera con una diferencia de potencial de 200 V. Calcula su velocidad y su longitud de onda de De Broglie" + CTM + ".",
+    [Nn("v =", Math.sqrt(2 * QE * 200 / ME), "m/s", { ph: "8,39*10^6" }), Nn("λ =", HP / (ME * Math.sqrt(2 * QE * 200 / ME)), "m", { ph: "8,69*10^-11" })],
+    ["e·V = ½mv² ⇒ v = √(2·1,6·10⁻¹⁹·200/9,1·10⁻³¹) = 8,39·10⁶ m/s.", "p = m·v = 7,63·10⁻²⁴; λ = h/p."], "v = 8,39·10⁶ m/s · λ = 8,69·10⁻¹¹ m");
+  X("p7", 2, "¿Qué diferencia de potencial acelera un electrón (desde el reposo) hasta que su longitud de onda de De Broglie es 0,1 nm?" + CTM + ".", "V =", HP * HP / (2 * ME * QE * 1e-20), "V", ["p = h/λ = 6,63·10⁻²⁴ kg·m/s.", "e·V = p²/(2m) ⇒ V = p²/(2·m·e) = (6,63·10⁻²⁴)²/(2·9,1·10⁻³¹·1,6·10⁻¹⁹)."], "V ≈ 151 V", { ph: "151" });
+  X("p8", 2, "Un electrón y un protón se mueven con la misma velocidad. Calcula el cociente λ(electrón)/λ(protón) (m<sub>e</sub> = 9,1·10<sup>−31</sup> kg; m<sub>p</sub> = 1,67·10<sup>−27</sup> kg).", "λₑ/λₚ =", MP / ME, "", ["λ = h/(m·v) ⇒ λₑ/λₚ = mₚ/mₑ = 1,67·10⁻²⁷/9,1·10⁻³¹."], "λₑ/λₚ ≈ 1835", { ph: "1835" });
+  X("p9", 2, "Calcula la longitud de onda de De Broglie de una pelota de tenis de 57 g que viaja a 40 m/s (h = 6,63·10<sup>−34</sup> J·s).", "λ =", HP / (0.057 * 40), "m", ["p = 0,057·40 = 2,28 kg·m/s.", "λ = 6,63·10⁻³⁴/2,28."], "λ ≈ 2,9·10⁻³⁴ m (indetectable)", { ph: "2,91*10^-34" });
+  M("p10", 2, "Un electrón está confinado en una región de 0,05 nm. Calcula la incertidumbre mínima en su momento y en su velocidad (h = 6,63·10<sup>−34</sup> J·s; m<sub>e</sub> = 9,1·10<sup>−31</sup> kg).",
+    [Nn("Δp ≥", HP / (4 * PI * 5e-11), "kg·m/s", { ph: "1,06*10^-24" }), Nn("Δv ≥", HP / (4 * PI * 5e-11) / ME, "m/s", { ph: "1,16*10^6" })],
+    ["Δp ≥ h/(4π·Δx) = 6,63·10⁻³⁴/(4π·5·10⁻¹¹) = 1,06·10⁻²⁴ kg·m/s.", "Δv = Δp/m = 1,06·10⁻²⁴/9,1·10⁻³¹ = 1,16·10⁶ m/s."], "Δp ≥ 1,06·10⁻²⁴ kg·m/s · Δv ≥ 1,16·10⁶ m/s");
+  X("p11", 2, "Calcula la longitud de onda del fotón emitido en la transición n = 5 → n = 2 del hidrógeno (Eₙ = −13,6/n² eV)" + CTE + ".", "λ =", HP * CC / (13.6 * (1 / 4 - 1 / 25) * QE) * 1e9, "nm", ["|ΔE| = 13,6·(1/4 − 1/25) = 2,856 eV = 4,57·10⁻¹⁹ J.", "λ = h·c/ΔE."], "λ ≈ 435 nm (violeta, serie de Balmer)", { ph: "435", tol: 0.01 });
+  M("p12", 2, "Calcula la energía mínima (en eV) y la longitud de onda máxima de un fotón capaz de ionizar un átomo de hidrógeno que está en el nivel n = 2." + CTE,
+    [Nn("E =", 3.4, "eV", { ph: "3,4" }), Nn("λmáx =", HP * CC / (3.4 * QE) * 1e9, "nm", { ph: "366", tol: 0.01 })],
+    ["Ionizar = llegar a E = 0: ΔE = 0 − (−13,6/4) = 3,4 eV.", "λmáx = h·c/ΔE = 6,63·10⁻³⁴·3·10⁸/(3,4·1,6·10⁻¹⁹)."], "E = 3,4 eV · λmáx ≈ 366 nm (UV cercano)");
+  X("p13", 2, "El máximo de emisión de una estrella está en 500 nm. Calcula su temperatura superficial (Wien: λmax·T = 2,898·10<sup>−3</sup> m·K).", "T =", 2.898e-3 / 500e-9, "K", ["T = 2,898·10⁻³/(500·10⁻⁹)."], "T ≈ 5800 K (como el Sol)", { ph: "5800" });
+  X("p14", 2, "La temperatura de la piel humana es unos 310 K. Calcula la longitud de onda del máximo de su emisión térmica, en micrómetros (Wien: λmax·T = 2,898·10<sup>−3</sup> m·K).", "λmax =", 2.898e-3 / 310 * 1e6, "µm", ["λmax = 2,898·10⁻³/310 = 9,35·10⁻⁶ m."], "λmax ≈ 9,35 µm (infrarrojo)", { ph: "9,35" });
+  X("p15", 2, "Un puntero láser de 5 mW emite luz de 633 nm. Calcula cuántos fotones emite por segundo" + CTE + ".", "N =", 5e-3 * 633e-9 / (HP * CC), "fotones/s", ["E fotón = h·c/λ = 3,142·10⁻¹⁹ J.", "N = P/E = 5·10⁻³/3,142·10⁻¹⁹."], "N ≈ 1,59·10¹⁶ fotones/s", { ph: "1,59*10^16" });
+  O("o1", 2, "En la gráfica Ec máx–f de un metal, si se sustituye por otro de mayor trabajo de extracción, la recta…", ["es paralela y se desplaza a la derecha", "tiene mayor pendiente", "tiene menor pendiente", "no cambia"], 0, ["Pendiente = h siempre; f₀ = W/h crece."]);
+  O("o2", 2, "Un fotón de 10 eV incide sobre un átomo de hidrógeno en el nivel n = 1. ¿Qué ocurre?", ["no lo absorbe: 10 eV no coincide con ningún salto y es menor que 13,6 eV", "lo absorbe y pasa a n = 2", "lo absorbe y se ioniza", "lo absorbe y pasa a n = 3"], 0, ["Saltos desde n = 1: 10,2 eV, 12,09 eV… Y ionización a partir de 13,6 eV."]);
+  O("o3", 2, "Si se reduce a la mitad la incertidumbre en la posición de una partícula, la incertidumbre mínima en su momento…", ["se duplica", "se reduce a la mitad", "no cambia", "se cuadruplica"], 0, ["Δp ≥ h/(4π·Δx): inversamente proporcional."]);
+
+  // ---- nivel 3
+  X("r1", 3, "Un electrón parte del reposo y se acelera hasta que su longitud de onda de De Broglie es 0,05 nm. Calcula la tensión que lo ha acelerado y su energía cinética en eV" + CTM + ".", "V =", HP * HP / (2 * ME * QE * 2.5e-21), "V", ["p = h/λ = 1,326·10⁻²³ kg·m/s.", "Ec = p²/(2m) = 9,66·10⁻¹⁷ J = 604 eV ⇒ V = 604 V."], "V ≈ 604 V (Ec = 604 eV)", { ph: "604" });
+  M("r2", 3, "Sobre una lámina de cinc (W = 4,3 eV) incide luz de 200 nm. Calcula el potencial de frenado y la velocidad máxima de los electrones emitidos" + CTM + "; c = 3·10<sup>8</sup> m/s.",
+    [Nn("V₀ =", (HP * CC / 200e-9 - 4.3 * QE) / QE, "V", { ph: "1,92", tol: 0.01 }), Nn("v máx =", Math.sqrt(2 * (HP * CC / 200e-9 - 4.3 * QE) / ME), "m/s", { ph: "8,21*10^5", tol: 0.01 })],
+    ["E fotón = h·c/λ = 9,945·10⁻¹⁹ J = 6,216 eV; W = 6,88·10⁻¹⁹ J.", "Ec = 3,065·10⁻¹⁹ J = 1,916 eV ⇒ V₀ = 1,92 V.", "v = √(2·Ec/m) = √(2·3,065·10⁻¹⁹/9,1·10⁻³¹)."], "V₀ = 1,92 V · v máx = 8,21·10⁵ m/s");
+  M("r3", 3, "Calcula la longitud de onda de las dos primeras líneas de la serie de Balmer del hidrógeno (3 → 2 y 4 → 2)." + CTE,
+    [Nn("λ(3→2) =", HP * CC / (13.6 * (1 / 4 - 1 / 9) * QE) * 1e9, "nm", { ph: "658", tol: 0.01 }), Nn("λ(4→2) =", HP * CC / (13.6 * (1 / 4 - 1 / 16) * QE) * 1e9, "nm", { ph: "487,5", tol: 0.01 })],
+    ["3 → 2: ΔE = 13,6(1/4 − 1/9) = 1,889 eV ⇒ λ = h·c/ΔE = 658 nm (roja).", "4 → 2: ΔE = 2,55 eV ⇒ λ = 487,5 nm (azul-verdosa)."], "658 nm (roja) y 487,5 nm (azul-verdosa)");
+  X("r4", 3, "Un átomo de hidrógeno en el estado fundamental absorbe un fotón de 12,75 eV. ¿A qué nivel n pasa el electrón?", "n =", 4, "", ["E final = −13,6 + 12,75 = −0,85 eV.", "−13,6/n² = −0,85 ⇒ n² = 16 ⇒ n = 4."], "n = 4", { ph: "4" });
+  X("r5", 3, "Una bombilla de 60 W emite como luz visible el 2 % de su potencia, supuesta de 550 nm. Calcula cuántos fotones visibles emite por segundo" + CTE + ".", "N =", 0.02 * 60 * 550e-9 / (HP * CC), "fotones/s", ["Potencia luminosa = 1,2 W.", "E fotón = h·c/λ = 3,616·10⁻¹⁹ J.", "N = 1,2/3,616·10⁻¹⁹."], "N ≈ 3,3·10¹⁸ fotones/s", { ph: "3,32*10^18" });
+  M("r6", 3, "Un electrón y un fotón tienen la misma longitud de onda, 0,12 nm. Calcula la energía cinética del electrón y la energía del fotón, ambas en eV" + CTE + "; m<sub>e</sub> = 9,1·10<sup>−31</sup> kg.",
+    [Nn("Ec electrón =", Math.pow(HP / 0.12e-9, 2) / (2 * ME) / QE, "eV", { ph: "105", tol: 0.01 }), Nn("E fotón =", HP * CC / 0.12e-9 / QE, "eV", { ph: "10359", tol: 0.01 })],
+    ["p = h/λ = 5,525·10⁻²⁴ kg·m/s (igual para los dos).", "Electrón: Ec = p²/(2m) = 1,677·10⁻¹⁷ J = 105 eV.", "Fotón: E = p·c = h·c/λ = 1,6575·10⁻¹⁵ J = 10 359 eV."], "Electrón: 105 eV · Fotón: 10 359 eV (unas 100 veces más)");
+  X("r7", 3, "Estima la incertidumbre mínima en la velocidad de un electrón en un átomo, de 10<sup>−10</sup> m de tamaño (Δx = 10<sup>−10</sup> m). ¿Es pequeña frente a una velocidad típica de 2·10⁶ m/s?", "Δv ≥", HP / (4 * PI * 1e-10) / ME, "m/s", ["Δp ≥ h/(4π·Δx) = 5,28·10⁻²⁵ kg·m/s.", "Δv = Δp/m = 5,28·10⁻²⁵/9,1·10⁻³¹. Es ≈ 30 % de la velocidad típica."], "Δv ≥ 5,8·10⁵ m/s: comparable con la velocidad: no hay trayectoria definida", { ph: "5,8*10^5" });
+  M("r8", 3, "Estima la incertidumbre mínima en la velocidad de un protón y de un electrón confinados en un núcleo (Δx = 10<sup>−15</sup> m). ¿Qué concluyes?" + " (h = 6,63·10⁻³⁴ J·s; m<sub>p</sub> = 1,67·10⁻²⁷ kg; m<sub>e</sub> = 9,1·10⁻³¹ kg)",
+    [Nn("Δv protón =", HP / (4 * PI * 1e-15) / MP, "m/s", { ph: "3,16*10^7" }), Nn("Δv electrón =", HP / (4 * PI * 1e-15) / ME, "m/s", { ph: "5,8*10^10" })],
+    ["Δp ≥ h/(4π·10⁻¹⁵) = 5,28·10⁻²⁰ kg·m/s.", "Protón: Δv = 5,28·10⁻²⁰/1,67·10⁻²⁷ = 3,16·10⁷ m/s (≈ 10 % de c, posible).", "Electrón: Δv = 5,8·10¹⁰ m/s &gt; c (imposible): el electrón no puede estar en el núcleo."], "Protón 3,16·10⁷ m/s (admisible) · Electrón 5,8·10¹⁰ m/s &gt; c: no puede estar confinado en el núcleo");
+  M("r9", 3, "Sobre cesio (W = 2,1 eV) incide luz de 500 nm. Calcula la energía cinética máxima en eV y la velocidad máxima de los electrones" + CTM + "; c = 3·10<sup>8</sup> m/s.",
+    [Nn("Ec máx =", HP * CC / 500e-9 / QE - 2.1, "eV", { ph: "0,386", tol: 0.01 }), Nn("v máx =", Math.sqrt(2 * (HP * CC / 500e-9 - 2.1 * QE) / ME), "m/s", { ph: "3,68*10^5", tol: 0.01 })],
+    ["E fotón = 3,978·10⁻¹⁹ J = 2,486 eV.", "Ec = 2,486 − 2,1 = 0,386 eV = 6,18·10⁻²⁰ J.", "v = √(2·6,18·10⁻²⁰/9,1·10⁻³¹) = 3,68·10⁵ m/s."], "Ec máx = 0,386 eV · v máx = 3,68·10⁵ m/s");
+  M("r10", 3, "Una estrella tiene su máximo de emisión en 290 nm. Calcula su temperatura superficial y la energía, en eV, de un fotón de esa longitud de onda (Wien: λmax·T = 2,898·10<sup>−3</sup> m·K)" + CTE + ".",
+    [Nn("T =", 2.898e-3 / 290e-9, "K", { ph: "9990" }), Nn("E =", HP * CC / 290e-9 / QE, "eV", { ph: "4,29", tol: 0.01 })],
+    ["T = 2,898·10⁻³/(290·10⁻⁹) = 9993 K.", "E = h·c/λ = 6,858·10⁻¹⁹ J = 4,29 eV."], "T ≈ 9990 K (estrella blanco-azulada) · E ≈ 4,29 eV");
+  R("c1", "Explique por qué, según la física clásica, no se podía justificar la existencia de una frecuencia umbral en el efecto fotoeléctrico, y cómo lo explica Einstein.",
+    [{ t: "Clásica: más intensidad = más energía, así que cualquier frecuencia acabaría arrancando electrones", p: 0.25 }, { t: "Einstein: la luz son fotones de energía h·f; cada fotón cede su energía a un solo electrón (todo o nada)", p: 0.25 }, { t: "Condición de emisión: h·f ≥ W, es decir, f ≥ f₀ = W/h", p: 0.25 }, { t: "Los fotones no se suman: por debajo de f₀ no sale nada por intensa que sea la luz", p: 0.25 }],
+    ["Piensa en lo que hace un fotón individual."], "La teoría ondulatoria clásica esperaba que, al aumentar la intensidad, el electrón acumulase energía hasta salir, sin umbral. Einstein propuso que la luz está formada por fotones de energía <i>h·f</i>; cada uno interacciona con un solo electrón y le cede toda su energía. El electrón sale si <i>h·f</i> ≥ <i>W</i>, es decir, si <i>f</i> ≥ <i>f</i><sub>0</sub> = <i>W/h</i>, con <i>E</i><sub>c</sub> = <i>h·f</i> − <i>W</i>. Si <i>f</i> &lt; <i>f</i><sub>0</sub>, ningún fotón alcanza para arrancar un electrón y no se pueden sumar entre sí, por mucha intensidad que haya.");
+  R("c2", "En un experimento fotoeléctrico se duplica la intensidad de la luz sin cambiar su frecuencia (f &gt; f₀). Razone qué ocurre con la energía cinética máxima de los electrones, con el potencial de frenado y con la corriente. ¿Y si se duplica la frecuencia?",
+    [{ t: "La energía de cada fotón h·f no depende de la intensidad: Ec máx y V₀ no cambian", p: 0.25 }, { t: "El doble de intensidad = doble número de fotones ⇒ doble número de electrones ⇒ corriente doble", p: 0.25 }, { t: "Si se duplica f: Ec = h·(2f) − W", p: 0.25 }, { t: "Más que se duplica (Ec′ = 2h·f − W = 2Ec + W) y V₀ también", p: 0.25 }],
+    ["Distingue energía de cada fotón y número de fotones."], "La energía cinética máxima <i>E</i><sub>c</sub> = <i>h·f</i> − <i>W</i> y el potencial de frenado <i>V</i><sub>0</sub> = <i>E</i><sub>c</sub>/<i>e</i> solo dependen de <i>f</i> y del metal, así que no cambian. Al duplicar la intensidad llegan el doble de fotones por segundo y se arrancan el doble de electrones: la corriente se duplica. Si se duplica la frecuencia, <i>E</i><sub>c</sub>′ = 2<i>h·f</i> − <i>W</i> = 2<i>E</i><sub>c</sub> + <i>W</i>: más del doble, y <i>V</i><sub>0</sub> crece igual.");
+  R("c3", "Explique la hipótesis de De Broglie y por qué no se observa el carácter ondulatorio de los objetos macroscópicos pero sí el de los electrones. Cite un experimento que lo confirme.",
+    [{ t: "Toda partícula tiene asociada una onda de longitud λ = h/(m·v)", p: 0.25 }, { t: "Para un objeto macroscópico λ es ínfima (~10⁻³⁴ m) por ser h tan pequeña y p grande", p: 0.25 }, { t: "Para un electrón λ ≈ 10⁻¹⁰ m, comparable a las distancias entre átomos de un cristal", p: 0.25 }, { t: "Experimento: difracción de electrones por un cristal (Davisson–Germer) o microscopio electrónico", p: 0.25 }],
+    ["Calcula un orden de magnitud de λ para una pelota."], "De Broglie propuso que toda partícula con momento <i>p</i> = <i>m·v</i> lleva asociada una onda de longitud <i>λ</i> = <i>h/p</i>. Para una pelota <i>λ</i> ≈ 10⁻³⁴ m, inmensamente menor que cualquier obstáculo, así que no hay difracción observable. Para un electrón acelerado con unos 100 V, <i>λ</i> ≈ 10⁻¹⁰ m, similar al espaciado entre los átomos de un cristal, que actúa como red de difracción: así lo vieron Davisson y Germer en 1927.");
+  R("c4", "Explique cómo justifica el modelo de Bohr los espectros de líneas del hidrógeno y calcule la energía del fotón emitido en la transición n = 3 → n = 1.",
+    [{ t: "Solo son posibles ciertos niveles de energía: Eₙ = −13,6/n² eV", p: 0.25 }, { t: "Al saltar a un nivel inferior se emite un fotón con |ΔE| = h·f (energía exacta)", p: 0.25 }, { t: "Como los niveles son discretos, solo hay ciertas frecuencias: espectro de líneas", p: 0.25 }, { t: "ΔE = 13,6·(1 − 1/9) = 12,09 eV (ultravioleta)", p: 0.25 }],
+    ["Calcula E₃ y E₁ y resta."], "Según Bohr el electrón solo puede estar en niveles de energía <i>E</i><sub><i>n</i></sub> = −13,6/<i>n</i>² eV. Al saltar de un nivel superior a uno inferior, el átomo emite un fotón cuya energía es justo la diferencia, <i>h·f</i> = |Δ<i>E</i>|; como solo hay saltos de ciertos valores, aparecen líneas sueltas y no un espectro continuo. De <i>n</i> = 3 a <i>n</i> = 1: Δ<i>E</i> = −1,51 − (−13,6) = 12,09 eV (ultravioleta, serie de Lyman).");
+  R("c5", "Enuncie el principio de incertidumbre de Heisenberg y explique por qué no afecta a los objetos cotidianos, aunque sí al electrón de un átomo.",
+    [{ t: "Enunciado: Δx·Δp ≥ h/4π: no se pueden conocer a la vez posición y momento con precisión ilimitada", p: 0.25 }, { t: "Es una propiedad de la naturaleza, no un fallo del aparato de medida", p: 0.25 }, { t: "Para un objeto cotidiano (masa grande), Δv = Δp/m es ridículamente pequeña", p: 0.25 }, { t: "Para un electrón en un átomo (Δx ≈ 10⁻¹⁰ m), Δv ≈ 10⁶ m/s: comparable a su velocidad", p: 0.25 }],
+    ["Calcula Δv para una pelota y para un electrón."], "El principio afirma que Δ<i>x</i>·Δ<i>p</i> ≥ <i>h</i>/4π; no se debe a imperfecciones de los instrumentos, sino a la naturaleza cuántica de la materia. Para una pelota de 57 g con Δ<i>x</i> = 1 mm, Δ<i>v</i> ≈ 10⁻³⁰ m/s: irrelevante. Para un electrón en un átomo (Δ<i>x</i> ≈ 10⁻¹⁰ m), Δ<i>v</i> ≳ 5,8·10⁵ m/s, comparable con su velocidad: la idea de órbita precisa pierde sentido.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Física cuántica: las fórmulas", ancha: true,
+      tabla: { cab: ["Situación", "Expresión"], filas: [
+        ["Energía del fotón", "E = h·f = h·c/λ"], ["eV ↔ J", "1 eV = 1,6·10⁻¹⁹ J"], ["Wien", "λmax·T = 2,898·10⁻³ m·K"],
+        ["Fotoeléctrico", "Ec máx = h·f − W ; f₀ = W/h"], ["Potencial de frenado", "e·V₀ = Ec máx"], ["Niveles del hidrógeno", "Eₙ = −13,6/n² eV"],
+        ["Salto entre niveles", "|ΔE| = h·f = h·c/λ"], ["De Broglie", "λ = h/(m·v) ; electrón con V: λ = h/√(2·m·e·V)"], ["Incertidumbre", "Δx·Δp ≥ h/4π"]
+      ] } },
+    { titulo: "La gráfica Ec–f", ancha: true,
+      tabla: { cab: ["Elemento", "Significado"], filas: [["Pendiente", "h (igual para todos los metales)"], ["Corte con el eje f", "f₀ = W/h"], ["Corte con el eje Ec", "−W"], ["Otro metal", "recta paralela desplazada"], ["Más intensidad", "no cambia la recta"]] } },
+    { titulo: "Resolver un problema fotoeléctrico",
+      pasos: ["Pasa a SI: f = c/λ; W de eV a J.", "Energía del fotón h·f.", "¿Hay emisión? h·f ≥ W.", "Ec máx = h·f − W.", "V₀ = Ec/e; v con ½mv².", "Interpreta y revisa el orden de magnitud."],
+      nota: "La intensidad solo cambia el número de electrones." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Ec = h·f (olvidar W)", bien: "Ec = h·f − W", por: "W se gasta al salir." },
+        { mal: "Más intensidad ⇒ más Ec", bien: "Más electrones, misma Ec", por: "La Ec depende de f." },
+        { mal: "eV → J dividiendo", bien: "Multiplicar por 1,6·10⁻¹⁹", por: "El julio es mucho menor." },
+        { mal: "E₂ = −13,6/2", bien: "−13,6/2² = −3,4 eV", por: "Hay que elevar n al cuadrado." },
+        { mal: "Pendiente Ec–f = W", bien: "Pendiente = h", por: "−W es la ordenada." },
+        { mal: "Subir de nivel emite un fotón", bien: "Subir = absorber; bajar = emitir", por: "La energía crece al subir." }
+      ] }
+  ];
+
+  var nuevas = B.parte.fis9a.nuevas;
+  nuevas.push({ h: "12. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para fijar quién propuso qué, qué depende de la frecuencia y qué de la intensidad, y el método de un problema fotoeléctrico.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t9", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis9a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
