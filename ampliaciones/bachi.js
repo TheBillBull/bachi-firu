@@ -12883,6 +12883,86 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 13 · un interactivo
+   hesp13_urnas: elecciones del 15-6-1977, porcentaje de votos frente a porcentaje de escaños (350 diputados).
+   Al elegir un partido se ve cuántos puntos gana o pierde por el sistema electoral. Cifras redondeadas
+   (Ministerio del Interior / Congreso), verificadas con herramientas/verificar_historia_esp_t13.py.
+   Estilos inyectados desde aquí (no en estilos.css).
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".h13-fich { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }",
+    ".h13-ch { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".h13-ch:hover { border-color: var(--pen); }",
+    ".h13-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".h13-ch:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".h13-fila { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 8px; margin: 5px 0; font: 14px/1.3 var(--body); color: var(--ink); }",
+    ".h13-fila.sel { font-weight: 700; }",
+    ".h13-b { position: relative; height: 15px; background: var(--line); border-radius: 4px; margin: 2px 0; overflow: hidden; }",
+    ".h13-b i { display: block; height: 100%; border-radius: 4px; }",
+    ".h13-b.v i { background: #3b5b8a; } .h13-b.e i { background: #2f7a5a; }",
+    ".h13-b span { position: absolute; left: 6px; top: 0; font: 700 11px/15px var(--body); color: #fff; mix-blend-mode: normal; text-shadow: 0 0 2px rgba(0,0,0,.6); }",
+    ".h13-fila:not(.sel) { opacity: .6; }",
+    ".h13-leyenda { font-size: 13px; margin: 4px 0 8px; } .h13-leyenda b.v { color: #3b5b8a; } .h13-leyenda b.e { color: #2f7a5a; }",
+    ".h13-nota { margin-top: 8px; line-height: 1.5; font-size: 14px; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("h13-css")) return;
+    var s = document.createElement("style"); s.id = "h13-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  var TOTAL = 350, MAYORIA = 176;
+  // porcentaje de votos (redondeado) y escaños en el Congreso, 15-6-1977
+  var PARTIDOS = [
+    { n: "UCD", v: 34, e: 165 },
+    { n: "PSOE", v: 29, e: 118 },
+    { n: "PCE", v: 9, e: 20 },
+    { n: "AP", v: 8, e: 16 },
+    { n: "Otros", v: 20, e: 31 }
+  ];
+  function fm(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
+
+  B.w.hesp13_urnas = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Elecciones de 1977: ¿votos o escaños?");
+    cuerpo.innerHTML = '<p class="w-intro">Cada partido tiene dos barras: su porcentaje de votos y su porcentaje de escaños. Elige uno para ver cuánto le favoreció o le perjudicó el sistema electoral.</p>' +
+      '<div class="h13-fich">' + [{ n: "Todos" }].concat(PARTIDOS).map(function (p, i) {
+        return '<button type="button" class="h13-ch' + (i ? "" : " sel") + '" data-p="' + (i - 1) + '">' + p.n + "</button>"; }).join("") + "</div>" +
+      '<p class="h13-leyenda"><b class="v">Azul</b>: % de votos · <b class="e">Verde</b>: % de escaños (de 350)</p>' +
+      '<div data-barras></div><p class="h13-nota" data-nota></p>' +
+      '<p class="w-pie">Cifras redondeadas. Mayoría absoluta: 176 de 350 diputados (la UCD tuvo 165, así que gobernó en minoría). Los partidos «Otros» agrupan a nacionalistas y a la izquierda menor.</p>';
+    var foco = -1;
+    function pinta() {
+      cuerpo.querySelector("[data-barras]").innerHTML = PARTIDOS.map(function (p, i) {
+        var pe = p.e / TOTAL * 100;
+        return '<div class="h13-fila' + (foco < 0 || foco === i ? " sel" : "") + '" data-i="' + i + '"><b>' + p.n + '</b><div>' +
+          '<div class="h13-b v"><i style="width:' + p.v + '%"></i><span>' + p.v + " % votos</span></div>" +
+          '<div class="h13-b e"><i style="width:' + pe + '%"></i><span>' + fm(pe) + " % escaños (" + p.e + ")</span></div></div></div>";
+      }).join("");
+      var nota = cuerpo.querySelector("[data-nota]");
+      if (foco < 0) { nota.textContent = "La UCD ganó, pero no tuvo mayoría absoluta (176 escaños). Elige un partido para ver su diferencia."; return; }
+      var p = PARTIDOS[foco], pe = p.e / TOTAL * 100, d = pe - p.v;
+      nota.innerHTML = "<b>" + p.n + ":</b> " + p.v + " % de los votos → " + p.e + " de " + TOTAL + " escaños (" + fm(pe) + " %), " +
+        (d > 0 ? "<b>+" : "<b>−") + fm(Math.abs(d)) + " puntos</b> " + (d > 0 ? "de ventaja" : "de pérdida") + " por el sistema electoral." +
+        (p.n === "UCD" ? " Le faltaron " + (MAYORIA - p.e) + " escaños para la mayoría absoluta." : "");
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var c = ev.target.closest(".h13-ch");
+      if (!c) return;
+      foco = +c.getAttribute("data-p");
+      Array.prototype.forEach.call(cuerpo.querySelectorAll(".h13-ch"), function (x) { x.classList.toggle("sel", x === c); });
+      pinta();
+    });
+    pinta();
+  };
+  B.hesp13 = { PARTIDOS: PARTIDOS, TOTAL: TOTAL, MAYORIA: MAYORIA };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Historia de España · tema 2 · dos interactivos
    hesp_reconquista: control deslizante 711 → 1492; muestra la etapa de Al-Ándalus, la situación de los reinos cristianos y qué hitos han ocurrido ya.
    hesp_repoblacion: cuatro fichas (presura, concejos, órdenes militares, repartimientos) con cuándo, dónde, quién y resultado.
@@ -62257,6 +62337,656 @@
   ];
 
   B.registrar("historia_esp", "t12", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: S,
+    nuevas: NU_,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 13: La Transición a la democracia y la Constitución de 1978
+   (parte A: teoría. Parte B, historia_esp_t13b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Reforma frente a ruptura: qué significa «de la ley a la ley» y por qué la oposición aceptó → secciones 2 y 11 (tabla de tres vías).
+   2. El papel del rey, de Arias Navarro y de Suárez (y de Fernández-Miranda) → sección 1 ampliada.
+   3. Orden exacto de los pasos de 1976-1977 (Reforma Política, Atocha, PCE, elecciones, Amnistía, Moncloa) → sección 6 (cronología) + «ordenar».
+   4. Las elecciones de 1977: partidos, resultados y efecto del sistema electoral → sección 3 + interactivo votos/escaños.
+   5. Pactos de la Moncloa: económicos y políticos, quién los firmó y para qué → sección 4 ampliada.
+   6. Ley de Amnistía y política del consenso: lo que se ganó y lo que se discute → sección 7.
+   7. Cómo se hizo la Constitución (ponentes, consenso, referéndum) y sus principios y estructura → secciones 4 y 8.
+   8. Estado de las autonomías: preautonomías, Tarradellas, art. 2, vías del 143 y del 151, primeros Estatutos → sección 9.
+   9. Terrorismo (ETA, GRAPO, extrema derecha) y golpismo (Galaxia, 23-F) → secciones 5 y 10.
+   10. Comentario de los artículos 1, 2 y 3 de la Constitución (texto oficial) paso a paso → sección 12.
+   Las cifras de votos y escaños están redondeadas (Ministerio del Interior y Congreso de los Diputados); las de víctimas son aproximadas.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t13/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Inicios
+  secciones[0] =
+    "<h5>El punto de partida: un rey sin democracia todavía</h5>" +
+    "<p>Franco murió el <b>20 de noviembre de 1975</b> (tema 11). Dos días después, el <b>22 de noviembre</b>, <b>Juan Carlos de Borbón</b> fue proclamado rey ante las Cortes franquistas y juró lealtad a los Principios del Movimiento Nacional, tal como exigía la <b>Ley de Sucesión de 1969</b>, que lo había designado sucesor. Es decir: llegó al trono por la <b>legalidad del régimen</b>, no por una elección, y con todos los poderes de Franco. Por eso empezó siendo un rey «heredado»; su legitimidad democrática la ganó después, al impulsar el cambio y al defender la Constitución en 1981.</p>" +
+    "<p>Heredó una situación difícil: una <b>sociedad moderna</b> (tema 12) con un sistema político cerrado; una <b>crisis económica</b> (petróleo de 1973, inflación y paro); una <b>oposición</b> organizada y activa (PCE, PSOE, CCOO, UGT, nacionalistas); un <b>ejército</b> en buena parte leal a Franco; y un <b>terrorismo</b> (ETA y, desde 1975, los GRAPO) que ya había asesinado a Carrero Blanco (20 de diciembre de 1973).</p>" +
+    "<h5>Tres actores, tres ideas de lo que debía pasar</h5>" +
+    tabla(["Actor", "Qué quería", "Cómo actuó"], [
+      ["Inmovilistas («el búnker»)", "Que nada cambiara; fidelidad a Franco", "Presionaron desde las Cortes, el Consejo Nacional del Movimiento y parte del ejército; la extrema derecha practicó la violencia"],
+      ["Reformistas del propio régimen", "Una democracia controlada, nacida de la ley franquista", "Fraga, Areilza, Fernández-Miranda y, desde julio de 1976, Suárez"],
+      ["Oposición democrática", "Ruptura con el franquismo: Gobierno provisional, amnistía y elecciones constituyentes", "Junta Democrática (PCE, 1974) y Plataforma de Convergencia (PSOE, 1975), unidas en <b>Coordinación Democrática</b> (26 de marzo de 1976), y movilizaciones obreras y estudiantiles"]
+    ]) +
+    "<h5>El Gobierno de Arias Navarro (diciembre de 1975 – julio de 1976)</h5>" +
+    "<p>Carlos Arias Navarro, presidente del Gobierno desde 1974, fue confirmado por el rey, que no tenía aún margen para cambiarlo: según las leyes del régimen, el presidente salía de una terna que proponía el Consejo del Reino, y lo presidía desde diciembre de 1975 <b>Torcuato Fernández-Miranda</b>, un jurista de confianza del rey. Arias formó un Gobierno con reformistas (<b>Manuel Fraga</b> en Gobernación, <b>José María de Areilza</b> en Exteriores) y con ministros continuistas. Anunció una «reforma» limitada: una ley de reunión y manifestación y otra de asociación política (1976), pero sin legalizar al PCE ni cambiar las instituciones. Sus <b>límites</b> se vieron enseguida:</p>" +
+    "<ul><li><b>Conflictividad laboral muy alta</b> (huelgas de principios de 1976) y una respuesta represiva: el <b>3 de marzo de 1976</b>, en Vitoria, la policía disparó contra una asamblea de trabajadores y murieron cinco personas.</li>" +
+    "<li><b>Violencia política</b> de ETA y de los GRAPO, y de grupos de extrema derecha (incidentes en Montejurra, mayo de 1976).</li>" +
+    "<li><b>Falta de proyecto y de confianza</b>: la oposición no creía en una reforma controlada por Arias, y el búnker la rechazaba. Arias no lograba el apoyo de ninguno de los dos lados, ni del rey, que le pidió la dimisión.</li></ul>" +
+    "<p>Arias dimitió el <b>1 de julio de 1976</b>. El rey y Fernández-Miranda maniobraron para que el Consejo del Reino incluyera en la terna a <b>Adolfo Suárez</b>, y el <b>3 de julio</b> el rey lo nombró presidente. Muchos pensaron que sería un franquista más: había sido director de TVE y ministro-secretario general del Movimiento. Pero era joven, hábil negociando, tenía la confianza del rey y conocía por dentro la maquinaria que había que desmontar.</p>" +
+    "<p>Suárez nombró un Gobierno de jóvenes reformistas y dio un paso silencioso pero decisivo: el ejército quedó bajo el mando del teniente general <b>Manuel Gutiérrez Mellado</b>, vicepresidente para asuntos de la Defensa (septiembre de 1976), partidario de la reforma. Su estrategia: aprobar leyes dentro de la legalidad franquista que llevaran a elecciones libres, <b>negociando a la vez con la oposición</b>.</p>";
+
+  // ---------------------------------------------------------------- 2. Ley para la Reforma Política
+  secciones[1] =
+    "<h5>Cómo se diseñó la ley</h5>" +
+    "<p>El texto lo preparó Fernández-Miranda, junto con Suárez, y él lo resumió en una fórmula: ir <b>«de la ley a la ley a través de la ley»</b>. El problema era jurídico y político: el régimen tenía sus «Leyes Fundamentales», y para cambiarlas hacía falta el voto de las Cortes franquistas. Había que convencer a los procuradores (diputados corporativos, muchos designados) de que votaran a favor de un sistema que acabaría con su propia cámara, usando el patriotismo, el prestigio del rey y garantías de que no habría una «ruptura».</p>" +
+    "<p>Lo que establecía la ley (fragmento de su artículo 1 adaptado: «la democracia […] se basa en la supremacía de la Ley, expresión de la voluntad soberana del pueblo»):</p>" +
+    "<ul><li>Las <b>Cortes</b> pasan a tener dos cámaras, el <b>Congreso</b> y el <b>Senado</b>, elegidas por <b>sufragio universal, directo y secreto</b> (el Congreso con 350 diputados en la ley electoral posterior).</li>" +
+    "<li>Los <b>derechos fundamentales</b> de la persona son inviolables y obligan a todos los órganos del Estado.</li>" +
+    "<li>El rey podía convocar <b>referéndum</b> sobre proyectos de ley, y el Gobierno regularía las primeras elecciones; las Cortes elegidas decidirían después la nueva Constitución.</li></ul>" +
+    "<h5>Votación y referéndum</h5>" +
+    "<p>El <b>18 de noviembre de 1976</b> las Cortes franquistas aprobaron la ley por <b>425 votos a favor, 59 en contra y 13 abstenciones</b> (sobre 497 votos emitidos: el 85,5 %). Fue un gran triunfo de Suárez: las Cortes se votaron su propio final. Después se sometió a <b>referéndum</b> el <b>15 de diciembre de 1976</b>: participó ≈ 78 % del censo y votó «sí» ≈ 94 % (buena parte de la oposición había pedido la abstención, porque quería una ruptura y no una reforma). Se promulgó el 4 de enero de 1977.</p>" +
+    "<h5>Reforma, ruptura y «ruptura pactada»</h5>" +
+    "<p>La oposición quería ruptura: un Gobierno provisional, la disolución del aparato franquista y unas Cortes constituyentes. Suárez ofrecía una reforma desde la legalidad. Entre 1976 y 1977 hubo una <b>negociación</b> (la «Comisión de los Nueve», de la oposición, se reunió con Suárez) que dio una vía intermedia, a veces llamada <b>«ruptura pactada»</b> o «reforma pactada»: el régimen no se rompe de golpe, pero se aceptan las exigencias fundamentales de la oposición (<b>legalizar todos los partidos, amnistía, elecciones libres y Cortes que puedan hacer una Constitución</b>). La sección 11 compara las tres vías.</p>" +
+    ojo("Confusión típica: la Ley para la Reforma Política <b>no es la Constitución</b>. Es de 1976 y fue aprobada por las Cortes franquistas; la Constitución es de 1978 y la redactaron las Cortes elegidas en 1977. La ley es el «puente» legal entre las dos.");
+
+  // ---------------------------------------------------------------- 3. Legalización y elecciones
+  secciones[2] =
+    "<h5>Los pasos de 1977, en orden</h5>" +
+    tabla(["Fecha", "Hecho", "Por qué importa"], [
+      ["24 ene 1977", "Matanza de Atocha: un grupo de extrema derecha asesina a cinco personas (en su mayoría abogados laboralistas) en un despacho de Madrid", "Quería provocar una reacción violenta y frenar la reforma; la respuesta fue una gran manifestación silenciosa y ordenada en el entierro"],
+      ["Febrero 1977", "Legalización del PSOE y de otros partidos; ley sobre asociación política", "Empieza a haber partidos reconocidos"],
+      ["18 mar 1977", "Ley electoral (decreto-ley)", "Sistema proporcional con la regla D'Hondt, circunscripción provincial y mínimo de dos diputados por provincia"],
+      ["1 abr 1977", "Se disuelve el Movimiento Nacional (partido único) y se reconoce la libertad sindical", "Fin de las estructuras políticas del franquismo"],
+      ["9 abr 1977", "Legalización del PCE (Sábado Santo)", "Paso más arriesgado: provocó la dimisión del ministro de Marina y las protestas de militares"],
+      ["15 jun 1977", "Primeras elecciones libres desde febrero de 1936", "Dan legitimidad democrática a unas Cortes que serán constituyentes"]
+    ]) +
+    "<p>La legalización del PCE merece una explicación: era el partido más activo de la oposición, y sin él las elecciones no habrían sido reconocidas por la izquierda ni en el extranjero. Suárez la hizo sin avisar a los altos mandos, aprovechando la Semana Santa. El PCE, por su parte, hizo concesiones: su líder <b>Santiago Carrillo</b> aceptó la <b>monarquía</b> y la <b>bandera</b> bicolor, y renunció a la ruptura. Fue un gesto de <b>consenso</b> que facilitó todo lo siguiente.</p>" +
+    "<h5>Los partidos de 1977</h5>" +
+    tabla(["Partido", "Líder", "Posición"], [
+      ["UCD (Unión de Centro Democrático)", "Adolfo Suárez", "Centro; coalición de reformistas del franquismo, democristianos, liberales y socialdemócratas"],
+      ["PSOE", "Felipe González", "Izquierda socialdemócrata; creció desde su congreso de Suresnes (1974)"],
+      ["PCE (y PSUC en Cataluña)", "Santiago Carrillo", "Izquierda comunista (eurocomunismo); el partido que más había luchado contra Franco"],
+      ["AP (Alianza Popular)", "Manuel Fraga", "Derecha; heredera del reformismo franquista"],
+      ["Nacionalistas", "PNV (Euskadi), Pacte Democràtic per Catalunya (Pujol)", "Reivindicaban autonomía y reconocimiento nacional"]
+    ]) +
+    "<h5>El resultado del 15 de junio de 1977</h5>" +
+    "<p>Votó ≈ 79 % del censo. La <b>UCD</b> ganó (≈ 34 % de los votos, 165 de los 350 escaños), seguida del <b>PSOE</b> (≈ 29 %, 118 escaños), el <b>PCE</b> (≈ 9 %, unos 20) y <b>AP</b> (≈ 8 %, 16). Hay tres lecturas importantes: (1) la <b>mayoría absoluta</b> exigía 176 diputados, por lo que la UCD gobernó <b>en minoría</b> y necesitó acuerdos; (2) el <b>sistema electoral</b> premió a los partidos grandes y al voto rural (la UCD obtuvo ≈ 47 % de los escaños con ≈ 34 % de los votos) y perjudicó al PCE y a AP; (3) los extremos obtuvieron muy poco: la sociedad votó <b>moderación y cambio</b> a la vez. Las Cortes elegidas se convirtieron en <b>Cortes constituyentes</b>. (Los 41 senadores «de designación real» se añadieron al Senado electo.)</p>" +
+    w("hesp13_urnas");
+
+  // ---------------------------------------------------------------- 4. Moncloa y Constitución
+  secciones[3] =
+    "<h5>Los Pactos de la Moncloa (octubre de 1977)</h5>" +
+    "<p>Tras las elecciones, la inflación superaba el <b>25 %</b> anual y crecía el paro. El vicepresidente económico, <b>Enrique Fuentes Quintana</b>, propuso un plan, y el <b>25 de octubre de 1977</b> se firmó en el palacio de la Moncloa un doble acuerdo, económico y político, entre el Gobierno y los partidos con representación en las Cortes (UCD, PSOE, PCE, AP y otros), con el respaldo de los grandes sindicatos.</p>" +
+    tabla(["Acuerdo", "Contenido principal", "A cambio de…"], [
+      ["Económico", "Contener la inflación (límite a los aumentos salariales), política monetaria restrictiva, reforma fiscal (más impuestos directos) y ampliación del gasto social", "Los sindicatos y la izquierda aceptaban la moderación salarial; la patronal y la derecha, una reforma fiscal y más gasto social"],
+      ["Político", "Reformas de libertades: derecho de reunión y asociación, libertad de expresión, fin de los delitos de adulterio y de la censura, reforma del Código Penal y de las fuerzas de orden público", "Garantías de que el cambio político iría acompañado de justicia social"]
+    ]) +
+    "<p>Conviene recordar dos ideas: fueron un <b>pacto de consenso</b> entre izquierda y derecha (algo que nunca había pasado en la historia de España contemporánea), y <b>bajaron la inflación</b> y facilitaron la confianza, aunque el paro siguió subiendo por la crisis internacional. Hubo críticas desde ambos lados: sectores sindicales los consideraron un sacrificio para los trabajadores, y sectores empresariales, un coste para las empresas.</p>" +
+    "<h5>Cómo se elaboró la Constitución</h5>" +
+    "<p>El Congreso encargó en agosto de 1977 un anteproyecto a una <b>ponencia de siete diputados</b>, los llamados «padres de la Constitución»: <b>Gabriel Cisneros, José Pedro Pérez-Llorca y Miguel Herrero de Miñón</b> (UCD), <b>Gregorio Peces-Barba</b> (PSOE), <b>Manuel Fraga</b> (AP), <b>Miquel Roca</b> (minoría catalana) y <b>Jordi Solé Tura</b> (PCE-PSUC). Trabajaron en buena parte en reuniones privadas, buscando acuerdos, y publicaron el borrador el 5 de enero de 1978. Luego pasó por la Comisión Constitucional, el pleno del Congreso, el Senado y una comisión mixta. El 31 de octubre de 1978, el texto se aprobó en las dos cámaras (en el Congreso: <b>325 votos a favor, 6 en contra y 14 abstenciones</b>), y el <b>6 de diciembre de 1978</b> se sometió a <b>referéndum</b>: participación ≈ 67 %, «sí» ≈ 88 %. El rey la sancionó el 27 de diciembre y se publicó en el BOE el <b>29 de diciembre de 1978</b>.</p>" +
+    "<p>El ejemplo del <b>consenso</b> está en las cesiones: la izquierda aceptó la <b>monarquía</b> y la economía de mercado; la derecha aceptó un Estado <b>aconfesional</b>, el divorcio (que se legalizó en 1981) y un modelo de <b>autonomías</b>; los nacionalistas aceptaron la <b>unidad de España</b>. En el País Vasco, el PNV pidió la abstención y la participación fue más baja; en el resto, el apoyo fue mayoritario.</p>" +
+    "<h5>Los principios, de un vistazo</h5>" +
+    "<ul><li><b>Estado social y democrático de Derecho</b> (art. 1.1): valores superiores de libertad, justicia, igualdad y pluralismo político.</li>" +
+    "<li><b>Soberanía nacional</b>: reside en el pueblo español (art. 1.2).</li>" +
+    "<li><b>Monarquía parlamentaria</b>: el rey reina pero no gobierna (art. 1.3).</li>" +
+    "<li><b>Unidad de la Nación y derecho a la autonomía</b> de nacionalidades y regiones (art. 2).</li>" +
+    "<li><b>Derechos y libertades</b> (título I) y <b>división de poderes</b>. El resto se explica en la sección 8.</li></ul>";
+
+  // ---------------------------------------------------------------- 5. Golpismo y consolidación
+  secciones[4] =
+    "<h5>Por qué hubo un golpe y por qué falló</h5>" +
+    "<p>Entre 1978 y 1981 se juntaron cinco causas del malestar: el <b>terrorismo</b> (ETA mató a más de 200 personas en tres años, con 1980 como el año más mortífero, unas 90 víctimas), la <b>crisis económica</b>, el <b>desgaste de Suárez</b> (que dimitió el 29 de enero de 1981 por la falta de apoyo de su propio partido y de las críticas), la <b>incomodidad militar</b> con las autonomías y la legalización del PCE, y el recuerdo del franquismo en parte de la cúpula. Ya en noviembre de 1978 se había descubierto la <b>Operación Galaxia</b> (un plan con Tejero como protagonista; se castigó con penas muy leves).</p>" +
+    "<ol><li><b>18:23 del 23 de febrero de 1981.</b> Durante la votación de investidura de Leopoldo Calvo-Sotelo, el teniente coronel <b>Antonio Tejero</b> irrumpió con unos 200 guardias civiles en el Congreso y retuvo a los diputados.</li>" +
+    "<li><b>Valencia</b>: el capitán general Jaime Milans del Bosch sacó los tanques y declaró el estado de excepción. El general <b>Alfonso Armada</b> quería formar un «Gobierno de salvación» (la idea de un golpe «blando»).</li>" +
+    "<li><b>La madrugada del 24 de febrero</b>: el rey, tras negarse a apoyar el golpe y hablar con los capitanes generales, apareció en televisión con uniforme de capitán general y ordenó mantener el orden constitucional.</li>" +
+    "<li>Tejero se rindió a la mañana siguiente. Los principales golpistas fueron juzgados y condenados.</li></ol>" +
+    "<p>Efecto: grandes <b>manifestaciones a favor de la Constitución</b> (la de Madrid, el 27 de febrero), mayor apoyo al rey y a la democracia, y el fin del golpismo como amenaza real. La etapa siguiente (UCD, Calvo-Sotelo, victoria del PSOE en octubre de 1982) se estudia en el tema 14.</p>";
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Cronología de la Transición, de un vistazo", html:
+    "<p>Para la PAU conviene saber el <b>orden</b>. Estas son las fechas que más caen (los hechos de 1975 a 1982):</p>" +
+    tabla(["Fecha", "Hecho", "Quién / qué"], [
+      ["20 nov 1975", "Muere Franco", "Fin de la dictadura personal"],
+      ["22 nov 1975", "Juan Carlos I es proclamado rey", "Ley de Sucesión de 1969"],
+      ["3 mar 1976", "Sucesos de Vitoria (cinco muertos)", "Gobierno de Arias Navarro"],
+      ["1 jul 1976", "Dimite Arias Navarro", "Falta de apoyos"],
+      ["3 jul 1976", "Adolfo Suárez, presidente del Gobierno", "Propuesto por el rey"],
+      ["18 nov 1976", "Las Cortes aprueban la Ley para la Reforma Política", "425 votos a favor"],
+      ["15 dic 1976", "Referéndum de la Ley para la Reforma Política", "≈ 94 % de «sí»"],
+      ["24 ene 1977", "Matanza de Atocha", "Extrema derecha"],
+      ["9 abr 1977", "Legalización del PCE", "Santiago Carrillo"],
+      ["15 jun 1977", "Elecciones generales", "Gana la UCD"],
+      ["15 oct 1977", "Ley de Amnistía", "Cortes constituyentes"],
+      ["23 oct 1977", "Regreso de Tarradellas a Cataluña", "Generalitat restablecida (29 sep)"],
+      ["25 oct 1977", "Pactos de la Moncloa", "Consenso económico y político"],
+      ["31 oct 1978", "Las Cortes aprueban la Constitución", "325 votos a favor en el Congreso"],
+      ["6 dic 1978", "Referéndum constitucional", "≈ 88 % de «sí»"],
+      ["29 dic 1978", "Entra en vigor la Constitución", "Publicación en el BOE"],
+      ["1 mar 1979", "Elecciones generales", "Vuelve a ganar la UCD"],
+      ["18 dic 1979", "Estatutos del País Vasco y de Cataluña", "Primeras autonomías"],
+      ["23 feb 1981", "Intento de golpe de Estado", "Tejero y Milans del Bosch"],
+      ["28 oct 1982", "Victoria del PSOE", "Primera alternancia"]
+    ]) +
+    "<p>Fíjate en el <b>ritmo</b>: el cambio político esencial se hizo en <b>dos años</b> (julio de 1976 a diciembre de 1978). Según el historiador, la Transición termina en 1978 (Constitución), 1979 (elecciones y Estatutos), 1981 (fracaso del golpe) o 1982 (alternancia con el PSOE). En un examen elige una y justifícala.</p>" +
+    w("orden", "orden13") });
+
+  nuevas.push({ h: "7. La Ley de Amnistía y la política del consenso", html:
+    "<p>La <b>Ley de Amnistía (15 de octubre de 1977)</b> fue una de las primeras decisiones de las Cortes elegidas. Dejaba en libertad y borraba las condenas de los presos por <b>delitos de intencionalidad política</b> anteriores a la ley (y los presos de ETA); era una vieja reivindicación de la oposición («libertad, amnistía y Estatuto de autonomía»). Pero la ley también amparó a funcionarios y autoridades del franquismo por delitos cometidos <b>antes de la ley</b>. Eso hizo que la amnistía se viera como una forma de <b>reconciliación</b> (olvidar para construir la democracia) y, más tarde, como un obstáculo para investigar los crímenes del franquismo.</p>" +
+    "<p>Un balance equilibrado distingue:</p>" +
+    "<ul><li><b>Lo que se consiguió.</b> La democracia llegó sin guerra civil, sin ruptura violenta y con apoyo de casi todos los sectores; se evitó que la violencia política del pasado dominara el presente; la izquierda se integró en el sistema y la derecha aceptó la competencia democrática.</li>" +
+    "<li><b>Lo que se critica.</b> Las víctimas de la Guerra Civil y del franquismo no tuvieron reconocimiento ni reparación durante décadas; los franquistas conservaron cargos y patrimonio; y se habló de un «pacto de silencio» (un acuerdo no escrito de no usar el pasado como arma política). Por eso, desde 2000, hay un debate público sobre la <b>memoria histórica</b> (Ley de Memoria Histórica de 2007; Ley de Memoria Democrática de 2022).</li>" +
+    "<li><b>La postura de los historiadores.</b> Muchos subrayan que el consenso fue una <b>necesidad</b> en un país con el recuerdo de 1936 y con un ejército vigilante, y que la presión de la calle y del miedo al golpe empujó a la moderación; otros señalan que la sociedad pagó un precio por no depurar el aparato del régimen. Ambas lecturas se apoyan en hechos; tú elige y justifica.</li></ul>" +
+    "<p>La <b>política del consenso</b> fue una idea aprendida de los errores de la II República, cuando cada bando quiso imponer su proyecto. En 1977-1978 los partidos prefirieron <b>ceder</b>: la izquierda en república y economía; la derecha en laicidad y autonomía; los nacionalistas en soberanía. Se aplicó a los Pactos de la Moncloa y, sobre todo, a la Constitución.</p>" });
+
+  nuevas.push({ h: "8. La Constitución de 1978: principios, derechos y estructura", html:
+    "<p>La Constitución es la <b>norma suprema</b>. Tiene un <b>Preámbulo</b>, un <b>Título Preliminar</b> (arts. 1-9) y <b>diez títulos</b> más, con <b>169 artículos</b> (más disposiciones adicionales, transitorias, derogatoria y final).</p>" +
+    tabla(["Título", "Artículos", "Contenido"], [
+      ["Preliminar", "1-9", "Principios: Estado de Derecho, soberanía, monarquía parlamentaria, unidad y autonomía, lenguas, bandera, partidos, Fuerzas Armadas"],
+      ["I", "10-55", "Derechos y deberes fundamentales (igualdad, vida, libertades, sufragio, educación…) y garantías"],
+      ["II", "56-65", "La Corona: el rey es jefe del Estado y simboliza su unidad; funciones simbólicas y arbitraje"],
+      ["III", "66-96", "Las Cortes Generales (Congreso y Senado)"],
+      ["IV y V", "97-116", "Gobierno y Administración; relaciones Gobierno–Cortes (investidura, moción de censura)"],
+      ["VI", "117-127", "Poder Judicial: independencia de jueces y CGPJ"],
+      ["VII", "128-136", "Economía y Hacienda: la riqueza al servicio del interés general; economía de mercado"],
+      ["VIII", "137-158", "Organización territorial: municipios, provincias y Comunidades Autónomas"],
+      ["IX", "159-165", "Tribunal Constitucional"],
+      ["X", "166-169", "Reforma constitucional"]
+    ]) +
+    "<h5>Lo que más se pregunta</h5>" +
+    "<ul><li><b>Monarquía parlamentaria</b>: el rey sanciona las leyes y propone candidato a presidente, pero sus actos los refrenda el Gobierno o el Congreso (art. 64): es un jefe del Estado <b>sin poder político propio</b>.</li>" +
+    "<li><b>División de poderes</b>: legislativo (Cortes), ejecutivo (Gobierno, con un presidente investido por el Congreso) y judicial (jueces independientes).</li>" +
+    "<li><b>Derechos</b>: igualdad ante la ley sin discriminación (art. 14), derecho a la vida y abolición de la pena de muerte, salvo la que puedan establecer las leyes penales militares en tiempo de guerra (art. 15), libertad ideológica y religiosa y <b>aconfesionalidad</b> («ninguna confesión tendrá carácter estatal», art. 16), libertad de expresión, reunión, asociación, sufragio, huelga, educación, y principios sociales como el derecho al trabajo y a la vivienda (de «principios rectores», con menos garantías).</li>" +
+    "<li><b>Fuerzas Armadas</b> (art. 8): garantizan la soberanía y la integridad de España, y la defensa del ordenamiento constitucional (una de las ideas más discutidas en 1978).</li>" +
+    "<li><b>Reforma</b>: art. 167 (mayoría de tres quintos de cada cámara, con referéndum si lo pide una décima parte de los parlamentarios) y art. 168 (procedimiento <b>agravado</b>, por ejemplo para el Título Preliminar: dos tercios, disolución de las Cortes, nuevas dos terceras partes y referéndum). La rigidez impide cambios a la ligera.</li></ul>" +
+    "<p>Una <b>consecuencia importante</b>: por primera vez en la historia constitucional española, una Constitución <b>no fue impuesta por un bando</b>, y por eso ha durado más que ninguna otra (más de 45 años). Las constituciones de 1812, 1837, 1845, 1869, 1876 y 1931 habían sido de un partido o de una tendencia; la de 1978 buscó una «Constitución de todos».</p>" });
+
+  nuevas.push({ h: "9. El Estado de las autonomías y las primeras autonomías", html:
+    "<p>La cuestión territorial era uno de los problemas más graves: la dictadura había prohibido las lenguas y las instituciones propias, y Cataluña y el País Vasco (donde ETA tenía un apoyo social minoritario, pero el nacionalismo era fuerte) exigían un Estatuto de autonomía. La Constitución buscó una fórmula intermedia entre un Estado centralista y uno federal, el <b>Estado de las autonomías</b>.</p>" +
+    "<ul><li><b>Preautonomías (1977-1978).</b> Antes de la Constitución el Gobierno de Suárez negoció con los líderes locales. El <b>29 de septiembre de 1977</b> se restableció la <b>Generalitat de Cataluña</b>, y el 23 de octubre regresó del exilio su presidente, <b>Josep Tarradellas</b>, con la frase «Ciutadans de Catalunya, ja sóc aquí». Siguió el <b>Consejo General Vasco</b> (diciembre de 1977-enero de 1978) y otros entes preautonómicos (Galicia, Valencia, Aragón, Canarias, Andalucía…).</li>" +
+    "<li><b>La Constitución (título VIII).</b> El art. 2 afirma a la vez la <b>indisoluble unidad de la Nación española</b> y el derecho a la autonomía de las <b>nacionalidades y regiones</b>. Dos vías: la lenta (art. 143, para la mayoría) y la rápida (art. 151, para las comunidades con plebiscito favorable durante la República: Cataluña, País Vasco y Galicia; y Andalucía tras un referéndum). El art. 155 permite al Gobierno obligar a una comunidad a cumplir la ley, con aprobación del Senado.</li>" +
+    "<li><b>Primeros Estatutos (1979).</b> Los Estatutos de <b>Guernica</b> (País Vasco) y de <b>Sau</b> (Cataluña) se votaron en referéndum el 25 de octubre de 1979 y se promulgaron el <b>18 de diciembre de 1979</b>.</li>" +
+    "<li><b>Las lenguas</b>: el castellano es oficial en toda España, y las demás lenguas son oficiales en sus comunidades (art. 3).</li></ul>" +
+    "<p>El proceso se extendió a las diecisiete comunidades en la década de 1980 y ocupa el tema 14. De momento, quédate con esto: la Constitución <b>no cerró</b> el modelo (no lista las comunidades), lo dejó abierto a que cada territorio lo iniciara, y por eso es un asunto debatido hasta hoy.</p>" });
+
+  nuevas.push({ h: "10. Terrorismo y amenaza golpista", html:
+    "<p>La democracia nació con violencia. Hay que distinguir <b>tres tipos</b>:</p>" +
+    tabla(["Violencia", "Quién", "Objetivo", "Ejemplos"], [
+      ["Terrorismo nacionalista", "ETA (fundada en 1959; asesinó a Carrero Blanco en 1973)", "La independencia del País Vasco; rechazo de la reforma", "1978-1980: los años más mortíferos (cerca de 90 muertos en 1980)"],
+      ["Terrorismo de extrema izquierda", "GRAPO (desde 1975)", "Una revolución comunista; desestabilizar", "Secuestros de 1976 y 1977 (Oriol y Villaescusa)"],
+      ["Violencia de extrema derecha", "Grupos ultras y bandas parapoliciales", "Provocar al ejército y frenar el cambio", "Atocha (1977), Montejurra (1976)"]
+    ]) +
+    "<p>El terrorismo tuvo <b>dos efectos opuestos</b>: por un lado, alimentó la amenaza golpista (algunos mandos querían «mano dura»); por otro, la reacción de la sociedad (manifestaciones multitudinarias contra los atentados) reforzó el consenso democrático. La amnistía excarceló a los presos de ETA, pero los atentados siguieron; sectores de ETA (ETA político-militar) dejaron las armas después, y ETA militar continuó hasta 2011.</p>" +
+    "<p><b>Amenaza golpista.</b> Hubo un intento fallido de golpe en 1978 (Operación Galaxia) y el golpe real del 23-F de 1981 (sección 5). Dentro del ejército, muchos mandos aceptaron la democracia por <b>disciplina</b> y por lealtad al rey, aunque no por convicción. La clave fue que ninguna autoridad importante apoyó a los golpistas y que el rey, como jefe supremo de las Fuerzas Armadas, se puso del lado de la Constitución.</p>" });
+
+  nuevas.push({ h: "11. Hechos e interpretaciones: ¿reforma, ruptura o ruptura pactada?", html:
+    "<p>La PAU suele pedir <b>hechos</b>; pero si tienes que opinar, razona con datos. Comparamos las tres vías:</p>" +
+    tabla(["", "Reforma (Suárez, Fernández-Miranda)", "Ruptura (oposición en 1975-76)", "Ruptura pactada (lo que sucedió)"], [
+      ["Cómo se cambia", "Desde la legalidad franquista, con sus instituciones", "Gobierno provisional que derriba el régimen", "Negociando la reforma con la oposición"],
+      ["Instrumento", "Ley para la Reforma Política", "Cortes constituyentes provisionales", "Ley de Reforma + legalización del PCE + elecciones + amnistía"],
+      ["Riesgo", "Que el cambio fuera limitado y controlado", "Violencia y reacción del ejército", "Cesiones simbólicas (monarquía, amnistía)"],
+      ["Resultado", "Aceptado por las Cortes franquistas", "No se pudo imponer (la oposición no tenía fuerza para ello)", "Constitución de 1978"]
+    ]) +
+    "<p><b>Valoraciones.</b> Hay dos grandes interpretaciones, y ambas tienen argumentos:</p>" +
+    "<ul><li><b>Modelo de transición pacífica y pactada.</b> Se pasó de la dictadura a la democracia sin guerra y con instituciones sólidas; se citó incluso como ejemplo para otros países. El peso de 1936 llevó a los políticos a ceder.</li>" +
+    "<li><b>Transición con limitaciones.</b> Se hizo bajo la amenaza del ejército y de la violencia, con pocas reparaciones a las víctimas del franquismo; y algunos creen que se consolidó una élite política que no cuestionó el pasado. Desde la historiografía actual se subraya también el <b>papel de la sociedad</b> (huelgas, movimientos vecinales, manifestaciones) como motor del cambio, y no solo el de los líderes.</li></ul>" +
+    ojo("Cuidado con las frases «hechas». La Transición no fue «un regalo del rey» ni «cosa solo de la oposición»: la hicieron juntos reformistas del régimen, oposición y presión social. Y tampoco fue «inevitable»: pudo haber fracasado (Atocha, 23-F).") });
+
+  nuevas.push({ h: "12. Comentario resuelto: los artículos 1, 2 y 3 de la Constitución", html:
+    "<p>Pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>. Texto oficial (Constitución española, 27 de diciembre de 1978, Título Preliminar):</p>" +
+    "<blockquote class='cita-fil'><em>«<b>Artículo 1.</b> 1. España se constituye en un Estado social y democrático de Derecho, que propugna como valores superiores de su ordenamiento jurídico la libertad, la justicia, la igualdad y el pluralismo político. 2. La soberanía nacional reside en el pueblo español, del que emanan los poderes del Estado. 3. La forma política del Estado español es la Monarquía parlamentaria.</em><br>" +
+    "<em><b>Artículo 2.</b> La Constitución se fundamenta en la indisoluble unidad de la Nación española, patria común e indivisible de todos los españoles, y reconoce y garantiza el derecho a la autonomía de las nacionalidades y regiones que la integran y la solidaridad entre todas ellas.</em><br>" +
+    "<em><b>Artículo 3.</b> 1. El castellano es la lengua española oficial del Estado. Todos los españoles tienen el deber de conocerla y el derecho a usarla. 2. Las demás lenguas españolas serán también oficiales en las respectivas Comunidades Autónomas de acuerdo con sus Estatutos. 3. La riqueza de las distintas modalidades lingüísticas de España es un patrimonio cultural que será objeto de especial respeto y protección.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>jurídico-político</b>, público y normativo: los tres primeros artículos de la Constitución de 1978, aprobada por las Cortes (31 de octubre) y por el pueblo en referéndum (6 de diciembre) y publicada el 29 de diciembre de 1978. Autor colectivo: las Cortes constituyentes y los ciudadanos. Destinatarios: todos los españoles y los poderes públicos. Finalidad: fijar los principios básicos del nuevo Estado.</li>" +
+    "<li><b>2. Contexto.</b> Final de la Transición: tras la muerte de Franco (1975), la Ley para la Reforma Política (1976), las elecciones de 1977 y los Pactos de la Moncloa, los partidos redactaron una Constitución por <b>consenso</b>, con la monarquía como forma de Estado, en plena crisis económica y con terrorismo.</li>" +
+    "<li><b>3. Ideas.</b> (a) <b>Art. 1</b>: Estado <b>social y democrático de Derecho</b> con cuatro valores superiores (libertad, justicia, igualdad, pluralismo político); la <b>soberanía nacional reside en el pueblo</b>, frente a la soberanía del jefe del Estado del franquismo; la forma política es la <b>monarquía parlamentaria</b>. (b) <b>Art. 2</b>: <b>unidad de la Nación</b> y, a la vez, <b>derecho a la autonomía</b> de «nacionalidades y regiones», con solidaridad entre ellas. (c) <b>Art. 3</b>: el castellano es oficial en todo el Estado y las demás lenguas lo son en sus comunidades; las lenguas son un patrimonio cultural.</li>" +
+    "<li><b>4. Relación con el tema.</b> Resume el pacto de 1978: la <b>democracia</b> sustituye a la dictadura (art. 1); el <b>Estado de las autonomías</b> responde a la cuestión territorial y a las reivindicaciones de Cataluña y el País Vasco (art. 2); y se reconoce la <b>pluralidad lingüística</b> prohibida en el franquismo (art. 3). La monarquía fue aceptada por la izquierda como parte del consenso.</li>" +
+    "<li><b>5. Conclusión.</b> Los tres artículos condensan los principios del régimen democrático: soberanía popular, monarquía parlamentaria y autonomía dentro de la unidad. Su equilibrio entre unidad y autonomía sigue siendo uno de los grandes debates políticos.</li></ol>" +
+    ojo("Errores típicos: (1) decir que la soberanía reside en el rey (reside en el pueblo); (2) confundir «Estado social y democrático de Derecho» con «Estado federal» (la Constitución no usa esa palabra); (3) decir que el castellano es la única lengua oficial; (4) fechar la Constitución en 1977.") });
+
+  nuevas.push({ h: "13. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Respuestas modelo en esquema. Estructura: <b>introducción → desarrollo → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. El camino a la democracia (1975-1977)", "Respuesta modelo:", [
+      "<b>Punto de partida.</b> Muerte de Franco (20-11-1975), Juan Carlos I rey (22-11-1975), Gobierno inmovilista de Arias Navarro.",
+      "<b>Cambio.</b> Suárez (3-7-1976); Ley para la Reforma Política (18-11-1976) y referéndum (15-12-1976).",
+      "<b>Legalizaciones y elecciones.</b> PCE (9-4-1977); elecciones del 15-6-1977 (UCD, PSOE).",
+      "<b>Conclusión.</b> «De la ley a la ley»: reforma pactada con la oposición."
+    ]) +
+    ejemplo("Pregunta 2. Los Pactos de la Moncloa y el consenso", "Respuesta modelo:", [
+      "<b>Contexto.</b> Inflación superior al 25 % y paro.",
+      "<b>Contenido.</b> Acuerdo económico (moderación salarial, política monetaria restrictiva, reforma fiscal) y político (libertades).",
+      "<b>Firmantes.</b> Gobierno de la UCD, PSOE, PCE, AP, nacionalistas, con el apoyo de los sindicatos.",
+      "<b>Conclusión.</b> Primer gran pacto de la democracia; modelo de consenso."
+    ]) +
+    ejemplo("Pregunta 3. La Constitución de 1978", "Respuesta modelo:", [
+      "<b>Elaboración.</b> Ponencia de siete «padres»; consenso; Cortes (31-10-1978) y referéndum (6-12-1978).",
+      "<b>Principios.</b> Estado social y democrático de Derecho, soberanía nacional, monarquía parlamentaria, derechos, división de poderes y Estado de las autonomías.",
+      "<b>Estructura.</b> Preámbulo, Título Preliminar y diez títulos; 169 artículos.",
+      "<b>Conclusión.</b> La primera Constitución de consenso, la más duradera."
+    ]) +
+    ejemplo("Pregunta 4. Amenazas a la democracia: terrorismo y golpismo", "Respuesta modelo:", [
+      "<b>Terrorismo.</b> ETA, GRAPO y extrema derecha.",
+      "<b>Golpismo.</b> Operación Galaxia (1978); 23-F (1981): Tejero, Milans del Bosch.",
+      "<b>Fracaso.</b> Mensaje del rey; apoyo de la sociedad y de los partidos.",
+      "<b>Conclusión.</b> Consolidación de la democracia."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz13") + w("quiz", "errores") + w("tarjetas", "tarjetas13") });
+
+  B.parte.hesp13a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 13 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta; fechas y cifras se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t13.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t13/" + ref); }
+  var S = B.parte.hesp13a.secciones, NU_ = B.parte.hesp13a.nuevas;
+  S[0] += "<h5>Practica: protagonistas del tema</h5>" + w("emparejar", "personajes");
+  S[1] += "<h5>Practica: ¿reforma o ruptura?</h5>" + w("clasificar", "vias");
+  S[3] += "<h5>Practica: ¿qué dice cada artículo?</h5>" + w("emparejar", "articulos");
+
+  var resumen = [
+    "Tras la muerte de Franco (20-11-1975), <b>Juan Carlos I</b> fue proclamado rey (22-11-1975); el Gobierno de Arias Navarro fracasó y el rey nombró presidente a <b>Adolfo Suárez</b> (3-7-1976).",
+    "La <b>Ley para la Reforma Política</b> (Cortes, 18-11-1976; referéndum, 15-12-1976) abrió el camino «de la ley a la ley»: reforma pactada con la oposición, entre reforma y ruptura.",
+    "En 1977: matanza de <b>Atocha</b> (24-1), legalización del <b>PCE</b> (9-4), <b>elecciones</b> del 15-6 (UCD 165 escaños, PSOE 118), <b>Ley de Amnistía</b> (15-10) y <b>Pactos de la Moncloa</b> (25-10).",
+    "La <b>Constitución de 1978</b> (Cortes 31-10; referéndum 6-12; BOE 29-12) nació del consenso: Estado social y democrático de Derecho, soberanía nacional, monarquía parlamentaria, derechos y Estado de las autonomías.",
+    "Terrorismo (ETA, GRAPO, extrema derecha) y golpismo (Galaxia 1978, <b>23-F de 1981</b>) amenazaron la democracia; el fracaso del golpe, con el rey en defensa de la Constitución, la consolidó."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "La Transición y la Constitución de 1978 · 1975-1982",
+    autores: [
+      { n: "Juan Carlos I", f: "1975-2014", l: "Rey; impulsa el cambio y defiende la Constitución" },
+      { n: "Adolfo Suárez", f: "1976-1981", l: "Presidente del Gobierno; UCD; Reforma Política y legalizaciones" }
+    ],
+    obras: ["Ley para la Reforma Política (1976)", "Constitución española (1978)"],
+    bloques: [
+      { t: "El punto de partida (1975-1976)", frases: ["Franco muere; Juan Carlos I es proclamado rey.", "Arias Navarro intenta una reforma limitada y fracasa.", "El rey nombra presidente a Adolfo Suárez."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["20 nov 1975", "Muere Franco"], ["22 nov 1975", "Juan Carlos I es proclamado rey"], ["1 jul 1976", "Dimite Arias Navarro"], ["3 jul 1976", "Suárez, presidente del Gobierno"]] } },
+      { t: "De la ley a la ley (1976-1977)", frases: ["Reforma desde la legalidad franquista, pactada con la oposición.", "Las Cortes franquistas votan su propio final.", "Legalización de partidos y sindicatos."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["18 nov 1976", "Las Cortes aprueban la Ley para la Reforma Política"], ["15 dic 1976", "Referéndum de la Ley para la Reforma Política"], ["24 ene 1977", "Matanza de Atocha"], ["9 abr 1977", "Legalización del PCE"]] } },
+      { t: "Elecciones y consenso (1977)", frases: ["Primeras elecciones libres desde 1936.", "La UCD gana pero sin mayoría absoluta.", "Amnistía y Pactos de la Moncloa: política de consenso."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["15 jun 1977", "Elecciones generales (UCD 165, PSOE 118)"], ["15 oct 1977", "Ley de Amnistía"], ["25 oct 1977", "Pactos de la Moncloa"]] } },
+      { t: "La Constitución de 1978", frases: ["Siete ponentes redactan un texto de consenso.", "Estado social y democrático de Derecho; monarquía parlamentaria.", "Derechos, división de poderes y autonomías."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["31 oct 1978", "Las Cortes aprueban la Constitución"], ["6 dic 1978", "Referéndum constitucional (≈ 88 % de «sí»)"], ["29 dic 1978", "Entra en vigor la Constitución"]] } },
+      { t: "Estado de las autonomías", frases: ["Art. 2: unidad de la Nación y derecho a la autonomía.", "Preautonomías y regreso de Tarradellas.", "Primeros Estatutos: País Vasco y Cataluña."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["29 sep 1977", "Se restablece la Generalitat"], ["23 oct 1977", "Regreso de Tarradellas"], ["18 dic 1979", "Estatutos del País Vasco y de Cataluña"]] } },
+      { t: "Terrorismo y golpismo", frases: ["ETA, GRAPO y extrema derecha atentan.", "Operación Galaxia (1978) y golpe del 23-F.", "El rey y la sociedad defienden la Constitución."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["17 nov 1978", "Operación Galaxia"], ["29 ene 1981", "Dimite Suárez"], ["23 feb 1981", "Intento de golpe de Estado"], ["28 oct 1982", "Victoria del PSOE"]] } }
+    ],
+    resumen: [
+      "La democracia llegó <b>desde la ley franquista</b>, pactada entre reformistas y oposición («de la ley a la ley»).",
+      "La política de <b>consenso</b> (Moncloa, Constitución) cerró el paso a un nuevo enfrentamiento entre españoles.",
+      "El golpe del 23-F fracasó y la Constitución de 1978 se consolidó como marco estable."
+    ],
+    conecta: [
+      { con: "Tema 12 (franquismo: economía y sociedad):", rel: "una sociedad moderna y una crisis económica empujan al cambio." },
+      { con: "Tema 14 (gobiernos constitucionales):", rel: "UCD, PSOE y la consolidación del Estado de las autonomías." }
+    ],
+    claves: [
+      ["Reforma política", "Cambio de régimen desde dentro de la legalidad franquista"],
+      ["Ruptura pactada", "Vía intermedia: se negocia con la oposición el paso a la democracia"],
+      ["UCD", "Unión de Centro Democrático, el partido de Suárez (1977)"],
+      ["Consenso", "Acuerdo entre fuerzas opuestas, base de Moncloa y Constitución"],
+      ["Pactos de la Moncloa", "Acuerdos económicos y políticos de octubre de 1977"],
+      ["Ley de Amnistía", "Ley de 1977 que liberó a presos políticos"],
+      ["Monarquía parlamentaria", "El rey reina pero no gobierna (art. 1.3)"],
+      ["Soberanía nacional", "El poder reside en el pueblo español (art. 1.2)"],
+      ["Estado de las autonomías", "Organización territorial con Comunidades Autónomas"],
+      ["23-F", "Intento de golpe de Estado del 23 de febrero de 1981"]
+    ]
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    personajes: {
+      titulo: "Protagonistas del tema",
+      consigna: "Une cada nombre con su papel.",
+      pares: [
+        ["Juan Carlos I", "Rey desde el 22 de noviembre de 1975"],
+        ["Carlos Arias Navarro", "Presidente del Gobierno hasta julio de 1976"],
+        ["Adolfo Suárez", "Presidente del Gobierno de 1976 a 1981; líder de la UCD"],
+        ["Torcuato Fernández-Miranda", "Presidente de las Cortes y del Consejo del Reino; ideó «de la ley a la ley»"],
+        ["Santiago Carrillo", "Secretario general del PCE; aceptó la monarquía"],
+        ["Felipe González", "Líder del PSOE"],
+        ["Josep Tarradellas", "Presidente de la Generalitat que regresó del exilio en 1977"],
+        ["Antonio Tejero", "Teniente coronel que asaltó el Congreso el 23-F"],
+        ["Manuel Gutiérrez Mellado", "Vicepresidente para la Defensa, partidario de la reforma"]
+      ]
+    },
+    vias: {
+      titulo: "Reforma o ruptura",
+      consigna: "¿Qué vía defendía cada rasgo?",
+      categorias: ["Reforma (Suárez, Fernández-Miranda)", "Ruptura (oposición democrática)"],
+      items: [
+        { t: "Cambiar desde las Leyes Fundamentales", c: 0 },
+        { t: "Gobierno provisional y Cortes constituyentes", c: 1 },
+        { t: "Ley para la Reforma Política votada por las Cortes franquistas", c: 0 },
+        { t: "Coordinación Democrática (Platajunta)", c: 1 },
+        { t: "«De la ley a la ley a través de la ley»", c: 0 },
+        { t: "Ruptura inmediata con las instituciones del franquismo", c: 1 }
+      ]
+    },
+    articulos: {
+      titulo: "Artículos de la Constitución",
+      consigna: "Une cada artículo con su contenido.",
+      pares: [
+        ["Artículo 1.1", "España es un Estado social y democrático de Derecho"],
+        ["Artículo 1.2", "La soberanía nacional reside en el pueblo español"],
+        ["Artículo 1.3", "La forma política del Estado es la monarquía parlamentaria"],
+        ["Artículo 2", "Unidad de la Nación y derecho a la autonomía de nacionalidades y regiones"],
+        ["Artículo 3", "El castellano es oficial; las demás lenguas lo son en sus comunidades"],
+        ["Artículo 16.3", "Ninguna confesión tendrá carácter estatal"]
+      ]
+    },
+    orden13: {
+      titulo: "De Franco a la Constitución",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Muere Franco (1975)" },
+        { t: "Suárez, presidente del Gobierno (1976)" },
+        { t: "Ley para la Reforma Política (1976)" },
+        { t: "Legalización del PCE (1977)" },
+        { t: "Pactos de la Moncloa (1977)" },
+        { t: "Constitución en referéndum (1978)" },
+        { t: "Intento de golpe del 23-F (1981)" }
+      ]
+    },
+    quiz13: {
+      titulo: "Test del tema 13",
+      preguntas: [
+        { q: "¿Qué fecha tiene la proclamación de Juan Carlos I como rey?", op: ["22 de noviembre de 1975", "20 de noviembre de 1975", "15 de junio de 1977", "6 de diciembre de 1978"], ok: 0, porque: "Franco murió el 20; el rey fue proclamado el 22." },
+        { q: "¿Quién fue nombrado presidente del Gobierno en julio de 1976?", op: ["Adolfo Suárez", "Carlos Arias Navarro", "Leopoldo Calvo-Sotelo", "Felipe González"], ok: 0, porque: "Arias dimitió el 1 de julio; Suárez fue nombrado el 3." },
+        { q: "«De la ley a la ley» describe…", op: ["la reforma desde la legalidad franquista", "una ruptura revolucionaria", "la Constitución de 1931", "un golpe militar"], ok: 0, porque: "Se usó la legalidad del régimen para llegar a la democracia." },
+        { q: "La Ley para la Reforma Política fue aprobada por las Cortes en…", op: ["noviembre de 1976", "junio de 1977", "octubre de 1978", "febrero de 1981"], ok: 0, porque: "El 18 de noviembre de 1976; referéndum el 15 de diciembre." },
+        { q: "¿Qué partido fue legalizado el 9 de abril de 1977?", op: ["El PCE", "El PSOE", "Alianza Popular", "La UCD"], ok: 0, porque: "El Sábado Santo de 1977." },
+        { q: "¿Qué partido ganó las elecciones del 15 de junio de 1977?", op: ["La UCD", "El PSOE", "El PCE", "Alianza Popular"], ok: 0, porque: "165 escaños, sin mayoría absoluta (176)." },
+        { q: "Los Pactos de la Moncloa son de…", op: ["octubre de 1977", "junio de 1976", "diciembre de 1978", "febrero de 1981"], ok: 0, porque: "25 de octubre de 1977." },
+        { q: "¿Qué ley amnistió a los presos políticos en 1977?", op: ["La Ley de Amnistía de 15 de octubre", "La Ley de Sucesión", "La Ley de Responsabilidades Políticas", "La Ley de Memoria Histórica"], ok: 0, porque: "Ley de Amnistía, 15 de octubre de 1977." },
+        { q: "La Constitución se aprobó en referéndum el…", op: ["6 de diciembre de 1978", "15 de diciembre de 1976", "15 de junio de 1977", "23 de febrero de 1981"], ok: 0, porque: "6 de diciembre de 1978, con ≈ 88 % de «sí»." },
+        { q: "La forma política del Estado es, según el artículo 1.3,…", op: ["la monarquía parlamentaria", "la república federal", "la monarquía absoluta", "el Estado confesional"], ok: 0, porque: "Art. 1.3." },
+        { q: "¿Qué artículo reconoce el derecho a la autonomía de nacionalidades y regiones?", op: ["El artículo 2", "El artículo 8", "El artículo 155", "El artículo 168"], ok: 0, porque: "Art. 2, junto con la unidad de la Nación." },
+        { q: "Los primeros Estatutos de autonomía (País Vasco y Cataluña) se promulgaron en…", op: ["1979", "1977", "1981", "1983"], ok: 0, porque: "Leyes orgánicas de 18 de diciembre de 1979." },
+        { q: "El intento de golpe de Estado de Tejero fue el…", op: ["23 de febrero de 1981", "17 de noviembre de 1978", "15 de junio de 1977", "28 de octubre de 1982"], ok: 0, porque: "23-F." },
+        { q: "¿Qué papel tuvo el rey el 23-F?", op: ["Ordenó por televisión mantener el orden constitucional", "Apoyó a los golpistas", "Disolvió las Cortes", "Dimitió"], ok: 0, porque: "Su mensaje de la madrugada del 24 fue decisivo." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["La Constitución se aprobó en referéndum en 1977", "La Constitución se aprobó en referéndum en 1978", "Fue de consenso", "Se publicó en el BOE el 29 de diciembre"], ok: 0, porque: "Es de 1978; en 1977 fueron las elecciones." },
+        { q: "¿Cuál es FALSA?", op: ["Suárez fue presidente desde 1975", "Suárez fue nombrado en julio de 1976", "Arias Navarro dimitió antes", "Suárez lideró la UCD"], ok: 0, porque: "Desde noviembre de 1975 a julio de 1976 gobernó Arias Navarro." },
+        { q: "¿Cuál es FALSA?", op: ["La Ley para la Reforma Política es la Constitución de 1978", "La Ley para la Reforma Política es de 1976", "La aprobaron las Cortes franquistas", "Se ratificó en referéndum"], ok: 0, porque: "Son dos textos distintos: la ley de 1976 y la Constitución de 1978." },
+        { q: "¿Cuál es FALSA?", op: ["La UCD obtuvo mayoría absoluta en 1977", "La UCD ganó en 1977", "La UCD obtuvo 165 escaños", "La mayoría absoluta eran 176 escaños"], ok: 0, porque: "Le faltaron 11 escaños." },
+        { q: "¿Cuál es FALSA?", op: ["El PCE se legalizó en 1975", "El PCE se legalizó en abril de 1977", "Carrillo aceptó la monarquía", "Fue una decisión de Suárez"], ok: 0, porque: "Fue el 9 de abril de 1977." },
+        { q: "¿Cuál es FALSA?", op: ["Según el art. 1.2, la soberanía reside en el rey", "Según el art. 1.2, la soberanía reside en el pueblo", "El art. 1.3 fija la monarquía parlamentaria", "El art. 1.1 habla de Estado social y democrático de Derecho"], ok: 0, porque: "La soberanía nacional reside en el pueblo español." },
+        { q: "¿Cuál es FALSA?", op: ["El castellano es la única lengua oficial en toda España", "El castellano es oficial en todo el Estado", "Las demás lenguas son oficiales en sus comunidades", "Las lenguas son un patrimonio cultural"], ok: 0, porque: "Art. 3: otras lenguas son también oficiales en sus comunidades." },
+        { q: "¿Cuál es FALSA?", op: ["Los Pactos de la Moncloa son de 1981", "Los Pactos de la Moncloa son de 1977", "Hubo acuerdo económico y político", "Participaron varios partidos"], ok: 0, porque: "Octubre de 1977, no 1981 (año del 23-F)." },
+        { q: "¿Cuál es FALSA?", op: ["El rey apoyó el golpe del 23-F", "Tejero entró en el Congreso", "El rey habló por televisión", "El golpe fracasó"], ok: 0, porque: "Defendió la Constitución." },
+        { q: "¿Cuál es FALSA?", op: ["La Constitución tiene 69 artículos", "La Constitución tiene 169 artículos", "Tiene un Título Preliminar", "Incluye un título sobre el Tribunal Constitucional"], ok: 0, porque: "Son 169 artículos." }
+      ]
+    },
+    tarjetas13: {
+      titulo: "Tarjetas del tema 13",
+      cartas: [
+        { a: "20 de noviembre de 1975", b: "Muere Franco" },
+        { a: "22 de noviembre de 1975", b: "Juan Carlos I, proclamado rey" },
+        { a: "3 de marzo de 1976", b: "Sucesos de Vitoria; cinco trabajadores muertos" },
+        { a: "1 de julio de 1976", b: "Dimite Arias Navarro" },
+        { a: "3 de julio de 1976", b: "Adolfo Suárez, presidente del Gobierno" },
+        { a: "18 de noviembre de 1976", b: "Las Cortes aprueban la Ley para la Reforma Política (425 votos a favor)" },
+        { a: "15 de diciembre de 1976", b: "Referéndum de la Ley para la Reforma Política (≈ 94 % de «sí»)" },
+        { a: "24 de enero de 1977", b: "Matanza de Atocha" },
+        { a: "9 de abril de 1977", b: "Legalización del PCE" },
+        { a: "15 de junio de 1977", b: "Primeras elecciones libres; gana la UCD" },
+        { a: "15 de octubre de 1977", b: "Ley de Amnistía" },
+        { a: "23 de octubre de 1977", b: "Regreso de Tarradellas" },
+        { a: "25 de octubre de 1977", b: "Pactos de la Moncloa" },
+        { a: "31 de octubre de 1978", b: "Las Cortes aprueban la Constitución" },
+        { a: "6 de diciembre de 1978", b: "Referéndum de la Constitución (≈ 88 % de «sí»)" },
+        { a: "29 de diciembre de 1978", b: "La Constitución entra en vigor (BOE)" },
+        { a: "17 de noviembre de 1978", b: "Operación Galaxia" },
+        { a: "1 de marzo de 1979", b: "Segundas elecciones generales; gana la UCD" },
+        { a: "18 de diciembre de 1979", b: "Estatutos del País Vasco y de Cataluña" },
+        { a: "29 de enero de 1981", b: "Dimite Adolfo Suárez" },
+        { a: "23 de febrero de 1981", b: "Intento de golpe de Estado de Tejero" },
+        { a: "28 de octubre de 1982", b: "Victoria del PSOE de Felipe González" },
+        { a: "De la ley a la ley", b: "Reforma desde la legalidad franquista; idea de Fernández-Miranda" },
+        { a: "Coordinación Democrática", b: "Plataforma de la oposición (marzo de 1976): ruptura" },
+        { a: "Art. 1.1 CE", b: "Estado social y democrático de Derecho" },
+        { a: "Art. 1.2 CE", b: "La soberanía nacional reside en el pueblo español" },
+        { a: "Art. 1.3 CE", b: "Monarquía parlamentaria" },
+        { a: "Art. 2 CE", b: "Unidad de la Nación y derecho a la autonomía" },
+        { a: "Padres de la Constitución", b: "Cisneros, Pérez-Llorca, Herrero de Miñón, Peces-Barba, Fraga, Roca, Solé Tura" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, nv, enun, valor, unidad, pasos, res, tol) {
+    var c = { tipo: "num", etiqueta: unidad, valor: valor, unidad: unidad };
+    if (tol) c.tol = tol;
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+
+  // ---- nivel 1
+  O("ht1", 1, "¿Quién fue proclamado rey de España el 22 de noviembre de 1975?", ["Juan Carlos I", "Alfonso XIII", "Alfonso XII", "Fernando VII"], 0, ["Juan Carlos de Borbón, designado sucesor por Franco en 1969."]);
+  T("ht2", 1, "Completa: la Constitución española se aprobó en referéndum en el año ______.", "Año =", ["1978"], ["6 de diciembre de 1978."]);
+  M("ht3", 1, "Empareja cada hecho con su año.", [
+    C("Ley para la Reforma Política", ["1976", "1977", "1978", "1981"], 0),
+    C("Primeras elecciones libres", ["1976", "1977", "1978", "1981"], 1),
+    C("Referéndum de la Constitución", ["1976", "1977", "1978", "1981"], 2),
+    C("Golpe del 23-F", ["1976", "1977", "1978", "1981"], 3)],
+    ["Ley de Reforma, 1976; elecciones, 1977; Constitución, 1978; 23-F, 1981."], "Reforma 1976; elecciones 1977; Constitución 1978; 23-F 1981");
+  O("ht4", 1, "¿Quién presidió el Gobierno desde julio de 1976 y lideró la UCD?", ["Adolfo Suárez", "Carlos Arias Navarro", "Felipe González", "Manuel Fraga"], 0, ["Suárez, nombrado por el rey el 3 de julio de 1976."]);
+  O("ht5", 1, "¿Qué partido fue legalizado en abril de 1977?", ["El Partido Comunista de España", "El PSOE", "La UCD", "Falange"], 0, ["El 9 de abril de 1977, bajo la dirección de Santiago Carrillo."]);
+  T("ht6", 1, "Completa: los Pactos de la Moncloa se firmaron en octubre del año ______.", "Año =", ["1977"], ["25 de octubre de 1977."]);
+  O("ht7", 1, "¿Quién era el líder del PSOE en 1977?", ["Felipe González", "Santiago Carrillo", "Manuel Fraga", "Josep Tarradellas"], 0, ["Felipe González, secretario general desde 1974."]);
+  O("ht8", 1, "¿Quién irrumpió armado en el Congreso el 23 de febrero de 1981?", ["El teniente coronel Antonio Tejero", "El general Gutiérrez Mellado", "Santiago Carrillo", "El rey Juan Carlos I"], 0, ["Tejero con unos 200 guardias civiles."]);
+  O("ht9", 1, "Según el artículo 1.3, la forma política del Estado español es…", ["la monarquía parlamentaria", "la república", "la monarquía absoluta", "el Estado federal"], 0, ["«La forma política del Estado español es la Monarquía parlamentaria»."]);
+  O("ht10", 1, "¿Quién regresó del exilio como presidente de la Generalitat en 1977?", ["Josep Tarradellas", "Jordi Pujol", "Lluís Companys", "Francesc Macià"], 0, ["Tarradellas, el 23 de octubre de 1977."]);
+  T("ht11", 1, "Completa: el Congreso de los Diputados tiene ______ diputados.", "Número =", ["350"], ["Número fijado por la ley electoral de 1977."]);
+  O("ht12", 1, "¿Qué significa «de la ley a la ley»?", ["Reformar el sistema usando la propia legalidad franquista", "Romper con toda la legalidad", "Mantener las leyes de Franco", "Hacer un golpe"], 0, ["Idea de Fernández-Miranda, llevada a cabo por Suárez."]);
+  O("ht13", 1, "¿Qué artículo de la Constitución dice que la soberanía nacional reside en el pueblo español?", ["El artículo 1.2", "El artículo 2", "El artículo 3", "El artículo 155"], 0, ["Art. 1.2."]);
+  O("ht14", 1, "¿Qué ley de 1977 liberó a los presos políticos?", ["La Ley de Amnistía", "La Ley de Sucesión", "La Ley Electoral", "La Ley de Educación"], 0, ["Ley de Amnistía, 15 de octubre de 1977."]);
+  O("ht15", 1, "¿Qué dijo el rey por televisión la madrugada del 24 de febrero de 1981?", ["Que se mantuviera el orden constitucional", "Que apoyaba a Tejero", "Que dimitía", "Que se disolvían las Cortes"], 0, ["Defendió la Constitución y frenó el golpe."]);
+
+  // ---- nivel 2
+  V("ht16", 2, "La Ley para la Reforma Política fue aprobada por las Cortes franquistas.", true, [
+    "Es verdadero: las Cortes votaron su propio final.",
+    "Es falso: la aprobaron las Cortes de 1977.",
+    "Es falso: la impuso el ejército.",
+    "Es verdadero: la aprobaron las Cortes republicanas."], 0, ["18 de noviembre de 1976: 425 votos a favor."], "Verdadero");
+  V("ht17", 2, "La Constitución se aprobó en referéndum el 6 de diciembre de 1976.", false, [
+    "Es falso: el referéndum constitucional fue el 6 de diciembre de 1978; el de 1976 fue el de la Ley para la Reforma Política.",
+    "Es verdadero: el referéndum fue en 1976.",
+    "Es verdadero: Suárez la sometió a referéndum en 1976.",
+    "Es falso: no hubo referéndum."], 0, ["El de 1976 es el del 15 de diciembre sobre la Reforma Política."], "Falso");
+  V("ht18", 2, "Los Pactos de la Moncloa fueron un acuerdo solo entre la UCD y la patronal.", false, [
+    "Es falso: los firmaron el Gobierno y los principales partidos, incluidos PSOE y PCE, con apoyo de los sindicatos.",
+    "Es verdadero: la oposición no participó.",
+    "Es verdadero: los firmó solo Suárez.",
+    "Es falso: los firmó el ejército."], 0, ["Eran un pacto de consenso."], "Falso");
+  V("ht19", 2, "El PCE se legalizó antes de las elecciones del 15 de junio de 1977.", true, [
+    "Es verdadero: se legalizó el 9 de abril de 1977.",
+    "Es falso: se legalizó después de las elecciones.",
+    "Es falso: no se legalizó hasta 1981.",
+    "Es verdadero: se legalizó en 1975."], 0, ["Para que las elecciones fueran realmente democráticas."], "Verdadero");
+  V("ht20", 2, "Según la Constitución de 1978, la soberanía nacional reside en el rey.", false, [
+    "Es falso: reside en el pueblo español, del que emanan los poderes del Estado (art. 1.2).",
+    "Es verdadero: el rey es el soberano.",
+    "Es verdadero: lo dice el artículo 1.3.",
+    "Es falso: reside en las Fuerzas Armadas."], 0, ["El rey es jefe del Estado, pero no el soberano."], "Falso");
+  V("ht21", 2, "La UCD obtuvo la mayoría absoluta en las elecciones de 1977.", false, [
+    "Es falso: obtuvo 165 escaños y la mayoría absoluta eran 176.",
+    "Es verdadero: obtuvo 200 escaños.",
+    "Es verdadero: ganó con más del 50 % de los votos.",
+    "Es falso: ganó el PSOE."], 0, ["Ganó, pero tuvo que pactar."], "Falso");
+  O("ht22", 2, "Ordena cronológicamente: (a) Ley para la Reforma Política, (b) legalización del PCE, (c) elecciones, (d) Pactos de la Moncloa.", [
+    "Ley para la Reforma Política → Legalización del PCE → Elecciones → Pactos de la Moncloa",
+    "Legalización del PCE → Ley para la Reforma Política → Elecciones → Pactos de la Moncloa",
+    "Elecciones → Ley para la Reforma Política → Legalización del PCE → Pactos de la Moncloa",
+    "Pactos de la Moncloa → Elecciones → Legalización del PCE → Ley para la Reforma Política"], 0, ["Noviembre de 1976, abril, junio y octubre de 1977."]);
+  O("ht23", 2, "Ordena cronológicamente: (a) Operación Galaxia, (b) Constitución en el BOE, (c) Estatutos de País Vasco y Cataluña, (d) 23-F.", [
+    "Operación Galaxia → Constitución en el BOE → Estatutos de País Vasco y Cataluña → 23-F",
+    "Constitución en el BOE → Operación Galaxia → Estatutos de País Vasco y Cataluña → 23-F",
+    "Estatutos de País Vasco y Cataluña → Operación Galaxia → 23-F → Constitución en el BOE",
+    "23-F → Operación Galaxia → Constitución en el BOE → Estatutos de País Vasco y Cataluña"], 0, ["17 de noviembre de 1978; 29 de diciembre de 1978; 18 de diciembre de 1979; 23 de febrero de 1981."]);
+  NU("ht24", 2, "Franco murió en 1975 y la Constitución se aprobó en referéndum en 1978. ¿Cuántos años pasaron?", 3, "años", ["1978 − 1975 = 3."], "3 años");
+  NU("ht25", 2, "La mayoría absoluta del Congreso es de 176 diputados y la UCD tuvo 165. ¿Cuántos escaños le faltaron?", 11, "escaños", ["176 − 165 = 11."], "11 escaños");
+  NU("ht26", 2, "La UCD logró 165 de los 350 escaños. ¿Qué porcentaje de los escaños fue? (un decimal)", 47.1, "%", ["165 ÷ 350 = 0,4714 → 47,1 %.", "Con ≈ 34 % de los votos: ventaja del sistema electoral."], "47,1 %", 0.01);
+  NU("ht27", 2, "Las Cortes aprobaron la Ley para la Reforma Política con 425 votos a favor, 59 en contra y 13 abstenciones. ¿Cuántos votos se emitieron en total?", 497, "votos", ["425 + 59 + 13 = 497."], "497 votos");
+  NU("ht28", 2, "Ley de Sucesión (1969) y muerte de Franco (1975): ¿cuántos años pasaron?", 6, "años", ["1975 − 1969 = 6."], "6 años");
+  O("ht29", 2, "¿Cuál de estos NO fue ponente de la Constitución?", ["Adolfo Suárez", "Gregorio Peces-Barba", "Manuel Fraga", "Miquel Roca"], 0, ["Los siete: Cisneros, Pérez-Llorca, Herrero de Miñón, Peces-Barba, Fraga, Roca y Solé Tura. Suárez era presidente del Gobierno."]);
+  O("ht30", 2, "¿Qué artículo contiene la vía «rápida» de acceso a la autonomía?", ["El artículo 151", "El artículo 143", "El artículo 1", "El artículo 168"], 0, ["143, vía lenta; 151, vía rápida."]);
+  M("ht31", 2, "Empareja cada personaje con su papel.", [
+    C("Torcuato Fernández-Miranda", ["Presidente de las Cortes y del Consejo del Reino", "Líder del PCE", "Vicepresidente para la Defensa", "Presidente de la Generalitat"], 0),
+    C("Santiago Carrillo", ["Presidente de las Cortes y del Consejo del Reino", "Líder del PCE", "Vicepresidente para la Defensa", "Presidente de la Generalitat"], 1),
+    C("Manuel Gutiérrez Mellado", ["Presidente de las Cortes y del Consejo del Reino", "Líder del PCE", "Vicepresidente para la Defensa", "Presidente de la Generalitat"], 2),
+    C("Josep Tarradellas", ["Presidente de las Cortes y del Consejo del Reino", "Líder del PCE", "Vicepresidente para la Defensa", "Presidente de la Generalitat"], 3)],
+    ["Cada nombre con su cargo."], "Fernández-Miranda: Cortes; Carrillo: PCE; Gutiérrez Mellado: Defensa; Tarradellas: Generalitat");
+  O("ht32", 2, "¿Por qué la UCD obtuvo proporcionalmente más escaños que votos?", ["El sistema electoral (circunscripción provincial y regla D'Hondt) favorecía a los partidos grandes", "Porque la ley prohibía votar a otros partidos", "Porque el rey le dio escaños", "Porque no hubo elecciones libres"], 0, ["Con ≈ 34 % de los votos obtuvo ≈ 47 % de los escaños."]);
+  V("ht33", 2, "La Ley de Amnistía es de 1977.", true, [
+    "Es verdadero: es del 15 de octubre de 1977.",
+    "Es falso: es de 1936.",
+    "Es falso: es de 1981.",
+    "Es verdadero: es de 1975."], 0, ["Aprobada por las primeras Cortes democráticas."], "Verdadero");
+  O("ht34", 2, "La Operación Galaxia, con Tejero implicado, fue en…", ["noviembre de 1978", "febrero de 1981", "junio de 1977", "octubre de 1982"], 0, ["Fue un intento anterior, desarticulado el 17 de noviembre de 1978."]);
+
+  // ---- nivel 3
+  O("ht35", 3, "Texto (CE, art. 1.2): «La soberanía nacional reside en el pueblo español, del que emanan los poderes del Estado». ¿Qué principio expresa?", ["La soberanía popular (nacional) y la ruptura con la legitimidad del régimen anterior", "La soberanía del rey", "La soberanía del ejército", "El federalismo"], 0, ["Fuente de legitimidad: los ciudadanos."]);
+  O("ht36", 3, "Texto (CE, art. 2): «indisoluble unidad de la Nación española» y «derecho a la autonomía de las nacionalidades y regiones». ¿Qué equilibrio busca?", ["Entre la unidad del Estado y el reconocimiento de la diversidad territorial", "Entre república y monarquía", "Entre economía y religión", "Entre Iglesia y Estado"], 0, ["Estado de las autonomías."]);
+  O("ht37", 3, "Texto (CE, art. 3.2): «Las demás lenguas españolas serán también oficiales en las respectivas Comunidades Autónomas de acuerdo con sus Estatutos». ¿Qué reconoce?", ["La cooficialidad lingüística en las comunidades con lengua propia", "Que el castellano no es oficial", "Que solo hay una lengua oficial", "La independencia lingüística"], 0, ["Frente a la prohibición del franquismo."]);
+  O("ht38", 3, "¿Por qué fue decisiva la legalización del PCE en 1977?", ["Porque sin ella las elecciones no habrían incluido a una parte importante de la oposición y no habrían sido plenamente democráticas", "Porque el PCE ganó las elecciones", "Porque ETA dejó las armas", "Porque se proclamó la república"], 0, ["Legitimó las elecciones y fue un gesto de consenso (Carrillo aceptó la monarquía)."]);
+  V("ht39", 3, "La Transición fue obra exclusiva del rey Juan Carlos I.", false, [
+    "Es falso: intervinieron reformistas del régimen (Suárez, Fernández-Miranda), la oposición y la presión social.",
+    "Es verdadero: nadie más participó.",
+    "Es verdadero: la oposición no hizo nada.",
+    "Es falso: fue obra de ETA."], 0, ["Una interpretación equilibrada reparte los papeles."], "Falso");
+  O("ht40", 3, "¿Qué diferencia hay entre «reforma» y «ruptura»?", ["La reforma cambia desde la legalidad del régimen; la ruptura rompe con ella y crea un Gobierno provisional", "No hay diferencia", "La reforma es violenta", "La ruptura mantiene las instituciones"], 0, ["Por eso se habla de «ruptura pactada» como vía intermedia."]);
+  O("ht41", 3, "¿Qué tienen en común los Pactos de la Moncloa y la Constitución?", ["Ambos son fruto del consenso entre fuerzas políticas opuestas", "Ambos los impuso la UCD sola", "Ambos fueron de 1981", "Ambos eran de la dictadura"], 0, ["Política de consenso, 1977-1978."]);
+  O("ht42", 3, "¿Por qué fracasó el golpe del 23-F?", ["No lograron el apoyo del conjunto del ejército y del rey, y la sociedad y los partidos defendieron la Constitución", "Porque Tejero se rindió sin motivo", "Porque el Gobierno lo disolvió con tanques", "Porque ganó el PSOE"], 0, ["Mensaje del rey en televisión, madrugada del 24."]);
+  O("ht43", 3, "¿Qué buscaba la matanza de Atocha (24 de enero de 1977) y qué provocó?", ["Frenar la reforma; provocó una respuesta de serenidad y la unidad de la izquierda en torno a la legalización", "Derribar el Gobierno con éxito", "Ayudar a la UCD", "Provocar una guerra civil con éxito"], 0, ["La manifestación silenciosa reforzó la legitimidad de la democracia."]);
+
+  R("ht44", "Explica el proceso que llevó de la muerte de Franco (1975) a las elecciones de 1977. (Pregunta tipo PAU)", 9, [
+    { t: "Punto de partida: muerte de Franco, Juan Carlos I rey y Gobierno de Arias Navarro", p: 0.4 },
+    { t: "Suárez (julio de 1976) y estrategia «de la ley a la ley»", p: 0.4 },
+    { t: "Ley para la Reforma Política: Cortes (18-11-1976) y referéndum (15-12-1976)", p: 0.5 },
+    { t: "Legalizaciones (PCE, abril de 1977) y elecciones del 15-6-1977", p: 0.5 },
+    { t: "Conclusión: reforma pactada entre reformistas y oposición", p: 0.2 }],
+    ["Punto de partida.", "Estrategia.", "Ley.", "Legalizaciones y elecciones.", "Conclusión."], "De la dictadura a las elecciones por la vía de la reforma pactada");
+  R("ht45", "Explica los Pactos de la Moncloa y la política de consenso. (Pregunta tipo PAU)", 9, [
+    { t: "Contexto: crisis económica (inflación superior al 25 %) y paro", p: 0.4 },
+    { t: "Contenido: acuerdo económico y acuerdo político", p: 0.5 },
+    { t: "Firmantes: Gobierno, partidos (UCD, PSOE, PCE, AP) y sindicatos", p: 0.4 },
+    { t: "Consecuencias: bajada de la inflación y clima de consenso", p: 0.5 },
+    { t: "Conclusión: método del consenso aplicado después a la Constitución", p: 0.2 }],
+    ["Contexto.", "Contenido.", "Firmantes.", "Consecuencias.", "Conclusión."], "Primer gran pacto entre izquierda y derecha");
+  R("ht46", "Explica cómo se elaboró la Constitución de 1978 y cuáles son sus principios básicos. (Pregunta tipo PAU)", 9, [
+    { t: "Elaboración: Cortes constituyentes, ponencia de siete diputados y consenso", p: 0.5 },
+    { t: "Aprobación: Cortes (31-10-1978) y referéndum (6-12-1978)", p: 0.4 },
+    { t: "Principios: Estado social y democrático de Derecho, soberanía nacional, monarquía parlamentaria", p: 0.5 },
+    { t: "Derechos, división de poderes y Estado de las autonomías", p: 0.4 },
+    { t: "Conclusión: la primera Constitución de consenso", p: 0.2 }],
+    ["Elaboración.", "Aprobación.", "Principios.", "Estructura y autonomías.", "Conclusión."], "Una Constitución de todos");
+  R("ht47", "Explica las amenazas a la democracia (terrorismo y golpismo) y cómo se superaron. (Pregunta tipo PAU)", 9, [
+    { t: "Terrorismo: ETA, GRAPO y extrema derecha", p: 0.5 },
+    { t: "Golpismo: Operación Galaxia (1978) y 23-F (1981)", p: 0.5 },
+    { t: "Papel del rey y de la sociedad: mensaje televisado", p: 0.4 },
+    { t: "Consecuencias: consolidación de la democracia", p: 0.4 },
+    { t: "Conclusión", p: 0.2 }],
+    ["Terrorismo.", "Golpismo.", "El rey y la sociedad.", "Consecuencias.", "Conclusión."], "La democracia salió reforzada");
+  R("ht48", "Comenta los artículos 1, 2 y 3 de la Constitución: clasifícalos, sitúalos, expón sus ideas, relaciónalos con el tema y concluye.", 11, [
+    { t: "Clasifica: texto jurídico-político, Constitución de 1978, Título Preliminar", p: 0.4 },
+    { t: "Contexto: final de la Transición, consenso, tras las elecciones de 1977", p: 0.4 },
+    { t: "Ideas: Estado social y democrático de Derecho; soberanía nacional; monarquía parlamentaria; unidad y autonomía; lenguas", p: 0.6 },
+    { t: "Relación: democracia, Estado de las autonomías, pluralidad frente al franquismo", p: 0.4 },
+    { t: "Conclusión: principios del régimen y equilibrio entre unidad y autonomía", p: 0.2 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Los tres artículos resumen el pacto de 1978");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Etapas de la Transición", ancha: true,
+      tabla: { cab: ["Etapa", "Años", "Clave"], filas: [
+        ["Arias Navarro", "1975-1976", "Reforma limitada y fracaso"],
+        ["Reforma Política", "1976-1977", "Suárez; Ley para la Reforma Política"],
+        ["Legalización y elecciones", "1977", "PCE (9 abr); elecciones (15 jun)"],
+        ["Consenso y Constitución", "1977-1978", "Moncloa; Constitución (6 dic 1978)"],
+        ["Consolidación", "1979-1982", "Estatutos, 23-F, victoria del PSOE"]
+      ] } },
+    { titulo: "De la ley a la ley",
+      pasos: ["Suárez (julio de 1976).", "Ley para la Reforma Política (nov. de 1976).", "Referéndum (15-12-1976).", "Legalizaciones y elecciones de 1977.", "Cortes constituyentes y Constitución."],
+      nota: "Reforma desde la legalidad franquista, pactada con la oposición." },
+    { titulo: "Los padres de la Constitución", ancha: true,
+      tabla: { cab: ["Ponente", "Grupo"], filas: [
+        ["Gabriel Cisneros", "UCD"], ["José Pedro Pérez-Llorca", "UCD"], ["Miguel Herrero de Miñón", "UCD"], ["Gregorio Peces-Barba", "PSOE"],
+        ["Manuel Fraga", "AP"], ["Miquel Roca", "Minoría Catalana"], ["Jordi Solé Tura", "PCE-PSUC"]
+      ] } },
+    { titulo: "Principios de la Constitución", ancha: true,
+      tabla: { cab: ["Artículo", "Principio"], filas: [
+        ["1.1", "Estado social y democrático de Derecho"],
+        ["1.2", "Soberanía nacional (el pueblo español)"],
+        ["1.3", "Monarquía parlamentaria"],
+        ["2", "Unidad de la Nación y derecho a la autonomía"],
+        ["3", "Castellano oficial; otras lenguas cooficiales"]
+      ] } },
+    { titulo: "Amenazas a la democracia", ancha: true,
+      tabla: { cab: ["Amenaza", "Hechos"], filas: [
+        ["ETA y GRAPO", "Atentados; años más mortíferos: 1978-1980"],
+        ["Extrema derecha", "Atocha (1977)"],
+        ["Golpismo", "Operación Galaxia (1978) y 23-F (1981)"]
+      ] } },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "La Constitución es de 1977", bien: "Es de 1978; en 1977 fueron las elecciones", por: "Cortes 31-10, referéndum 6-12, BOE 29-12 de 1978." },
+        { mal: "La Ley para la Reforma Política es la Constitución", bien: "Es una ley de 1976 aprobada por las Cortes franquistas", por: "Es el puente legal hacia la democracia." },
+        { mal: "La soberanía reside en el rey", bien: "Reside en el pueblo español (art. 1.2)", por: "El rey es jefe del Estado, no el soberano." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t13", {
     resumen: resumen,
     vistazo: vistazo,
     secciones: S,
