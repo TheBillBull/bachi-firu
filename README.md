@@ -54,7 +54,7 @@ El progreso de las actividades se guarda en `localStorage` (por dispositivo).
 | **Matemáticas II** | 1–14 (todos) | ≈ 98.000 | 660 | 53 interactivos | — | — |
 | **Biología II** | 1–16 (todos), con ficha «de un vistazo» por tema | ≈ 95.000 | 756 | ≈45 interactivos + actividades | ≈ 90 | — |
 | **Historia de la Filosofía** | 1–16 (todos), con ficha «de un vistazo» por tema | ≈ 80.000 | 707 | 8 interactivos + actividades | ≈ 70 | — |
-| Historia de España (piloto) | 7 | — | 7 | línea del tiempo, diagramas, comentario guiado | 1 | — |
+| **Historia de España** | 1–15 (todos), con ficha «de un vistazo» por tema | ≈ 92.000 | 721 (728) | 22 interactivos + actividades | ≈ 85 | 3 (10) |
 
 \* Estimación a partir del texto de las secciones nuevas y de las actividades incrustadas en la teoría (sin contar enunciados de ejercicios ni simulacros).
 
@@ -62,7 +62,7 @@ Cada tema de Mates I y FyQ I incluye: teoría desarrollada con ejemplos resuelto
 
 ## Verificación del contenido
 
-Todo lo calculable se recalcula con scripts **independientes** de la web (no comparten código con ella). Hay más de 16.700 comprobaciones (se pasan todas con `sh herramientas/comprobar_todo.sh`):
+Todo lo calculable se recalcula con scripts **independientes** de la web (no comparten código con ella). Hay más de 39.000 comprobaciones (se pasan todas con `sh herramientas/comprobar_todo.sh`):
 
 ```sh
 node herramientas/volcar_ampliaciones.js > /tmp/ampl.json

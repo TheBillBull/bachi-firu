@@ -26,7 +26,7 @@ ok "temas ampliados detectados: $NTEMAS ($(awk '{printf "%s %d · ", $1, NF-1}' 
 
 echo "   Botones de la ruta de estudio…"
 # La ruta solo existe en los temas con «resumen» (estándar actual); los dos temas del estándar antiguo
-# (quimica2 t6 e historia_esp t7) no la tienen a propósito, así que no se cuentan.
+# (quimica2 t6; historia_esp t7 ya la tiene desde el 10-dic-2026) no la tienen a propósito, así que no se cuentan.
 node -e "const d=require(process.argv[1]).ampl;for(const a of Object.keys(d)){const t=Object.keys(d[a]).filter(k=>/^t\\d+\$/.test(k)&&d[a][k].resumen);if(t.length)console.log(a+':'+t.join(','))}" "$TMP/ampl.json" >"$TMP/lista_ruta.txt"
 NRUTA=$(tr ',' '\n' <"$TMP/lista_ruta.txt" | grep -c .)
 # shellcheck disable=SC2046
