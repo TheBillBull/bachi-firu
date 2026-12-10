@@ -14171,6 +14171,135 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 2 · dos interactivos
+   hesp_reconquista: control deslizante 711 → 1492; muestra la etapa de Al-Ándalus, la situación de los reinos cristianos y qué hitos han ocurrido ya.
+   hesp_repoblacion: cuatro fichas (presura, concejos, órdenes militares, repartimientos) con cuándo, dónde, quién y resultado.
+   Estilos inyectados desde aquí (no en estilos.css). Los datos se verifican con herramientas/verificar_historia_esp_t2.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".hr-ano { font: 700 22px/1.2 var(--body); color: var(--ink); } .hr-ano small { font-size: 13px; color: var(--ink-faint); font-weight: 500; }",
+    ".hr-sl { width: 100%; accent-color: var(--pen); }",
+    ".hr-caja { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }",
+    "@media (max-width: 560px) { .hr-caja { grid-template-columns: 1fr; } }",
+    ".hr-caja > div { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--sheet); line-height: 1.4; }",
+    ".hr-caja h6 { margin: 0 0 2px; font: 700 12px/1.3 var(--body); color: var(--pen); text-transform: uppercase; letter-spacing: .04em; }",
+    ".hr-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".hr-lista li { padding: 6px 10px; margin: 4px 0; border-left: 3px solid var(--line); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }",
+    ".hr-lista li.ya { border-left-color: var(--ok); color: var(--ink); background: var(--sheet); }",
+    ".hr-lista li.ahora { border-left-color: var(--pen); font-weight: 600; }",
+    ".hr-lista b { margin-right: 6px; }",
+    ".hr-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }",
+    ".hr-tab { border: 1.5px solid var(--line); border-radius: 18px; padding: 6px 12px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); cursor: pointer; }",
+    ".hr-tab.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hr-tab:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".hr-ficha { border: 1.5px solid var(--line); border-radius: 12px; padding: 4px 14px 10px; background: var(--sheet); }",
+    ".hr-ficha dl { margin: 0; } .hr-ficha dt { font: 700 12px/1.3 var(--body); color: var(--pen); text-transform: uppercase; letter-spacing: .04em; margin-top: 8px; }",
+    ".hr-ficha dd { margin: 2px 0 0; line-height: 1.45; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("hr-css")) return;
+    var s = document.createElement("style"); s.id = "hr-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  // ---------------------------------------------------------------- reconquista
+  var HITOS = [
+    { a: 711, t: "Guadalete: empieza Al-Ándalus" },
+    { a: 722, t: "Covadonga: inicio simbólico de la resistencia (Asturias)" },
+    { a: 756, t: "Abderramán I, emir independiente de Córdoba" },
+    { a: 929, t: "Abderramán III proclama el califato" },
+    { a: 1031, t: "Fin del califato: primeras taifas" },
+    { a: 1085, t: "Alfonso VI toma Toledo" },
+    { a: 1086, t: "Sagrajas: llegan los almorávides" },
+    { a: 1212, t: "Las Navas de Tolosa: derrota almohade" },
+    { a: 1230, t: "Unión definitiva de Castilla y León (Fernando III)" },
+    { a: 1238, t: "Valencia (Jaime I) y nacimiento del reino nazarí" },
+    { a: 1248, t: "Fernando III conquista Sevilla" },
+    { a: 1492, t: "Conquista de Granada" }
+  ];
+  var ANDALUS = [
+    { d: 711, n: "Emirato dependiente de Damasco" },
+    { d: 756, n: "Emirato independiente de Córdoba" },
+    { d: 929, n: "Califato de Córdoba" },
+    { d: 1031, n: "Primeras taifas" },
+    { d: 1086, n: "Almorávides (con segundas taifas al final)" },
+    { d: 1172, n: "Almohades" },
+    { d: 1212, n: "Hundimiento almohade y terceras taifas" },
+    { d: 1238, n: "Reino nazarí de Granada" }
+  ];
+  var CRISTIANOS = [
+    { d: 711, n: "Aún no hay reinos cristianos organizados" },
+    { d: 722, n: "Reino de Asturias; Pamplona (824) y la Marca Hispánica en el Pirineo" },
+    { d: 910, n: "Reino de León, condados de Castilla y de Barcelona, Navarra" },
+    { d: 1035, n: "Reinos de León, Castilla, Navarra y Aragón; condados catalanes" },
+    { d: 1137, n: "Castilla, León, Navarra, Portugal y la Corona de Aragón (Aragón y Cataluña)" },
+    { d: 1230, n: "Corona de Castilla (con León), Corona de Aragón, Navarra y Portugal" }
+  ];
+  function ultimo(lista, a) {
+    var r = lista[0];
+    lista.forEach(function (x) { if (x.d <= a) r = x; });
+    return r.n;
+  }
+
+  B.w.hesp_reconquista = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Reconquista año a año (711 → 1492)");
+    cuerpo.innerHTML = '<p class="w-intro">Mueve el control: verás en qué etapa está Al-Ándalus, qué reinos cristianos existen y qué hitos han pasado ya.</p>' +
+      '<div class="hr-ano"><span data-a>711</span> <small data-d></small></div>' +
+      '<input class="hr-sl" type="range" min="0" max="781" step="1" value="0" aria-label="Años transcurridos desde 711">' +
+      '<div class="hr-caja"><div><h6>Al-Ándalus</h6><span data-m></span></div><div><h6>Reinos cristianos</h6><span data-c></span></div></div>' +
+      '<div class="lectura anch" data-z></div>' +
+      '<ul class="hr-lista">' + HITOS.map(function (h, i) { return '<li data-i="' + i + '"><b>' + h.a + "</b>" + h.t + "</li>"; }).join("") + "</ul>" +
+      '<p class="w-pie">Fíjate en los saltos: casi 400 años hasta Toledo (1085) y solo 36 entre Las Navas (1212) y Sevilla (1248).</p>';
+    var sl = cuerpo.querySelector(".hr-sl"), lis = cuerpo.querySelectorAll(".hr-lista li");
+    function pintar() {
+      var ano = 711 + (+sl.value);
+      var pasados = HITOS.filter(function (h) { return h.a <= ano; });
+      var ult = pasados.length - 1;
+      cuerpo.querySelector("[data-a]").textContent = String(ano);
+      cuerpo.querySelector("[data-d]").textContent = "· han pasado " + (+sl.value) + " años desde Guadalete";
+      cuerpo.querySelector("[data-m]").textContent = ultimo(ANDALUS, ano);
+      cuerpo.querySelector("[data-c]").textContent = ultimo(CRISTIANOS, ano);
+      cuerpo.querySelector("[data-z]").textContent = "Hitos cumplidos: " + pasados.length + " de " + HITOS.length;
+      Array.prototype.forEach.call(lis, function (li, i) { li.classList.toggle("ya", i <= ult); li.classList.toggle("ahora", i === ult); });
+    }
+    sl.addEventListener("input", pintar);
+    pintar();
+  };
+
+  // ---------------------------------------------------------------- repoblación
+  var MODELOS = [
+    { k: "Presura", cu: "Siglos VIII–X", don: "Cantábrico y valle del Duero", q: "Campesinos libres, monasterios y nobles ocupan tierra vacía (aprisio en Cataluña)", r: "Mucha pequeña y mediana propiedad; campesinos libres" },
+    { k: "Concejos y fueros", cu: "Siglos XI–XII", don: "Entre el Duero y el Tajo (Extremadura castellana)", q: "El rey funda villas y les da un fuero: justicia propia, tierras y exenciones a cambio de defender la frontera", r: "Concejos fuertes con milicia propia; caballeros villanos" },
+    { k: "Órdenes militares", cu: "Siglos XII–XIII", don: "La Mancha, Extremadura y el valle del Guadiana", q: "Calatrava (1158), Santiago (1170) y Alcántara (1176) reciben grandes zonas para defenderlas y poblarlas", r: "Grandes dominios ganaderos; mucho poder de los maestres" },
+    { k: "Repartimientos", cu: "Siglo XIII", don: "Guadalquivir, Murcia, Valencia y Mallorca", q: "Tras la conquista, el rey reparte las tierras entre nobles, Iglesia, órdenes y colonos", r: "Latifundios en Andalucía; en Valencia, muchos mudéjares y pequeñas propiedades" }
+  ];
+  B.w.hesp_repoblacion = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Cuatro modelos de repoblación");
+    cuerpo.innerHTML = '<p class="w-intro">Pulsa un modelo y compara cuándo, dónde, quién y qué resultado tuvo.</p>' +
+      '<div class="hr-tabs" role="tablist">' + MODELOS.map(function (m, i) { return '<button type="button" class="hr-tab" data-i="' + i + '">' + m.k + "</button>"; }).join("") + "</div>" +
+      '<div class="hr-ficha" aria-live="polite"></div>' +
+      '<p class="w-pie">Regla para recordarlo: cuanto más al sur y más tarde, más grandes las propiedades.</p>';
+    var tabs = cuerpo.querySelectorAll(".hr-tab"), fi = cuerpo.querySelector(".hr-ficha");
+    function mostrar(i) {
+      var m = MODELOS[i];
+      Array.prototype.forEach.call(tabs, function (t, k) { t.classList.toggle("sel", k === i); });
+      fi.innerHTML = "<dl><dt>Cuándo</dt><dd>" + m.cu + "</dd><dt>Dónde</dt><dd>" + m.don + "</dd><dt>Quién y cómo</dt><dd>" + m.q + "</dd><dt>Resultado</dt><dd>" + m.r + "</dd></dl>";
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var t = ev.target.closest(".hr-tab");
+      if (t) mostrar(+t.getAttribute("data-i"));
+    });
+    mostrar(0);
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · laboratorio de límites y continuidad (Matemáticas I, tema 10)
    motor B.lab.lim (límites laterales, continuidad, asíntotas)
    + acercar · infinito · asintotas · bolzano · epsdelta · jerarquia
@@ -55127,6 +55256,637 @@
     vistazo: vistazo,
     secciones: B.parte.hesp1a.secciones,
     nuevas: B.parte.hesp1a.nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 2: La Edad Media: Al-Ándalus y los reinos cristianos (711-1474)
+   (parte A: teoría. Parte B, historia_esp_t02b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Las etapas de Al-Ándalus en orden y con fechas (emirato, califato 929, taifas, almorávides, almohades, nazarí) → tabla + interactivo hesp_reconquista + ordenar.
+   2. Economía, sociedad y cultura andalusí (regadío, muladíes/mozárabes/judíos, Córdoba) → sección propia + clasificar.
+   3. Origen de los núcleos cristianos (Asturias-León, Navarra, Castilla, Aragón, condados catalanes) → tabla + clasificar.
+   4. Reconquista y repoblación (presura, concejos, órdenes militares, repartimientos) → interactivo hesp_repoblacion + emparejar.
+   5. Las Navas de Tolosa (1212): coalición, batalla y consecuencias → sección propia + ejercicios.
+   6. Régimen señorial y sociedad estamental (señorío territorial y jurisdiccional, privilegiados y no privilegiados) → sección + clasificar.
+   7. Cortes y modelos políticos: Castilla frente a la Corona de Aragón (pactismo) → tabla comparativa + pregunta abierta.
+   8. Crisis del siglo XIV (peste de 1348, guerra civil castellana, Trastámara) → causas y consecuencias.
+   9. Expansión mediterránea de la Corona de Aragón y Compromiso de Caspe (1412) → sección + ordenar.
+   10. Comentario de fuente: Cortes de León de 1188 (fragmento adaptado) → comentario resuelto paso a paso.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t2/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Al-Ándalus: etapas
+  secciones[0] =
+    "<h5>Cómo se organiza la historia de Al-Ándalus</h5>" +
+    "<p>Al-Ándalus es el nombre que los musulmanes dieron a los territorios de la Península bajo su dominio. No es «un país» con una sola historia: cambia de forma de gobierno cinco o seis veces y su tamaño se encoge de sur a norte. Para la PAU lo más útil es aprender <b>la secuencia</b> como un esquema: <b>unidad → fragmentación → reunificación → fragmentación</b>, repetido dos veces, hasta que solo queda Granada.</p>" +
+    tabla(["Etapa", "Fechas", "Quién manda y rasgo clave"], [
+      ["Emirato dependiente", "711–756", "Gobernadores (valíes) que dependen del califato omeya de Damasco. Capital en Córdoba. Peleas entre árabes y bereberes."],
+      ["Emirato independiente", "756–929", "Abderramán I, un omeya que se salva de la matanza de su familia, se proclama emir en Córdoba y no obedece al califa de Bagdad."],
+      ["Califato de Córdoba", "929–1031", "Abderramán III toma el título de califa. Máximo esplendor político, económico y cultural. Con Almanzor (m. 1002) el ejército llega a Santiago (997)."],
+      ["Primeros reinos de taifas", "desde 1031", "El califato se hunde en una guerra civil y se parte en pequeños reinos (Sevilla, Badajoz, Toledo, Zaragoza…). Débiles militares, brillantes en cultura. Pagan parias a los cristianos."],
+      ["Almorávides", "desde 1086", "Bereberes del Sáhara, llamados por las taifas tras la caída de Toledo. Imponen un islam riguroso; vencen en Sagrajas (1086)."],
+      ["Almohades", "desde 1172", "Otros bereberes, del Atlas. Reunifican Al-Ándalus con capital en Sevilla (la Giralda es obra suya). Derrota decisiva en Las Navas de Tolosa (1212)."],
+      ["Reino nazarí de Granada", "1238–1492", "Muhammad I funda un reino pequeño, rico y vasallo de Castilla (pagaba parias). Cae en 1492 con los Reyes Católicos."]
+    ]) +
+    "<h5>Las etapas, una a una</h5>" +
+    "<p><b>Emirato dependiente (711–756).</b> Tras Guadalete (711) los árabes y bereberes de Tariq y Muza ocupan casi toda la Península en pocos años: los nobles visigodos pactan para conservar sus tierras y la población, harta de la crisis, no resiste. Hacia el 716 la capital pasa de Sevilla a <b>Córdoba</b>. Es una etapa inestable: los bereberes, que son la mayoría de los soldados, se sienten tratados peor que los árabes, y hay revueltas. La derrota de un ataque musulmán ante los francos en Poitiers (732) frena la expansión más allá de los Pirineos.</p>" +
+    "<p><b>Emirato independiente (756–929).</b> En 750 los abasíes derriban a los omeyas de Damasco y matan a casi toda la familia. <b>Abderramán I</b> escapa, llega a la Península y en 756 es proclamado emir en Córdoba: es independiente de Bagdad en lo político, aunque reconoce al califa como autoridad religiosa. Empieza la <b>Mezquita de Córdoba</b> (785). Es un siglo largo de revueltas (muladíes, mozárabes, nobles árabes) y de debilidad: con Abderramán III se endereza.</p>" +
+    "<p><b>Califato (929–1031).</b> Abderramán III (emir desde 912) pacifica el sur, frena a los cristianos del norte y, en 929, se proclama <b>califa</b>: no solo gobierna, sino que se declara líder religioso, igual que el califa de Bagdad y que los fatimíes de Egipto. Construye Medina Azahara (936), su ciudad-palacio. Con Al-Hakam II la cultura llega a su cumbre. Después, el visir <b>Almanzor</b> gobierna de hecho con el califa Hisham II como figurante: gana decenas de campañas contra los cristianos y muere en 1002. Pocos años después empieza una guerra civil (la <i>fitna</i>) y, en <b>1031</b>, el califato se abole.</p>" +
+    "<p><b>Taifas y norteafricanos (1031–1238).</b> «Taifa» significa «facción»: son unos treinta reinos pequeños que, al ser débiles, pagan <b>parias</b> (tributos) a los reyes cristianos a cambio de protección. Cuando Alfonso VI toma Toledo (1085), las taifas piden ayuda a los <b>almorávides</b>, que derrotan a los cristianos en Sagrajas (1086), pero acaban gobernando ellos. Su caída da lugar a unas segundas taifas y a la llegada de los <b>almohades</b>, que controlan Al-Ándalus desde 1172. Tras Las Navas (1212) el poder almohade se hunde y aparecen unas terceras taifas que Castilla y Aragón conquistan una a una.</p>" +
+    "<p><b>Reino nazarí (1238–1492).</b> Cuando Fernando III se acerca a Sevilla, el único reino que sobrevive es el que funda Muhammad I (de la familia Nazarí) en Granada. Se mantiene casi tres siglos y medio con una política de equilibrio: paga parias a Castilla y negocia con los reinos del norte de África. Construye la <b>Alhambra</b>. Cae en 1492 (Tema 3).</p>" +
+    ojo("El temario sitúa a los almohades «desde 1172» porque es cuando controlan Al-Ándalus. Desembarcaron antes (hacia 1146–1147), pero no los confundas con los almorávides: <b>almorávides = 1086</b>, <b>almohades = 1172</b>. Ambos son bereberes del norte de África y los dos frenan a los cristianos durante un tiempo.") +
+    w("hesp_reconquista");
+
+  // ---------------------------------------------------------------- 2. Economía, sociedad y cultura de Al-Ándalus
+  secciones[1] =
+    "<h5>Una economía urbana y de regadío</h5>" +
+    "<p>Mientras la Europa cristiana era sobre todo rural, Al-Ándalus tenía <b>grandes ciudades</b> (Córdoba, Sevilla, Granada, Toledo, Zaragoza) con zocos, artesanos y comerciantes. Su riqueza se apoyaba en tres cosas:</p>" +
+    "<ul><li><b>Agricultura de regadío.</b> Se extienden y perfeccionan las acequias, las norias y los azudes, y se crean huertas alrededor de las ciudades (Valencia, Murcia, la vega de Granada). Se difunden cultivos traídos de Oriente: arroz, naranjo, caña de azúcar, algodón, berenjena, azafrán. Además se aprovechan el olivo y la vid, y la seda es un producto de lujo en Granada.</li>" +
+    "<li><b>Artesanía.</b> Cuero (el cordobán), cerámica, tejidos, orfebrería, papel, armas (Toledo). Los talleres se agrupaban por calles y gremios en la medina.</li>" +
+    "<li><b>Comercio y moneda.</b> Rutas hacia el norte de África, el Mediterráneo y, más lejos, el Sáhara (oro y esclavos). Los califas acuñaron moneda de oro (dinar) y de plata (dírham) de gran prestigio, algo que en la Europa cristiana de la época casi no existía.</li></ul>" +
+    "<h5>Una sociedad plural y jerarquizada</h5>" +
+    tabla(["Grupo", "Quiénes son", "Situación"], [
+      ["Árabes", "Minoría de origen oriental", "Aristocracia: cargos, tierras y mejores ciudades"],
+      ["Bereberes", "Venidos del norte de África (mayoría de los soldados)", "Se sienten discriminados; zonas más duras (montaña, frontera). Rebeliones"],
+      ["Muladíes", "Hispanovisigodos convertidos al islam", "Con el tiempo, la mayoría de la población; igualdad legal, pero a veces con desconfianza de la aristocracia árabe"],
+      ["Mozárabes", "Cristianos que conservan su religión", "Pagan un impuesto personal; tienen sus obispos y su rito (rito mozárabe); muchos emigran al norte"],
+      ["Judíos", "Comunidades urbanas (Córdoba, Lucena, Granada)", "Protegidos, con tributos propios; destacan en medicina, comercio y traducción"],
+      ["Esclavos", "Cautivos de guerra, saqaliba (eslavos), africanos", "Sirven en el ejército, el palacio y el campo"]
+    ]) +
+    "<p>Cristianos y judíos eran «gentes del Libro»: podían vivir y rezar según sus creencias a cambio de un impuesto especial, pero no tenían los mismos derechos que los musulmanes. Es una <b>tolerancia con límites</b>: hubo convivencia, pero también presiones, conversiones y épocas de rigor (como con los almorávides y almohades, que forzaron conversiones o expulsiones de cristianos y judíos). Por eso el matiz importa: ni «paraíso de las tres culturas» ni oscuridad.</p>" +
+    "<h5>Cultura y ciencia</h5>" +
+    "<p>Los andalusíes recogieron la herencia griega, persa e india y la desarrollaron. Córdoba tenía bibliotecas, escuelas y talleres de copistas que producían miles de libros, cuando en los reinos cristianos los libros eran un lujo de los monasterios. Nombres para recordar:</p>" +
+    "<ul><li><b>Averroes</b> (Córdoba, 1126–1198): médico y filósofo; sus comentarios a Aristóteles influyeron en toda Europa (conecta con la Historia de la Filosofía).</li>" +
+    "<li><b>Maimónides</b> (Córdoba, 1138–1204): filósofo judío y médico; <i>Guía de perplejos</i>.</li>" +
+    "<li><b>Al-Zahrawi</b> (Abulcasis, h. 936–1013): cirugía, con instrumental descrito en una enciclopedia médica.</li>" +
+    "<li><b>Astronomía y matemáticas</b>: tablas astronómicas (las «Tablas toledanas» son del siglo XI) y transmisión del sistema de numeración y del álgebra.</li></ul>" +
+    "<p>La <b>arquitectura</b> es la huella más visible: <b>Mezquita de Córdoba</b> (empezada en 785, con arcos de herradura de dos pisos y ampliaciones sucesivas), <b>Medina Azahara</b> (califal), la <b>Aljafería</b> de Zaragoza (taifa), la <b>Giralda</b> (almohade) y la <b>Alhambra</b> de Granada (nazarí). Pregunta típica de imagen: reconoce el estilo por el arco de herradura (califal), la decoración de ataurique y los azulejos y el agua (nazarí).</p>" +
+    "<p>Un legado que se ve cada día: palabras (aceite, azúcar, alcalde, acequia, ojalá), el regadío y la toponimia (Guadalquivir, Almería, Alcalá).</p>" +
+    w("clasificar", "etapas_and");
+
+  // ---------------------------------------------------------------- 3. Primeros núcleos cristianos
+  secciones[2] =
+    "<h5>Ni todos a la vez ni todos iguales</h5>" +
+    "<p>En el norte se forman, con orígenes diferentes, <b>cinco núcleos</b> que más tarde se convertirán en los reinos medievales. Lo importante para el examen es saber de dónde sale cada uno y quién lo une o lo separa de quién:</p>" +
+    tabla(["Núcleo", "Origen", "Fechas clave y personajes"], [
+      ["Asturias → León", "Resistencia de los nobles y de los refugiados godos en la cordillera Cantábrica. Se consideran herederos del reino visigodo", "Pelayo y Covadonga (722); Alfonso II instala la corte en Oviedo (reinado 791–842); en 910 la capital pasa a León"],
+      ["Navarra (Pamplona)", "Vascones que resisten a godos, francos y musulmanes", "Iñigo Arista, primer rey de Pamplona (824); Sancho III el Mayor (1004–1035), su máximo esplendor"],
+      ["Castilla", "Zona de castillos en la frontera oriental de León; condado dependiente", "Fernán González la hace de hecho independiente (siglo X); reino en 1035, con Fernando I"],
+      ["Aragón", "Condado pirenaico bajo influencia franca y navarra", "Reino en 1035, con Ramiro I (hijo de Sancho III); Alfonso I el Batallador toma Zaragoza (1118)"],
+      ["Condados catalanes", "<b>Marca Hispánica</b>: franja que Carlomagno funda como defensa frente al islam (Barcelona se toma en 801)", "Wifredo el Velloso reúne condados y los hace hereditarios (878); Borrell II (988) rompe en la práctica con los reyes francos"]
+    ]) +
+    "<p>Fíjate en un detalle que cae mucho: en <b>1035</b> muere Sancho III el Mayor y reparte sus dominios entre sus hijos: Castilla pasa a Fernando I, Aragón a Ramiro I y Navarra a García. Por eso ese año aparece en muchos esquemas como el momento en que <b>Castilla y Aragón nacen como reinos</b>. Pocos años después Fernando I, ya rey de Castilla, toma también el reino de León (1037), y Castilla y León quedan unidos varias veces antes de la unión definitiva de 1230.</p>" +
+    "<p><b>¿Qué querían estos reinos?</b> Los de la zona occidental (Asturias-León y Castilla) se veían como herederos de los godos y buscaban «restaurar» su reino. Los del este (Navarra, Aragón y los condados catalanes) estaban más abiertos al mundo franco y mediterráneo. Por eso la Corona de Castilla se organizó de otra manera que la de Aragón (apartado 5).</p>" +
+    "<p><b>Covadonga, con cuidado.</b> La victoria de Pelayo (722, fecha tradicional) fue una escaramuza menor y la historia la hizo famosa después: sirvió de acto fundacional a una monarquía que quería justificar su derecho a reconquistar lo perdido. Es lo que se llama el <i>mito fundacional</i>. Para la PAU basta con: «inicio simbólico de la resistencia y del reino de Asturias».</p>" +
+    w("clasificar", "nucleos");
+
+  // ---------------------------------------------------------------- 4. Reconquista y Navas de Tolosa
+  secciones[3] =
+    "<h5>Cuatro fases, no una guerra continua</h5>" +
+    "<p>La Reconquista (de 711 a 1492 son <b>781 años</b>, casi ocho siglos) no fue una guerra constante: alternaron guerras, pactos, comercio y hasta alianzas entre cristianos y musulmanes contra otros cristianos o musulmanes. Se suele explicar en cuatro fases:</p>" +
+    tabla(["Fase", "Qué ocurre", "Hitos"], [
+      ["Siglos VIII–X: del Cantábrico al Duero", "Los reyes asturleoneses avanzan hasta el valle del Duero, una tierra casi vacía que se repuebla. El califato frena a los cristianos y Almanzor llega a Santiago (997)", "Covadonga (722); León capital (910); Simancas (939) con Ramiro II"],
+      ["Siglo XI: del Duero al Tajo", "Las taifas, débiles, pagan parias; los cristianos se aprovechan de la fragmentación", "Toledo (1085, Alfonso VI)"],
+      ["Siglos XII–XIII: el gran salto al sur", "Almorávides y almohades frenan a los cristianos hasta que la victoria de Las Navas abre el sur", "Zaragoza (1118); Las Navas de Tolosa (1212); Córdoba (1236); Valencia (1238); Sevilla (1248)"],
+      ["Siglos XIII–XV: la frontera con Granada", "El avance se detiene: Granada paga parias y la corona de Castilla se ocupa de crisis internas", "Reino nazarí (1238) hasta 1492"]
+    ]) +
+    "<h5>La batalla de Las Navas de Tolosa (16 de julio de 1212)</h5>" +
+    "<p><b>Antecedentes.</b> En 1195 el rey Alfonso VIII de Castilla fue derrotado por los almohades en Alarcos; ellos recuperaron territorio hasta el Tajo. Alfonso VIII preparó la venganza con una alianza y con el apoyo del papa Inocencio III, que concedió a la campaña el rango de <b>cruzada</b>.</p>" +
+    "<p><b>La batalla.</b> Se enfrentaron los ejércitos de Alfonso VIII (Castilla), Sancho VII (Navarra) y Pedro II (Aragón), reforzados con caballeros de las órdenes militares y de otros reinos europeos, contra el califa almohade Muhammad al-Nasir. Ocurrió en el paso de la Sierra Morena (actual Jaén). Los cristianos ganaron con claridad.</p>" +
+    "<p><b>Consecuencias.</b> (1) El imperio almohade se descompone: aparecen las terceras taifas. (2) El camino de Andalucía queda abierto: Fernando III conquista Córdoba (1236), Jaén (1246) y Sevilla (1248). (3) La Corona de Aragón se vuelca hacia el Mediterráneo, con Jaime I (Mallorca en 1229, Valencia en 1238). (4) Se refuerza la idea de una monarquía cristiana que lidera la Reconquista. Para la PAU: <b>nombre de los reyes + vencedores + consecuencias</b> y la fecha.</p>" +
+    ojo("Tres errores comunes: (1) decir que Las Navas «acabó» la Reconquista (quedaba Granada, hasta 1492); (2) olvidar que participaron <b>tres reinos</b> (Castilla, Aragón y Navarra), no solo Castilla; (3) mezclarla con Alarcos (1195), que fue una derrota cristiana.") +
+    "<h5>Los grandes avances, por reinos</h5>" +
+    "<ul><li><b>Castilla y León.</b> Alfonso VI toma Toledo (1085). Fernando III logra la unión definitiva de Castilla y León (1230) y conquista Córdoba (1236) y Sevilla (1248). Alfonso X («el Sabio», 1252–1284) consolida la frontera y deja una gran obra cultural (<i>Escuela de Traductores de Toledo</i>, <i>Cantigas</i>, <i>Siete Partidas</i>).</li>" +
+    "<li><b>Corona de Aragón.</b> En 1137 se unen Aragón y Cataluña (compromiso de la hija del rey de Aragón con el conde de Barcelona; la boda se celebraría en 1150). Jaime I («el Conquistador», 1213–1276) toma Mallorca (1229) y Valencia (1238).</li>" +
+    "<li><b>Portugal</b> nace como reino independiente en el siglo XII y avanza por el oeste, por su cuenta.</li></ul>" +
+    w("orden", "orden2");
+
+  // ---------------------------------------------------------------- 5. Organización política y repoblación
+  secciones[4] =
+    "<h5>Cómo se repoblaba lo que se conquistaba</h5>" +
+    "<p>Cada vez que un reino avanzaba, el territorio ganado estaba casi vacío o con población musulmana a la que había que controlar. Si no se repoblaba, la frontera no se podía defender. Había que <b>atraer gente</b> con tierras y ventajas. Según la época, la región y el tipo de frontera, la repoblación fue distinta:</p>" +
+    tabla(["Modelo", "Cuándo y dónde", "Quién y cómo", "Resultado"], [
+      ["Presura (aprisio en Cataluña)", "Siglos VIII–X; valle del Duero y Cantábrico", "Campesinos libres, monasterios y nobles ocupan tierra vacía y la cultivan", "Pequeña y mediana propiedad; muchos campesinos libres"],
+      ["Concejos y fueros", "Siglos XI–XII; entre el Duero y el Tajo", "El rey funda villas y les da un <b>fuero</b> con privilegios (justicia propia, tierras, exenciones) a cambio de defender la frontera", "Concejos fuertes con milicias; «caballeros villanos»"],
+      ["Órdenes militares", "Siglos XII–XIII; La Mancha, Extremadura, Valle del Guadiana", "Se ceden grandes zonas a órdenes religioso-militares (Calatrava 1158, Santiago 1170, Alcántara 1176) para que las defiendan y pueblen", "Grandes dominios ganaderos, poder político de los maestres"],
+      ["Repartimientos", "Siglo XIII; Valle del Guadalquivir, Valencia, Mallorca, Murcia", "Tras la conquista se reparte la tierra entre nobles, Iglesia, órdenes, el rey y los colonos, según su aportación y rango", "Latifundios en Andalucía (concentrada en pocas manos); minifundios y mudéjares en Valencia"]
+    ]) +
+    "<p>La clave de la PAU: la <b>presura</b> creó propietarios libres y los <b>repartimientos</b> posteriores creó latifundios nobiliarios, una diferencia que explica por qué el sur de España tiene una estructura de la propiedad muy distinta de la del norte (esto se verá otra vez en el siglo XIX, con la desamortización).</p>" +
+    w("hesp_repoblacion") +
+    "<h5>Dos modelos políticos: Castilla y Aragón</h5>" +
+    "<p>La <b>Corona de Castilla</b> (Castilla, León, Galicia, Asturias, Extremadura, y desde el siglo XIII Andalucía) tendió hacia una monarquía fuerte, en la que el rey dicta leyes y la nobleza y las ciudades participan sobre todo cuando el rey lo necesita (para aprobar impuestos). La <b>Corona de Aragón</b> (Aragón, Cataluña, Valencia, Mallorca y, luego, Sicilia, Cerdeña y Nápoles) era una <b>confederación</b> de territorios, cada uno con sus leyes, sus Cortes y sus instituciones: el rey tenía que pactar con cada uno. A ese sistema se le llama <b>pactismo</b>. Se desarrolla en el apartado 7.</p>" +
+    w("emparejar", "repoblacion_pares");
+
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Sociedad estamental y régimen señorial", html:
+    "<p>Entre los siglos XI y XV, los reinos cristianos funcionan con un sistema que se llama <b>feudal</b> o, en la Península, <b>señorial</b>. Se apoya en dos ideas: una sociedad dividida por nacimiento en grupos con derechos distintos y una economía basada en la tierra.</p>" +
+    "<h5>Sociedad estamental</h5>" +
+    "<p>Se nace en un <b>estamento</b> (grupo cerrado y con derechos distintos) y es muy difícil cambiar. Hay dos grupos privilegiados y uno que no lo es:</p>" +
+    tabla(["Estamento", "Quiénes", "Función y privilegios"], [
+      ["Nobleza", "Grandes señores (ricoshombres, grandes nobles) y pequeña nobleza (infanzones, hidalgos y caballeros)", "«Los que combaten»: guerra y consejo del rey. Poseen tierras, no pagan impuestos directos y tienen justicia propia"],
+      ["Clero", "Alto clero (obispos y abades, a menudo de familias nobles) y bajo clero", "«Los que rezan»: religión, cultura y enseñanza. Exentos de impuestos, cobran el diezmo y tienen sus tribunales"],
+      ["Estado llano (tercer estado)", "Campesinos libres y dependientes, artesanos, comerciantes (burgueses), mudéjares y judíos", "«Los que trabajan»: pagan los impuestos y mantienen a los otros dos. Sin privilegios (salvo los que logran los concejos)"]
+    ]) +
+    "<p>Las minorías religiosas tenían un estatus especial. Los <b>mudéjares</b> (musulmanes que vivían bajo dominio cristiano) conservaban su religión, sus leyes y sus mezquitas a cambio de pagar impuestos; abundaban en Valencia, Aragón y Andalucía. Los <b>judíos</b> vivían en barrios propios (<i>juderías</i>) y en comunidades con cierta autonomía (<i>aljamas</i>); eran del rey (pagaban impuestos directamente a él) y practicaban oficios como el comercio, la medicina o la recaudación. Su situación empeora mucho desde el siglo XIV (pogromos de 1391).</p>" +
+    "<h5>Régimen señorial: la tierra y el poder</h5>" +
+    "<p>El rey, para recompensar y atraer a nobles, obispos y órdenes militares, les cede tierras y poderes. Se distingue entre:</p>" +
+    "<ul><li><b>Señorío territorial</b>: el señor es propietario de la tierra y cobra rentas a los campesinos que la trabajan.</li>" +
+    "<li><b>Señorío jurisdiccional</b>: el señor, además, ejerce justicia, cobra impuestos y nombra cargos en un territorio, en nombre del rey.</li>" +
+    "<li><b>Señorío eclesiástico</b> (de la Iglesia) y de órdenes militares: igual, pero en manos de monasterios, obispos y órdenes.</li></ul>" +
+    "<p>Los lazos entre nobles se basaban en el <b>vasallaje</b>: el vasallo jura fidelidad y ayuda militar al señor, y este le da protección y un <b>feudo</b> (tierra u otro beneficio). En Castilla, el vasallaje fue menos rígido que en Francia y muchos campesinos eran libres. En Cataluña, en cambio, los <b>campesinos de remensa</b> estaban atados a la tierra y tenían que pagar para poder irse y sufrían «malos usos» (abusos del señor), lo que explica las revueltas del siglo XV.</p>" +
+    "<h5>Economía de los reinos cristianos</h5>" +
+    "<ul><li><b>Agricultura</b> de secano (cereal, vid, olivo), con rendimientos bajos; <b>ganadería</b> lanar y trashumante. En 1273 Alfonso X crea el <b>Honrado Concejo de la Mesta</b>, la asociación de ganaderos con privilegios para mover sus rebaños por las cañadas. La lana merina se exportaba a Flandes.</li>" +
+    "<li><b>Ciudades y comercio.</b> Aumenta la población urbana en los siglos XII–XIII: surgen burgueses y gremios. En Castilla destacan las ferias (Medina del Campo) y los puertos del Cantábrico (Burgos–Bilbao). En la Corona de Aragón, Barcelona y Valencia comercian con todo el Mediterráneo y crean el Consulado del Mar para resolver pleitos marítimos.</li>" +
+    "<li><b>Cultura.</b> Universidades (Palencia, hacia 1212; Salamanca, 1218), románico y gótico, el Camino de Santiago, y la <b>Escuela de Traductores de Toledo</b>, donde trabajaron juntos cristianos, judíos y musulmanes y se tradujeron del árabe al latín y al castellano obras de ciencia y filosofía.</li></ul>" +
+    ojo("«Estamento» no es lo mismo que «clase». La clase social depende de la riqueza y se puede cambiar; el estamento depende del nacimiento y de la ley. Un noble arruinado seguía siendo noble, y un burgués rico seguía siendo del estado llano.") +
+    w("clasificar", "estamentos") });
+
+  nuevas.push({ h: "7. Las Cortes y los modelos políticos: Castilla frente a Aragón", html:
+    "<p>El poder de los reyes medievales no era absoluto: tenían que contar con nobles, clero y ciudades. La institución en la que se manifiesta esta colaboración son las <b>Cortes</b>: asambleas de representantes de los estamentos que el rey convoca para pedir dinero, escuchar quejas (<i>peticiones</i>) y, a veces, aprobar leyes. Las Cortes de León de 1188 (Alfonso IX) son las primeras de Europa en las que participan <b>representantes de las ciudades</b>: por eso las comentaremos como fuente (apartado 10).</p>" +
+    tabla(["", "Corona de Castilla", "Corona de Aragón"], [
+      ["Tipo de monarquía", "Más autoritaria: el rey tiene la última palabra", "<b>Pactista</b>: el rey pacta con cada reino y respeta sus fueros"],
+      ["Territorios", "Un solo reino con un derecho cada vez más común (Partidas de Alfonso X, Ordenamiento de Alcalá de 1348)", "Confederación: Aragón, Cataluña, Valencia (y Mallorca, Sicilia, Cerdeña…), cada uno con sus Cortes y sus leyes"],
+      ["Cortes", "Una por reino de la Corona; asisten los tres estamentos, pero se convoca sobre todo para votar impuestos; el rey tiene mucho margen", "Cortes separadas en Aragón (cuatro brazos), Cataluña y Valencia (tres); aprueban leyes con el rey y controlan los impuestos"],
+      ["Control del rey", "Escaso: el rey nombra a sus oficiales, los corregidores (siglo XIV en adelante) controlan los concejos", "Justicia Mayor de Aragón, Diputación del General (la Generalitat, en Cataluña, desde 1359) y «privilegios»"],
+      ["Privilegios clave", "Fueros locales de los concejos", "Privilegio General (1283) y Privilegios de la Unión (1287)"]
+    ]) +
+    "<p>En Aragón, el <b>Privilegio General</b> (1283), que Pedro III tuvo que conceder a nobles y ciudades para obtener su ayuda, aseguraba que el rey no podía juzgar ni encarcelar sin proceso y que debía convocar Cortes cada año. Los <b>Privilegios de la Unión</b> (1287), a Alfonso III, permitían a la nobleza unida levantarse en armas si el rey los incumplía. Pedro IV los abolió tras derrotar a los unionistas (Épila, 1348), pero mantuvo la mayor parte del pactismo. El <b>Justicia Mayor</b> era un juez que garantizaba que las leyes y los fueros se cumplían, incluso contra el rey.</p>" +
+    "<p>En Castilla, la monarquía creció en poder. Alfonso X trató de unificar el derecho con el <i>Fuero Real</i> y las <i>Siete Partidas</i> (derecho romano); Alfonso XI promulgó el <b>Ordenamiento de Alcalá</b> (1348), que fija el orden de prelación de las leyes (leyes del rey primero, luego fueros, luego las Partidas). Los reyes se apoyaron en las ciudades contra la nobleza turbulenta, pero cuando las ciudades se resistían, el rey acabó dominando.</p>" +
+    ojo("Pactismo no significa que Aragón fuera «más democrático»: las Cortes representaban solo a los privilegiados y a las élites urbanas. Significa que el rey estaba limitado por <b>pactos</b> con los estamentos. Castilla no carecía de Cortes: simplemente, el rey tenía más poder para evitar los pactos.") });
+
+  nuevas.push({ h: "8. La crisis de los siglos XIV y XV", html:
+    "<p>Tras los siglos de crecimiento (XI–XIII), Europa entra en el siglo XIV en una <b>crisis general</b> que en la Península se ve en tres dimensiones: demográfica, política y social.</p>" +
+    "<h5>Causas y desarrollo</h5>" +
+    "<ul><li><b>Crisis de subsistencia.</b> Malas cosechas y hambrunas debilitan a la población a comienzos del siglo XIV (cultivos agotados, clima más frío, límites de la agricultura medieval).</li>" +
+    "<li><b>La peste negra (1348).</b> Llega por los puertos mediterráneos y causa una gran mortandad: murió una parte muy grande de la población (según las zonas, entre un cuarto y un tercio o más; las cifras son estimaciones). Faltan brazos, los salarios suben, los señores intentan que los campesinos no se marchen y suben las exigencias.</li>" +
+    "<li><b>Tensiones sociales.</b> Revueltas campesinas (los remensas catalanes, los irmandiños gallegos en 1467–1469) y <b>pogromos contra los judíos</b> (1391, que empiezan en Sevilla y se extienden). Muchos judíos se convierten por la fuerza (conversos) y esto generará más desconfianza y, luego, la Inquisición.</li></ul>" +
+    "<h5>La crisis política en Castilla</h5>" +
+    "<p>Alfonso XI muere en 1350 de peste. Su hijo <b>Pedro I</b> (1350–1369) se enfrenta a los nobles y a su hermanastro <b>Enrique de Trastámara</b>, que lidera la revuelta. Es una <b>guerra civil</b> (1366–1369) con ingredientes internacionales: Francia apoya a Enrique y los ingleses a Pedro (la Guerra de los Cien Años). En 1369 Pedro I muere a manos de su hermano en <b>Montiel</b> y empieza la dinastía <b>Trastámara</b> con Enrique II. Para ganarse el apoyo de la nobleza, los Trastámara reparten mercedes y tierras: nace la «nobleza nueva» y se refuerza el poder señorial.</p>" +
+    "<p>En el siglo XV la nobleza dominó a reyes débiles como Juan II (con el valido Álvaro de Luna) y Enrique IV (1454–1474). En 1465, en la «Farsa de Ávila», los nobles destituyeron simbólicamente a Enrique IV. Al morir este en <b>1474</b>, la sucesión enfrentó a su hija Juana y a su hermana <b>Isabel</b>, que fue proclamada reina en Segovia: el comienzo del tema siguiente (Reyes Católicos).</p>" +
+    "<h5>La crisis en la Corona de Aragón</h5>" +
+    "<p>Aquí, la crisis demográfica y comercial golpeó a Cataluña (la peste, la competencia de Génova y la caída de la banca). A comienzos del siglo XV, el rey Martín I «el Humano» muere en 1410 sin hijos y la Corona se queda sin heredero (apartado 9). Luego, la <b>guerra civil catalana</b> (1462–1472) enfrentó al rey Juan II con las instituciones catalanas. De esa guerra salió debilitada Cataluña y fortalecido el futuro Fernando el Católico.</p>" +
+    ojo("Pedro I y Enrique II no son el mismo bando: Pedro I (llamado «el Cruel» por sus enemigos y «el Justiciero» por sus partidarios) es el rey legítimo; Enrique de Trastámara es el aspirante que gana en <b>Montiel (1369)</b> y funda una dinastía nueva.") +
+    w("orden", "orden_crisis") });
+
+  nuevas.push({ h: "9. La Corona de Aragón en el Mediterráneo y el Compromiso de Caspe (1412)", html:
+    "<p>Al quedar cerrado el camino hacia el sur por Castilla (Tratado de Almizra, 1244), la Corona de Aragón se orientó hacia el <b>Mediterráneo</b>, con una combinación de intereses comerciales, dinásticos y militares:</p>" +
+    tabla(["Fecha", "Rey", "Conquista o hecho"], [
+      ["1229", "Jaime I", "Conquista de Mallorca"],
+      ["1238", "Jaime I", "Conquista de Valencia"],
+      ["1258", "Jaime I", "Tratado de Corbeil: renuncia a sus derechos en el sur de Francia (Occitania)"],
+      ["1282", "Pedro III", "Sicilia (tras las Vísperas sicilianas, con la ayuda de los almogávares)"],
+      ["1323", "Jaime II", "Conquista de Cerdeña (con el Papa como árbitro y la lucha con Pisa y Génova)"],
+      ["1442", "Alfonso V", "Conquista de Nápoles; el rey vive allí y gobierna desde Italia"]
+    ]) +
+    "<p>Los <b>almogávares</b> eran guerreros de a pie, curtidos en la frontera, que fueron mercenarios. Con Roger de Flor se enrolaron al servicio de los bizantinos, y la «Compañía Catalana» fundó el ducado de Atenas (1311), al que después se sumó el de Neopatria. La expansión se explica por el <b>comercio</b>: Barcelona y Valencia necesitaban puertos y rutas (trigo de Sicilia, esclavos, especias) para competir con Génova y Venecia, y por los intereses dinásticos (matrimonios y herencias). Fue una expansión poco colonizadora: se pactaba con las élites locales y se respetaban sus instituciones, en coherencia con el pactismo.</p>" +
+    "<h5>El Compromiso de Caspe (1412)</h5>" +
+    "<p><b>Antecedentes.</b> Martín I «el Humano» muere en 1410 sin descendencia legítima superviviente y se abre un <b>interregno</b> de dos años con varios candidatos. Los principales: Jaime de Urgel (apoyado por el Principado de Cataluña y gran parte de la nobleza aragonesa) y el infante castellano Fernando de Antequera, nieto de Pedro IV de Aragón por vía materna.</p>" +
+    "<p><b>La solución.</b> En 1412, nueve compromisarios (tres de Aragón, tres de Cataluña, tres de Valencia, entre los que destacó el predicador <b>San Vicente Ferrer</b>) se reunieron en Caspe y eligieron a <b>Fernando de Antequera</b>, de la dinastía Trastámara (Fernando I de Aragón, 1412–1416). Es un ejemplo de pactismo: el rey no se impuso por la fuerza, sino que fue elegido por representantes de sus reinos.</p>" +
+    "<p><b>Consecuencias.</b> La dinastía Trastámara pasa a reinar también en Aragón. Su hijo <b>Alfonso V el Magnánimo</b> (1416–1458) conquistó Nápoles (1442) y puso el centro de gravedad de la Corona en Italia. Tras él, <b>Juan II</b> (su hermano) acabó heredando la corona y su hijo <b>Fernando</b> se casó en 1469 con Isabel de Castilla: dos ramas Trastámara se reunirán (Tema 3).</p>" +
+    w("quiz", "quiz_aragon") });
+
+  nuevas.push({ h: "10. Comentario de fuente resuelto: las Cortes de León de 1188", html:
+    "<p>Los comentarios de texto de la PAU se corrigen con cinco pasos. Aquí tienes uno completo con un documento real de la época, <b>adaptado</b> (la lengua original es latín y la traducción varía: lo que importa es el contenido):</p>" +
+    "<blockquote class='cita'>«Juro que no haré guerra ni paz ni tratado sin el consejo de los obispos, nobles y hombres buenos por cuyo consejo debo guiarme.» <br><small>Fragmento adaptado del juramento de Alfonso IX en las Cortes de León, 1188.</small></blockquote>" +
+    "<ol><li><b>1. Clasificación.</b> Es una <b>fuente primaria, jurídico-política y pública</b>: un juramento del rey recogido en las actas de las Cortes. Autor: Alfonso IX, rey de León (1188–1230). Destinatarios: los nobles, el clero y los representantes de las ciudades reunidos en la curia plena. Finalidad: <b>limitar su poder y dar legitimidad a sus decisiones</b>.</li>" +
+    "<li><b>2. Contexto.</b> León, 1188: un rey joven (Alfonso IX acababa de subir al trono, en el mismo año) que necesita el apoyo de la nobleza, el clero y las ciudades frente a su vecino Castilla. Es una época de crecimiento de las ciudades y de los concejos, y de reconquista hacia el Tajo. Las Cortes reúnen por primera vez en Europa a representantes de las ciudades junto a nobles y clero.</li>" +
+    "<li><b>3. Ideas principales.</b> (a) El rey promete no tomar decisiones sobre la guerra y la paz sin consulta. (b) Los consejeros son los obispos, los nobles y los «hombres buenos» (los representantes de las ciudades). (c) El rey se somete a una consulta y, de alguna manera, a una regla que no es solo su voluntad.</li>" +
+    "<li><b>4. Relación con el tema.</b> Es un ejemplo de los orígenes de las <b>Cortes</b>: el rey necesita a los estamentos para gobernar, aprobar impuestos y reclutar tropas para la Reconquista. Se relaciona con el pactismo aragonés (Privilegio General, 1283) y con la sociedad estamental: aparecen los tres estamentos. Pero no hay una ley que obligue al rey: es un compromiso político.</li>" +
+    "<li><b>5. Conclusión.</b> Un documento clave porque muestra el nacimiento del parlamentarismo medieval en la Península, antes que en otras partes de Europa. Pero no hay que exagerarlo: no es una «democracia», solo se representa a los privilegiados y a las élites urbanas, y el rey sigue siendo la autoridad máxima.</li></ol>" +
+    ojo("Errores típicos al comentar: (1) <b>parafrasear</b> el texto sin explicarlo; (2) no decir quién lo escribe y para qué; (3) llamar «democrático» a un documento que solo implica a los privilegiados; (4) confundir las Cortes de León (1188) con las castellanas o las aragonesas.") +
+    "<p><b>Y si el texto es un mapa, una gráfica o una imagen:</b> di qué representa y de qué época es. En un mapa de la Reconquista, mira las fronteras y la fecha de la leyenda (Duero hacia 950, Tajo hacia 1085, Guadalquivir hacia 1250, solo Granada después). En una imagen de la Mezquita o de la Alhambra, nombra el estilo (arco de herradura, mocárabes) y relaciónalo con la etapa de Al-Ándalus.</p>" });
+
+  nuevas.push({ h: "11. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Preguntas típicas de este tema, con una respuesta modelo en forma de esquema. Orden de una respuesta de desarrollo: <b>introducción (qué y cuándo) → desarrollo por apartados → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. Explica las etapas de Al-Ándalus", "Respuesta modelo:", [
+      "<b>Introducción.</b> Al-Ándalus es el territorio peninsular bajo dominio musulmán entre 711 y 1492.",
+      "<b>Desarrollo.</b> Emirato dependiente (711–756) → emirato independiente (756, Abderramán I) → califato de Córdoba (929, Abderramán III) → primeras taifas (1031) → almorávides (1086) → almohades (1172) → terceras taifas tras Las Navas (1212) → reino nazarí de Granada (1238–1492).",
+      "<b>Conclusión.</b> Alternancia de unidad y fragmentación; el esplendor fue en el califato, y la fragmentación facilitó el avance cristiano."
+    ]) +
+    ejemplo("Pregunta 2. Modelos de repoblación en la Reconquista", "Respuesta modelo:", [
+      "<b>Por qué.</b> Cada avance hacia el sur dejaba tierras que había que poblar y defender.",
+      "<b>Modelos.</b> Presura (Duero, campesinos libres) → concejos y fueros (entre el Duero y el Tajo) → órdenes militares (La Mancha y Extremadura; Calatrava, Santiago, Alcántara) → repartimientos (Guadalquivir, Valencia; el siglo XIII).",
+      "<b>Consecuencias.</b> Pequeña propiedad en el norte; latifundios en el sur y señoríos."
+    ]) +
+    ejemplo("Pregunta 3. Compara la Corona de Castilla y la Corona de Aragón", "Respuesta modelo:", [
+      "<b>Castilla.</b> Monarquía más autoritaria; Cortes que sobre todo votan impuestos; Ordenamiento de Alcalá (1348).",
+      "<b>Aragón.</b> Confederación pactista: cada reino con sus Cortes y sus leyes; Justicia Mayor; Privilegio General (1283).",
+      "<b>Matiz y conclusión.</b> Dos formas de organizar el poder: la que acabó dominando fue la castellana, pero el pactismo dejó huella en las instituciones."
+    ]) +
+    ejemplo("Pregunta 4. La crisis del siglo XIV", "Respuesta modelo:", [
+      "<b>Causas.</b> Hambrunas, peste negra (1348), tensiones sociales y rivalidad nobiliaria.",
+      "<b>Hechos.</b> Pogromos de 1391, guerra civil castellana (Pedro I contra Enrique de Trastámara; Montiel, 1369) y crisis sucesoria en Aragón (Caspe, 1412).",
+      "<b>Consecuencias.</b> Despoblación, revueltas, dinastía Trastámara en Castilla (1369) y Aragón (1412)."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que ver la nota que te pondrías.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz2") + w("orden", "orden_caspe") + w("quiz", "errores") + w("tarjetas", "tarjetas2") });
+
+  B.parte.hesp2a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 2 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta y todas las fechas se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t2.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+
+  var resumen = [
+    "De <b>711 a 1474</b>, Al-Ándalus pasa de emirato a califato (929), taifas, imperios norteafricanos y, al final, solo el reino nazarí de Granada (1238–1492).",
+    "En el norte nacen Asturias-León, Navarra, Castilla, Aragón y los condados catalanes; su avance hacia el sur (Toledo 1085, <b>Las Navas 1212</b>, Sevilla 1248) se apoya en la repoblación: presura, concejos, órdenes militares y repartimientos.",
+    "Los reinos cristianos son <b>señoriales y estamentales</b>; las Cortes limitan al rey, sobre todo en la Corona de Aragón (pactismo).",
+    "La <b>crisis del siglo XIV</b> (peste de 1348, guerra civil, Trastámara con Montiel 1369) y el <b>Compromiso de Caspe (1412)</b> preparan la unión dinástica del siglo XV."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "711 – 1474 · Al-Ándalus y los reinos cristianos",
+    autores: [
+      { n: "Abderramán I", f: "756–788", l: "Emir independiente de Córdoba" },
+      { n: "Abderramán III", f: "912–961", l: "Califa desde 929" },
+      { n: "Alfonso VI", f: "1065–1109", l: "Toma Toledo (1085)" },
+      { n: "Fernando III", f: "1217–1252", l: "Córdoba 1236 · Sevilla 1248" },
+      { n: "Jaime I", f: "1213–1276", l: "Mallorca 1229 · Valencia 1238" }
+    ],
+    obras: ["Siete Partidas (Alfonso X)", "Privilegio General (1283)"],
+    bloques: [
+      { t: "Al-Ándalus: etapas", frases: ["Emirato dependiente (711) e independiente (756).", "Califato (929) y crisis: 1031.", "Taifas, almorávides (1086), almohades (1172), nazarí (1238)."], tabla: { cab: ["Fecha", "Hecho"], filas: [["711", "Guadalete"], ["756", "Abderramán I, emir"], ["929", "Califato de Córdoba"], ["1031", "Fin del califato"]] } },
+      { t: "Economía y cultura andalusí", frases: ["Regadío, ciudades y comercio.", "Sociedad plural: muladíes, mozárabes, judíos.", "Mezquita de Córdoba, Averroes, Maimónides."] },
+      { t: "Núcleos cristianos", frases: ["Asturias (Covadonga, 722), luego León.", "Navarra, Aragón y Castilla; en 1035 nacen Castilla y Aragón como reinos.", "Condados catalanes: Marca Hispánica."] },
+      { t: "Reconquista y repoblación", frases: ["Toledo (1085), Las Navas (1212), Sevilla (1248).", "Presura, concejos, órdenes militares, repartimientos."], tabla: { cab: ["Fecha", "Hecho"], filas: [["722", "Covadonga"], ["1085", "Toledo"], ["1212", "Las Navas de Tolosa"], ["1248", "Sevilla"]] } },
+      { t: "Sociedad y poder", frases: ["Sociedad estamental y señorial.", "Cortes: León, 1188.", "Castilla, monarquía más autoritaria; Aragón, pactismo."], tabla: { cab: ["Castilla", "Aragón"], filas: [["Rey con más poder", "Pacto rey–reino"], ["Cortes para impuestos", "Cortes, Justicia Mayor"]] } },
+      { t: "Crisis y expansión", frases: ["Peste negra (1348) y guerra civil: Montiel (1369).", "Mediterráneo: Sicilia 1282, Nápoles 1442.", "Caspe (1412): Trastámara en Aragón."], tabla: { cab: ["Fecha", "Hecho"], filas: [["1348", "Peste negra"], ["1369", "Montiel: Trastámara"], ["1412", "Compromiso de Caspe"], ["1474", "Isabel, reina de Castilla"]] } }
+    ],
+    resumen: [
+      "Al-Ándalus se debilita (taifas, 1031) y los reinos cristianos avanzan: <b>Toledo 1085, Las Navas 1212, Sevilla 1248</b>; solo queda Granada.",
+      "Cada avance se repuebla: pequeña propiedad en el norte, latifundios y señoríos en el sur.",
+      "Los reinos son estamentales; la Corona de Aragón es pactista y Castilla más autoritaria.",
+      "La crisis del siglo XIV lleva a los Trastámara a Castilla (<b>1369</b>) y Aragón (<b>1412</b>)."
+    ],
+    conecta: [
+      { con: "Tema 1 (hasta 711):", rel: "Guadalete es el punto de partida de Al-Ándalus." },
+      { con: "Tema 3 (Reyes Católicos):", rel: "1474 e Isabel; 1492 y la conquista de Granada." }
+    ],
+    claves: [
+      ["Taifas", "Reinos musulmanes pequeños que surgen al hundirse el califato"],
+      ["Parias", "Tributos que pagaban los reinos musulmanes a los cristianos"],
+      ["Mozárabes / mudéjares", "Cristianos en tierra musulmana / musulmanes en tierra cristiana"],
+      ["Presura", "Ocupación libre de tierras vacías en el Duero"],
+      ["Fuero", "Privilegios que el rey da a una villa para poblarla"],
+      ["Estamentos", "Grupos por nacimiento: nobleza, clero y estado llano"],
+      ["Señorío jurisdiccional", "El señor ejerce la justicia y cobra impuestos"],
+      ["Cortes", "Asamblea de estamentos convocada por el rey"],
+      ["Pactismo", "El rey gobierna pactando con cada reino de la Corona de Aragón"]
+    ],
+    cita: { txt: "Juro que no haré guerra ni paz ni tratado sin el consejo de los obispos, nobles y hombres buenos por cuyo consejo debo guiarme.", autor: "Alfonso IX de León", obra: "Cortes de León, 1188 (fragmento adaptado)" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    etapas_and: {
+      titulo: "¿Qué etapa de Al-Ándalus es?",
+      consigna: "Toca una frase y después la etapa a la que corresponde.",
+      categorias: ["Emirato y califato", "Taifas", "Almorávides y almohades", "Reino nazarí"],
+      items: [
+        { t: "Abderramán III se proclama califa en 929", c: 0 },
+        { t: "Abderramán I se independiza de Bagdad (756)", c: 0 },
+        { t: "Reinos pequeños que pagan parias a Castilla", c: 1 },
+        { t: "Reino de Sevilla, Badajoz o Zaragoza tras 1031", c: 1 },
+        { t: "Imperio bereber vencido en Las Navas de Tolosa (1212)", c: 2 },
+        { t: "Vencen en Sagrajas (1086) tras la toma de Toledo", c: 2 },
+        { t: "Construye la Alhambra y cae en 1492", c: 3 },
+        { t: "Fundado por Muhammad I; vasallo de Castilla", c: 3 }
+      ]
+    },
+    nucleos: {
+      titulo: "¿De qué núcleo cristiano se trata?",
+      consigna: "Toca cada frase y después el núcleo al que corresponde.",
+      categorias: ["Asturias-León", "Navarra", "Castilla", "Aragón y Cataluña"],
+      items: [
+        { t: "Pelayo y Covadonga (722)", c: 0 },
+        { t: "En 910 la capital se traslada a León", c: 0 },
+        { t: "Iñigo Arista, rey de Pamplona (824)", c: 1 },
+        { t: "Sancho III el Mayor (1004–1035)", c: 1 },
+        { t: "Condado de castillos fronterizo, dependiente de León", c: 2 },
+        { t: "Fernán González lo hace casi independiente", c: 2 },
+        { t: "Marca Hispánica carolingia (Barcelona, 801)", c: 3 },
+        { t: "Alfonso I el Batallador toma Zaragoza (1118)", c: 3 }
+      ]
+    },
+    estamentos: {
+      titulo: "Nobleza, clero o estado llano",
+      consigna: "Toca una frase y después el estamento al que se refiere.",
+      categorias: ["Nobleza", "Clero", "Estado llano"],
+      items: [
+        { t: "Pelea y aconseja al rey; infanzones e hidalgos", c: 0 },
+        { t: "Ricoshombres con grandes señoríos", c: 0 },
+        { t: "Cobra el diezmo y tiene tribunales propios", c: 1 },
+        { t: "Obispos y abades", c: 1 },
+        { t: "Campesinos, artesanos y burgueses", c: 2 },
+        { t: "Paga los impuestos directos", c: 2 },
+        { t: "Mudéjares y judíos de las ciudades", c: 2 }
+      ]
+    },
+    repoblacion_pares: {
+      titulo: "Modelo de repoblación y rasgo",
+      consigna: "Une cada modelo con su rasgo.",
+      pares: [
+        ["Presura", "Campesinos libres ocupan tierra vacía en el Duero"],
+        ["Concejos y fueros", "Villas con privilegios y milicia propia entre el Duero y el Tajo"],
+        ["Órdenes militares", "Calatrava, Santiago y Alcántara defienden y pueblan La Mancha y Extremadura"],
+        ["Repartimientos", "Reparto de tierras en el Guadalquivir y Valencia entre nobles, Iglesia y colonos"]
+      ]
+    },
+    orden2: {
+      titulo: "Del 722 al 1248",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Covadonga (722)" },
+        { t: "Abderramán III se proclama califa (929)" },
+        { t: "Alfonso VI toma Toledo (1085)" },
+        { t: "Las Navas de Tolosa (1212)" },
+        { t: "Fernando III conquista Sevilla (1248)" }
+      ]
+    },
+    orden_crisis: {
+      titulo: "La crisis, de 1348 a 1474",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Peste negra (1348)" },
+        { t: "Montiel: Enrique de Trastámara vence a Pedro I (1369)" },
+        { t: "Pogromos contra los judíos (1391)" },
+        { t: "Compromiso de Caspe (1412)" },
+        { t: "Isabel es proclamada reina de Castilla (1474)" }
+      ]
+    },
+    orden_caspe: {
+      titulo: "La Corona de Aragón y el Mediterráneo",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Jaime I conquista Mallorca (1229)" },
+        { t: "Jaime I conquista Valencia (1238)" },
+        { t: "Pedro III en Sicilia (1282)" },
+        { t: "Jaime II conquista Cerdeña (1323)" },
+        { t: "Compromiso de Caspe (1412)" },
+        { t: "Alfonso V conquista Nápoles (1442)" }
+      ]
+    },
+    quiz_aragon: {
+      titulo: "Test: la Corona de Aragón",
+      preguntas: [
+        { q: "¿Quién fue elegido rey de Aragón en el Compromiso de Caspe (1412)?", op: ["Fernando de Antequera, de la dinastía Trastámara", "Jaime de Urgel", "Alfonso V", "Pedro IV"], ok: 0, porque: "Los nueve compromisarios eligieron a Fernando de Antequera (Fernando I de Aragón)." },
+        { q: "¿Qué rey conquistó Mallorca (1229) y Valencia (1238)?", op: ["Jaime I", "Pedro III", "Jaime II", "Alfonso V"], ok: 0, porque: "Jaime I «el Conquistador» (1213–1276)." },
+        { q: "¿Qué reino conquistó Alfonso V el Magnánimo en 1442?", op: ["Nápoles", "Sicilia", "Cerdeña", "Mallorca"], ok: 0, porque: "Sicilia es de 1282 (Pedro III) y Cerdeña de 1323 (Jaime II)." },
+        { q: "El Privilegio General (1283) fue concedido por…", op: ["Pedro III", "Jaime I", "Alfonso V", "Pedro IV"], ok: 0, porque: "Pedro III tuvo que conceder garantías a nobles y ciudades." },
+        { q: "El pactismo significa que…", op: ["el rey gobierna pactando con las Cortes y fueros de cada reino", "el rey es absoluto", "no hay Cortes", "el rey es elegido por el Papa"], ok: 0, porque: "Es el rasgo de la Corona de Aragón." }
+      ]
+    },
+    quiz2: {
+      titulo: "Test del tema 2",
+      preguntas: [
+        { q: "¿Quién proclamó el califato de Córdoba?", op: ["Abderramán III, en 929", "Abderramán I, en 756", "Almanzor, en 1002", "Muhammad I, en 1238"], ok: 0, porque: "Abderramán I fundó el emirato independiente; Abderramán III, el califato." },
+        { q: "¿Cuál fue la consecuencia de la caída del califato en 1031?", op: ["La formación de los reinos de taifas", "La llegada de los almohades", "El nacimiento del reino nazarí", "La conquista de Sevilla"], ok: 0, porque: "El califato se hundió en una guerra civil y se partió en taifas." },
+        { q: "Los mozárabes eran…", op: ["cristianos que vivían en territorio musulmán", "musulmanes en territorio cristiano", "judíos de Toledo", "bereberes del norte de África"], ok: 0, porque: "Los musulmanes bajo dominio cristiano eran mudéjares." },
+        { q: "¿Qué batalla abrió a los cristianos el valle del Guadalquivir?", op: ["Las Navas de Tolosa (1212)", "Covadonga (722)", "Sagrajas (1086)", "Guadalete (711)"], ok: 0, porque: "Tras la victoria sobre los almohades, Fernando III tomó Córdoba y Sevilla." },
+        { q: "La presura fue…", op: ["la ocupación libre de tierras vacías del Duero por campesinos libres", "el reparto de tierras en el Guadalquivir", "un tributo a los musulmanes", "una orden militar"], ok: 0, porque: "Los repartimientos son del siglo XIII." },
+        { q: "¿Qué orden militar fue fundada en 1158?", op: ["Calatrava", "Santiago", "Alcántara", "El Temple"], ok: 0, porque: "Calatrava, 1158; Santiago, 1170; Alcántara, 1176." },
+        { q: "¿Qué es un señorío jurisdiccional?", op: ["Aquel en el que el señor ejerce la justicia y cobra impuestos", "Uno que solo posee tierras", "Una ciudad libre", "Un tipo de tributo"], ok: 0, porque: "El territorial es de propiedad; el jurisdiccional añade poder político." },
+        { q: "¿Qué institución limita al rey de Aragón en el siglo XIII?", op: ["El Justicia Mayor y las Cortes", "La Inquisición", "El Consejo de Castilla", "Los corregidores"], ok: 0, porque: "El pactismo se apoya en Cortes, fueros y privilegios." },
+        { q: "Pedro I fue vencido y muerto en…", op: ["Montiel (1369)", "Caspe (1412)", "Las Navas (1212)", "Épila (1348)"], ok: 0, porque: "En Montiel Enrique de Trastámara venció a su hermanastro." },
+        { q: "¿Cuándo llegó la peste negra a la Península?", op: ["1348", "1212", "1412", "1474"], ok: 0, porque: "La gran epidemia de peste negra es de 1348." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["Los almorávides fueron derrotados en Las Navas de Tolosa", "Los almohades fueron derrotados en Las Navas de Tolosa", "Las Navas fueron en 1212", "En Las Navas lucharon Castilla, Aragón y Navarra"], ok: 0, porque: "Los vencidos fueron los almohades; los almorávides llegaron en 1086." },
+        { q: "¿Cuál es FALSA?", op: ["Las Navas de Tolosa puso fin a la Reconquista", "Las Navas abrió el camino de Andalucía", "Granada resistió hasta 1492", "Fernando III conquistó Sevilla en 1248"], ok: 0, porque: "Tras Las Navas aún quedaba el reino nazarí." },
+        { q: "¿Cuál es FALSA?", op: ["Abderramán I proclamó el califato en 929", "Abderramán I fundó el emirato independiente en 756", "Abderramán III proclamó el califato en 929", "El califato terminó en 1031"], ok: 0, porque: "El califato lo proclamó Abderramán III." },
+        { q: "¿Cuál es FALSA?", op: ["Los mudéjares eran cristianos que vivían en Al-Ándalus", "Los mozárabes eran cristianos en Al-Ándalus", "Los mudéjares eran musulmanes bajo dominio cristiano", "Los muladíes eran convertidos al islam"], ok: 0, porque: "Mozárabes y mudéjares se confunden mucho." },
+        { q: "¿Cuál es FALSA?", op: ["El Compromiso de Caspe eligió rey a Jaime de Urgel", "El Compromiso de Caspe es de 1412", "Eligió a Fernando de Antequera", "Fue un ejemplo de pactismo"], ok: 0, porque: "Eligió a Fernando de Antequera (Trastámara)." },
+        { q: "¿Cuál es FALSA?", op: ["Alfonso X ganó Sevilla en 1248", "Fernando III ganó Sevilla en 1248", "Jaime I ganó Valencia en 1238", "Alfonso VI ganó Toledo en 1085"], ok: 0, porque: "Sevilla la tomó Fernando III, padre de Alfonso X." }
+      ]
+    },
+    tarjetas2: {
+      titulo: "Tarjetas del tema 2",
+      cartas: [
+        { a: "711", b: "Guadalete: empieza Al-Ándalus" },
+        { a: "722", b: "Covadonga: inicio simbólico de la resistencia (reino de Asturias)" },
+        { a: "756", b: "Abderramán I: emirato independiente de Córdoba" },
+        { a: "929", b: "Abderramán III: califato de Córdoba" },
+        { a: "1031", b: "Fin del califato: primeras taifas" },
+        { a: "1085", b: "Alfonso VI toma Toledo" },
+        { a: "1086", b: "Sagrajas: llegan los almorávides" },
+        { a: "1172", b: "Los almohades controlan Al-Ándalus" },
+        { a: "1212", b: "Las Navas de Tolosa: derrota almohade" },
+        { a: "1229 y 1238", b: "Jaime I conquista Mallorca y Valencia" },
+        { a: "1236 y 1248", b: "Fernando III conquista Córdoba y Sevilla" },
+        { a: "1238", b: "Muhammad I funda el reino nazarí de Granada" },
+        { a: "Taifas", b: "Reinos musulmanes pequeños que pagan parias" },
+        { a: "Presura", b: "Ocupación libre de tierra vacía en el Duero" },
+        { a: "Repartimiento", b: "Reparto de tierras tras la conquista (siglo XIII)" },
+        { a: "Estamentos", b: "Nobleza, clero y estado llano" },
+        { a: "1188", b: "Cortes de León: primeras con representantes de ciudades" },
+        { a: "Pactismo", b: "Rey y reinos pactan (Aragón): Privilegio General (1283)" },
+        { a: "1348", b: "Peste negra" },
+        { a: "1369", b: "Montiel: Enrique II inaugura los Trastámara en Castilla" },
+        { a: "1412", b: "Compromiso de Caspe: Fernando de Antequera, rey de Aragón" },
+        { a: "1474", b: "Muere Enrique IV; Isabel, proclamada reina" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NUM(id, nv, enun, valor, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "num", etiqueta: "Años", valor: valor, unidad: "años" }, pasos: pasos, resultado: valor + " años" });
+  }
+
+  // ---- nivel 1
+  O("hm1", 1, "¿Cuál fue la capital de Al-Ándalus desde el siglo VIII hasta el califato?", ["Córdoba", "Granada", "Toledo", "Sevilla"], 0, ["Hacia el 716 la capital pasó de Sevilla a Córdoba."]);
+  O("hm2", 1, "¿Quién proclamó el califato de Córdoba en 929?", ["Abderramán III", "Abderramán I", "Almanzor", "Muhammad I"], 0, ["Abderramán I funda el emirato independiente (756); Abderramán III el califato (929)."]);
+  V("hm3", 1, "Los reinos de taifas eran militarmente muy fuertes.", false, ["Eran débiles, por eso pagaban parias", "Eran fuertes y cobraban parias", "Eran un solo reino unido", "No existieron"], 0, ["Se formaron al hundirse el califato (1031) y eran pequeños y débiles."], "Falso: eran débiles y pagaban parias");
+  M("hm4", 1, "Empareja cada etapa con su año de inicio.", [
+    C("Emirato independiente", ["756", "929", "1031", "1238"], 0),
+    C("Califato de Córdoba", ["756", "929", "1031", "1238"], 1),
+    C("Primeras taifas", ["756", "929", "1031", "1238"], 2),
+    C("Reino nazarí", ["756", "929", "1031", "1238"], 3)],
+    ["Emirato independiente 756, califato 929, taifas 1031, nazarí 1238."], "756, 929, 1031 y 1238");
+  T("hm5", 1, "¿Cómo se llamaba a los cristianos que vivían en Al-Ándalus conservando su religión?", "Término", ["mozárabes", "mozárabe"], ["Mozárabes = cristianos bajo dominio musulmán. Los mudéjares son lo contrario."]);
+  O("hm6", 1, "¿Qué eran los muladíes?", ["Hispanovisigodos convertidos al islam", "Cristianos que mantenían su fe", "Musulmanes bajo dominio cristiano", "Judíos de Córdoba"], 0, ["Muladíes = convertidos al islam, mayoritarios con el tiempo."]);
+  O("hm7", 1, "La batalla de Covadonga (722) se considera el inicio de…", ["La resistencia cristiana y el reino de Asturias", "El califato de Córdoba", "Las taifas", "La Corona de Aragón"], 0, ["Covadonga: Pelayo, inicio simbólico de la Reconquista."]);
+  T("hm8", 1, "¿En qué año fue la batalla de Las Navas de Tolosa?", "Año", ["1212"], ["Las Navas: 16 de julio de 1212."]);
+  O("hm9", 1, "¿Qué fue la presura?", ["Ocupación libre de tierras vacías por campesinos", "Un impuesto sobre la lana", "Una orden militar", "Un reparto de tierras entre nobles"], 0, ["Presura (aprisio en Cataluña): siglos VIII–X, valle del Duero."]);
+  O("hm10", 1, "¿Cuáles eran los estamentos privilegiados?", ["Nobleza y clero", "Burguesía y campesinado", "Nobleza y burguesía", "Clero y artesanos"], 0, ["Privilegiados: nobleza y clero. Estado llano: el resto."]);
+  O("hm11", 1, "¿Cuál fue la capital del reino nazarí?", ["Granada", "Córdoba", "Sevilla", "Zaragoza"], 0, ["Muhammad I fundó el reino en Granada (1238)."]);
+  O("hm12", 1, "El pactismo es un rasgo de…", ["La Corona de Aragón", "La Corona de Castilla", "El califato de Córdoba", "El reino visigodo"], 0, ["Aragón: pacto del rey con las Cortes y fueros de cada reino."]);
+  O("hm13", 1, "El Compromiso de Caspe (1412) eligió rey a…", ["Fernando de Antequera", "Jaime de Urgel", "Pedro IV", "Alfonso V"], 0, ["Nueve compromisarios eligieron a Fernando de Antequera (Trastámara)."]);
+  V("hm14", 1, "La peste negra llegó a la Península en 1348.", true, ["Fue la gran mortandad del siglo XIV", "Fue en 1212", "Fue en 1412", "No llegó a la Península"], 0, ["1348: la peste negra, con gran despoblación."], "Verdadero: peste negra, 1348");
+
+  // ---- nivel 2
+  O("hm15", 2, "¿Por qué llegaron los almorávides a la Península?", ["Las taifas los llamaron tras la caída de Toledo (1085)", "Los invitó Abderramán I", "Los trajo Fernando III", "Los llamó el califa de Bagdad"], 0, ["Tras Toledo (1085) las taifas pidieron ayuda; vencieron en Sagrajas (1086)."]);
+  M("hm16", 2, "Empareja cada personaje con su hecho.", [
+    C("Abderramán I", ["Emirato independiente (756)", "Toma Toledo (1085)", "Toma Sevilla (1248)", "Conquista Mallorca (1229)"], 0),
+    C("Alfonso VI", ["Emirato independiente (756)", "Toma Toledo (1085)", "Toma Sevilla (1248)", "Conquista Mallorca (1229)"], 1),
+    C("Fernando III", ["Emirato independiente (756)", "Toma Toledo (1085)", "Toma Sevilla (1248)", "Conquista Mallorca (1229)"], 2),
+    C("Jaime I", ["Emirato independiente (756)", "Toma Toledo (1085)", "Toma Sevilla (1248)", "Conquista Mallorca (1229)"], 3)],
+    ["756 Abderramán I; 1085 Alfonso VI; 1248 Fernando III; 1229 Jaime I."], "Abderramán I–756; Alfonso VI–Toledo; Fernando III–Sevilla; Jaime I–Mallorca");
+  O("hm17", 2, "Ordena las etapas de Al-Ándalus.", [
+    "Califato → taifas → almorávides → almohades → nazarí",
+    "Taifas → califato → almorávides → almohades → nazarí",
+    "Califato → almorávides → taifas → almohades → nazarí",
+    "Califato → taifas → almohades → almorávides → nazarí"], 0,
+    ["929, 1031, 1086, 1172, 1238."], "Califato → taifas → almorávides → almohades → nazarí");
+  O("hm18", 2, "Ordena: Covadonga, Toma de Toledo, Las Navas, Sevilla.", [
+    "Covadonga → Toledo → Las Navas → Sevilla",
+    "Toledo → Covadonga → Las Navas → Sevilla",
+    "Covadonga → Las Navas → Toledo → Sevilla",
+    "Covadonga → Toledo → Sevilla → Las Navas"], 0,
+    ["722, 1085, 1212, 1248."], "Covadonga → Toledo → Las Navas → Sevilla");
+  V("hm19", 2, "En Las Navas de Tolosa solo participó el ejército de Castilla.", false, ["Participaron también Aragón y Navarra", "Solo Castilla, con ayuda de Portugal", "Los ejércitos cristianos perdieron", "Se luchó contra los almorávides"], 0, ["Alfonso VIII (Castilla), Pedro II (Aragón) y Sancho VII (Navarra)."], "Falso: también Aragón y Navarra");
+  O("hm20", 2, "En un señorío jurisdiccional, el señor…", ["Ejerce justicia y cobra impuestos en su territorio", "Solo posee tierras", "Es elegido por los campesinos", "No depende del rey"], 0, ["El jurisdiccional añade poderes políticos al territorial."]);
+  O("hm21", 2, "El Privilegio General de Aragón (1283) lo concedió…", ["Pedro III", "Jaime I", "Alfonso III", "Pedro IV"], 0, ["1283: Pedro III; los Privilegios de la Unión (1287), Alfonso III."]);
+  O("hm22", 2, "Un fuero era…", ["Un conjunto de privilegios que el rey daba a una villa para poblarla", "Un impuesto", "Una orden militar", "Un tipo de señorío"], 0, ["Fuero: justicia propia, tierras y exenciones a cambio de defender la frontera."]);
+  O("hm23", 2, "¿De qué reino dependía el condado de Castilla antes de ser reino?", ["De León", "De Navarra", "De Aragón", "De Asturias-Galicia"], 0, ["Condado fronterizo de castillos que dependía de León."]);
+  V("hm24", 2, "Los mudéjares eran cristianos que vivían en Al-Ándalus.", false, ["Eran musulmanes que vivían en reinos cristianos", "Eran judíos", "Eran bereberes", "Eran visigodos"], 0, ["Mozárabes = cristianos en tierra musulmana; mudéjares = lo contrario."], "Falso: eran musulmanes bajo dominio cristiano");
+  O("hm25", 2, "¿Quién conquistó Sicilia en 1282?", ["Pedro III", "Jaime I", "Jaime II", "Alfonso V"], 0, ["1282: Pedro III; Cerdeña 1323 (Jaime II); Nápoles 1442 (Alfonso V)."]);
+  O("hm26", 2, "¿Cuál NO es una orden militar de la Reconquista?", ["Cluny", "Calatrava", "Santiago", "Alcántara"], 0, ["Cluny es un monasterio benedictino, no una orden militar."], "Cluny");
+  O("hm27", 2, "El Honrado Concejo de la Mesta (1273) fue creado por…", ["Alfonso X", "Fernando III", "Jaime I", "Alfonso XI"], 0, ["Alfonso X (1252–1284) organizó a los ganaderos trashumantes."]);
+  O("hm28", 2, "¿Quién ganó la guerra civil castellana (1366–1369)?", ["Enrique de Trastámara", "Pedro I", "Juan II", "Enrique IV"], 0, ["Montiel (1369): muere Pedro I y reina Enrique II."]);
+  V("hm29", 2, "Los judíos del reino pagaban sus impuestos directamente al rey.", true, ["Eran del rey, que los protegía a cambio de tributos", "Estaban exentos", "Pagaban a la Inquisición", "Pagaban a los nobles"], 0, ["Las aljamas pagaban al rey, que las protegía."], "Verdadero");
+
+  // ---- nivel 3
+  NUM("hm30", 3, "El califato de Córdoba se proclamó en 929 y se abolió en 1031. Calcula cuántos años duró.", 102, ["1031 − 929 = 102."]);
+  NUM("hm31", 3, "Desde Guadalete (711) hasta la conquista de Granada (1492), ¿cuántos años pasaron?", 781, ["1492 − 711 = 781: casi ocho siglos."]);
+  NUM("hm32", 3, "¿Cuántos años pasaron entre Covadonga (722) y la toma de Toledo (1085)?", 363, ["1085 − 722 = 363."]);
+  NUM("hm33", 3, "¿Cuántos años pasaron entre Las Navas de Tolosa (1212) y la conquista de Sevilla (1248)?", 36, ["1248 − 1212 = 36."]);
+  NUM("hm34", 3, "¿Cuántos años pasaron entre la peste negra (1348) y el Compromiso de Caspe (1412)?", 64, ["1412 − 1348 = 64."]);
+  NUM("hm35", 3, "Entre el Compromiso de Caspe (1412) y la proclamación de Isabel (1474), ¿cuántos años pasaron?", 62, ["1474 − 1412 = 62."]);
+  O("hm36", 3, "¿Por qué Las Navas de Tolosa fue decisiva?", ["Hundió el poder almohade y abrió el Guadalquivir a Castilla", "Acabó con la Reconquista", "Unió Castilla y Aragón", "Derrotó a los almorávides"], 0, ["Tras 1212 cayeron Córdoba (1236) y Sevilla (1248)."]);
+  O("hm37", 3, "¿Por qué la Corona de Aragón se considera una confederación?", ["Cada reino tenía sus propias leyes y Cortes, unidos por el rey", "Tenía un solo parlamento", "El rey era absoluto", "Solo tenía un reino"], 0, ["Aragón, Cataluña y Valencia, cada uno con sus instituciones."]);
+  O("hm38", 3, "Un mapa muestra Toledo en manos cristianas y Andalucía y Murcia musulmanas. ¿De qué época es?", ["Entre 1085 y 1212", "Hacia 800", "Hacia 1250", "Hacia 1480"], 0, ["Después de 1085 y antes de las conquistas de Fernando III."], "Entre 1085 y 1212");
+  O("hm39", 3, "Una gráfica de población cae bruscamente a mediados del siglo XIV. ¿Qué lo explica?", ["La peste negra (1348)", "La conquista de Granada", "Las Navas", "Los Reyes Católicos"], 0, ["La peste de 1348 provocó una mortandad enorme."]);
+  O("hm40", 3, "Al comentar el juramento de Alfonso IX (Cortes de León, 1188), ¿cómo clasificas el texto?", ["Fuente primaria, jurídico-política: un juramento del rey", "Fuente secundaria, historiográfica", "Texto literario", "Crónica de un cronista musulmán"], 0, ["Es una fuente primaria, jurídica y pública."]);
+  O("hm41", 3, "¿Qué idea del texto de 1188 muestra una limitación del poder del rey?", ["No hará guerra ni paz sin el consejo de obispos, nobles y hombres buenos", "Que es rey de León", "Que reina en nombre de Dios", "Que el reino es hereditario"], 0, ["Se compromete a consultar a los estamentos."]);
+  O("hm42", 3, "¿Qué NO es una consecuencia de Las Navas de Tolosa?", ["La conquista de Granada", "La conquista de Córdoba", "La crisis almohade", "La conquista de Sevilla"], 0, ["Granada cayó en 1492; las otras sí son consecuencia (1236, 1248)."], "La conquista de Granada");
+  O("hm43", 3, "Compara presura y repartimientos: ¿cuál es la diferencia?", ["La presura creó pequeños propietarios y los repartimientos latifundios", "Son lo mismo", "La presura fue en Andalucía y los repartimientos en el Duero", "Los repartimientos fueron anteriores"], 0, ["Presura (siglos VIII–X, Duero) frente a repartimientos (siglo XIII, Guadalquivir)."]);
+  R("hm44", "Explica las etapas políticas de Al-Ándalus. (Pregunta tipo PAU)", 9, [
+    { t: "Emirato dependiente (711) e independiente (756, Abderramán I)", p: 0.4 },
+    { t: "Califato de Córdoba (929, Abderramán III) y su esplendor", p: 0.5 },
+    { t: "Fin del califato (1031) y taifas; parias", p: 0.4 },
+    { t: "Almorávides (1086), almohades (1172) y nazarí (1238–1492)", p: 0.5 },
+    { t: "Conclusión: alternancia unidad/fragmentación", p: 0.2 }],
+    ["Orden cronológico.", "Fechas.", "Conclusión."], "Emirato, califato, taifas, almorávides, almohades y reino nazarí");
+  R("hm45", "Explica la Reconquista y los modelos de repoblación. (Pregunta tipo PAU)", 9, [
+    { t: "Fases: Duero, Tajo (Toledo, 1085), Guadalquivir (Las Navas, 1212; Sevilla, 1248) y Granada", p: 0.6 },
+    { t: "Las Navas de Tolosa: coalición, almohades, consecuencias", p: 0.4 },
+    { t: "Presura y concejos con fueros", p: 0.4 },
+    { t: "Órdenes militares y repartimientos", p: 0.4 },
+    { t: "Consecuencias: señoríos y latifundios", p: 0.2 }],
+    ["Fases.", "Navas.", "Modelos.", "Consecuencias."], "Cuatro fases y cuatro modelos de repoblación");
+  R("hm46", "Compara la Corona de Castilla y la Corona de Aragón. (Pregunta tipo PAU)", 9, [
+    { t: "Castilla: monarquía más autoritaria, Cortes para impuestos", p: 0.5 },
+    { t: "Aragón: pactismo, Cortes separadas, fueros", p: 0.5 },
+    { t: "Instituciones: Justicia Mayor, Privilegio General (1283)", p: 0.4 },
+    { t: "Expansión: Castilla al sur, Aragón al Mediterráneo", p: 0.4 },
+    { t: "Conclusión", p: 0.2 }],
+    ["Castilla.", "Aragón.", "Instituciones.", "Expansión."], "Dos modelos políticos y dos orientaciones expansivas");
+  R("hm47", "Explica la crisis del siglo XIV y el Compromiso de Caspe. (Pregunta tipo PAU)", 9, [
+    { t: "Causas: hambre, peste de 1348, tensiones sociales", p: 0.5 },
+    { t: "Guerra civil castellana: Pedro I y Enrique de Trastámara, Montiel (1369)", p: 0.5 },
+    { t: "Pogromos de 1391 y revueltas", p: 0.3 },
+    { t: "Caspe (1412): Fernando de Antequera", p: 0.5 },
+    { t: "Consecuencias: los Trastámara en Castilla y Aragón", p: 0.2 }],
+    ["Causas.", "Castilla.", "Aragón.", "Consecuencias."], "La crisis lleva a los Trastámara a ambas coronas");
+  R("hm48", "Comenta el juramento de Alfonso IX (Cortes de León, 1188): clasifica el texto, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: fuente primaria, jurídico-política; autor Alfonso IX; juramento ante las Cortes", p: 0.4 },
+    { t: "Contexto: León 1188, rey joven, ciudades en auge", p: 0.4 },
+    { t: "Ideas: no guerra ni paz sin consejo de obispos, nobles y hombres buenos", p: 0.5 },
+    { t: "Relaciona: Cortes, estamentos, pactismo", p: 0.4 },
+    { t: "Concluye: origen del parlamentarismo y sus límites", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Las Cortes limitan el poder del rey, aunque sin democracia");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Etapas de Al-Ándalus", ancha: true,
+      tabla: { cab: ["Etapa", "Fechas", "Rasgo"], filas: [
+        ["Emirato dependiente", "711–756", "Gobernadores de Damasco"],
+        ["Emirato independiente", "756–929", "Abderramán I, Córdoba"],
+        ["Califato", "929–1031", "Abderramán III, esplendor"],
+        ["Taifas, almorávides y almohades", "1031–1238", "Fragmentación y reunificaciones"],
+        ["Reino nazarí", "1238–1492", "Granada, vasallo de Castilla"]
+      ] } },
+    { titulo: "Hitos de la Reconquista", ancha: true,
+      tabla: { cab: ["Fecha", "Hecho"], filas: [
+        ["722", "Covadonga"],
+        ["1085", "Alfonso VI toma Toledo"],
+        ["1212", "Las Navas de Tolosa"],
+        ["1236", "Fernando III toma Córdoba"],
+        ["1248", "Fernando III toma Sevilla"]
+      ] } },
+    { titulo: "Modelos de repoblación", ancha: true,
+      tabla: { cab: ["Modelo", "Dónde y cuándo", "Resultado"], filas: [
+        ["Presura", "Duero, siglos VIII–X", "Pequeña propiedad"],
+        ["Concejos y fueros", "Duero–Tajo, siglos XI–XII", "Villas con milicia"],
+        ["Órdenes militares", "La Mancha y Extremadura, siglos XII–XIII", "Grandes dominios"],
+        ["Repartimientos", "Guadalquivir y Valencia, siglo XIII", "Latifundios y señoríos"]
+      ] } },
+    { titulo: "Castilla frente a Aragón", ancha: true,
+      tabla: { cab: ["", "Castilla", "Aragón"], filas: [
+        ["Poder real", "Más autoritario", "Pactismo"],
+        ["Cortes", "Una por reino; impuestos", "Separadas; aprueban leyes"],
+        ["Control del rey", "Escaso", "Justicia Mayor"],
+        ["Privilegios", "Fueros locales", "General (1283) y Unión (1287)"]
+      ] } },
+    { titulo: "La crisis del siglo XIV",
+      pasos: ["Hambrunas a comienzos del siglo.", "Peste negra (1348).", "Pogromos (1391) y revueltas.", "Montiel (1369): los Trastámara reinan en Castilla.", "Caspe (1412): los Trastámara reinan en Aragón."],
+      nota: "Causas → hechos → consecuencias." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Las Navas de Tolosa acabaron con la Reconquista", bien: "Quedaba Granada, hasta 1492", por: "Fue un hito decisivo, no el final." },
+        { mal: "Abderramán I proclamó el califato", bien: "Abderramán I: emirato independiente (756); Abderramán III: califato (929)", por: "Dos hitos distintos." },
+        { mal: "Los mudéjares eran cristianos en Al-Ándalus", bien: "Eran musulmanes en reinos cristianos; los cristianos en Al-Ándalus eran mozárabes", por: "Se confunden mucho." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t2", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.hesp2a.secciones,
+    nuevas: B.parte.hesp2a.nuevas,
     datos: datos,
     ejercicios: N,
     lamina: lamina
