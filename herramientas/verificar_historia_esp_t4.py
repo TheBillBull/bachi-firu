@@ -249,7 +249,7 @@ def cron_ok(mapa, texto):
     fs = [FECHA[mapa[x.strip()]] for x in texto.split('→')]
     return fs == sorted(fs) and len(set(fs)) == len(fs)
 cierto('hb21: orden de hitos', cron_ok({'Gibraltar': 'gibraltar', 'Almansa': 'almansa', 'Utrecht': 'utrecht', 'Intendentes': 'intendentes'}, correcta('hb21')))
-cierto('hb22: orden de hitos', cron_ok({'Catastro': 'catastro', 'Concordato': 'concordato', 'Esquilache': 'esquilache', 'Libre comercio': 'libre'}, correcta('hb22')))
+cierto('hb22: orden de hitos', cron_ok({'Catastro': 'catastro', 'Concordato': 'concordato', 'Esquilache': 'esquilache', 'Libre comercio con América': 'libre'}, correcta('hb22')))
 cierto('hb23: orden de hitos (con reinados)', cron_ok({'Pacto de Familia de 1733': 'pacto1', 'Fernando VI': 'fernando_vi', 'Carlos III': 'carlos_iii', 'Versalles': 'versalles'}, correcta('hb23')))
 def num(id_):
     return EJ[id_]['check']['valor']

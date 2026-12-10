@@ -57245,10 +57245,10 @@
     "Utrecht → Gibraltar → Almansa → Intendentes",
     "Gibraltar → Utrecht → Almansa → Intendentes"], 0, ["Gibraltar (1704), Almansa (1707), Utrecht (1713) e intendentes (1718)."]);
   O("hb22", 2, "¿Cuál es el orden cronológico correcto?", [
-    "Catastro → Concordato → Esquilache → Libre comercio",
-    "Concordato → Catastro → Esquilache → Libre comercio",
-    "Catastro → Esquilache → Concordato → Libre comercio",
-    "Catastro → Concordato → Libre comercio → Esquilache"], 0, ["Catastro (1749), Concordato (1753), Esquilache (1766) y libre comercio (1778)."]);
+    "Catastro → Concordato → Esquilache → Libre comercio con América",
+    "Concordato → Catastro → Esquilache → Libre comercio con América",
+    "Catastro → Esquilache → Concordato → Libre comercio con América",
+    "Catastro → Concordato → Libre comercio con América → Esquilache"], 0, ["Catastro (1749), Concordato (1753), Esquilache (1766) y libre comercio (1778)."]);
   O("hb23", 2, "¿Cuál es el orden cronológico correcto?", [
     "Pacto de Familia de 1733 → Fernando VI → Carlos III → Versalles",
     "Fernando VI → Pacto de Familia de 1733 → Carlos III → Versalles",
