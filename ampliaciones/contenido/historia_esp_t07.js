@@ -492,5 +492,6 @@
   ];
 
   B.registrar("historia_esp", "t7", { secciones: secciones, nuevas: nuevas, datos: datos, ejercicios: ejercicios, lamina: lamina });
+  if (B.parte && B.parte.hesp7x) B.parte.hesp7x();   // refuerzo (historia_esp_t07b/c.js): se fusiona aquí si se cargó antes
 
 })(window);
