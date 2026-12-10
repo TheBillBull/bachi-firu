@@ -12849,6 +12849,177 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 4 · dos interactivos
+   hesp_borbones: barra proporcional de los tres reinados (1700-1788) + control deslizante por años: quién reina y qué hitos han pasado.
+   hesp_nplanta: los seis territorios de la Nueva Planta: pulsa uno para ver su decreto, qué perdió y qué conservó; modo «Pregúntame».
+   Estilos inyectados desde aquí (no en estilos.css). Los datos se verifican con herramientas/verificar_historia_esp_t4.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".hb-barra { display: flex; gap: 2px; margin: 4px 0 6px; }",
+    ".hb-seg { flex: 0 0 auto; min-width: 18px; border: 1.5px solid var(--line); border-radius: 6px; height: 46px; padding: 0; cursor: pointer; background: var(--bg-soft, var(--sheet)); color: var(--ink); font: 700 11px/1 var(--body); overflow: hidden; }",
+    ".hb-seg:hover { border-color: var(--pen); }",
+    ".hb-seg.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hb-seg:focus-visible, .hb-op:focus-visible, .hb-ch:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".hb-eje { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-faint); margin: 0 0 10px; }",
+    ".hb-det { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--sheet); margin-top: 8px; }",
+    ".hb-det h5 { margin: 0 0 4px; font: 700 16px/1.3 var(--body); color: var(--ink); }",
+    ".hb-det .hb-f { font-size: 12.5px; color: var(--pen); font-weight: 700; letter-spacing: .02em; }",
+    ".hb-det ul { margin: 6px 0 0 18px; padding: 0; } .hb-det li { margin: 3px 0; line-height: 1.45; }",
+    ".hb-sl { width: 100%; accent-color: var(--pen); }",
+    ".hb-ano { font: 700 22px/1.2 var(--body); color: var(--ink); margin-top: 8px; } .hb-ano small { font-size: 13px; color: var(--ink-faint); font-weight: 500; }",
+    ".hb-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".hb-lista li { padding: 6px 10px; margin: 4px 0; border-left: 3px solid var(--line); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }",
+    ".hb-lista li.ya { border-left-color: var(--ok); color: var(--ink); background: var(--sheet); }",
+    ".hb-lista li.ahora { border-left-color: var(--pen); font-weight: 600; }",
+    ".hb-lista b { margin-right: 6px; }",
+    ".hb-gr { margin: 8px 0 4px; font: 700 12px/1.3 var(--body); color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }",
+    ".hb-fich { display: flex; flex-wrap: wrap; gap: 6px; }",
+    ".hb-ch, .hb-op { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".hb-ch:hover, .hb-op:hover { border-color: var(--pen); }",
+    ".hb-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hb-op.ok { border-color: var(--ok); background: var(--ok); color: #fff; }",
+    ".hb-op.mal { border-color: var(--red, #c0392b); opacity: .6; }",
+    ".hb-q { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }",
+    ".hb-q p { margin: 0 0 8px; line-height: 1.45; }",
+    ".hb-res { margin-top: 8px; font-weight: 600; }",
+    ".hb-ins { display: inline-block; font: 700 11.5px/1 var(--body); padding: 4px 8px; border-radius: 10px; margin-right: 6px; border: 1.5px solid var(--line); color: var(--ink); }",
+    ".hb-ins.leal { border-color: var(--ok); } .hb-ins.reb { border-color: var(--red, #c0392b); }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("hb-css")) return;
+    var s = document.createElement("style"); s.id = "hb-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  // ---------------------------------------------------------------- reinados
+  var REINADOS = [
+    { n: "Felipe V", c: "Felipe V (con el paréntesis de Luis I, 1724)", d: 1700, h: 1746,
+      l: ["Guerra de Sucesión y Paz de Utrecht (1713); Nueva Planta (1707-1716).", "Secretarías de Despacho (1714) e intendentes (1718); Pactos de Familia (1733, 1743).", "Abdica en Luis I en enero de 1724; Luis muere en agosto y Felipe vuelve a reinar."] },
+    { n: "Fernando VI", c: "Fernando VI", d: 1746, h: 1759,
+      l: ["Neutralidad: paz con Francia y Gran Bretaña.", "Ensenada: Catastro (1749), intendentes restablecidos, Marina.", "Concordato de 1753; Tratado de Madrid con Portugal (1750)."] },
+    { n: "Carlos III", c: "Carlos III", d: 1759, h: 1788,
+      l: ["Despotismo ilustrado: Aranda, Campomanes, Floridablanca.", "Motín de Esquilache (1766) y expulsión de los jesuitas (1767).", "Libre comercio con América (1778) y Sierra Morena; muere el 14 de diciembre de 1788."] }
+  ];
+  var HITOS = [
+    { a: 1700, t: "Muere Carlos II: Felipe de Anjou, heredero" }, { a: 1707, t: "Almansa y primeros Decretos de Nueva Planta" },
+    { a: 1713, t: "Paz de Utrecht" }, { a: 1714, t: "Secretarías de Estado y del Despacho" },
+    { a: 1718, t: "Ordenanza de intendentes" }, { a: 1733, t: "Primer Pacto de Familia" },
+    { a: 1746, t: "Fernando VI, rey" }, { a: 1749, t: "Catastro de Ensenada" },
+    { a: 1753, t: "Concordato con la Santa Sede" }, { a: 1759, t: "Carlos III, rey" },
+    { a: 1766, t: "Motín de Esquilache" }, { a: 1767, t: "Expulsión de los jesuitas" },
+    { a: 1778, t: "Libre comercio con América" }, { a: 1783, t: "Paz de Versalles: Menorca y Florida" },
+    { a: 1788, t: "Muere Carlos III" }
+  ];
+  function reyEn(a) {
+    for (var i = REINADOS.length - 1; i >= 0; i--) if (a >= REINADOS[i].d) return REINADOS[i];
+    return REINADOS[0];
+  }
+  var TOTAL = 1788 - 1700;
+  var ETQ = ["Felipe V", "FVI", "Carlos III"];
+
+  B.w.hesp_borbones = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Los " + TOTAL + " años de 1700 a 1788, reinado a reinado");
+    cuerpo.innerHTML = '<p class="w-intro">La barra respeta la duración real de cada reinado. Pulsa uno para leer sus ideas clave o mueve el control para ver quién reina en cada año.</p>' +
+      '<div class="hb-barra">' + REINADOS.map(function (r, i) {
+        return '<button type="button" class="hb-seg" data-i="' + i + '" style="flex-grow:' + (r.h - r.d) + '" title="' + r.c + '">' + ETQ[i] + "</button>";
+      }).join("") + '</div><div class="hb-eje"><span>1700</span><span>1746</span><span>1759</span><span>1788</span></div>' +
+      '<div class="hb-det" aria-live="polite"></div>' +
+      '<div class="hb-ano"><span data-a>1700</span> <small data-r></small></div>' +
+      '<input class="hb-sl" type="range" min="1700" max="1788" step="1" value="1700" aria-label="Año entre 1700 y 1788">' +
+      '<div class="lectura anch" data-z></div>' +
+      '<ul class="hb-lista">' + HITOS.map(function (h, i) { return '<li data-i="' + i + '"><b>' + h.a + "</b>" + h.t + "</li>"; }).join("") + "</ul>" +
+      '<p class="w-pie">Felipe V reina más años (46) que Fernando VI y Carlos III juntos (42). Mucho de lo que parece «de los Borbones» nace en su largo reinado.</p>';
+    var det = cuerpo.querySelector(".hb-det"), segs = cuerpo.querySelectorAll(".hb-seg"), sl = cuerpo.querySelector(".hb-sl"), lis = cuerpo.querySelectorAll(".hb-lista li");
+    function ficha(r) {
+      Array.prototype.forEach.call(segs, function (s, k) { s.classList.toggle("sel", REINADOS[k] === r); });
+      det.innerHTML = "<h5>" + r.c + '</h5><div class="hb-f">' + r.d + " → " + r.h + " · " + (r.h - r.d) + " años</div><ul>" +
+        r.l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+    }
+    function pintar() {
+      var a = +sl.value, r = reyEn(a);
+      var pas = HITOS.filter(function (h) { return h.a <= a; }), ult = pas.length - 1;
+      cuerpo.querySelector("[data-a]").textContent = a;
+      cuerpo.querySelector("[data-r]").textContent = "· reina " + r.n + " (año " + (a - r.d + 1) + " de su reinado)";
+      cuerpo.querySelector("[data-z]").textContent = "Hitos cumplidos: " + pas.length + " de " + HITOS.length + " · han pasado " + (a - 1700) + " años desde 1700";
+      Array.prototype.forEach.call(lis, function (li, i) { li.classList.toggle("ya", i <= ult); li.classList.toggle("ahora", i === ult); });
+      ficha(r);
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var s = ev.target.closest(".hb-seg");
+      if (s) { var r = REINADOS[+s.getAttribute("data-i")]; sl.value = r.d; pintar(); }
+    });
+    sl.addEventListener("input", pintar);
+    pintar();
+  };
+
+  // ---------------------------------------------------------------- Nueva Planta
+  var NP = [
+    { k: "Valencia", bando: "Austracista", a: 1707, f: "29 de junio de 1707", pierde: "Fueros, Cortes, Generalitat y también su derecho propio", cons: "Casi nada: se rige por las leyes de Castilla",
+      q: "Su decreto es de 1707 y se aplicó con más dureza: perdió hasta su derecho propio." },
+    { k: "Aragón", bando: "Austracista", a: 1707, f: "29 de junio de 1707", pierde: "Fueros, Cortes, Diputación y el Consejo de Aragón (suprimido ese año)", cons: "Derecho civil propio (restituido en 1711)",
+      q: "Decreto de 1707 junto con Valencia, pero en 1711 recuperó su derecho civil." },
+    { k: "Mallorca", bando: "Austracista", a: 1715, f: "28 de noviembre de 1715", pierde: "Instituciones propias del reino", cons: "Parte de su derecho civil",
+      q: "Fue el último foco austracista en rendirse (1715) y su decreto es de ese año." },
+    { k: "Cataluña", bando: "Austracista", a: 1716, f: "16 de enero de 1716", pierde: "Cortes, Generalitat, Consell de Cent y universidades propias", cons: "Buena parte del derecho civil; se crea la Audiencia, el capitán general y la Universidad de Cervera",
+      q: "Su decreto es de 1716, tras la caída de Barcelona; se crea una Audiencia en castellano y la Universidad de Cervera." },
+    { k: "Navarra", bando: "Borbónico", a: 0, f: "Sin decreto", pierde: "Nada esencial: sigue siendo un reino con sus instituciones", cons: "Cortes propias, virrey, derecho propio y sistema fiscal",
+      q: "Leal a Felipe V: mantiene sus Cortes, su virrey y su régimen fiscal." },
+    { k: "País Vasco", bando: "Borbónico", a: 0, f: "Sin decreto", pierde: "Nada importante", cons: "Fueros, Juntas Generales, Diputaciones y exenciones fiscales",
+      q: "Álava, Vizcaya y Guipúzcoa: fieles a Felipe V, conservan sus Juntas y fueros." }
+  ];
+  B.hesp4 = { REINADOS: REINADOS, HITOS: HITOS, NP: NP };
+
+  B.w.hesp_nplanta = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "La Nueva Planta, territorio a territorio");
+    function fichas(leal) {
+      return NP.map(function (c, i) { return (c.a === 0) === leal ? '<button type="button" class="hb-ch" data-i="' + i + '">' + c.k + "</button>" : ""; }).join("");
+    }
+    cuerpo.innerHTML = '<p class="w-intro">Cada territorio tuvo su fecha y su suerte, según el bando en la guerra. Pulsa uno para ver qué perdió y qué conservó.</p>' +
+      '<div class="hb-gr">Apoyaron al archiduque: pierden sus instituciones</div><div class="hb-fich">' + fichas(false) + "</div>" +
+      '<div class="hb-gr">Apoyaron a Felipe V: conservan sus fueros</div><div class="hb-fich">' + fichas(true) + "</div>" +
+      '<div class="hb-det" aria-live="polite" data-det><p>Pulsa un territorio.</p></div>' +
+      '<div class="hb-q"><button type="button" class="chip-btn" data-preg>Pregúntame</button> <span data-pt>Aciertos: 0 de 0</span><div data-qq></div></div>' +
+      '<p class="w-pie">Idea para la PAU: no hay una fecha única de la Nueva Planta (1707-1716). Aragón y Valencia, 1707; Mallorca, 1715; Cataluña, 1716.</p>';
+    var det = cuerpo.querySelector("[data-det]"), btns = cuerpo.querySelectorAll(".hb-ch"), qq = cuerpo.querySelector("[data-qq]");
+    var ac = 0, n = 0, turno = 0, actual = -1, contada = false;
+    cuerpo.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".hb-ch");
+      if (b) {
+        var c = NP[+b.getAttribute("data-i")];
+        Array.prototype.forEach.call(btns, function (x) { x.classList.toggle("sel", x === b); });
+        det.innerHTML = "<h5>" + c.k + '</h5><div class="hb-f"><span class="hb-ins ' + (c.a ? "reb" : "leal") + '">' + (c.a ? "Bando austracista" : "Bando borbónico") + "</span>" +
+          (c.a ? "Decreto: " + c.f : "Sin decreto de Nueva Planta") + "</div><ul><li><b>Pierde:</b> " + c.pierde + "</li><li><b>Conserva:</b> " + c.cons + "</li></ul>";
+        return;
+      }
+      if (ev.target.closest("[data-preg]")) {
+        var orden = [3, 4, 0, 2, 5, 1];   // recorrido fijo: salen todos una vez
+        actual = orden[turno % orden.length]; turno++; contada = false;
+        var ops = [actual], k = (actual + 2) % NP.length;
+        while (ops.length < 4) { if (ops.indexOf(k) < 0) ops.push(k); k = (k + 1) % NP.length; }
+        ops.sort(function (x, y) { return ((x * 5 + turno) % 7) - ((y * 5 + turno) % 7); });
+        qq.innerHTML = "<p><b>¿Qué territorio es?</b> " + NP[actual].q + '</p><div class="hb-fich">' +
+          ops.map(function (i) { return '<button type="button" class="hb-op" data-o="' + i + '">' + NP[i].k + "</button>"; }).join("") + '</div><div class="hb-res" data-res></div>';
+        return;
+      }
+      var o = ev.target.closest(".hb-op");
+      if (o && actual >= 0 && !qq.querySelector(".hb-op.ok")) {
+        var i = +o.getAttribute("data-o"), res = qq.querySelector("[data-res]");
+        if (!contada) { contada = true; n++; if (i === actual) ac++; }
+        if (i === actual) { o.classList.add("ok"); res.textContent = "Correcto: " + NP[actual].k + (NP[actual].a ? " (decreto de " + NP[actual].a + ")." : ", que conservó sus fueros."); }
+        else { o.classList.add("mal"); res.textContent = "No es ese; prueba otra vez."; }
+        cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n;
+      }
+    });
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · laboratorio de límites y continuidad (Matemáticas I, tema 10)
    motor B.lab.lim (límites laterales, continuidad, asíntotas)
    + acercar · infinito · asintotas · bolzano · epsdelta · jerarquia
@@ -55190,6 +55361,689 @@
     vistazo: vistazo,
     secciones: B.parte.hesp3a.secciones,
     nuevas: B.parte.hesp3a.nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 4: España en la órbita francesa: el reformismo de los primeros Borbones (1700-1788)
+   (parte A: teoría. Parte B, historia_esp_t04b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. La Guerra de Sucesión es a la vez internacional y civil; bandos y causas → tabla de bandos + cronología.
+   2. Utrecht (1713): qué se pierde, quién se lo queda y qué se conserva → tabla de cesiones + emparejar.
+   3. Los Decretos de Nueva Planta: una fecha distinta por territorio, y las excepciones (Navarra, País Vasco) → interactivo hesp_nplanta.
+   4. Instituciones borbónicas: secretarías de despacho, intendentes, capitanes generales, Audiencias → tabla «antes / después».
+   5. Reyes y política exterior: Pactos de Familia (1733, 1743, 1761) y su balance → tabla + ordenar.
+   6. Fernando VI: neutralidad, Ensenada, catastro y por qué no se aplicó la «única contribución».
+   7. Carlos III y sus ministros: quién hizo qué (Esquilache, Aranda, Campomanes, Floridablanca, Olavide) → emparejar.
+   8. Motín de Esquilache (1766) y expulsión de los jesuitas (1767): causas, desarrollo, consecuencias → esquema + V/F.
+   9. Ilustración y despotismo ilustrado: qué propone y sus límites (estamentos, Inquisición, tierra amortizada).
+   10. Comentario de fuente: el Decreto de Nueva Planta de Valencia y Aragón (1707) → comentario resuelto paso a paso.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t4/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Guerra de Sucesión
+  secciones[0] =
+    "<h5>Los 88 años de este tema, de un vistazo</h5>" +
+    "<p>Este tema va de la muerte de Carlos II (1700) a la de Carlos III (1788): <b>88 años</b> y tres reyes, con un reinado larguísimo (Felipe V) y dos más cortos. Mueve el control y fíjate en quién reina y qué hitos han pasado cada año.</p>" +
+    w("hesp_borbones") +
+    "<h5>Por qué una herencia acaba en guerra europea</h5>" +
+    "<p>Carlos II murió el <b>1 de noviembre de 1700</b> sin hijos. En su testamento (<b>2 de octubre de 1700</b>) nombró heredero a <b>Felipe de Anjou</b>, de 16 años, nieto del rey francés Luis XIV (la Casa de Borbón), con la condición de que mantuviera unida la Monarquía. Había otro candidato serio: el <b>archiduque Carlos de Austria</b>, hijo del emperador Leopoldo I, de la rama austriaca de los Habsburgo. El problema no era solo quién se sentaba en Madrid, sino lo que significaba para Europa: si Francia y España acababan en la misma familia, el equilibrio de poder se rompía. Por eso <b>Inglaterra y Holanda</b> temían un bloque borbónico en el Atlántico y el Mediterráneo, mientras el <b>Imperio</b> quería conservar la herencia para los Habsburgo. En 1701 se formó la <b>Gran Alianza de La Haya</b> (Inglaterra, Holanda e Imperio) contra Francia y Felipe V; en 1703, el archiduque se proclamó rey de España como «Carlos III».</p>" +
+    "<h5>Una guerra con dos caras</h5>" +
+    "<p>La PAU espera que expliques las dos dimensiones del conflicto: una <b>guerra internacional</b> por el equilibrio europeo y una <b>guerra civil</b> entre españoles. No fue «Castilla contra Cataluña» a secas: hubo austracistas en Castilla y felipistas en Aragón, pero el reparto general fue éste:</p>" +
+    tabla(["", "Bando borbónico (Felipe V)", "Bando austracista (archiduque Carlos)"], [
+      ["Candidato", "Felipe de Anjou, nieto de Luis XIV", "Archiduque Carlos de Austria, hijo del emperador"],
+      ["Apoyos exteriores", "Francia", "Inglaterra, Holanda, Imperio (y, más tarde, Portugal y Saboya)"],
+      ["Apoyos en España", "Castilla (nobleza y ciudades), Navarra y País Vasco", "Corona de Aragón: Aragón, Valencia, Cataluña y Mallorca"],
+      ["Por qué", "Orden dinástico del testamento; modelo francés fuerte", "Miedo a que un Borbón centralista suprimiera fueros e instituciones propias"]
+    ]) +
+    "<h5>Cronología fina de la guerra</h5>" +
+    tabla(["Fecha", "Hecho"], [
+      ["1700", "Testamento de Carlos II (2 de octubre) y muerte del rey (1 de noviembre)"],
+      ["1701", "Gran Alianza de La Haya: empieza la guerra"],
+      ["1704", "Una flota anglo-holandesa toma Gibraltar (4 de agosto)"],
+      ["1705", "Pacto de Génova: Cataluña se alía con Inglaterra y reconoce al archiduque"],
+      ["1707", "Victoria borbónica en Almansa (25 de abril); primeros Decretos de Nueva Planta"],
+      ["1711", "Muere el emperador José I: el archiduque Carlos hereda el Imperio"],
+      ["1713", "Paz de Utrecht (11 de abril)"],
+      ["1714", "Paz de Rastatt (Francia e Imperio); cae Barcelona el 11 de septiembre"],
+      ["1715", "Se rinde Mallorca, último foco austracista"]
+    ]) +
+    "<p>El giro está en <b>1711</b>: cuando el archiduque se convirtió en emperador (Carlos VI), a Inglaterra le dejó de interesar que reuniera Imperio y Monarquía Hispánica, un nuevo gigante habsburgués. Prefirió negociar la paz y reconocer a un Borbón, con garantías de que nunca reinaría en París y Madrid a la vez. Los catalanes quedaron solos y resistieron el asedio de Barcelona hasta el <b>11 de septiembre de 1714</b>.</p>" +
+    "<h5>La Paz de Utrecht (1713): qué se pierde y qué se gana</h5>" +
+    "<p>La paz son varios tratados: Utrecht (1713) con Gran Bretaña y otros, y Rastatt (1714) entre Francia y el Imperio. Para España fijó:</p>" +
+    tabla(["Qué", "Quién se lo queda", "Observación"], [
+      ["Felipe V, rey de España y de las Indias", "Reconocido por todos", "Renuncia a sus derechos al trono francés (para impedir la unión de las dos coronas)"],
+      ["Gibraltar y Menorca", "Gran Bretaña", "Dos bases navales británicas en el Mediterráneo occidental"],
+      ["Asiento de negros y «navío de permiso»", "Gran Bretaña", "Treinta años de monopolio de venta de esclavos a América y un barco anual de comercio permitido"],
+      ["Países Bajos españoles, Milán, Nápoles y Cerdeña", "Austria (Carlos VI)", "Fin de la presencia española en Flandes y gran parte de Italia"],
+      ["Sicilia", "Saboya", "Más tarde la cambiará por Cerdeña"]
+    ]) +
+    w("clasificar", "utrecht") +
+    ojo("No confundas: en Utrecht España pierde sus dominios europeos <b>no peninsulares</b> (Italia y Flandes), no territorio peninsular salvo Gibraltar y la isla de Menorca. El Rosellón se había perdido ya en 1659 (tema 3). Y recuerda que Gibraltar fue conquistado en 1704, antes de la paz, que solo lo reconoció.") +
+    "<p><b>Consecuencias.</b> España deja de ser una «monarquía universal» con dominios en Europa y se convierte en una potencia de segundo orden cuyo centro de gravedad es <b>América</b>; Gran Bretaña emerge como gran potencia marítima; y para los territorios de la Corona de Aragón, la derrota marca el principio del fin de sus instituciones propias (sección siguiente).</p>";
+
+  // ---------------------------------------------------------------- 2. Nueva Planta
+  secciones[1] =
+    "<h5>Qué eran los Decretos de Nueva Planta y por qué no son uno solo</h5>" +
+    "<p>Los «Decretos de Nueva Planta» no son una ley única, sino una <b>serie de decretos</b>, uno por territorio, dados según iba ganando Felipe V. Su fundamento, que verás en el comentario resuelto, era el <b>derecho de conquista</b>: los reinos que se habían rebelado habían perdido sus privilegios. Por eso la fecha cambia en cada caso, y la PAU suele preguntarla:</p>" +
+    w("hesp_nplanta") +
+    "<h5>Qué cambió con la Nueva Planta</h5>" +
+    "<ul><li><b>Se suprimieron las instituciones propias:</b> Cortes, fueros, Diputaciones y Generalitats. En 1707 se suprimió también el Consejo de Aragón en Madrid. A partir de entonces los territorios se rigen por las <b>leyes de Castilla</b> (el derecho público; buena parte del derecho civil de Cataluña, Aragón y Mallorca se mantuvo).</li>" +
+    "<li><b>Gobierno territorial nuevo:</b> un <b>capitán general</b> (jefe militar y político, que preside la Audiencia), una <b>Real Audiencia</b> como tribunal supremo, y <b>corregidores</b> en las ciudades en lugar de los antiguos magistrados municipales. En Cataluña, la Audiencia usaba el castellano.</li>" +
+    "<li><b>Impuestos más parejos:</b> la Corona de Aragón empezó a pagar contribuciones directas (en Cataluña, el <b>catastro</b>), de forma que ya no solo contribuía Castilla.</li>" +
+    "<li><b>Universidades:</b> en Cataluña se cerraron las universidades locales y se creó una sola, la de <b>Cervera</b> (1717), vigilada por el rey.</li></ul>" +
+    "<p>Las <b>Cortes</b> pasaron a ser, en la práctica, las de Castilla, con representantes de Aragón y Valencia a partir de 1709: de ahí que se diga que las Cortes de Castilla se convierten en las «Cortes de España». Y en la práctica el rey convocó muy pocas: la monarquía borbónica es <b>absoluta</b>.</p>" +
+    "<h5>Las excepciones: Navarra y el País Vasco</h5>" +
+    "<p>Navarra y las tres provincias vascas (Álava, Vizcaya y Guipúzcoa) habían apoyado a Felipe V, y éste les <b>respetó sus fueros</b>: Navarra mantuvo sus Cortes, su virrey y su sistema fiscal propio, y las provincias vascas, sus Juntas, sus exenciones fiscales y sus propias aduanas, que las separaban del resto de Castilla. El resultado fue una España <b>más uniforme, pero no del todo</b>: un detalle que explica los debates forales del siglo XIX (tema 6).</p>" +
+    ojo("Error típico: «Los Decretos de Nueva Planta (1707-1716) abolieron los fueros de toda España.» Falso: solo los de los reinos de la Corona de Aragón, y no todos en la misma fecha. Navarra y el País Vasco conservaron los suyos precisamente por haber sido leales.") +
+    "<h5>Nuevas instituciones de gobierno: del Consejo al ministro</h5>" +
+    "<p>Felipe V importó de Francia la idea de que el rey debe gobernar con <b>funcionarios que dependen directamente de él</b>, no con grandes Consejos de nobles. El cambio, resumido:</p>" +
+    tabla(["Con los Austrias", "Con los Borbones"], [
+      ["Sistema polisinodial: Consejos territoriales y temáticos (Castilla, Aragón, Indias, Estado…)", "Los Consejos pierden poder (el de Castilla sigue como tribunal supremo) y mandan las <b>Secretarías de Estado y del Despacho</b> (1714), antecedente de los ministerios"],
+      ["Validos (noble de confianza que gobierna en nombre del rey)", "Secretarios de Despacho: ministros que dependen del rey y rinden cuentas ante él"],
+      ["Corregidores y virreyes, cada reino con su administración", "<b>Intendentes</b> (1718; definitivos desde 1749): agentes del rey que recaudan impuestos y fomentan la economía; <b>capitanes generales</b> y Audiencias en cada territorio"],
+      ["Cada reino, sus leyes y Cortes", "Una monarquía absoluta y uniforme, con las leyes de Castilla como modelo"]
+    ]) +
+    "<p>Los <b>intendentes</b> (ordenanza de 1718, suprimidos en 1721 y restablecidos por Fernando VI en 1749) son una de las piezas clave: cada provincia tendrá un delegado directo del rey que se ocupa de la Hacienda, el ejército y el fomento. Con las <b>secretarías</b> nace la idea de un <b>gobierno por materias</b> (Estado, Guerra, Marina e Indias, Justicia y Hacienda); en 1787 Floridablanca reunirá a los secretarios en una <b>Junta Suprema de Estado</b>, antecedente del Consejo de Ministros.</p>" +
+    "<h5>Centralismo borbónico frente a centralismo de Olivares</h5>" +
+    "<p>Es la gran idea de relación entre temas. Olivares (1624) quiso «reducir estos reinos al estilo y leyes de Castilla» y provocó 1640; los Borbones lo consiguieron por la fuerza tras ganar una guerra. La diferencia es de <b>método y de circunstancias</b>: los Austrias se encontraron resistencia sin haber vencido; Felipe V pudo aplicar la «conquista».</p>";
+
+  // ---------------------------------------------------------------- 3. Reformismo primeros Borbones
+  secciones[2] =
+    "<h5>Felipe V (1700-1746): reformas con ministros franceses e italianos</h5>" +
+    "<p>Felipe V reinó casi medio siglo, con una interrupción: en <b>enero de 1724</b> abdicó en su hijo <b>Luis I</b>, que murió en agosto del mismo año, y Felipe volvió al trono. Su reinado tiene dos influencias: la <b>francesa</b> (Orry, la princesa de los Ursinos) en los primeros años y la <b>italiana</b> de su segunda esposa, <b>Isabel de Farnesio</b>, con ministros como <b>Alberoni</b> y <b>Patiño</b>, empeñada en recuperar posiciones en Italia para sus hijos. Su balance interior es la <b>centralización</b> (sección 2), un ejército y una armada más profesionales, y el fomento de las manufacturas reales (tapices, cristal, paños).</p>" +
+    "<h5>La política exterior: los Pactos de Familia</h5>" +
+    "<p>Con la derrota de Utrecht, España buscó una <b>alianza con Francia</b>, la otra rama de los Borbones, frente a Gran Bretaña y Austria. Se llaman «Pactos de Familia» porque unen a las dos ramas borbónicas:</p>" +
+    tabla(["Pacto", "Rey español", "Qué se logró"], [
+      ["Primero, El Escorial (1733)", "Felipe V", "Alianza con Francia; el infante Carlos conquista Nápoles y Sicilia (1734)"],
+      ["Segundo, Fontainebleau (1743)", "Felipe V", "Contra Austria y Gran Bretaña; un hijo de Felipe V, Felipe, obtiene Parma (Aquisgrán, 1748)"],
+      ["Tercero, París (1761)", "Carlos III", "Entrada en la Guerra de los Siete Años: España pierde Florida (1763) y recibe Luisiana de Francia"]
+    ]) +
+    "<p>Fíjate en que el balance es <b>desigual</b>: los dos primeros dieron tronos en Italia a infantes españoles; el tercero fue un mal negocio. Con la independencia de Estados Unidos (1783), en cambio, España recuperó Menorca y Florida (sección 5).</p>" +
+    "<h5>Fernando VI (1746-1759): el reinado de la paz</h5>" +
+    "<p>Hijo de Felipe V, <b>Fernando VI</b> y su esposa Bárbara de Braganza gobernaron con una política de <b>neutralidad</b>: ni guerra con Gran Bretaña ni con Francia. Esa paz permitió reformar. El ministro clave fue el <b>marqués de la Ensenada</b> (secretario de Hacienda, Guerra, Marina e Indias desde 1743; cae en 1754), cuyas medidas son frecuentes en la PAU:</p>" +
+    "<ul><li><b>Catastro de Ensenada (1749):</b> una enorme encuesta (con un interrogatorio de cuarenta preguntas) sobre propiedades y rentas de los pueblos de Castilla, para sustituir los múltiples impuestos por una <b>única contribución</b> proporcional a la riqueza. Los privilegiados (nobleza y clero) se resistieron y la reforma <b>no se aplicó</b>, aunque dejó la mayor fuente histórica del siglo.</li>" +
+    "<li><b>Marina:</b> grandes astilleros y arsenales (Ferrol, Cádiz, Cartagena) para recuperar una flota potente.</li>" +
+    "<li><b>Intendencias restablecidas (1749)</b> y obras públicas (caminos, canales).</li>" +
+    "<li><b>Concordato de 1753</b> con el papa, que reconoció al rey el patronato regio, es decir, el derecho de presentar a casi todos los obispos de España: un triunfo del <b>regalismo</b> (la defensa del poder del rey frente al del papa).</li>" +
+    "<li><b>Tratado de Madrid (1750)</b> con Portugal: se intercambiaba la colonia de Sacramento por los territorios de las misiones jesuitas del Paraguay; fue tan impopular que se anuló en el Tratado del Pardo (1761).</li></ul>" +
+    ojo("No es lo mismo el Catastro de Ensenada (1749, un censo de riqueza para una «única contribución» que no llegó a implantarse) que el Censo de Floridablanca (1787, un censo de población, el más completo del siglo). Ensenada y Floridablanca son de reinados distintos.") +
+    "<h5>La Hacienda y la economía: reformas, pero con techo</h5>" +
+    "<p>Entre 1700 y 1788 la población pasó de entre <b>7 y 8 millones</b> a cerca de <b>10,4 millones</b> (censo de Floridablanca, 1787) y la economía repuntó, sobre todo en la periferia: <b>Cataluña</b> (indianas y manufacturas) y la cornisa cantábrica. Pero los privilegios fiscales de la nobleza y del clero, las tierras amortizadas (inalienables en manos de la Iglesia y de los mayorazgos) y los gremios limitaban lo que un rey podía hacer. Esto enlaza con la sección 4.</p>" +
+    "<h5>Cronología del reformismo borbónico</h5>" +
+    tabla(["Fecha", "Hecho"], [
+      ["1707-1716", "Decretos de Nueva Planta"],
+      ["1714", "Secretarías de Estado y del Despacho"],
+      ["1718", "Ordenanza de intendentes"],
+      ["1724", "Abdicación de Felipe V en Luis I (vuelve a reinar ese año)"],
+      ["1733", "Primer Pacto de Familia"],
+      ["1746", "Fernando VI, rey"],
+      ["1749", "Catastro de Ensenada; intendentes restablecidos"],
+      ["1753", "Concordato con la Santa Sede"],
+      ["1759", "Carlos III, rey"]
+    ]) +
+    "<p>Pon a prueba si sabes asignar cada hecho a su reinado:</p>" + w("clasificar", "reinados4");
+
+  // ---------------------------------------------------------------- 4. Ilustración
+  secciones[3] =
+    "<h5>Qué es la Ilustración (y por qué es «ilustración»)</h5>" +
+    "<p>La Ilustración es un movimiento intelectual del siglo XVIII que confía en la <b>razón</b>, la ciencia y la educación como camino hacia el <b>progreso</b> y la felicidad pública. En España no tuvo la fuerza crítica de Francia: fue una ilustración <b>práctica y moderada</b>, preocupada por la agricultura, la industria y la educación, y casi siempre <b>católica y monárquica</b>. Los ilustrados españoles no querían derribar el Antiguo Régimen, sino mejorarlo desde dentro.</p>" +
+    "<h5>Cómo se difunde</h5>" +
+    "<ul><li><b>Academias:</b> Real Academia Española (1713, el «diccionario de autoridades»), Real Academia de la Historia (1738), Real Academia de Bellas Artes de San Fernando (1752).</li>" +
+    "<li><b>Sociedades Económicas de Amigos del País:</b> grupos de nobles, clérigos y burgueses que estudian y difunden mejoras técnicas y agrarias; la primera fue la Bascongada, y en Madrid hubo otra (1775).</li>" +
+    "<li><b>Prensa, tertulias y viajes de científicos</b>, y el impulso de la Corona: Gabinete de Historia Natural y Jardín Botánico.</li>" +
+    "<li><b>Autores:</b> el benedictino <b>Feijoo</b> (<i>Teatro crítico universal</i>, desde 1726) combatió supersticiones; <b>Campomanes</b>, jurista y fiscal del Consejo de Castilla; y <b>Jovellanos</b>, el más completo de los ilustrados, que redactó el <i>Informe sobre la Ley Agraria</i> (1795, ya con Carlos IV), un análisis de por qué la agricultura no despegaba.</li></ul>" +
+    "<h5>Despotismo ilustrado: la fórmula política</h5>" +
+    "<p>Es el modo ilustrado de gobernar: el rey <b>sigue siendo absoluto</b> (no comparte el poder con Cortes ni con el pueblo) pero lo usa para impulsar reformas racionales que mejoren el bienestar de los súbditos. De ahí el lema «<b>todo para el pueblo, pero sin el pueblo</b>». Las reformas llegan <b>de arriba abajo</b>, y por eso dependen de que haya un rey y unos ministros dispuestos a hacerlas, y se paran cuando el rey o el ministro caen.</p>" +
+    "<h5>Los límites de la Ilustración española</h5>" +
+    "<ul><li><b>Una sociedad estamental</b>: nobleza y clero poseían gran parte de la tierra y estaban exentos de impuestos. Tocar sus privilegios provocaba resistencias (así fracasó la «única contribución»).</li>" +
+    "<li><b>Tierra «amortizada»</b>: mayorazgos y bienes de la Iglesia no se podían vender ni dividir, y los campesinos tenían poco acceso a la propiedad. Campomanes y Jovellanos lo denunciaron; apenas se hizo nada.</li>" +
+    "<li><b>La Inquisición y la censura</b> frenaron a quien iba demasiado lejos. El caso más famoso: <b>Pablo de Olavide</b>, organizador de las colonias de Sierra Morena, fue procesado por la Inquisición en 1778.</li>" +
+    "<li><b>Una burguesía débil</b> y un pueblo en su mayoría analfabeto: las ideas ilustradas llegaban a una minoría.</li>" +
+    "<li><b>Los propios reyes</b> no querían perder el control: el absolutismo era su límite.</li></ul>" +
+    "<p>Con todo, la Ilustración dejó <b>obras públicas, academias, colonias agrarias, educación técnica</b> y una manera de pensar el progreso que heredará el liberalismo del siglo XIX (tema 5).</p>";
+
+  // ---------------------------------------------------------------- 5. Carlos III
+  secciones[4] =
+    "<h5>Carlos III (1759-1788): el rey y sus ministros</h5>" +
+    "<p>Carlos III, hijo de Felipe V e Isabel de Farnesio, ya había sido rey de <b>Nápoles y Sicilia</b> (desde 1734). Al morir su hermanastro Fernando VI sin hijos, en 1759, heredó la Corona de España. Venía con experiencia reformista y trajo a algunos ministros italianos, como <b>Esquilache</b>. Reinó 29 años y es el modelo del despotismo ilustrado español. Quién hizo qué:</p>" +
+    tabla(["Ministro", "Cargo", "Se le asocia con"], [
+      ["Marqués de Esquilache (italiano)", "Hacienda y Guerra", "Alumbrado y limpieza de Madrid, bando sobre capas y sombreros; cae por el motín de 1766"],
+      ["Conde de Aranda (aragonés)", "Presidente del Consejo de Castilla desde 1766", "Orden público tras el motín; expulsión de los jesuitas; jefe del «partido aragonés»"],
+      ["Pedro Rodríguez de Campomanes", "Fiscal del Consejo de Castilla", "Regalismo; fomento de la industria popular; investigación contra los jesuitas; honra de los oficios manuales"],
+      ["Conde de Floridablanca", "Secretario de Estado (1777-1792)", "Política exterior y la Junta Suprema de Estado (1787); Censo de 1787; obras públicas"],
+      ["Pablo de Olavide", "Superintendente de las colonias", "Nuevas Poblaciones de Sierra Morena; procesado por la Inquisición (1778)"],
+      ["Francisco Cabarrús", "Financiero", "Banco de San Carlos (1782) y vales reales"]
+    ]) +
+    w("emparejar", "ministros") +
+    "<h5>Las reformas económicas</h5>" +
+    "<ul><li><b>Libertad de comercio de granos (1765):</b> se suprimió la tasa del precio del pan. Combinada con malas cosechas, subió el precio: fue una de las causas del motín de 1766.</li>" +
+    "<li><b>Libre comercio con América (1778):</b> el «Reglamento de libre comercio» acabó con el monopolio de Cádiz y permitió comerciar con América a muchos puertos de la Península (incluidos Barcelona, Málaga, Santander o La Coruña), con aranceles más bajos. Aumentó mucho el tráfico y benefició sobre todo a la periferia, en especial a Cataluña. Siguió el monopolio de España sobre sus colonias: no era libertad con otras naciones.</li>" +
+    "<li><b>Banco de San Carlos (1782)</b>, primer banco nacional, para financiar la deuda del Estado.</li>" +
+    "<li><b>Obras públicas:</b> carreteras radiales desde Madrid (desde 1761), canales (Imperial de Aragón, de Castilla) y una Madrid renovada con la Puerta de Alcalá (1778), el Paseo del Prado y el futuro Museo del Prado.</li>" +
+    "<li><b>Gremios y oficios:</b> se declararon «honestos» los oficios manuales (1783) y se fue abriendo el trabajo a quien no pertenecía a un gremio.</li></ul>" +
+    "<h5>Sierra Morena: las Nuevas Poblaciones (1767)</h5>" +
+    "<p>Sierra Morena era un tramo despoblado y peligroso del camino Madrid-Andalucía, lleno de bandoleros. Con el <b>Fuero de las Nuevas Poblaciones</b> (1767) se llevaron colonos católicos de Alemania y Flandes y se les entregó tierra en lotes pequeños e iguales, con exenciones de impuestos. Nacieron <b>La Carolina</b>, La Carlota y otros pueblos. Es el ejemplo de una reforma agraria planificada desde arriba, que buscaba poblar, cultivar y asegurar el camino, sin tocar los grandes latifundios. Aunque muchos colonos se marcharon por las difíciles condiciones, las poblaciones perduraron.</p>" +
+    "<h5>El Motín de Esquilache (1766)</h5>" +
+    "<p>La PAU suele pedir causas y consecuencias. Las <b>causas</b> eran de fondo (la carestía del pan tras la liberalización del grano y las malas cosechas; el malestar contra los ministros extranjeros, y el rechazo a las medidas de higiene y orden en Madrid) y la <b>chispa</b>, un bando que prohibía la <b>capa larga y el sombrero de ala ancha</b>, por motivos de seguridad: así se ocultaban las armas y la identidad. El <b>23 de marzo de 1766</b> la multitud asaltó la casa de Esquilache y pidió su destitución y la bajada de los precios. El rey huyó a Aranjuez y tuvo que ceder: <b>cayó Esquilache</b>, se bajó el pan y se retiró el bando.</p>" +
+    "<p>Hubo motines parecidos en otras ciudades. Las <b>consecuencias</b>: la Corte vio un complot y señaló a los <b>jesuitas</b> como instigadores; Aranda pasó a presidir el Consejo de Castilla, y las reformas se hicieron con más prudencia. No fue una revolución, sino un motín de subsistencias con trasfondo político: el pueblo reclamaba, no cambiar el sistema, sino que el rey cumpliera su papel protector.</p>" +
+    "<h5>La expulsión de los jesuitas (1767)</h5>" +
+    "<p>Por una <b>Pragmática Sanción del 2 de abril de 1767</b>, Carlos III ordenó expulsar a la Compañía de Jesús de todos sus dominios: unos <b>5.000 jesuitas</b>, entre España y las colonias, fueron detenidos y enviados a los Estados Pontificios. El pretexto fue su supuesta participación en el motín (la «pesquisa secreta» de Campomanes), pero las causas profundas eran otras: el <b>regalismo</b> (los jesuitas, con un cuarto voto de obediencia al papa, eran vistos como un poder rival del rey), su influencia en la educación y en la Corte, y su poder económico. Otros países (Portugal en 1759, Francia en 1764) habían hecho lo mismo. En 1773 el papa suprimió la Compañía. Las <b>consecuencias</b>: se refuerza el poder del rey sobre la Iglesia, se pierde un sistema educativo (colegios y universidades pasaron a la Corona) y se reformaron los planes de estudio.</p>" +
+    "<h5>Política exterior de Carlos III</h5>" +
+    "<p>Fue una política de Pacto de Familia con Francia y de enfrentamiento con Gran Bretaña. En la <b>Guerra de los Siete Años</b>, España intervino tarde (1762) y perdió La Habana y Manila (devueltas) y, en el Tratado de París (1763), cedió Florida a Gran Bretaña, compensada por Francia con Luisiana. En la guerra de Independencia de Estados Unidos, España se alió con Francia contra Gran Bretaña (1779): recuperó <b>Menorca</b> y <b>Florida</b> (Tratado de Versalles, 1783), pero fracasó en Gibraltar, que resistió el asedio.</p>" +
+    "<h5>América: reformas borbónicas</h5>" +
+    "<p>También se reorganizó América para aumentar la recaudación y el control: nuevo <b>Virreinato del Río de la Plata</b> (1776), intendencias, y el libre comercio de 1778. Estas reformas, que quitaban poder a los criollos, causaron tensiones (levantamientos como el de Túpac Amaru, 1780-1781) que prepararán la independencia (tema 5).</p>" +
+    "<h5>Balance del reinado</h5>" +
+    "<p>Carlos III murió el <b>14 de diciembre de 1788</b>, unos meses antes de la Revolución francesa, que acabará con la confianza de la Corona en el reformismo. Su reinado se recuerda por un notable impulso a la economía, las obras públicas y la cultura, y por el fortalecimiento del poder real sobre la nobleza y la Iglesia, pero también por unas reformas incompletas: no cambiaron la estructura estamental ni la propiedad de la tierra, y el pueblo siguió siendo espectador. Le sucede <b>Carlos IV</b> (tema 5).</p>";
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Economía y sociedad en el siglo XVIII", html:
+    "<p>Para comentar un texto de la época o una gráfica de población necesitas saber cómo era el país que gobernaban los Borbones.</p>" +
+    "<h5>Demografía: el país vuelve a crecer</h5>" +
+    "<p>Tras el estancamiento del siglo XVII, la población crece a lo largo de todo el siglo XVIII: de <b>7-8 millones</b> hacia 1700 a <b>10,4 millones</b> en el censo de Floridablanca (1787). El aumento fue mayor en la <b>periferia</b> (Cataluña, Valencia, Cantabria y Galicia) que en el interior castellano. La mortalidad seguía siendo muy alta (hambrunas y epidemias), y el crecimiento se debe al fin de las grandes crisis del XVII y a la extensión de cultivos como el maíz y la patata.</p>" +
+    "<h5>Agricultura: el gran bloqueo</h5>" +
+    "<p>La mayor parte de la población era campesina, y el problema era <b>quién tenía la tierra</b>. La nobleza (mayorazgos) y la Iglesia (bienes de manos muertas) poseían gran parte de ella y no podían venderla; los campesinos eran arrendatarios o jornaleros. La <b>Mesta</b> mantenía privilegios ganaderos en detrimento de los cultivos. Se roturaron nuevas tierras, pero la productividad apenas mejoró. Campomanes y Jovellanos propusieron una reforma agraria (limitar mayorazgos y amortización, repartir tierras) que no se llevó a cabo.</p>" +
+    "<h5>Industria y comercio</h5>" +
+    "<p>La Corona fundó <b>Reales Fábricas</b> (tapices, cristales de La Granja, porcelana del Buen Retiro, paños de Guadalajara) para sustituir importaciones. Eran caras y dependían del rey: los grandes negocios privados estaban en la periferia, sobre todo en <b>Cataluña</b>, que desarrolló una industria algodonera de «indianas» y exportó a América gracias al libre comercio (1778). La gran diferencia con Inglaterra: allí la burguesía impulsaba el cambio; aquí lo hacía el Estado.</p>" +
+    "<h5>Sociedad estamental</h5>" +
+    "<p>Seguía siendo una sociedad de privilegiados y no privilegiados: la <b>nobleza</b> y el <b>clero</b> (pocas personas, mucha riqueza y exenciones fiscales) y el <b>tercer estado</b> (la mayoría, que pagaba los impuestos). Los ilustrados quisieron revalorizar el trabajo (honrar los oficios manuales, 1783), pero la mentalidad cambió despacio.</p>" +
+    tabla(["Sector", "Qué mejora", "Qué lo frena"], [
+      ["Población", "Crece de 7-8 a 10,4 millones", "Hambrunas y epidemias; mortalidad alta"],
+      ["Agricultura", "Nuevas tierras y cultivos", "Mayorazgos, manos muertas, Mesta"],
+      ["Industria", "Reales Fábricas; industria textil catalana", "Gremios, altos costes y poco mercado interior"],
+      ["Comercio", "Libre comercio (1778), caminos y canales", "Mercado interior mal comunicado; monopolio colonial"]
+    ]) }
+  );
+
+  nuevas.push({ h: "7. Cultura y arte en el siglo XVIII", html:
+    "<p>El siglo XVIII pasa del <b>barroco tardío</b> (fachadas muy decoradas, como la de Pedro de Ribera en Madrid) al <b>neoclasicismo</b>, de líneas sobrias, como el que se ve en las obras de Carlos III. Una guía rápida:</p>" +
+    tabla(["Ámbito", "Ejemplos"], [
+      ["Instituciones culturales", "Biblioteca Real (1712), Real Academia Española (1713), Real Academia de la Historia (1738), Academia de San Fernando (1752)"],
+      ["Pensamiento", "Feijoo, Campomanes, Jovellanos"],
+      ["Arquitectura barroca y de corte", "La Granja de San Ildefonso (Felipe V); Palacio Real de Madrid, empezado tras el incendio del Alcázar (1734)"],
+      ["Arquitectura neoclásica", "Puerta de Alcalá (Sabatini, 1778); Juan de Villanueva (Museo del Prado)"],
+      ["Pintura", "Goya empieza a pintar cartones para tapices en esta época; su gran obra es ya del reinado de Carlos IV"]
+    ]) +
+    "<p>La Corona usó el arte como propaganda: grandes palacios y obras públicas (el «Madrid de Carlos III») mostraban al rey como un monarca útil y moderno.</p>" });
+
+  nuevas.push({ h: "8. Comentario de fuente resuelto: el Decreto de Nueva Planta de Valencia y Aragón (1707)", html:
+    "<p>Recuerda los cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>. Es un texto típico de la PAU.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (Decreto de Felipe V de 29 de junio de 1707 que abolía los fueros de Aragón y Valencia; <b>fragmento adaptado</b> a ortografía actual):<br><em>«Considerando haber perdido los reinos de Aragón y de Valencia, y todos sus habitantes, por la rebelión que cometieron, el derecho de la conquista, […] y [por] mi deseo de reducir todos mis reinos de España a la uniformidad de unas mismas leyes, usos, costumbres y tribunales, gobernándose igualmente todos por las leyes de Castilla, […] he juzgado por conveniente abolir y derogar enteramente todos los fueros, privilegios, práctica y costumbre hasta aquí observados en los referidos reinos.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>jurídico-político</b>, de carácter <b>público</b> (un decreto real), de fuente primaria. Autor: el rey Felipe V (el texto lo preparan sus ministros). Destinatarios: los súbditos de Aragón y Valencia. Finalidad: abolir sus leyes propias y someterlos a las de Castilla.</li>" +
+    "<li><b>2. Contexto.</b> Estamos en plena Guerra de Sucesión (1701-1713). Aragón y Valencia han apoyado al archiduque Carlos y el ejército borbónico acaba de vencer en <b>Almansa</b> (25 de abril de 1707); Felipe V puede imponer su voluntad. Es un texto de 1707, mucho antes del fin de la guerra, de modo que hay un ánimo de castigo.</li>" +
+    "<li><b>3. Ideas.</b> (a) El <b>derecho de conquista</b>: los reinos perdieron sus derechos por rebelarse. (b) El objetivo es la <b>uniformidad</b> de leyes, costumbres y tribunales. (c) El modelo son las <b>leyes de Castilla</b>. (d) Se abolen «enteramente» los fueros y privilegios.</li>" +
+    "<li><b>4. Relación con el tema.</b> Es el primero de los <b>Decretos de Nueva Planta</b> (1707-1716), que siguen con Mallorca (1715) y Cataluña (1716). Aplican a España el absolutismo y centralismo del modelo francés. Y retoman, ya con éxito, la idea de Olivares (1624) de «reducir estos reinos al estilo y leyes de Castilla» (tema 3).</li>" +
+    "<li><b>5. Conclusión.</b> Es una fuente clave para entender la <b>monarquía absoluta y centralista</b> de los Borbones: la unidad legal de España se hace <b>por la fuerza de las armas</b> y por voluntad del rey, y no por un pacto. La Corona de Aragón pierde sus instituciones propias, una herida que reaparecerá en los debates sobre fueros y nacionalismos de los siglos XIX y XX.</li></ol>" +
+    ojo("Errores típicos: (1) decir que el decreto afecta a «toda España» o a Navarra y País Vasco; (2) llamar «Cortes de Aragón» a las Cortes que pervivieron; (3) no citar el derecho de conquista; (4) fechar la Nueva Planta en 1714 en vez de 1707-1716.") +
+    "<p><b>Y si el documento es otro.</b> Con la <b>Paz de Utrecht (1713)</b>: tratado internacional; contexto de la guerra de sucesión; ideas: reconocimiento de Felipe V, renuncia a la corona francesa, cesión de Gibraltar y Menorca; consecuencias: fin del imperio europeo y equilibrio europeo. Con una <b>fuente sobre el motín de Esquilache</b> (1766) o sobre la <b>expulsión de los jesuitas</b> (1767): contexto de carestía y regalismo, y consecuencias en el poder del rey. Con el <b>Reglamento de libre comercio (1778)</b>: fin del monopolio de Cádiz y auge de la periferia. Con un texto de <b>Jovellanos o Campomanes</b>: ilustración que critica la amortización y los privilegios, pero sin cuestionar al rey.</p>" });
+
+  nuevas.push({ h: "9. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Respuestas modelo en forma de esquema. Estructura: <b>introducción (qué y cuándo) → desarrollo (apartados) → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. La Guerra de Sucesión y la Paz de Utrecht", "Respuesta modelo:", [
+      "<b>Causas.</b> Muerte sin hijos de Carlos II (1700) y testamento a favor de Felipe de Anjou; temor europeo a una unión borbónica.",
+      "<b>Bandos.</b> Felipe V (Francia, Castilla) frente al archiduque Carlos (Inglaterra, Holanda, Imperio, Corona de Aragón): guerra internacional y civil.",
+      "<b>Desarrollo.</b> Gran Alianza de La Haya (1701), Gibraltar (1704), Almansa (1707); en 1711 el archiduque hereda el Imperio; cae Barcelona (1714).",
+      "<b>Utrecht (1713).</b> Felipe V reconocido y renuncia a Francia; Gibraltar y Menorca para Gran Bretaña; Italia y Flandes para Austria.",
+      "<b>Conclusión.</b> Fin del imperio europeo; España centrada en América; y centralización interna."
+    ]) +
+    ejemplo("Pregunta 2. Los Decretos de Nueva Planta y la centralización", "Respuesta modelo:", [
+      "<b>Qué son.</b> Decretos de Felipe V (1707 Aragón y Valencia, 1715 Mallorca, 1716 Cataluña) que suprimen las instituciones propias de la Corona de Aragón.",
+      "<b>Por qué.</b> Castigo por apoyar al archiduque (derecho de conquista) y modelo absolutista francés.",
+      "<b>Cambios.</b> Leyes de Castilla, capitán general, Audiencia, corregidores; Cortes únicas; fin de las Generalitats.",
+      "<b>Excepciones.</b> Navarra y País Vasco conservan fueros por su lealtad.",
+      "<b>Nuevas instituciones.</b> Secretarías de Despacho (1714), intendentes (1718).",
+      "<b>Conclusión.</b> Monarquía absoluta y más uniforme; la herida foral perdura."
+    ]) +
+    ejemplo("Pregunta 3. El reformismo de Carlos III", "Respuesta modelo:", [
+      "<b>Marco.</b> Despotismo ilustrado: «todo para el pueblo, pero sin el pueblo»; ministros Floridablanca, Campomanes, Aranda.",
+      "<b>Economía.</b> Libre comercio de granos (1765) y con América (1778), Sierra Morena, Banco de San Carlos, obras públicas.",
+      "<b>Iglesia.</b> Regalismo y expulsión de los jesuitas (1767).",
+      "<b>Resistencias.</b> Motín de Esquilache (1766); límites estamentales e Inquisición.",
+      "<b>Conclusión.</b> Reformas notables pero incompletas: la estructura estamental no cambió."
+    ]) +
+    ejemplo("Pregunta 4. Política exterior de los Borbones: Pactos de Familia", "Respuesta modelo:", [
+      "<b>Idea.</b> Alianza con la Francia borbónica frente a Gran Bretaña y Austria.",
+      "<b>Pactos.</b> 1733 (Nápoles y Sicilia para Carlos), 1743 (Parma, 1748) y 1761 (Siete Años).",
+      "<b>Resultados.</b> Tronos en Italia para los hijos de Felipe V; pérdida de Florida (1763) y ganancias posteriores en 1783 (Menorca y Florida).",
+      "<b>Conclusión.</b> Balance desigual; España sigue ligada a Francia hasta la Revolución."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz4") + w("orden", "orden4") + w("orden", "orden4b") + w("quiz", "errores") + w("tarjetas", "tarjetas4") });
+
+  B.parte.hesp4a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 4 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta y todas las fechas se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t4.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+
+  var resumen = [
+    "Entre 1700 y 1788 los <b>Borbones</b> llegan al trono tras la <b>Guerra de Sucesión</b> (1701-1713): una guerra europea y una guerra civil. Utrecht (1713) reconoce a Felipe V, pero España pierde Italia y Flandes y cede Gibraltar y Menorca.",
+    "Los <b>Decretos de Nueva Planta</b> (1707-1716) suprimen las instituciones de la Corona de Aragón; solo Navarra y el País Vasco conservan sus fueros. Nacen las secretarías de despacho (1714) y los intendentes (1718).",
+    "<b>Felipe V</b> centraliza y firma los Pactos de Familia; <b>Fernando VI</b> mantiene la paz y Ensenada elabora el Catastro (1749); <b>Carlos III</b> (1759-1788) es el rey del despotismo ilustrado: libre comercio (1778), Sierra Morena, Esquilache (1766) y los jesuitas (1767).",
+    "La Ilustración española es práctica y moderada: «todo para el pueblo, pero sin el pueblo». Sus límites: estamentos privilegiados, tierra amortizada e Inquisición."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "1700-1788 · los primeros Borbones",
+    autores: [
+      { n: "Felipe V", f: "1700-1746", l: "Guerra de Sucesión y Nueva Planta" },
+      { n: "Fernando VI", f: "1746-1759", l: "Paz y reformas de Ensenada" },
+      { n: "Carlos III", f: "1759-1788", l: "Despotismo ilustrado" }
+    ],
+    obras: ["Decreto de Nueva Planta (1707)", "Catastro de Ensenada (1749)"],
+    bloques: [
+      { t: "La Guerra de Sucesión", frases: ["Carlos II muere sin hijos y nombra heredero a Felipe de Anjou.", "Felipe V (Castilla, Francia) contra el archiduque Carlos (Aragón, Inglaterra).", "Utrecht: Gibraltar y Menorca a Gran Bretaña; Italia y Flandes a Austria."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1700", "Testamento y muerte de Carlos II"], ["1707", "Almansa"], ["1713", "Paz de Utrecht"]] } },
+      { t: "Nueva Planta y centralización", frases: ["Se abolen los fueros de Aragón, Valencia, Mallorca y Cataluña.", "Navarra y País Vasco los conservan por ser leales.", "Capitanes generales, Audiencias, intendentes y secretarías."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1707", "Aragón y Valencia"], ["1715", "Mallorca"], ["1716", "Cataluña"], ["1714", "Secretarías de Despacho"]] } },
+      { t: "Felipe V y Fernando VI", frases: ["Ministros franceses e italianos; Isabel de Farnesio.", "Pactos de Familia con Francia.", "Fernando VI: neutralidad, Ensenada y Concordato de 1753."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1733", "Primer Pacto de Familia"], ["1749", "Catastro de Ensenada"], ["1753", "Concordato"]] } },
+      { t: "Carlos III (1759-1788)", frases: ["Ministros: Esquilache, Aranda, Campomanes, Floridablanca.", "Motín de Esquilache (1766) y expulsión de los jesuitas (1767).", "Libre comercio con América (1778) y Sierra Morena."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1766", "Motín de Esquilache"], ["1767", "Expulsión de los jesuitas"], ["1778", "Libre comercio"]] } },
+      { t: "Economía y sociedad", frases: ["La población crece de 7-8 a 10,4 millones.", "Mayorazgos y manos muertas bloquean la agricultura.", "Cataluña despega con las indianas."] },
+      { t: "Ilustración y límites", frases: ["Razón, ciencia y progreso, pero moderados y católicos.", "Academias, Sociedades Económicas, Feijoo, Campomanes, Jovellanos.", "Límites: privilegios, Inquisición y absolutismo."] }
+    ],
+    resumen: [
+      "Los Borbones <b>centralizan</b> España con las leyes de Castilla y crean un Estado de funcionarios (secretarios, intendentes).",
+      "España pierde su imperio europeo (1713) y se centra en <b>América</b>; el libre comercio (1778) lo refuerza.",
+      "El <b>despotismo ilustrado</b> reforma desde arriba, sin tocar los privilegios de fondo: «todo para el pueblo, pero sin el pueblo»."
+    ],
+    conecta: [
+      { con: "Tema 3 (Monarquía Hispánica):", rel: "el testamento de 1700 abre la guerra; Olivares ya había querido uniformar los reinos." },
+      { con: "Tema 5 (Antiguo Régimen en crisis):", rel: "tras 1788 llegan Carlos IV, la Revolución francesa y la Guerra de la Independencia." }
+    ],
+    claves: [
+      ["Guerra de Sucesión", "Conflicto europeo y civil (1701-1713) por el trono de Carlos II"],
+      ["Paz de Utrecht", "Tratado de 1713: reconoce a Felipe V; Gibraltar y Menorca pasan a Gran Bretaña"],
+      ["Decretos de Nueva Planta", "Decretos de 1707-1716 que suprimen las instituciones de la Corona de Aragón"],
+      ["Secretarías de Despacho", "Ministerios incipientes (1714) que sustituyen el poder de los Consejos"],
+      ["Intendente", "Agente del rey en cada provincia para Hacienda y fomento (1718, 1749)"],
+      ["Pactos de Familia", "Alianzas entre los Borbones de España y Francia (1733, 1743, 1761)"],
+      ["Regalismo", "Defensa del poder del rey frente al del papa y de la Iglesia"],
+      ["Despotismo ilustrado", "Reformas racionales desde un rey absoluto: todo para el pueblo, pero sin el pueblo"],
+      ["Motín de Esquilache", "Revuelta de Madrid (1766) por el precio del pan y un bando sobre las capas"]
+    ],
+    cita: { txt: "Reducir todos mis reinos de España a la uniformidad de unas mismas leyes, usos, costumbres y tribunales, gobernándose igualmente todos por las leyes de Castilla.", autor: "Felipe V", obra: "Decreto de Nueva Planta de Valencia y Aragón, 1707 (fragmento adaptado)" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    ministros: {
+      titulo: "Ministros e ilustrados de Carlos III",
+      consigna: "Une cada personaje con su papel.",
+      pares: [
+        ["Marqués de Esquilache", "Ministro de Hacienda y Guerra; cae tras el motín de 1766"],
+        ["Conde de Aranda", "Presidente del Consejo de Castilla desde 1766"],
+        ["Campomanes", "Fiscal del Consejo de Castilla; regalista"],
+        ["Floridablanca", "Secretario de Estado (1777-1792) y Junta Suprema de Estado (1787)"],
+        ["Olavide", "Organizador de las colonias de Sierra Morena; procesado por la Inquisición"],
+        ["Feijoo", "Autor del Teatro crítico universal, contra las supersticiones"]
+      ]
+    },
+    utrecht: {
+      titulo: "Qué cede España en Utrecht",
+      consigna: "Toca cada cesión y después quién la recibe.",
+      categorias: ["Gran Bretaña", "Austria", "Saboya"],
+      items: [
+        { t: "Gibraltar", c: 0 },
+        { t: "Menorca", c: 0 },
+        { t: "Asiento de negros y navío de permiso", c: 0 },
+        { t: "Milán", c: 1 },
+        { t: "Nápoles", c: 1 },
+        { t: "Cerdeña", c: 1 },
+        { t: "Países Bajos españoles", c: 1 },
+        { t: "Sicilia", c: 2 }
+      ]
+    },
+    reinados4: {
+      titulo: "¿De qué reinado es?",
+      consigna: "Toca un hecho y después el reinado al que corresponde.",
+      categorias: ["Felipe V", "Fernando VI", "Carlos III"],
+      items: [
+        { t: "Paz de Utrecht (1713)", c: 0 },
+        { t: "Decreto de Nueva Planta de Cataluña (1716)", c: 0 },
+        { t: "Primer Pacto de Familia (1733)", c: 0 },
+        { t: "Ordenanza de intendentes (1718)", c: 0 },
+        { t: "Catastro de Ensenada (1749)", c: 1 },
+        { t: "Tratado de Madrid con Portugal (1750)", c: 1 },
+        { t: "Concordato con la Santa Sede (1753)", c: 1 },
+        { t: "Motín de Esquilache (1766)", c: 2 },
+        { t: "Expulsión de los jesuitas (1767)", c: 2 },
+        { t: "Libre comercio con América (1778)", c: 2 },
+        { t: "Banco de San Carlos (1782)", c: 2 }
+      ]
+    },
+    orden4: {
+      titulo: "De la guerra a las intendencias",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Muere Carlos II (1700)" },
+        { t: "Los ingleses toman Gibraltar (1704)" },
+        { t: "Victoria borbónica en Almansa (1707)" },
+        { t: "Paz de Utrecht (1713)" },
+        { t: "Decreto de Nueva Planta de Cataluña (1716)" },
+        { t: "Ordenanza de intendentes (1718)" }
+      ]
+    },
+    orden4b: {
+      titulo: "De Fernando VI a Carlos III",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Catastro de Ensenada (1749)" },
+        { t: "Concordato con la Santa Sede (1753)" },
+        { t: "Motín de Esquilache (1766)" },
+        { t: "Expulsión de los jesuitas (1767)" },
+        { t: "Libre comercio con América (1778)" },
+        { t: "Paz de Versalles (1783)" }
+      ]
+    },
+    quiz4: {
+      titulo: "Test del tema 4",
+      preguntas: [
+        { q: "¿A quién nombró heredero Carlos II en su testamento?", op: ["A Felipe de Anjou", "Al archiduque Carlos", "A Luis XIV", "Al duque de Baviera"], ok: 0, porque: "Felipe de Anjou, nieto de Luis XIV, reinaría como Felipe V." },
+        { q: "¿Qué territorios cede España a Gran Bretaña en Utrecht?", op: ["Gibraltar y Menorca", "Gibraltar y Mallorca", "Menorca y Cerdeña", "Ceuta y Gibraltar"], ok: 0, porque: "Gibraltar y Menorca; Cerdeña, Milán y Nápoles fueron a Austria." },
+        { q: "¿Qué apoyó a Felipe V en la guerra?", op: ["Castilla, Navarra y País Vasco", "La Corona de Aragón", "Inglaterra y Holanda", "El Imperio"], ok: 0, porque: "La Corona de Aragón apoyó al archiduque, como Inglaterra, Holanda y el Imperio." },
+        { q: "Los Decretos de Nueva Planta…", op: ["suprimen las instituciones propias de la Corona de Aragón", "abolen los fueros de toda España", "crean las Cortes de Cádiz", "restablecen las Cortes de Aragón"], ok: 0, porque: "Fueron entre 1707 y 1716 y no afectaron a Navarra ni al País Vasco." },
+        { q: "¿Qué eran las intendencias?", op: ["Delegados del rey para Hacienda y fomento en cada provincia", "Tribunales de la Inquisición", "Consejos de nobles", "Compañías comerciales"], ok: 0, porque: "Los intendentes (1718, definitivos desde 1749) eran agentes directos del rey." },
+        { q: "¿Qué rey reinó de 1746 a 1759?", op: ["Fernando VI", "Felipe V", "Carlos III", "Carlos IV"], ok: 0, porque: "Fernando VI, el reinado de la paz y de Ensenada." },
+        { q: "El Catastro de Ensenada pretendía…", op: ["una única contribución proporcional a la riqueza", "expulsar a los jesuitas", "liberar el comercio con América", "crear la Casa de Contratación"], ok: 0, porque: "Quería sustituir los impuestos por una única contribución; los privilegiados lo frenaron." },
+        { q: "¿Qué provocó el Motín de Esquilache (1766)?", op: ["La carestía del pan y un bando sobre capas y sombreros", "La expulsión de los jesuitas", "El Concordato de 1753", "El libre comercio con América"], ok: 0, porque: "La expulsión de los jesuitas es posterior (1767) y se atribuyó al motín." },
+        { q: "El Reglamento de libre comercio de 1778…", op: ["acabó con el monopolio de Cádiz sobre el comercio con América", "abrió América a todas las naciones", "creó la Casa de Contratación", "suprimió los aranceles en España"], ok: 0, porque: "Los puertos peninsulares podían comerciar con América, pero seguía el monopolio español." },
+        { q: "El lema del despotismo ilustrado es…", op: ["todo para el pueblo, pero sin el pueblo", "libertad, igualdad, fraternidad", "un rey, una ley, una fe", "el Estado soy yo"], ok: 0, porque: "El rey reforma, pero sin compartir el poder." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["Los Decretos de Nueva Planta abolieron los fueros de toda España", "Los Decretos afectaron a Aragón, Valencia, Mallorca y Cataluña", "Navarra y el País Vasco conservaron sus fueros", "El primero es de 1707"], ok: 0, porque: "Solo se suprimieron en la Corona de Aragón; Navarra y el País Vasco, leales, los conservaron." },
+        { q: "¿Cuál es FALSA?", op: ["Felipe V unió las coronas de España y Francia", "Felipe V renunció a sus derechos al trono francés", "Utrecht es de 1713", "Felipe V era nieto de Luis XIV"], ok: 0, porque: "Utrecht impidió la unión: Felipe V renunció al trono francés." },
+        { q: "¿Cuál es FALSA?", op: ["España cedió Gibraltar y Menorca a Austria", "España cedió Gibraltar y Menorca a Gran Bretaña", "Milán y Nápoles pasaron a Austria", "Gran Bretaña obtuvo el asiento de negros"], ok: 0, porque: "Gibraltar y Menorca fueron para Gran Bretaña, no para Austria." },
+        { q: "¿Cuál es FALSA?", op: ["El Motín de Esquilache ocurrió en 1767", "La expulsión de los jesuitas es de 1767", "El motín fue en Madrid en 1766", "Esquilache era ministro de Carlos III"], ok: 0, porque: "El motín es de 1766; en 1767 se expulsó a los jesuitas." },
+        { q: "¿Cuál es FALSA?", op: ["El Catastro de Ensenada se hizo con Carlos III", "El Catastro es de 1749", "Ensenada fue ministro de Fernando VI", "Buscaba una única contribución"], ok: 0, porque: "Se hizo con Fernando VI (1749); Carlos III empieza a reinar en 1759." },
+        { q: "¿Cuál es FALSA?", op: ["El libre comercio de 1778 abrió América a todas las naciones europeas", "El libre comercio acabó con el monopolio de Cádiz", "Benefició sobre todo a la periferia", "Mantuvo el monopolio español sobre las colonias"], ok: 0, porque: "Solo se liberalizó el comercio entre los puertos españoles y América." },
+        { q: "¿Cuál es FALSA?", op: ["Felipe V abdicó definitivamente en 1724", "Luis I murió en 1724", "Felipe V volvió a reinar tras la muerte de Luis I", "Felipe V reinó hasta 1746"], ok: 0, porque: "La abdicación fue temporal: Luis I murió ese año y Felipe V volvió al trono." },
+        { q: "¿Cuál es FALSA?", op: ["El despotismo ilustrado implicaba compartir el poder con unas Cortes", "El rey seguía siendo absoluto", "Las reformas venían de arriba", "El lema es «todo para el pueblo, pero sin el pueblo»"], ok: 0, porque: "El despotismo ilustrado mantiene el poder absoluto del rey; no hay participación popular." }
+      ]
+    },
+    tarjetas4: {
+      titulo: "Tarjetas del tema 4",
+      cartas: [
+        { a: "Testamento de Carlos II (1700)", b: "Nombra heredero a Felipe de Anjou, nieto de Luis XIV" },
+        { a: "Guerra de Sucesión", b: "1701-1713: guerra europea y guerra civil" },
+        { a: "Bando borbónico", b: "Castilla, Francia, Navarra y País Vasco" },
+        { a: "Bando austracista", b: "Corona de Aragón, Inglaterra, Holanda, Imperio" },
+        { a: "Gibraltar (1704)", b: "Tomada por una flota anglo-holandesa; cedida en Utrecht" },
+        { a: "Almansa (1707)", b: "Victoria borbónica que abre la puerta a la Nueva Planta" },
+        { a: "Utrecht (1713)", b: "Reconoce a Felipe V; Gibraltar y Menorca a Gran Bretaña; Italia y Flandes a Austria" },
+        { a: "11 de septiembre de 1714", b: "Cae Barcelona" },
+        { a: "Nueva Planta (1707-1716)", b: "Abolición de las instituciones de la Corona de Aragón" },
+        { a: "Aragón y Valencia", b: "Decreto del 29 de junio de 1707" },
+        { a: "Mallorca", b: "Decreto de 1715" },
+        { a: "Cataluña", b: "Decreto de 1716; Audiencia, capitán general y Universidad de Cervera" },
+        { a: "Navarra y País Vasco", b: "Conservan sus fueros por su lealtad a Felipe V" },
+        { a: "Secretarías de Despacho (1714)", b: "Antecedente de los ministerios" },
+        { a: "Intendentes (1718)", b: "Delegados del rey en cada provincia; definitivos desde 1749" },
+        { a: "Pactos de Familia", b: "Alianzas con Francia: 1733, 1743, 1761" },
+        { a: "Fernando VI", b: "1746-1759: neutralidad y reformas de Ensenada" },
+        { a: "Catastro de Ensenada (1749)", b: "Encuesta de riqueza para una única contribución; no se aplicó" },
+        { a: "Concordato (1753)", b: "El rey obtiene el patronato regio sobre la Iglesia" },
+        { a: "Carlos III", b: "1759-1788: despotismo ilustrado" },
+        { a: "Motín de Esquilache (1766)", b: "Revuelta en Madrid; cae Esquilache" },
+        { a: "Expulsión de los jesuitas (1767)", b: "Pragmática Sanción del 2 de abril" },
+        { a: "Sierra Morena (1767)", b: "Nuevas Poblaciones con colonos extranjeros; La Carolina" },
+        { a: "Libre comercio (1778)", b: "Fin del monopolio de Cádiz con América" },
+        { a: "Paz de Versalles (1783)", b: "España recupera Menorca y Florida" },
+        { a: "Despotismo ilustrado", b: "Todo para el pueblo, pero sin el pueblo" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, enun, valor, pasos) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "num", etiqueta: "Años", valor: valor, unidad: "años" }, pasos: pasos, resultado: valor + " años" });
+  }
+
+  // ---- nivel 1
+  O("hb1", 1, "¿A quién nombró heredero Carlos II en su testamento de 1700?", ["Felipe de Anjou", "El archiduque Carlos", "Luis XIV", "José Fernando de Baviera"], 0, ["Felipe de Anjou, nieto de Luis XIV, sería Felipe V."]);
+  O("hb2", 1, "¿Qué tratado puso fin en 1713 a la Guerra de Sucesión española?", ["Utrecht", "Westfalia", "Tordesillas", "Versalles"], 0, ["Utrecht (1713); Westfalia es de 1648, Tordesillas de 1494 y Versalles de 1783."]);
+  O("hb3", 1, "¿Qué dos territorios cedió España a Gran Bretaña en Utrecht?", ["Gibraltar y Menorca", "Gibraltar y Mallorca", "Menorca y Cerdeña", "Ceuta y Gibraltar"], 0, ["Gibraltar (tomada en 1704) y la isla de Menorca."]);
+  T("hb4", 1, "Completa: la Corona de Aragón apoyó en la guerra al archiduque ______ de Austria.", "Nombre =", ["Carlos"], ["El archiduque Carlos, hijo del emperador Leopoldo I; se proclamó rey de España como Carlos III."]);
+  O("hb5", 1, "¿En qué año se promulgó el decreto de Nueva Planta para Aragón y Valencia?", ["1707", "1700", "1713", "1716"], 0, ["1707, tras la victoria de Almansa. Cataluña fue en 1716."]);
+  O("hb6", 1, "¿Qué territorios conservaron sus fueros tras la Nueva Planta?", ["Navarra y el País Vasco", "Cataluña y Aragón", "Valencia y Mallorca", "Castilla y Andalucía"], 0, ["Los que apoyaron a Felipe V: Navarra y las provincias vascas."]);
+  T("hb7", 1, "Completa: las ______ de Estado y del Despacho (1714) son el antecedente de los ministerios.", "Palabra =", ["Secretarías", "Secretarias"], ["Los secretarios de despacho sustituyen poco a poco a los Consejos."]);
+  O("hb8", 1, "¿Qué rey reinó entre 1759 y 1788?", ["Carlos III", "Carlos IV", "Fernando VI", "Felipe V"], 0, ["Carlos III murió el 14 de diciembre de 1788."]);
+  O("hb9", 1, "¿Qué ministro de Fernando VI promovió el Catastro (1749)?", ["Ensenada", "Floridablanca", "Aranda", "Campomanes"], 0, ["Ensenada era ministro de Hacienda, Guerra, Marina e Indias."]);
+  M("hb10", 1, "Empareja cada personaje con su papel.", [
+    C("Esquilache", ["Cae tras el motín de 1766", "Preside el Consejo de Castilla desde 1766", "Fiscal del Consejo de Castilla", "Secretario de Estado (1777-1792)"], 0),
+    C("Aranda", ["Cae tras el motín de 1766", "Preside el Consejo de Castilla desde 1766", "Fiscal del Consejo de Castilla", "Secretario de Estado (1777-1792)"], 1),
+    C("Campomanes", ["Cae tras el motín de 1766", "Preside el Consejo de Castilla desde 1766", "Fiscal del Consejo de Castilla", "Secretario de Estado (1777-1792)"], 2),
+    C("Floridablanca", ["Cae tras el motín de 1766", "Preside el Consejo de Castilla desde 1766", "Fiscal del Consejo de Castilla", "Secretario de Estado (1777-1792)"], 3)],
+    ["Esquilache, 1766; Aranda, presidente del Consejo; Campomanes, fiscal; Floridablanca, Estado."], "Esquilache–cae; Aranda–Consejo; Campomanes–fiscal; Floridablanca–Estado");
+  O("hb11", 1, "¿En qué año fue el Motín de Esquilache?", ["1766", "1759", "1767", "1778"], 0, ["1766; la expulsión de los jesuitas fue un año después."]);
+  O("hb12", 1, "¿En qué año se expulsó a los jesuitas de España?", ["1767", "1766", "1759", "1773"], 0, ["Pragmática Sanción del 2 de abril de 1767. En 1773 el papa suprimió la Compañía."]);
+  O("hb13", 1, "¿En qué año se aprobó el libre comercio con América?", ["1778", "1713", "1749", "1788"], 0, ["Reglamento de 1778, con Carlos III."]);
+  O("hb14", 1, "¿Quién escribió el «Teatro crítico universal» contra las supersticiones?", ["Feijoo", "Jovellanos", "Campomanes", "Olavide"], 0, ["Feijoo, monje benedictino, desde 1726."]);
+  O("hb15", 1, "¿Qué lema resume el despotismo ilustrado?", ["Todo para el pueblo, pero sin el pueblo", "Un rey, una ley, una fe", "Libertad, igualdad, fraternidad", "El Estado soy yo"], 0, ["Reformas desde el rey absoluto, sin participación popular."]);
+
+  // ---- nivel 2
+  V("hb16", 2, "«La Guerra de Sucesión fue solo una guerra entre potencias europeas.»", false, [
+    "Falso: fue también una guerra civil entre españoles (Castilla y Corona de Aragón)",
+    "Verdadero: los españoles no participaron",
+    "Falso: solo fue una guerra civil",
+    "Verdadero: todas las tropas eran extranjeras"], 0,
+    ["Tuvo dimensión internacional y civil: Castilla con Felipe V y la Corona de Aragón con el archiduque."], "Falso: internacional y civil");
+  V("hb17", 2, "«En Utrecht Felipe V renunció a sus derechos al trono de Francia.»", true, [
+    "Verdadero: así se evitaba la unión de las dos coronas",
+    "Falso: Francia y España quedaron unidas",
+    "Falso: renunció al trono español",
+    "Verdadero: porque el archiduque ya era emperador"], 0,
+    ["Era la condición para que Gran Bretaña aceptara a un Borbón en Madrid."], "Verdadero: evita la unión de coronas");
+  V("hb18", 2, "«Los Decretos de Nueva Planta abolieron también los fueros de Navarra.»", false, [
+    "Falso: Navarra y el País Vasco los conservaron por apoyar a Felipe V",
+    "Verdadero: afectaron a toda España",
+    "Verdadero: Navarra apoyó al archiduque",
+    "Falso: Navarra no tenía fueros"], 0,
+    ["Los fueros se suprimieron en la Corona de Aragón, derrotada; Navarra y el País Vasco fueron leales."], "Falso: Navarra mantuvo sus fueros");
+  M("hb19", 2, "Empareja cada territorio con el año de su decreto de Nueva Planta.", [
+    C("Valencia", ["1707", "1715", "1716"], 0),
+    C("Mallorca", ["1707", "1715", "1716"], 1),
+    C("Cataluña", ["1707", "1715", "1716"], 2)],
+    ["Aragón y Valencia, 1707; Mallorca, 1715; Cataluña, 1716."], "Valencia 1707; Mallorca 1715; Cataluña 1716");
+  O("hb20", 2, "¿Cuál NO fue una consecuencia de la Paz de Utrecht?", ["España conservó Milán y Nápoles", "Gibraltar pasó a Gran Bretaña", "Felipe V fue reconocido rey", "España perdió Flandes"], 0, ["Milán, Nápoles y Cerdeña pasaron a Austria."]);
+  O("hb21", 2, "¿Cuál es el orden cronológico correcto?", [
+    "Gibraltar → Almansa → Utrecht → Intendentes",
+    "Almansa → Gibraltar → Utrecht → Intendentes",
+    "Utrecht → Gibraltar → Almansa → Intendentes",
+    "Gibraltar → Utrecht → Almansa → Intendentes"], 0, ["Gibraltar (1704), Almansa (1707), Utrecht (1713) e intendentes (1718)."]);
+  O("hb22", 2, "¿Cuál es el orden cronológico correcto?", [
+    "Catastro → Concordato → Esquilache → Libre comercio",
+    "Concordato → Catastro → Esquilache → Libre comercio",
+    "Catastro → Esquilache → Concordato → Libre comercio",
+    "Catastro → Concordato → Libre comercio → Esquilache"], 0, ["Catastro (1749), Concordato (1753), Esquilache (1766) y libre comercio (1778)."]);
+  O("hb23", 2, "¿Cuál es el orden cronológico correcto?", [
+    "Pacto de Familia de 1733 → Fernando VI → Carlos III → Versalles",
+    "Fernando VI → Pacto de Familia de 1733 → Carlos III → Versalles",
+    "Pacto de Familia de 1733 → Carlos III → Fernando VI → Versalles",
+    "Pacto de Familia de 1733 → Fernando VI → Versalles → Carlos III"], 0, ["1733, 1746 (Fernando VI), 1759 (Carlos III) y 1783 (Versalles)."]);
+  O("hb24", 2, "¿Qué diferencia a un intendente de un capitán general?", ["El intendente se ocupa de Hacienda y fomento; el capitán general de lo militar", "El intendente manda el ejército", "El capitán general recauda impuestos", "No hay diferencia"], 0, ["El capitán general mandaba las tropas y presidía la Audiencia; el intendente, la Hacienda y el fomento."]);
+  M("hb25", 2, "Empareja cada Pacto de Familia con su resultado.", [
+    C("Primero (1733)", ["Nápoles y Sicilia para el infante Carlos", "Parma para el infante Felipe", "Guerra de los Siete Años y pérdida de Florida"], 0),
+    C("Segundo (1743)", ["Nápoles y Sicilia para el infante Carlos", "Parma para el infante Felipe", "Guerra de los Siete Años y pérdida de Florida"], 1),
+    C("Tercero (1761)", ["Nápoles y Sicilia para el infante Carlos", "Parma para el infante Felipe", "Guerra de los Siete Años y pérdida de Florida"], 2)],
+    ["Nápoles y Sicilia (1734), Parma (1748) y Florida cedida en 1763."], "1733–Nápoles; 1743–Parma; 1761–Siete Años");
+  V("hb26", 2, "«Ensenada logró implantar la única contribución en Castilla.»", false, [
+    "Falso: el Catastro se hizo, pero los privilegiados lo frenaron y no se aplicó",
+    "Verdadero: desde 1749 todos pagaron lo mismo",
+    "Verdadero: la Iglesia lo apoyó",
+    "Falso: nunca se hizo ningún catastro"], 0,
+    ["El Catastro (1749) fue una gran encuesta; la reforma fiscal no se llevó a cabo."], "Falso: no se aplicó");
+  O("hb27", 2, "¿Qué medida fue la chispa del Motín de Esquilache?", ["El bando sobre capas largas y sombreros de ala ancha", "La expulsión de los jesuitas", "El libre comercio con América", "El Concordato de 1753"], 0, ["Se sumó a la carestía del pan; el bando era de seguridad pública."]);
+  V("hb28", 2, "«El Concordato de 1753 reconoció al rey el patronato sobre la Iglesia.»", true, [
+    "Verdadero: fue un triunfo del regalismo con Fernando VI",
+    "Falso: lo firmó Carlos III",
+    "Falso: dio más poder al papa",
+    "Verdadero: lo firmó Felipe V"], 0,
+    ["Fernando VI obtuvo el derecho de presentar a casi todos los obispos."], "Verdadero: regalismo");
+  O("hb29", 2, "¿Qué es el regalismo?", ["La defensa del poder del rey frente al del papa", "El poder de los validos", "La unión de Castilla y Aragón", "La libertad de comercio"], 0, ["El rey controla a la Iglesia: patronato (1753) y expulsión de los jesuitas (1767)."]);
+  O("hb30", 2, "¿Qué fueron las Nuevas Poblaciones de Sierra Morena (1767)?", ["Colonias de agricultores extranjeros, con La Carolina como capital", "Fábricas reales de tapices", "Colonias penales en América", "Una escuela militar"], 0, ["Se organizaron con Olavide para poblar y asegurar el camino de Andalucía."]);
+  V("hb31", 2, "«Con el libre comercio de 1778 las colonias podían comerciar con cualquier país.»", false, [
+    "Falso: solo se abrió el comercio entre varios puertos españoles y América",
+    "Verdadero: se acabó el monopolio español",
+    "Verdadero: Inglaterra comerciaba con las Indias",
+    "Falso: se prohibió comerciar con América"], 0,
+    ["Se acabó el monopolio de Cádiz, no el monopolio español."], "Falso: seguía el monopolio español");
+  O("hb32", 2, "¿Qué política exterior siguió Fernando VI?", ["Neutralidad", "Guerra con Gran Bretaña", "Alianza con Austria", "Expansión en Italia"], 0, ["Fernando VI (1746-1759) mantuvo la paz con Francia y Gran Bretaña."]);
+  O("hb33", 2, "¿Qué territorio recuperó su derecho civil en 1711?", ["Aragón", "Valencia", "Navarra", "Galicia"], 0, ["Aragón recuperó su derecho civil; Valencia, no."]);
+
+  // ---- nivel 3
+  NU("hb34", "¿Cuántos años reinó Carlos III (1759-1788)?", 29, ["1788 − 1759 = 29."]);
+  NU("hb35", "¿Cuántos años duró el reinado de Felipe V (1700-1746), incluyendo el breve de Luis I?", 46, ["1746 − 1700 = 46."]);
+  NU("hb36", "¿Cuántos años pasaron entre el primer (1707) y el último (1716) Decreto de Nueva Planta?", 9, ["1716 − 1707 = 9."]);
+  NU("hb37", "¿Cuántos años separan el Motín de Esquilache (1766) del libre comercio con América (1778)?", 12, ["1778 − 1766 = 12."]);
+  T("hb38", 3, "Completa: en 1763 España cedió Florida a Gran Bretaña en el Tratado de ______.", "Ciudad =", ["París", "Paris"], ["Fue el fin de la Guerra de los Siete Años; Francia compensó a España con Luisiana."]);
+  O("hb39", 3, "¿Qué diferencia hay entre el centralismo de Olivares (1624) y el de Felipe V (1707)?", ["Felipe V pudo imponerlo tras vencer en la guerra; Olivares provocó revueltas", "Olivares lo logró y Felipe V no", "Felipe V respetó los fueros", "No hay diferencia"], 0, ["Olivares (1640) fracasó; Felipe V aplicó el derecho de conquista."]);
+  V("hb40", 3, "«Carlos III compartió el poder con unas Cortes.»", false, [
+    "Falso: gobernó como rey absoluto con ministros ilustrados",
+    "Verdadero: sus ministros formaban un parlamento",
+    "Verdadero: restableció las Cortes de Aragón",
+    "Falso: no tuvo ministros"], 0,
+    ["Despotismo ilustrado: reformas desde arriba, sin participación popular."], "Falso: absolutismo");
+  O("hb41", 3, "En el Decreto de 1707, ¿qué argumento justifica abolir los fueros de Aragón y Valencia?", ["El derecho de conquista por haberse rebelado", "El acuerdo de las Cortes", "La petición del papa", "El tratado de Utrecht"], 0, ["«Considerando haber perdido los reinos [...] por la rebelión que cometieron, el derecho de la conquista»."]);
+  M("hb42", 3, "Comentario del Decreto de 1707: relaciona cada paso con su idea.", [
+    C("Clasificación", ["Texto jurídico-político y público: un decreto real", "Guerra de Sucesión tras Almansa", "Decretos de Nueva Planta; centralismo y uniformidad"], 0),
+    C("Contexto", ["Texto jurídico-político y público: un decreto real", "Guerra de Sucesión tras Almansa", "Decretos de Nueva Planta; centralismo y uniformidad"], 1),
+    C("Relación con el tema", ["Texto jurídico-político y público: un decreto real", "Guerra de Sucesión tras Almansa", "Decretos de Nueva Planta; centralismo y uniformidad"], 2)],
+    ["Clasifica la fuente, sitúala en 1707 y relaciónala con la Nueva Planta."], "Clasificación, contexto y relación");
+  R("hb43", "Explica la Guerra de Sucesión y la Paz de Utrecht. (Pregunta tipo PAU)", 9, [
+    { t: "Causa: muerte de Carlos II sin hijos (1700) y testamento a favor de Felipe de Anjou", p: 0.4 },
+    { t: "Bandos: Felipe V (Francia, Castilla) y archiduque Carlos (Inglaterra, Holanda, Imperio, Corona de Aragón); doble carácter internacional y civil", p: 0.5 },
+    { t: "Desarrollo: Gran Alianza (1701), Gibraltar (1704), Almansa (1707), Barcelona (1714)", p: 0.4 },
+    { t: "Utrecht (1713): Felipe V reconocido y renuncia a Francia; Gibraltar y Menorca; Italia y Flandes", p: 0.5 },
+    { t: "Conclusión: fin del imperio europeo y centralización", p: 0.2 }],
+    ["Causas.", "Bandos.", "Desarrollo.", "Utrecht.", "Conclusión."], "Una sucesión que se convierte en guerra europea y civil y acaba en Utrecht con una España centrada en América");
+  R("hb44", "Explica los Decretos de Nueva Planta y la centralización borbónica. (Pregunta tipo PAU)", 9, [
+    { t: "Fechas: 1707 (Aragón y Valencia), 1715 (Mallorca), 1716 (Cataluña) y por qué (derecho de conquista)", p: 0.5 },
+    { t: "Qué se suprime: fueros, Cortes e instituciones propias; leyes de Castilla", p: 0.4 },
+    { t: "Excepciones: Navarra y País Vasco", p: 0.3 },
+    { t: "Nuevo gobierno: capitán general, Audiencia, intendentes (1718) y secretarías (1714)", p: 0.5 },
+    { t: "Conclusión: monarquía absoluta y uniforme; modelo francés", p: 0.3 }],
+    ["Fechas y causa.", "Qué se suprime.", "Excepciones.", "Instituciones.", "Conclusión."], "Una monarquía absoluta y uniforme impuesta por derecho de conquista, salvo en Navarra y País Vasco");
+  R("hb45", "Explica el reformismo de Carlos III y sus límites. (Pregunta tipo PAU)", 9, [
+    { t: "Despotismo ilustrado y ministros (Aranda, Campomanes, Floridablanca)", p: 0.4 },
+    { t: "Economía: libre comercio (1778), Sierra Morena, obras públicas, Banco de San Carlos", p: 0.5 },
+    { t: "Iglesia: regalismo y expulsión de los jesuitas (1767)", p: 0.4 },
+    { t: "Resistencias: Motín de Esquilache (1766)", p: 0.4 },
+    { t: "Límites: estamentos, tierra amortizada, Inquisición", p: 0.3 }],
+    ["Marco.", "Economía.", "Iglesia.", "Esquilache.", "Límites."], "Reformas de un rey absoluto que no cambiaron la estructura estamental");
+  R("hb46", "Explica la política exterior de los primeros Borbones y los Pactos de Familia. (Pregunta tipo PAU)", 9, [
+    { t: "Idea: alianza con Francia frente a Gran Bretaña y Austria", p: 0.4 },
+    { t: "Primero (1733) y segundo (1743): Nápoles y Sicilia, y Parma", p: 0.5 },
+    { t: "Tercero (1761): Guerra de los Siete Años y pérdida de Florida (1763)", p: 0.5 },
+    { t: "Recuperación de Menorca y Florida en 1783", p: 0.4 },
+    { t: "Conclusión: balance desigual", p: 0.2 }],
+    ["Idea.", "Primeros pactos.", "Tercero.", "Versalles.", "Balance."], "Alianza familiar con Francia con resultados desiguales");
+  R("hb47", "Comenta el texto del Decreto de Nueva Planta de 1707 (clasificación, contexto, ideas, relación y conclusión).", 9, [
+    { t: "Clasificación: texto jurídico-político y público; autor Felipe V", p: 0.4 },
+    { t: "Contexto: Guerra de Sucesión, victoria de Almansa (1707), derecho de conquista", p: 0.4 },
+    { t: "Ideas: uniformidad de leyes, leyes de Castilla, abolición de fueros", p: 0.5 },
+    { t: "Relación: Decretos de Nueva Planta, Navarra y País Vasco como excepción, Olivares", p: 0.4 },
+    { t: "Conclusión: absolutismo y centralismo borbónico", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación.", "Conclusión."], "Un decreto que abolió los fueros de Aragón y Valencia por derecho de conquista");
+  R("hb48", "Compara el Motín de Esquilache (1766) y la expulsión de los jesuitas (1767): causas y consecuencias. (Pregunta tipo PAU)", 9, [
+    { t: "Esquilache: carestía del pan y bando sobre capas; cae el ministro", p: 0.5 },
+    { t: "Jesuitas: Pragmática Sanción de 1767, acusados de instigar el motín", p: 0.4 },
+    { t: "Causas profundas: regalismo, poder de la Compañía, cuarto voto al papa", p: 0.4 },
+    { t: "Relación entre ambos hechos: el motín como pretexto", p: 0.4 },
+    { t: "Consecuencias: Aranda al frente del Consejo y refuerzo del rey sobre la Iglesia", p: 0.3 }],
+    ["Esquilache.", "Jesuitas.", "Regalismo.", "Relación.", "Consecuencias."], "Un motín de subsistencias que sirvió de pretexto para un golpe regalista");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Cronología del tema 4", ancha: true,
+      tabla: { cab: ["Fecha", "Hecho"], filas: [
+        ["1700", "Muere Carlos II"],
+        ["1707", "Almansa; Nueva Planta de Aragón y Valencia"],
+        ["1713", "Paz de Utrecht"],
+        ["1714", "Secretarías de Despacho"],
+        ["1716", "Nueva Planta de Cataluña"],
+        ["1749", "Catastro de Ensenada"],
+        ["1766", "Motín de Esquilache"],
+        ["1767", "Expulsión de los jesuitas"],
+        ["1778", "Libre comercio con América"],
+        ["1788", "Muere Carlos III"]
+      ] } },
+    { titulo: "La Paz de Utrecht", ancha: true,
+      tabla: { cab: ["Qué", "Quién"], filas: [
+        ["Gibraltar y Menorca", "Gran Bretaña"],
+        ["Asiento de negros", "Gran Bretaña"],
+        ["Milán, Nápoles, Cerdeña y Flandes", "Austria"],
+        ["Sicilia", "Saboya"],
+        ["Corona de España", "Felipe V, con renuncia al trono francés"]
+      ] } },
+    { titulo: "Nueva Planta por territorios", ancha: true,
+      tabla: { cab: ["Territorio", "Decreto", "Suerte"], filas: [
+        ["Aragón y Valencia", "1707", "Pierden fueros (Aragón recupera su derecho civil en 1711)"],
+        ["Mallorca", "1715", "Pierde sus instituciones"],
+        ["Cataluña", "1716", "Pierde sus instituciones; Audiencia y capitán general"],
+        ["Navarra y País Vasco", "—", "Conservan sus fueros"]
+      ] } },
+    { titulo: "Los tres reyes", ancha: true,
+      tabla: { cab: ["", "Felipe V", "Fernando VI", "Carlos III"], filas: [
+        ["Reinado", "1700-1746", "1746-1759", "1759-1788"],
+        ["Rasgo", "Guerra y centralización", "Paz y Ensenada", "Despotismo ilustrado"],
+        ["Hito", "Nueva Planta, Utrecht", "Catastro (1749), Concordato (1753)", "Esquilache (1766), libre comercio (1778)"]
+      ] } },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "La Nueva Planta abolió los fueros de toda España", bien: "Solo los de la Corona de Aragón", por: "Navarra y el País Vasco los conservaron." },
+        { mal: "El Catastro de Ensenada es de Carlos III", bien: "Es de Fernando VI (1749)", por: "Carlos III reina desde 1759." },
+        { mal: "Gibraltar y Menorca se cedieron a Austria", bien: "A Gran Bretaña", por: "Austria recibió Italia y Flandes." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t4", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.hesp4a.secciones,
+    nuevas: B.parte.hesp4a.nuevas,
     datos: datos,
     ejercicios: N,
     lamina: lamina
