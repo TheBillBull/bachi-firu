@@ -13345,6 +13345,171 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 8 · dos interactivos
+   hesp8_cifras: barras con población, ferrocarril y Madrid; pulsa una barra para ver el cambio respecto a la anterior.
+   hesp8_obrero: hitos del movimiento obrero (1821-1890) con filtro por corriente y modo «Pregúntame: ¿en qué año?».
+   Estilos inyectados desde aquí (no en estilos.css). Datos verificados con herramientas/verificar_historia_esp_t8.py.
+   Las cifras de población y ferrocarril son aproximadas (censos del INE y bibliografía), redondeadas.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".hf-fich { display: flex; flex-wrap: wrap; gap: 6px; }",
+    ".hf-ch, .hf-op { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".hf-ch:hover, .hf-op:hover { border-color: var(--pen); }",
+    ".hf-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".hf-op.ok { border-color: var(--ok); background: var(--ok); color: #fff; }",
+    ".hf-op.mal { border-color: var(--red, #c0392b); opacity: .6; }",
+    ".hf-ch:focus-visible, .hf-op:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".hf-q { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }",
+    ".hf-q p { margin: 0 0 8px; line-height: 1.45; }",
+    ".hf-res { margin-top: 8px; font-weight: 600; }",
+    ".h8-bars { margin: 8px 0; }",
+    ".h8-row { display: flex; align-items: center; gap: 8px; width: 100%; border: 1.5px solid transparent; background: none; padding: 4px 6px; margin: 2px 0; border-radius: 8px; cursor: pointer; font: 600 13px/1.2 var(--body); color: var(--ink); text-align: left; }",
+    ".h8-row:hover { border-color: var(--pen); }",
+    ".h8-row.sel { border-color: var(--pen); background: var(--sheet); }",
+    ".h8-row:focus-visible, .h8-it:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".h8-a { flex: 0 0 44px; }",
+    ".h8-pista { flex: 1 1 auto; background: var(--line); border-radius: 5px; height: 22px; overflow: hidden; min-width: 40px; }",
+    ".h8-fill { display: block; height: 100%; background: var(--pen); border-radius: 5px; }",
+    ".h8-v { flex: 0 0 auto; min-width: 82px; text-align: right; }",
+    ".h8-lec { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--sheet); margin-top: 8px; line-height: 1.5; }",
+    ".h8-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".h8-it { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--line); background: none; color: var(--ink); font: 14px/1.4 var(--body); padding: 6px 10px; margin: 3px 0; cursor: pointer; border-radius: 4px; }",
+    ".h8-it:hover { background: var(--sheet); }",
+    ".h8-it.sel { background: var(--sheet); font-weight: 600; }",
+    ".h8-it[data-t=a] { border-left-color: var(--red, #c0392b); }",
+    ".h8-it[data-t=s] { border-left-color: var(--pen); }",
+    ".h8-it[data-t=o] { border-left-color: var(--ok); }",
+    ".h8-it b { margin-right: 6px; }",
+    ".h8-d { margin: 2px 0 6px 14px; font-size: 13.5px; color: var(--ink); line-height: 1.5; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("h8-css")) return;
+    var s = document.createElement("style"); s.id = "h8-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+  function num(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function dec(x) { return String(x).replace(".", ","); }
+
+  // ---------------------------------------------------------------- cifras (aproximadas)
+  var SERIES = [
+    { k: "Población", u: "millones de habitantes", dec: true, p: [[1797, 10.5], [1857, 15.5], [1900, 18.6]],
+      n: "Censos de 1797 (Godoy), 1857 y 1900; cifras redondeadas." },
+    { k: "Ferrocarril", u: "km de línea", dec: false, p: [[1848, 28], [1855, 475], [1866, 5000], [1900, 13000]],
+      n: "Barcelona-Mataró (1848), y red en servicio en 1855, 1866 y 1900; cifras aproximadas." },
+    { k: "Madrid", u: "habitantes", dec: false, p: [[1857, 280000], [1900, 540000]],
+      n: "Madrid capital según los censos; cifras redondeadas." }
+  ];
+
+  B.w.hesp8_cifras = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "Tres series en barras: población, ferrocarril y Madrid");
+    cuerpo.innerHTML = '<p class="w-intro">Elige una serie y pulsa una barra: verás cuántas veces creció respecto a la anterior y a qué ritmo anual.</p>' +
+      '<div class="hf-fich">' + SERIES.map(function (s, i) { return '<button type="button" class="hf-ch' + (i ? "" : " sel") + '" data-s="' + i + '">' + s.k + "</button>"; }).join("") + "</div>" +
+      '<div class="h8-bars" data-b></div><div class="h8-lec" aria-live="polite" data-lec></div><p class="w-pie" data-n></p>';
+    var cur = 0, sel = 0;
+    function fmt(s, v) { return s.dec ? dec(v) : num(v); }
+    function pintar() {
+      var s = SERIES[cur], max = s.p[s.p.length - 1][1];
+      cuerpo.querySelector("[data-b]").innerHTML = s.p.map(function (q, i) {
+        return '<button type="button" class="h8-row' + (i === sel ? " sel" : "") + '" data-i="' + i + '"><span class="h8-a">' + q[0] + '</span><span class="h8-pista"><span class="h8-fill" style="width:' + Math.max(2, Math.round(100 * q[1] / max)) + '%"></span></span><span class="h8-v">' + fmt(s, q[1]) + "</span></button>";
+      }).join("");
+      var q = s.p[sel], t = "<b>" + q[0] + ":</b> ≈ " + fmt(s, q[1]) + " " + s.u + ".";
+      if (sel > 0) {
+        var a = s.p[sel - 1], f = q[1] / a[1], r = (Math.pow(f, 1 / (q[0] - a[0])) - 1) * 100;
+        t += " Respecto a " + a[0] + " (" + (q[0] - a[0]) + " años): ×" + dec(f.toFixed(1)) + ", un " + dec(r.toFixed(1)) + " % anual.";
+      } else { t += " Es el punto de partida de la serie."; }
+      cuerpo.querySelector("[data-lec]").innerHTML = t;
+      cuerpo.querySelector("[data-n]").textContent = s.n;
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var c = ev.target.closest(".hf-ch");
+      if (c) {
+        cur = +c.getAttribute("data-s"); sel = SERIES[cur].p.length - 1;
+        Array.prototype.forEach.call(cuerpo.querySelectorAll(".hf-ch"), function (x) { x.classList.toggle("sel", x === c); });
+        pintar(); return;
+      }
+      var r = ev.target.closest(".h8-row");
+      if (r) { sel = +r.getAttribute("data-i"); pintar(); }
+    });
+    sel = SERIES[0].p.length - 1;
+    pintar();
+  };
+
+  // ---------------------------------------------------------------- movimiento obrero
+  // t: o = antecedente o contexto legal, a = anarquismo, s = socialismo
+  var OBRERO = [
+    { a: 1821, t: "o", n: "Alcoy: destrucción de máquinas", d: "Ludismo: obreros textiles destruyen máquinas que temen que les quiten el empleo." },
+    { a: 1835, t: "o", n: "Barcelona: incendio de la fábrica Bonaplata", d: "En una bullanga, la multitud incendia la primera fábrica de vapor de España (1832)." },
+    { a: 1840, t: "o", n: "Sociedad de tejedores de Barcelona", d: "Primera asociación obrera estable: se pasa de romper máquinas a organizarse." },
+    { a: 1855, t: "o", n: "Primera huelga general", d: "En Cataluña, con el lema «Asociación o muerte», durante el Bienio Progresista." },
+    { a: 1864, t: "o", n: "Se funda la AIT en Londres", d: "La Primera Internacional reúne a marxistas y anarquistas bajo un mismo nombre." },
+    { a: 1868, t: "a", n: "Llega Fanelli a Madrid y Barcelona", d: "El italiano Giuseppe Fanelli, discípulo de Bakunin, funda los primeros grupos de la AIT en España." },
+    { a: 1870, t: "a", n: "Federación Regional Española", d: "Congreso obrero de Barcelona: nace la FRE, rama española de la AIT y de mayoría anarquista." },
+    { a: 1879, t: "s", n: "Se funda el PSOE", d: "El 2 de mayo, en Madrid, con Pablo Iglesias: partido marxista para conquistar el poder político." },
+    { a: 1881, t: "a", n: "Federación de Trabajadores de la Región Española", d: "Con Sagasta se legalizan las asociaciones y los anarquistas fundan la FTRE en Barcelona." },
+    { a: 1887, t: "o", n: "Ley de Asociaciones", d: "Sagasta da un cauce legal a partidos y sindicatos." },
+    { a: 1888, t: "s", n: "Se funda la UGT", d: "En Barcelona, el 12 de agosto: sindicato socialista, que crecerá en Madrid, Vizcaya y Asturias." },
+    { a: 1890, t: "o", n: "Primer 1 de mayo y sufragio universal masculino", d: "Los trabajadores celebran por primera vez su día; ese año se aprueba el sufragio universal masculino." }
+  ];
+  var NOM = { o: "Antecedentes y leyes", a: "Anarquismo", s: "Socialismo" };
+
+  B.w.hesp8_obrero = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "El movimiento obrero, hito a hito");
+    cuerpo.innerHTML = '<p class="w-intro">Filtra por corriente y pulsa un hito para leerlo. Luego prueba el modo «Pregúntame».</p>' +
+      '<div class="hf-fich">' + [["", "Todos"], ["o", "Antecedentes y leyes"], ["a", "Anarquismo"], ["s", "Socialismo"]].map(function (f, i) { return '<button type="button" class="hf-ch' + (i ? "" : " sel") + '" data-f="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      '<ul class="h8-lista" data-l></ul>' +
+      '<div class="hf-q"><button type="button" class="chip-btn" data-preg>Pregúntame: ¿en qué año?</button> <span data-pt>Aciertos: 0 de 0</span><div data-qq></div></div>' +
+      '<p class="w-pie">Truco: anarquismo = FRE (1870) y FTRE (1881); socialismo = PSOE (1879) y UGT (1888).</p>';
+    var filtro = "", abierto = -1, ac = 0, n = 0, turno = 0, actual = -1, contada = false;
+    var qq = cuerpo.querySelector("[data-qq]");
+    function lista() {
+      cuerpo.querySelector("[data-l]").innerHTML = OBRERO.map(function (h, i) {
+        if (filtro && h.t !== filtro) return "";
+        return '<li><button type="button" class="h8-it' + (i === abierto ? " sel" : "") + '" data-t="' + h.t + '" data-i="' + i + '"><b>' + h.a + "</b>" + h.n + "</button>" +
+          (i === abierto ? '<div class="h8-d"><i>' + NOM[h.t] + ".</i> " + h.d + "</div>" : "") + "</li>";
+      }).join("");
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var f = ev.target.closest("[data-f]");
+      if (f) {
+        filtro = f.getAttribute("data-f"); abierto = -1;
+        Array.prototype.forEach.call(cuerpo.querySelectorAll("[data-f]"), function (x) { x.classList.toggle("sel", x === f); });
+        lista(); return;
+      }
+      var it = ev.target.closest(".h8-it");
+      if (it) { var i = +it.getAttribute("data-i"); abierto = abierto === i ? -1 : i; lista(); return; }
+      if (ev.target.closest("[data-preg]")) {
+        var orden = [5, 7, 10, 3, 6, 8, 1, 11];
+        actual = orden[turno % orden.length]; turno++; contada = false;
+        var anyos = [], k = 0;
+        OBRERO.forEach(function (h) { if (anyos.indexOf(h.a) < 0 && h.a !== OBRERO[actual].a) anyos.push(h.a); });
+        var ops = [OBRERO[actual].a], j = (actual * 3 + turno) % anyos.length;
+        while (ops.length < 4) { if (ops.indexOf(anyos[j]) < 0) ops.push(anyos[j]); j = (j + 3) % anyos.length; if (++k > 50) break; }
+        ops.sort(function (x, y) { return x - y; });
+        qq.innerHTML = "<p><b>¿En qué año?</b> " + OBRERO[actual].n + '</p><div class="hf-fich">' +
+          ops.map(function (a) { return '<button type="button" class="hf-op" data-o="' + a + '">' + a + "</button>"; }).join("") + '</div><div class="hf-res" data-res></div>';
+        return;
+      }
+      var o = ev.target.closest(".hf-op");
+      if (o && actual >= 0 && !qq.querySelector(".hf-op.ok")) {
+        var a = +o.getAttribute("data-o"), res = qq.querySelector("[data-res]");
+        if (!contada) { contada = true; n++; if (a === OBRERO[actual].a) ac++; }
+        if (a === OBRERO[actual].a) { o.classList.add("ok"); res.textContent = "Correcto: " + OBRERO[actual].d; }
+        else { o.classList.add("mal"); res.textContent = "No es ese año; prueba otra vez."; }
+        cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n;
+      }
+    });
+    lista();
+  };
+  B.hesp8 = { SERIES: SERIES, OBRERO: OBRERO };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · laboratorio de límites y continuidad (Matemáticas I, tema 10)
    motor B.lab.lim (límites laterales, continuidad, asíntotas)
    + acercar · infinito · asintotas · bolzano · epsdelta · jerarquia
@@ -58365,6 +58530,680 @@
   B.registrar("historia_esp", "t7", { secciones: secciones, nuevas: nuevas, datos: datos, ejercicios: ejercicios, lamina: lamina });
 
 })(window);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 8: Transformaciones económicas y sociales del siglo XIX
+   (parte A: teoría. Parte B, historia_esp_t08b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Mendizábal frente a Madoz: qué tierras, quién compra, para qué → tabla comparativa + «clasificar».
+   2. Efectos reales de la desamortización (no hubo reforma agraria; latifundismo; pérdida de comunales) → lista causa/efecto.
+   3. Por qué la industrialización fue tardía y desigual (causas y regiones) → tabla de regiones.
+   4. Minería, capital extranjero y Ley de Minas de 1868 → sección propia y ejercicios.
+   5. Ferrocarril: Barcelona-Mataró, Ley de 1855, ancho ibérico, red radial → interactivo de cifras + tabla.
+   6. Proteccionismo frente a librecambio: arancel Figuerola (1869) y arancel Cánovas (1891) → tabla y esquema.
+   7. Banca y peseta (1868) → sección propia.
+   8. Sociedad de clases: burguesía, clases medias, proletariado y campesinado → tabla Antiguo Régimen / clases.
+   9. Movimiento obrero: ludismo, AIT y Fanelli (1868), anarquismo, PSOE (1879), UGT (1888) → interactivo hesp8_obrero + tabla.
+   10. Demografía: régimen antiguo, crecimiento lento y éxodo rural, con cifras → interactivo hesp8_cifras.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t8/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Desamortizaciones
+  secciones[0] =
+    "<h5>Por qué había tierra «muerta»</h5>" +
+    "<p>En el Antiguo Régimen una parte enorme de la tierra no se podía comprar ni vender. Eran bienes <b>amortizados</b> o de «manos muertas»: pertenecían a instituciones que no se morían nunca y que no los vendían: la <b>Iglesia</b> (conventos, monasterios, cabildos), las <b>órdenes militares</b>, los <b>ayuntamientos</b> (los «propios», que se arrendaban, y los «comunes», que usaba todo el pueblo para pastos y leña) y la <b>nobleza</b>, cuyos <b>mayorazgos</b> pasaban íntegros al primogénito. Resultado: poca inversión, poco mercado de tierras y una agricultura estancada.</p>" +
+    "<p>Los liberales querían lo contrario: <b>propiedad libre</b>, que se compra y se vende (ya lo viste en Cádiz, tema 5), y además dinero para un Estado arruinado. Godoy ya había hecho una primera desamortización en <b>1798</b>; las dos grandes llegaron con la revolución liberal.</p>" +
+    "<h5>Las dos grandes desamortizaciones, lado a lado</h5>" +
+    tabla(["", "Mendizábal", "Madoz"], [
+      ["Fecha", "Decreto del 19 de febrero de 1836 (y ley de 1837)", "Ley General del 1 de mayo de 1855"],
+      ["Gobierno", "Regencia de María Cristina; Mendizábal, presidente y ministro de Hacienda", "Bienio Progresista (Espartero y O'Donnell); Madoz, ministro de Hacienda"],
+      ["Qué se vende", "Bienes del clero, sobre todo del clero regular (conventos y monasterios suprimidos)", "Casi todo lo que quedaba: bienes del Estado, del clero, de las órdenes militares y, sobre todo, de los ayuntamientos (propios y comunes)"],
+      ["Para qué", "Pagar la guerra carlista, reducir la deuda y crear apoyos al régimen liberal", "Reducir el déficit y financiar obras públicas, sobre todo el ferrocarril"],
+      ["Cómo se pagaba", "En parte con títulos de deuda pública", "En dinero y a plazos"],
+      ["Quién perdió más", "La Iglesia (clero regular)", "Los pueblos (bienes comunales) y, en menor medida, la Iglesia"]
+    ]) +
+    "<p>Hubo pasos intermedios: en <b>1841</b> Espartero extendió la venta al clero secular, y el <b>Concordato de 1851</b> reconcilió a la Iglesia con el Estado: este reconocía las ventas ya hechas y se comprometía a pagar el culto y el clero (por eso la Iglesia se quedó con un patrimonio mucho menor, pero con sueldos del Estado).</p>" +
+    "<h5>Cómo funcionaba una venta</h5>" +
+    "<p>El Estado se quedaba con los bienes («nacionalizaba») y los sacaba a <b>subasta pública</b>, dividida en lotes. Quien ofrecía más se los llevaba. Ahí está el problema: para pujar hacía falta <b>capital</b>, o al menos crédito y buenos contactos. Los campesinos pobres, que eran la mayoría, no podían competir.</p>" +
+    "<h5>Consecuencias: el objetivo declarado y el resultado real</h5>" +
+    "<p>Mendizábal hablaba de crear «una copiosa familia de propietarios» (lo verás en el comentario de fuente). No ocurrió. Mira cada efecto:</p>" +
+    "<ul><li><b>Hacienda.</b> Entró dinero y se amortizó parte de la deuda, pero menos de lo esperado y sin arreglar el déficit de fondo (ya que las tierras se vendían con descuentos y pagos en deuda).</li>" +
+    "<li><b>Estructura de la propiedad.</b> Compraron la burguesía, los nobles que ya tenían capital y los terratenientes. La tierra cambió de dueño, pero <b>no se repartió</b>: en el sur (Andalucía, Extremadura, La Mancha) los <b>latifundios</b> se reforzaron y creció el número de <b>jornaleros</b> sin tierra. No hubo una reforma agraria.</li>" +
+    "<li><b>Campesinos y pueblos.</b> Con Madoz muchos ayuntamientos perdieron sus bienes comunales, que ayudaban a los vecinos más pobres a sobrevivir (pastos, leña). Más pobreza, más conflictos y más emigración.</li>" +
+    "<li><b>Agricultura.</b> Se roturaron más tierras y aumentó la superficie cultivada, pero con poca inversión y casi sin maquinaria: más cantidad de lo mismo, no una agricultura moderna.</li>" +
+    "<li><b>Iglesia y política.</b> La Iglesia perdió patrimonio y reforzó su rechazo al liberalismo (hacia el carlismo); los compradores, en cambio, quedaron <b>ligados al régimen liberal</b>: tenían interés en que no volviera el absolutismo.</li>" +
+    "<li><b>Patrimonio.</b> Se derribaron o dejaron arruinarse muchos conventos y se dispersaron bibliotecas y obras de arte, aunque también nacieron museos con lo recogido.</li></ul>" +
+    ojo("No digas «Madoz es de la Iglesia y Mendizábal de los pueblos». Es casi al revés: Mendizábal fue sobre todo eclesiástica (1836) y Madoz sobre todo civil (1855, ayuntamientos).") +
+    "<h5>Practica: ¿Mendizábal o Madoz?</h5>" + w("clasificar", "desam");
+
+  // ---------------------------------------------------------------- 2. Industrialización
+  secciones[1] =
+    "<h5>Tarde, despacio y desigual: tres adjetivos que hay que explicar</h5>" +
+    "<p>La Revolución Industrial empezó en Gran Bretaña hacia 1760. En España las primeras fábricas modernas aparecen <b>hacia 1830</b>, y aun así solo en unos pocos rincones. Por eso se habla de industrialización <b>tardía</b> (empezó con décadas de retraso), <b>lenta</b> (crecía, pero poco) y <b>desigual</b> (concentrada en pocas regiones). Los historiadores discuten si fue un «fracaso» (la tesis clásica de Jordi Nadal) o un crecimiento lento pero real; la PAU pide las causas del retraso.</p>" +
+    "<h5>Causas del retraso</h5>" +
+    "<ol><li><b>Mercado interior débil.</b> La mayoría de los españoles eran campesinos pobres con poco dinero para comprar productos industriales.</li>" +
+    "<li><b>Transporte caro.</b> Un país muy montañoso, con malas carreteras y sin ferrocarril hasta 1848, encarecía llevar mercancías.</li>" +
+    "<li><b>Falta de buen carbón.</b> La hulla asturiana era escasa, de peor calidad y difícil de transportar; salía más barato importar carbón británico.</li>" +
+    "<li><b>Agricultura atrasada.</b> No producía excedentes para alimentar ciudades, ni capital para invertir (las desamortizaciones no lo arreglaron).</li>" +
+    "<li><b>Inestabilidad política y falta de capital.</b> Guerra de la Independencia, guerras carlistas y pronunciamientos desanimaban a invertir, y mucho dinero se iba a comprar tierras o deuda pública.</li>" +
+    "<li><b>Pérdida de las colonias.</b> Tras Ayacucho (1824), se perdió un mercado donde se vendía el textil catalán.</li></ol>" +
+    "<h5>Las regiones industriales</h5>" +
+    tabla(["Región", "Sector", "Claves"], [
+      ["Cataluña", "Textil algodonero (y lana en Sabadell y Terrassa)", "Primera fábrica de vapor: Bonaplata, Barcelona, 1832; capital comercial; mercado protegido"],
+      ["País Vasco", "Siderurgia y minería del hierro", "Mineral de Vizcaya exportado a Gran Bretaña; el dinero se invierte en altos hornos y en bancos (Banco de Bilbao, 1857)"],
+      ["Asturias", "Hulla y siderurgia", "Cuenca minera de Mieres y Langreo; Duro y Compañía, años 1850"],
+      ["Andalucía", "Minería y siderurgia pionera de Málaga", "Pionera hacia 1830, pero sin carbón se hundió; plomo de Linares, cobre de Huelva"],
+      ["Resto", "Predominio agrario", "Harineras de Castilla y poco más"]
+    ]) +
+    "<p>El <b>ludismo</b> también existió: los obreros temían perder el empleo por las máquinas. En <b>Alcoy (1821)</b> destruyeron máquinas, y en <b>Barcelona</b> la fábrica Bonaplata, la primera de vapor de España (1832), fue incendiada en la bullanga de <b>1835</b>.</p>" +
+    "<h5>Minería y capital extranjero</h5>" +
+    "<p>España tenía mucho subsuelo: plomo, cobre, mercurio (Almadén), hierro. Pero faltaba capital y tecnología para explotarlo. La <b>Ley de Minas de 1868</b>, de un gobierno liberal del Sexenio, facilitó las <b>concesiones</b> a particulares, también extranjeros, con seguridad jurídica. Llegaron compañías francesas y, sobre todo, británicas: en <b>1873</b> el Estado vendió las minas de Riotinto (Huelva) a un grupo británico, la <b>Rio Tinto Company</b>.</p>" +
+    "<p>Fue un negocio para el extranjero: el mineral se exportaba <b>sin transformar</b>, y los beneficios salían del país. Algunos historiadores lo llaman «economía de enclave». El conflicto social fue fuerte: en Riotinto, en febrero de <b>1888</b>, el ejército disparó contra los mineros que protestaban por los humos de las «teleras» (calcinación del mineral al aire libre). Se recuerda como «el año de los tiros».</p>" +
+    ojo("Que fuera «tardía» no significa que no existiera. Cataluña, Vizcaya y Asturias tienen industria moderna en el siglo XIX; lo que falta es una industrialización <b>general</b> del país. Y no confundas siderurgia vasca (hierro y acero) con la minería de Huelva (cobre) o la asturiana (carbón).") +
+    "<p>Más adelante, en <b>1902</b>, la fusión de varias empresas vizcaínas dio lugar a <b>Altos Hornos de Vizcaya</b>, ya en el siglo XX: es la culminación del proceso que aquí empieza.</p>";
+
+  // ---------------------------------------------------------------- 3. Ferrocarril
+  secciones[2] =
+    "<h5>Los primeros trenes</h5>" +
+    "<p>El primer ferrocarril en territorio español fue la línea <b>La Habana–Güines (1837)</b>, en Cuba, entonces española, para transportar azúcar. En la península, el primero fue <b>Barcelona–Mataró</b>, inaugurado el <b>28 de octubre de 1848</b> (28 km), seguido de <b>Madrid–Aranjuez</b> en <b>1851</b> (49 km). Eran líneas aisladas. Hacía falta una ley que ordenara el negocio.</p>" +
+    "<h5>La Ley General de Ferrocarriles (3 de junio de 1855)</h5>" +
+    "<p>La aprobó el Bienio Progresista, el mismo gobierno que la desamortización de Madoz. Sus ideas clave:</p>" +
+    "<ul><li><b>Plan radial</b>: una red con centro en Madrid y rayos hacia la periferia (Francia, Portugal, puertos).</li>" +
+    "<li><b>Concesiones</b> a compañías privadas (hasta 99 años) y <b>subvenciones públicas</b> a la construcción.</li>" +
+    "<li><b>Libre importación de material</b> (rieles, locomotoras, vagones) sin pagar aranceles. Es lo más discutido: facilitó construir rápido, pero la <b>industria siderúrgica española</b> no vendió casi nada, porque todo se compró fuera.</li>" +
+    "<li>Una segunda ley, la de <b>Bancos de emisión y Sociedades de crédito de 1856</b>, atrajo capital para financiarlo (sección 7).</li></ul>" +
+    "<p>Dominaron dos grandes compañías con mucho <b>capital francés</b>: la del <b>Norte</b> y <b>MZA</b> (Madrid–Zaragoza–Alicante). Los franceses (los hermanos Pereire, los Rothschild) vieron aquí una oportunidad de negocio y a la vez una salida para su capital.</p>" +
+    "<h5>El ancho ibérico</h5>" +
+    "<p>Una comisión de ingenieros fijó en <b>1844</b> un ancho de vía de seis pies castellanos, <b>1,668 m</b>, frente a los <b>1,435 m</b> del ancho «estándar» europeo: 233 mm más. El argumento popular es militar (que Francia no pudiera invadir en tren), pero los historiadores dan más peso a una razón técnica: con locomotoras más potentes se podían subir las fuertes pendientes españolas. Su efecto fue un <b>aislamiento</b>: los trenes no pasaban la frontera sin cambiar de ejes ni de vagón.</p>" +
+    "<h5>Cuánto creció la red y qué pasó después</h5>" +
+    "<p>Había unos <b>475 km</b> en 1855; hacia <b>1866</b>, unos <b>5.000</b>; en <b>1900</b>, unos <b>13.000</b> (cifras redondeadas; mira el gráfico). La «fiebre ferroviaria» acabó mal: las compañías se endeudaron, los ingresos fueron menores de lo previsto y la <b>crisis de 1866</b> arruinó a bancos y empresas (y contribuyó a la caída de Isabel II en 1868, tema 9).</p>" +
+    "<h5>Consecuencias</h5>" +
+    "<ul><li><b>Mercado nacional</b>: bajó el coste del transporte, circularon cereales, mineral y personas.</li>" +
+    "<li><b>Efecto limitado sobre la industria</b>: sin fábricas españolas que suministraran material, el «efecto arrastre» (que el ferrocarril impulse otras industrias) fue débil.</li>" +
+    "<li><b>Red radial</b>: unía cada región con Madrid, pero no a las regiones entre sí.</li>" +
+    "<li><b>Cambio de paisaje y de vida</b>: estaciones, nuevos barrios, telégrafo y la llegada de productos a todo el país. Con el Canal de Isabel II (1858) y los ensanches de las ciudades, es parte de la modernización.</li></ul>" +
+    w("hesp8_cifras");
+
+  // ---------------------------------------------------------------- 4. Sociedad
+  secciones[3] =
+    "<h5>De estamentos a clases</h5>" +
+    "<p>La revolución liberal acabó legalmente con los privilegios: se suprimieron los <b>señoríos jurisdiccionales</b> y el <b>diezmo</b> (1837), los <b>mayorazgos</b> (hasta 1841) y los gremios. La ley dejó de distinguir por nacimiento: en teoría todos eran iguales ante la ley. La diferencia pasó a ser la <b>riqueza</b>.</p>" +
+    tabla(["Sociedad estamental (Antiguo Régimen)", "Sociedad de clases (siglo XIX)"], [
+      ["Se nace en un estamento (nobleza, clero, estado llano)", "Se pertenece a una clase según el dinero y el trabajo"],
+      ["Privilegios legales y fiscales", "Igualdad ante la ley (pero el voto era censitario)"],
+      ["Poca movilidad social", "Movilidad posible, aunque difícil para los pobres"],
+      ["Riqueza basada en la tierra vinculada", "Riqueza basada en propiedad libre, negocios y salarios"]
+    ]) +
+    "<h5>Los grupos sociales</h5>" +
+    "<ul><li><b>La élite (oligarquía).</b> Nobleza terrateniente y alta burguesía (banqueros, grandes comerciantes, propietarios, industriales) se mezclaron: los nobles compraron tierras desamortizadas y negocios; los burgueses, títulos nobiliarios. Controlaron la política en el reinado de Isabel II y en la Restauración (turnismo, tema 9).</li>" +
+    "<li><b>Las clases medias.</b> Pequeña burguesía: comerciantes, profesionales, funcionarios, empleados, maestros. Eran pocas y vivían sobre todo en las ciudades. Apoyaban el liberalismo y buscaban estabilidad.</li>" +
+    "<li><b>El proletariado industrial y urbano.</b> Obreros de las fábricas textiles catalanas, de los altos hornos vascos, de las minas asturianas. Trabajaban de 12 a 14 horas, con sueldos bajos, sin protección frente a accidentes ni paro, también mujeres y niños. Vivían hacinados en barrios insalubres.</li>" +
+    "<li><b>El campesinado.</b> Era el grupo más numeroso. En el norte y Castilla abundaban los <b>pequeños propietarios</b> y arrendatarios (con tierras pequeñas, minifundio en Galicia); en el sur, los <b>jornaleros</b> sin tierra trabajaban por jornales en los latifundios, con paro estacional y hambre.</li></ul>" +
+    "<p>Hay también otras diferencias: la <b>Iglesia</b> y el <b>ejército</b> pesaban mucho (los generales gobernaron buena parte del siglo, tema 6), y la mayoría de la población era <b>analfabeta</b>, sobre todo las mujeres, a quienes la ley y la costumbre dejaban fuera de la política y de muchos trabajos.</p>" +
+    ojo("No digas que «la sociedad de clases acabó con las desigualdades»: acabó con los privilegios legales, pero la desigualdad económica creció. La burguesía fue la gran beneficiada de la desamortización y de los negocios del ferrocarril.");
+
+  // ---------------------------------------------------------------- 5. Movimiento obrero
+  secciones[4] =
+    "<h5>Primeras reacciones: del ludismo a las sociedades obreras</h5>" +
+    "<p>Los primeros obreros reaccionaron destruyendo máquinas (<b>ludismo</b>: Alcoy 1821, Barcelona 1835). Pronto entendieron que el problema no era la máquina, sino las condiciones de trabajo, y probaron con la organización. En <b>1840</b> se fundó en Barcelona la sociedad de tejedores, primera asociación obrera estable de España. En <b>julio de 1855</b> hubo en Cataluña la primera huelga general, con el lema «<b>Asociación o muerte</b>».</p>" +
+    "<h5>La AIT y Fanelli (1868)</h5>" +
+    "<p>La <b>Asociación Internacional de Trabajadores (AIT)</b>, la «Primera Internacional», se fundó en Londres en <b>1864</b>. Tras la revolución de septiembre de 1868 (la «Gloriosa», tema 9), se aprobó la libertad de asociación y de reunión, y a finales de ese año llegó a España <b>Giuseppe Fanelli</b>, un italiano seguidor de Bakunin, que dio charlas en Madrid y Barcelona. No hablaba español; aun así, convenció a grupos de obreros e intelectuales. En <b>1870</b> se fundó la <b>Federación Regional Española</b> de la AIT, de mayoría <b>anarquista</b>.</p>" +
+    "<h5>Anarquismo frente a socialismo</h5>" +
+    tabla(["", "Anarquismo", "Socialismo"], [
+      ["Teórico", "Bakunin", "Marx"],
+      ["Estado", "Suprimirlo ya", "Conquistarlo"],
+      ["Organización", "Federal, sin jefes", "Partido y sindicato"],
+      ["Método", "Huelga general, acción directa", "Lucha política y sindical"],
+      ["Base social", "Jornaleros andaluces y obreros catalanes", "Obreros de Madrid, Vizcaya y Asturias"],
+      ["Entidades", "FRE 1870, FTRE 1881, luego CNT", "PSOE 1879, UGT 1888"]
+    ]) +
+    "<h5>Por qué ganó el anarquismo (y por qué se discute)</h5>" +
+    "<p>En casi toda Europa se impuso el socialismo marxista. En España, en cambio, el <b>anarquismo</b> fue durante décadas la corriente mayoritaria. Explicaciones habituales: llegó primero, con Fanelli; encajaba con el <b>campesinado jornalero del sur</b>, sin tierra y con tradición de rebeldía, y con un obrero catalán de talleres pequeños; y desconfiaba de un Estado que reprimía. El socialismo se desarrolló más despacio, en torno a Madrid y las cuencas mineras. Son hipótesis, no verdades absolutas.</p>" +
+    "<h5>Las organizaciones y las primeras leyes</h5>" +
+    "<ul><li><b>1873-1874.</b> En la Primera República (tema 9) la AIT crece, pero con la Restauración (1874) se persigue y se ilegaliza.</li>" +
+    "<li><b>2 de mayo de 1879.</b> En Madrid, <b>Pablo Iglesias</b> (tipógrafo) funda el <b>PSOE</b> (Partido Socialista Obrero Español), que quiere conquistar el poder político para la clase trabajadora.</li>" +
+    "<li><b>1881.</b> Con el gobierno liberal de Sagasta se legaliza la asociación y nace en Barcelona la <b>FTRE</b> (anarquista). Tras la crisis agraria de los 80 hay conflictos en Andalucía (la «Mano Negra», 1883, de existencia muy discutida).</li>" +
+    "<li><b>1887.</b> La <b>Ley de Asociaciones</b> de Sagasta da cauce legal a sindicatos y partidos.</li>" +
+    "<li><b>12 de agosto de 1888.</b> En Barcelona se funda la <b>UGT</b> (Unión General de Trabajadores), el sindicato socialista, que crecerá en Madrid, Vizcaya y Asturias.</li>" +
+    "<li><b>1890.</b> Se celebra por primera vez el 1 de mayo como fiesta de los trabajadores; ese mismo año se aprueba el sufragio universal masculino.</li>" +
+    "<li><b>Primeras leyes sociales.</b> Ley Benot (1873) sobre trabajo de niños, Comisión de Reformas Sociales (1883) y Ley de accidentes de trabajo (1900).</li></ul>" +
+    w("hesp8_obrero") +
+    "<h5>Practica: ¿anarquismo o socialismo?</h5>" + w("clasificar", "obrero");
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Demografía: de un régimen antiguo a un crecimiento lento", html:
+    "<p>Para entender la economía hay que saber cuánta gente había, cómo vivía y a dónde se movía. Aquí tienes cifras <b>aproximadas</b>, redondeadas a partir de los censos oficiales (Instituto Nacional de Estadística) y de la bibliografía.</p>" +
+    tabla(["Año", "Población de España", "Cómo se mide"], [
+      ["1797", "≈ 10,5 millones", "Censo de Godoy (el primero de un tipo moderno, con limitaciones)"],
+      ["1857", "≈ 15,5 millones", "Primer censo moderno"],
+      ["1900", "≈ 18,6 millones", "Censo de 1900"]
+    ]) +
+    "<p>Entre 1797 y 1900 la población creció un <b>77 %</b> (de 10,5 a 18,6 millones), a un ritmo de poco más de un <b>0,5 % anual</b>. Parece mucho, pero fue un crecimiento <b>lento</b> si se compara con otros países europeos que crecían más rápido.</p>" +
+    "<h5>El régimen demográfico antiguo</h5>" +
+    "<p>Hasta bien entrado el siglo XIX España tenía un régimen demográfico <b>antiguo</b>: natalidad y mortalidad muy altas, que casi se compensaban. Nacían muchos niños, pero morían muchos (mortalidad infantil muy alta) y la esperanza de vida era corta, en torno a 30-35 años. Además, la mortalidad «catastrófica»: <b>hambrunas</b> cuando fallaba la cosecha (el «año del hambre» de 1812 en Madrid) y <b>epidemias</b>: fiebre amarilla (Cádiz y Barcelona), cólera (1833-1834, 1855, 1865, 1885), tifus. Las guerras también mataban, directa e indirectamente.</p>" +
+    "<p>La mortalidad empezó a bajar solo a finales de siglo, con mejor alimentación, vacunas y higiene (agua corriente, alcantarillado), y de forma lenta. La <b>transición demográfica</b> española es más tardía que la de Francia o Gran Bretaña: se acelera ya en el siglo XX.</p>" +
+    "<h5>Movimientos de población</h5>" +
+    "<ul><li><b>Éxodo rural.</b> Se fueron del campo a las ciudades y a las zonas industriales o mineras. Madrid pasó de unos 280.000 habitantes (1857) a unos 540.000 (1900). Las ciudades se ensancharon (planes de Cerdà en Barcelona, 1860, y de Castro en Madrid, 1860), pero con barrios obreros hacinados.</li>" +
+    "<li><b>Emigración a América.</b> Miles de gallegos, asturianos, canarios y catalanes se fueron a Cuba, Argentina y Brasil, sobre todo desde los años 1880 (los datos exactos son inciertos).</li>" +
+    "<li><b>Desequilibrio regional.</b> La población se concentró en la periferia (Cataluña, País Vasco, Valencia, Madrid) y se vació el interior.</li></ul>" +
+    "<p>La conexión con los demás temas es directa: poca gente que consume → mercado débil → industria lenta (sección 2); desamortización sin reforma agraria → campesinos pobres que emigran (sección 1); ferrocarril y minas → ciudades que crecen (sección 3). Usa el interactivo de la sección 3 para ver estas cifras en barras.</p>" });
+
+  nuevas.push({ h: "7. Proteccionismo frente a librecambio, banca y peseta", html:
+    "<p>Un <b>arancel</b> es un impuesto que se paga al importar un producto extranjero. Con aranceles altos, el producto de fuera sale caro y el nacional se protege: eso es el <b>proteccionismo</b>. Con aranceles bajos o sin ellos, se compite libremente: el <b>librecambio</b>. Todo el siglo XIX es una pelea entre ambas ideas, porque cada grupo defendía su interés:</p>" +
+    "<ul><li><b>Proteccionistas:</b> la industria textil catalana, la siderurgia vasca, la hulla asturiana y los terratenientes cerealistas castellanos y andaluces. Querían vender sin competencia extranjera.</li>" +
+    "<li><b>Librecambistas:</b> comerciantes, exportadores (de vino, de mineral) y consumidores. Querían bienes baratos y mercados abiertos.</li></ul>" +
+    tabla(["", "Arancel Figuerola (1869)", "Arancel Cánovas (1891)"], [
+      ["Época", "Sexenio Democrático", "Restauración; Cánovas del Castillo presidente"],
+      ["Tendencia", "Librecambista: baja los aranceles y los elimina poco a poco", "Proteccionista: sube los aranceles"],
+      ["Quién gana", "Exportadores, comerciantes, consumidores", "Industria catalana, siderurgia, cereal castellano"],
+      ["Quién pierde", "Industria textil y cereal", "Consumidores y exportadores; los precios suben"]
+    ]) +
+    "<h5>Cómo llegamos a 1891</h5>" +
+    "<p>En los años 1870-1880, los <b>barcos de vapor</b> traían a Europa trigo barato de Estados Unidos y Rusia, y el trigo castellano no podía competir: la <b>crisis agraria finisecular</b>. Además, la <b>filoxera</b> (una plaga de la vid, llegada a España en 1878) arruinó viñedos. Industriales y terratenientes se aliaron para pedir protección, y el resultado fue el <b>arancel Cánovas</b>. Aseguró un mercado cautivo a cereales y textil, pero con precios altos y poca presión para modernizarse. Fue un «pacto» entre burguesía catalana y terratenientes, y marca la economía española hasta bien entrado el siglo XX.</p>" +
+    "<h5>Banca y peseta</h5>" +
+    "<ul><li><b>Banco de España.</b> El Banco de San Fernando (1829, tema 5) pasó a llamarse Banco de España en <b>1856</b>, y desde <b>1874</b> tuvo el monopolio de emisión de billetes.</li>" +
+    "<li><b>Ley de 1856.</b> La ley de Bancos de emisión y Sociedades de crédito fomentó bancos privados (el Banco de Barcelona se había fundado en 1844; el de Bilbao en 1857) y sociedades de crédito con capital francés, que financiaron ferrocarriles.</li>" +
+    "<li><b>La peseta (1868).</b> El Gobierno provisional de la Gloriosa, con el ministro de Hacienda <b>Laureano Figuerola</b>, creó en <b>octubre de 1868</b> la peseta como moneda única, con sistema decimal, en lugar de reales y escudos. Fue un paso hacia un mercado unificado, y duró hasta el euro (2002).</li></ul>" +
+    ojo("No confundas los dos aranceles: el de <b>Figuerola (1869)</b> es librecambista; el de <b>Cánovas (1891)</b> es proteccionista. Truco: Figuerola abre (Sexenio, revolución), Cánovas cierra (Restauración, orden).") });
+
+  nuevas.push({ h: "8. Comentario de fuente resuelto: Mendizábal y los «propietarios»", html:
+    "<p>Recuerda los cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (Exposición de Mendizábal a la Regente y decreto de 19 de febrero de 1836; <b>fragmento adaptado</b>, no literal):<br><em>«Quedan declarados en venta todos los bienes raíces que hubiesen pertenecido a las comunidades religiosas extinguidas […]. Se trata de disminuir la deuda pública y de crear una copiosa familia de propietarios, cuyos goces y cuya existencia se apoyen en el triunfo de nuestras instituciones.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>jurídico-político</b> (decreto con exposición de motivos), de carácter <b>público</b>. Autor: Juan Álvarez Mendizábal, presidente del Consejo y ministro de Hacienda. Destinataria: la reina regente María Cristina, y a través de ella, el país. Finalidad: justificar y ordenar la venta de bienes del clero.</li>" +
+    "<li><b>2. Contexto.</b> 1836, regencia de María Cristina, primera guerra carlista (1833-1840): el Estado tenía una deuda enorme y necesitaba dinero para el ejército liberal. Los conventos y órdenes religiosas apoyaban en buena parte al carlismo.</li>" +
+    "<li><b>3. Ideas.</b> (a) Se <b>venden</b> los bienes del clero regular. (b) Un fin <b>económico</b>: reducir la deuda. (c) Un fin <b>político y social</b>: crear una nueva clase de propietarios vinculados al régimen liberal.</li>" +
+    "<li><b>4. Relación con el tema.</b> Es la primera gran desamortización; la completó Madoz (1855). El resultado real fue distinto del declarado: compraron los más ricos, se reforzaron los latifundios y quedó la masa de jornaleros sin tierra.</li>" +
+    "<li><b>5. Conclusión.</b> Un paso clave de la revolución liberal: acabó con la propiedad amortizada y consolidó una oligarquía terrateniente. Pero fracasó el objetivo social, la «copiosa familia de propietarios».</li></ol>" +
+    ojo("Errores típicos: (1) decir que el texto es de Madoz o de 1855; (2) olvidar el contexto de la guerra carlista; (3) no distinguir el objetivo declarado del resultado real; (4) confundir desamortizar con «quitar tierra a los ricos para repartirla».") +
+    "<p><b>Y si el documento es otro.</b> Con el <b>programa del PSOE de 1879</b> (<b>fragmento adaptado</b>: «la posesión del poder político por la clase trabajadora […] la transformación de la propiedad individual de los instrumentos de trabajo en propiedad común»): texto político de un partido obrero marxista, fundado por Pablo Iglesias; contexto de la Restauración; idea: conquistar el poder político y socializar los medios de producción; relación: contrasta con el anarquismo. Con una <b>gráfica de kilómetros de ferrocarril</b>: describe el crecimiento (de unos 475 km en 1855 a unos 5.000 en 1866), explica la Ley de 1855 y menciona la crisis de 1866. Con un <b>mapa</b> de la red radial: describe que todas las líneas parten de Madrid y menciona el ancho ibérico.</p>" });
+
+  nuevas.push({ h: "9. Comentario de gráfica resuelto: los kilómetros de ferrocarril", html:
+    "<p>En la PAU también cae a veces una <b>gráfica</b> o una tabla de datos. Se comenta con otros pasos: <b>clasificación → análisis de los datos → contexto → conclusión</b>. Aquí tienes los datos (aproximados, redondeados a partir de la bibliografía) que verás en el interactivo de la sección 3:</p>" +
+    tabla(["Año", "Km de línea", "Km añadidos por año desde el dato anterior"], [
+      ["1848", "28", "—"],
+      ["1855", "475", "≈ 64"],
+      ["1866", "5.000", "≈ 411"],
+      ["1900", "13.000", "≈ 235"]
+    ]) +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Fuente <b>secundaria</b> (la han elaborado historiadores a partir de estadísticas), de carácter <b>económico</b>: una serie de kilómetros de ferrocarril en servicio entre 1848 y 1900.</li>" +
+    "<li><b>2. Análisis de los datos.</b> La red crece <b>siempre</b>, pero a ritmos distintos. Entre 1848 y 1855 se pasa de 28 a unos 475 km: es un porcentaje enorme, pero parte de casi cero. Entre 1855 y 1866 se añaden unos 411 km al año: es el <b>mayor ritmo en kilómetros</b>, y en solo 11 años la red se multiplica por 10,5. Entre 1866 y 1900 el ritmo baja a unos 235 km por año y la red se multiplica solo por 2,6.</li>" +
+    "<li><b>3. Contexto.</b> El salto de 1855-1866 se explica por la <b>Ley General de Ferrocarriles de 1855</b>: concesiones, subvenciones, material importado sin aranceles y mucho capital francés. El freno después de 1866 se explica por la <b>crisis financiera y ferroviaria de 1866</b>, que arruinó a empresas y bancos, y por la inestabilidad del Sexenio.</li>" +
+    "<li><b>4. Conclusión.</b> La gráfica refleja una modernización rápida pero dependiente del capital extranjero y de las leyes del Bienio Progresista. En 1900 España tenía una red extensa, pero radial y con ancho propio.</li></ol>" +
+    ojo("Cuidado al comentar gráficas: (1) distingue crecimiento <b>absoluto</b> (km añadidos) de <b>relativo</b> (porcentaje); (2) no inventes datos que no estén en la gráfica; (3) los datos de este tema son aproximados y conviene decir «unos» o «≈».") +
+    "<h5>Causas y consecuencias del tema, de un vistazo</h5>" +
+    tabla(["Causa", "Consecuencia"], [
+      ["Deuda y guerra carlista (1833-1840)", "Desamortización de Mendizábal (1836)"],
+      ["Déficit y necesidad de infraestructuras", "Desamortización de Madoz y Ley de Ferrocarriles (1855)"],
+      ["Falta de capital y de tecnología propios", "Ley de Minas (1868) y entrada de capital extranjero"],
+      ["Crisis agraria y competencia exterior", "Arancel Cánovas (1891)"],
+      ["Latifundios, jornaleros y pobreza rural", "Éxodo rural y fuerza del anarquismo en el sur"],
+      ["Industria concentrada en pocas ciudades", "Proletariado urbano y primeras organizaciones obreras"]
+    ]) +
+    "<p>Una regla que sirve para cualquier pregunta de este tema: casi todo lo que ocurre en la economía tiene un <b>motivo político</b> (pagar una guerra, cubrir un déficit, atraer inversión) y casi todo lo que ocurre en la sociedad es una <b>consecuencia económica</b> (quién compró tierra, quién trabajaba en una fábrica). Si puedes unir los dos, tu respuesta de la PAU gana en profundidad.</p>" });
+
+  nuevas.push({ h: "10. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Respuestas modelo en forma de esquema. Estructura: <b>introducción → desarrollo → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. Las desamortizaciones", "Respuesta modelo:", [
+      "<b>Concepto.</b> Expropiar bienes amortizados (Iglesia, ayuntamientos, órdenes militares) y venderlos en subasta.",
+      "<b>Mendizábal (1836).</b> Bienes del clero regular; objetivos: pagar la guerra carlista, reducir deuda y crear propietarios afines.",
+      "<b>Madoz (1855).</b> Bienes de los ayuntamientos y del Estado; objetivos: déficit y ferrocarril.",
+      "<b>Consecuencias.</b> Ingresos para el Estado, latifundios y jornaleros, pérdida de comunales, Iglesia más pobre y reconciliada (Concordato de 1851).",
+      "<b>Conclusión.</b> Cambió quién era el dueño, no cómo se repartía: no hubo reforma agraria."
+    ]) +
+    ejemplo("Pregunta 2. La industrialización española del siglo XIX", "Respuesta modelo:", [
+      "<b>Caracteres.</b> Tardía, lenta y desigual.",
+      "<b>Causas del retraso.</b> Mercado débil, transporte caro, falta de carbón, agricultura atrasada, inestabilidad, pérdida de América.",
+      "<b>Focos.</b> Textil catalán, siderurgia vasca, hulla asturiana, minería (con capital extranjero tras la Ley de Minas de 1868).",
+      "<b>Conclusión.</b> Un país todavía agrario en 1900, con dos o tres islas industriales."
+    ]) +
+    ejemplo("Pregunta 3. El ferrocarril", "Respuesta modelo:", [
+      "<b>Inicios.</b> Barcelona–Mataró (1848), Madrid–Aranjuez (1851).",
+      "<b>Ley de 1855.</b> Red radial, concesiones y subvenciones, material importado sin aranceles, capital francés.",
+      "<b>Ancho ibérico.</b> 1,668 m frente a 1,435: aislamiento.",
+      "<b>Balance.</b> Mercado nacional, pero poco arrastre industrial y crisis de 1866."
+    ]) +
+    ejemplo("Pregunta 4. El movimiento obrero", "Respuesta modelo:", [
+      "<b>Orígenes.</b> Ludismo, sociedades de tejedores (1840), huelga general de 1855.",
+      "<b>AIT y Fanelli (1868).</b> Federación Regional Española (1870), mayoría anarquista.",
+      "<b>Socialismo.</b> PSOE (1879, Pablo Iglesias) y UGT (1888).",
+      "<b>Conclusión.</b> Anarquismo mayoritario (jornaleros, Cataluña) frente al socialismo (Madrid, Vizcaya, Asturias)."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz8") + w("orden", "orden8") + w("quiz", "errores") + w("tarjetas", "tarjetas8") });
+
+  B.parte.hesp8a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 8 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta; fechas y cifras se contrastan con las tablas
+   HECHOS y CIFRAS de herramientas/verificar_historia_esp_t8.py (las cifras son aproximadas).
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t8/" + ref); }
+  var S = B.parte.hesp8a.secciones;
+  S[0] += "<h5>Practica: protagonistas del tema</h5>" + w("emparejar", "personajes");
+
+  var resumen = [
+    "Las <b>desamortizaciones</b> de <b>Mendizábal (1836)</b> y <b>Madoz (1855)</b> sacan a subasta bienes de la Iglesia y de los ayuntamientos; dan ingresos al Estado, pero refuerzan el <b>latifundismo</b> y no crean pequeños propietarios.",
+    "La industrialización fue <b>tardía y desigual</b>: textil catalán, siderurgia vasca, hulla asturiana y minería con <b>capital extranjero</b> (Ley de Minas de 1868); el resto del país, agrario.",
+    "El <b>ferrocarril</b> (Barcelona-Mataró, 1848; Ley General de 1855; ancho de 1,668 m) crea mercado nacional, pero con red radial, material importado y capital francés.",
+    "Entre el <b>librecambio</b> (arancel Figuerola, 1869) y el <b>proteccionismo</b> (arancel Cánovas, 1891) se impone la protección; en 1868 nace la <b>peseta</b>.",
+    "La sociedad estamental pasa a <b>sociedad de clases</b>: oligarquía, clases medias, proletariado y campesinado; el <b>movimiento obrero</b> (AIT y Fanelli, 1868; PSOE, 1879; UGT, 1888) está dividido entre anarquismo y socialismo."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "Siglo XIX · economía y sociedad",
+    autores: [
+      { n: "Isabel II", f: "1833-1868", l: "Desamortizaciones y primer ferrocarril" },
+      { n: "Sexenio Democrático", f: "1868-1874", l: "Peseta, Ley de Minas, AIT" },
+      { n: "Restauración", f: "1874-1900", l: "PSOE, UGT, arancel Cánovas" }
+    ],
+    obras: ["Ley General de Ferrocarriles (1855)", "Arancel Figuerola (1869)"],
+    bloques: [
+      { t: "Tierra y desamortizaciones", frases: ["Se subasta la tierra amortizada de Iglesia y municipios.", "Compra la burguesía; los jornaleros siguen sin tierra.", "Se refuerza el latifundio del sur."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1836", "Desamortización de Mendizábal"], ["1851", "Concordato con la Iglesia"], ["1855", "Desamortización de Madoz"]] } },
+      { t: "Población", frases: ["Régimen antiguo: mucha natalidad y mucha mortalidad.", "Crecimiento lento (≈ 0,5 % anual) y éxodo rural.", "Cifras aproximadas de los censos."],
+        tabla: { cab: ["Año", "Habitantes"], filas: [["1797", "≈ 10,5 millones"], ["1857", "≈ 15,5 millones"], ["1900", "≈ 18,6 millones"]] } },
+      { t: "Industria y minería", frases: ["Tardía, lenta y desigual.", "Textil catalán, hierro vasco, hulla asturiana.", "Minas con capital extranjero tras la ley de 1868."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1832", "Fábrica Bonaplata en Barcelona"], ["1868", "Ley de Minas"], ["1873", "Se vende Riotinto a ingleses"]] } },
+      { t: "Ferrocarril y comercio", frases: ["Red radial desde Madrid y ancho de 1,668 m.", "Material importado sin aranceles y capital francés.", "Del librecambio (1869) al proteccionismo (1891)."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1848", "Barcelona-Mataró"], ["1855", "Ley General de Ferrocarriles"], ["1869", "Arancel Figuerola"], ["1891", "Arancel Cánovas"]] } },
+      { t: "Sociedad de clases", frases: ["Se acaban los privilegios legales de los estamentos.", "Cuenta la riqueza, no la cuna.", "La desigualdad económica sigue."],
+        tabla: { cab: ["Grupo", "Rasgo"], filas: [["Oligarquía", "Nobles y alta burguesía; controlan la política"], ["Clases medias", "Pocas y urbanas"], ["Proletariado", "Jornadas de 12 a 14 horas"], ["Campesinado", "Minifundio y jornaleros sin tierra"]] } },
+      { t: "Movimiento obrero", frases: ["Del ludismo a la organización (1840, 1855).", "La AIT llega en 1868 con Fanelli.", "El anarquismo es mayoritario; el socialismo crece despacio."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1868", "Llega Fanelli, AIT"], ["1879", "Se funda el PSOE"], ["1888", "Se funda la UGT"]] } }
+    ],
+    resumen: [
+      "El siglo XIX cambia <b>quién es el dueño de la tierra</b> y cómo se organiza la sociedad, pero España sigue siendo un país <b>agrario</b> con unas pocas islas industriales.",
+      "El Estado liberal se financia con <b>desamortizaciones</b> y <b>capital extranjero</b> (ferrocarril, minas) y protege su mercado con aranceles.",
+      "La nueva sociedad de clases genera un <b>movimiento obrero</b> dividido en anarquismo y socialismo."
+    ],
+    conecta: [
+      { con: "Tema 7 (Isabel II y la guerra carlista):", rel: "la deuda de la guerra explica Mendizábal." },
+      { con: "Tema 9 (Sexenio y Restauración):", rel: "Gloriosa, turnismo y las leyes sociales de fin de siglo." }
+    ],
+    claves: [
+      ["Desamortización", "Expropiar bienes amortizados y venderlos en subasta pública"],
+      ["Latifundio", "Finca muy grande, típica de Andalucía y Extremadura"],
+      ["Jornalero", "Campesino sin tierra que cobra por días de trabajo"],
+      ["Arancel", "Impuesto sobre los productos que se importan"],
+      ["Proteccionismo", "Aranceles altos para proteger la producción nacional"],
+      ["Librecambio", "Comercio sin aranceles o con aranceles bajos"],
+      ["Ancho ibérico", "Ancho de vía español de 1,668 m, distinto del europeo (1,435 m)"],
+      ["Proletariado", "Obreros asalariados de fábricas y minas"],
+      ["Ludismo", "Destrucción de máquinas por los obreros"],
+      ["AIT", "Primera Internacional obrera, fundada en Londres en 1864"]
+    ],
+    cita: { txt: "[…] crear una copiosa familia de propietarios, cuyos goces y cuya existencia se apoyen en el triunfo de nuestras instituciones.", autor: "Mendizábal", obra: "exposición del decreto de 1836 (fragmento adaptado)" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    personajes: {
+      titulo: "Protagonistas del tema",
+      consigna: "Une cada nombre con su papel.",
+      pares: [
+        ["Juan Álvarez Mendizábal", "Ministro que impulsó la desamortización de 1836"],
+        ["Pascual Madoz", "Ministro de Hacienda de la desamortización de 1855"],
+        ["Laureano Figuerola", "Creó la peseta (1868) y dio nombre al arancel librecambista de 1869"],
+        ["Antonio Cánovas del Castillo", "Presidente del Gobierno del arancel proteccionista de 1891"],
+        ["Giuseppe Fanelli", "Anarquista italiano que trajo la AIT en 1868"],
+        ["Pablo Iglesias", "Tipógrafo que fundó el PSOE en 1879"],
+        ["Hermanos Pereire", "Banqueros franceses del ferrocarril del Norte"],
+        ["Rio Tinto Company", "Compañía británica que explotó Riotinto desde 1873"]
+      ]
+    },
+    desam: {
+      titulo: "Dos desamortizaciones",
+      consigna: "Clasifica cada rasgo según la desamortización.",
+      categorias: ["Mendizábal (1836)", "Madoz (1855)"],
+      items: [
+        { t: "Afecta sobre todo al clero regular", c: 0 },
+        { t: "Afecta sobre todo a bienes de los ayuntamientos", c: 1 },
+        { t: "Se hace en la regencia de María Cristina", c: 0 },
+        { t: "Se aprueba en el Bienio Progresista", c: 1 },
+        { t: "Quiere pagar la guerra carlista", c: 0 },
+        { t: "Busca financiar el ferrocarril", c: 1 },
+        { t: "Admite el pago con títulos de deuda", c: 0 },
+        { t: "Exige el pago en dinero y a plazos", c: 1 }
+      ]
+    },
+    obrero: {
+      titulo: "Anarquismo y socialismo",
+      consigna: "Toca un rasgo y después la corriente a la que pertenece.",
+      categorias: ["Anarquismo", "Socialismo"],
+      items: [
+        { t: "Inspirado en Bakunin", c: 0 },
+        { t: "Inspirado en Marx", c: 1 },
+        { t: "Federación Regional Española (1870)", c: 0 },
+        { t: "PSOE (1879)", c: 1 },
+        { t: "UGT (1888)", c: 1 },
+        { t: "Suprimir el Estado cuanto antes", c: 0 },
+        { t: "Conquistar el poder político", c: 1 },
+        { t: "Mucha fuerza entre los jornaleros andaluces", c: 0 },
+        { t: "Fundado por Pablo Iglesias", c: 1 },
+        { t: "Difundido por Fanelli (1868)", c: 0 }
+      ]
+    },
+    orden8: {
+      titulo: "De Mendizábal al arancel Cánovas",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Desamortización de Mendizábal (1836)" },
+        { t: "Primer ferrocarril de la península, Barcelona-Mataró (1848)" },
+        { t: "Ley General de Ferrocarriles (1855)" },
+        { t: "Creación de la peseta (1868)" },
+        { t: "Fundación del PSOE (1879)" },
+        { t: "Fundación de la UGT (1888)" },
+        { t: "Arancel Cánovas (1891)" }
+      ]
+    },
+    quiz8: {
+      titulo: "Test del tema 8",
+      preguntas: [
+        { q: "La desamortización de Mendizábal afectó sobre todo a…", op: ["bienes del clero regular", "bienes comunales de los pueblos", "la nobleza titulada", "tierras de la Corona"], ok: 0, porque: "Se vendieron los bienes de las órdenes religiosas suprimidas." },
+        { q: "¿Qué ley de 1855 financió el ferrocarril con la venta de bienes de los ayuntamientos?", op: ["La de Madoz", "La de Mendizábal", "La de Figuerola", "La de Cánovas"], ok: 0, porque: "Madoz, ministro de Hacienda del Bienio Progresista." },
+        { q: "Una consecuencia de las desamortizaciones fue…", op: ["el refuerzo del latifundio en el sur", "una reforma agraria con reparto de tierras", "la desaparición de los jornaleros", "el fin de la Iglesia"], ok: 0, porque: "Compraron quienes tenían capital; los jornaleros siguieron sin tierra." },
+        { q: "La primera fábrica de vapor de Barcelona fue…", op: ["Bonaplata", "Duro y Compañía", "Riotinto", "La Maquinista"], ok: 0, porque: "Bonaplata, de 1832, fue incendiada en 1835." },
+        { q: "La Ley de Minas de 1868 favoreció…", op: ["la entrada de capital extranjero", "la nacionalización de las minas", "el cierre de las minas de Huelva", "la huelga de Riotinto"], ok: 0, porque: "Dio facilidades y seguridad a las concesiones." },
+        { q: "El primer tren de la península unió…", op: ["Barcelona y Mataró", "Madrid y Aranjuez", "Madrid y Barcelona", "Bilbao y Santander"], ok: 0, porque: "Se inauguró el 28 de octubre de 1848." },
+        { q: "El ancho de vía español es…", op: ["1,668 m", "1,435 m", "1,000 m", "1,520 m"], ok: 0, porque: "El ancho europeo estándar es 1,435 m." },
+        { q: "La Ley General de Ferrocarriles de 1855 estableció…", op: ["una red radial y libre importación de material", "una red nacionalizada", "el ancho europeo", "un monopolio del Estado"], ok: 0, porque: "Concesiones a compañías privadas, subvenciones y material importado sin aranceles." },
+        { q: "El arancel de 1869 fue…", op: ["librecambista", "proteccionista", "prohibicionista", "militar"], ok: 0, porque: "El arancel Figuerola bajó los aranceles." },
+        { q: "El arancel de Cánovas (1891) protegió sobre todo…", op: ["al cereal castellano y al textil catalán", "a los exportadores de vino", "a los consumidores", "a los comerciantes"], ok: 0, porque: "Fue el pacto proteccionista de industriales y terratenientes." },
+        { q: "La peseta se creó en…", op: ["1868", "1855", "1891", "1836"], ok: 0, porque: "Decreto de octubre de 1868, con Figuerola." },
+        { q: "¿Quién trajo la AIT a España en 1868?", op: ["Giuseppe Fanelli", "Pablo Iglesias", "Karl Marx", "Pedro Duro"], ok: 0, porque: "Fanelli, discípulo de Bakunin." },
+        { q: "El PSOE se fundó en…", op: ["1879", "1868", "1888", "1891"], ok: 0, porque: "El 2 de mayo de 1879, en Madrid." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["La desamortización de Madoz fue de 1836", "La de Mendizábal fue de 1836", "La de Madoz fue de 1855", "Las dos se hicieron para obtener dinero"], ok: 0, porque: "Madoz es de 1855; 1836 es Mendizábal." },
+        { q: "¿Cuál es FALSA?", op: ["Las desamortizaciones repartieron la tierra entre los jornaleros", "Reforzaron el latifundio", "Se vendía en subasta pública", "Los compradores eran sobre todo ricos"], ok: 0, porque: "La tierra se vendió al mejor postor, no se repartió." },
+        { q: "¿Cuál es FALSA?", op: ["La Ley de Ferrocarriles es de 1855 y estableció el ancho europeo", "La Ley de Ferrocarriles es de 1855", "La red se planeó con forma radial", "El material se importó sin aranceles"], ok: 0, porque: "El ancho de vía español (1,668 m) es distinto del europeo." },
+        { q: "¿Cuál es FALSA?", op: ["El arancel Cánovas (1891) fue librecambista", "El arancel Figuerola (1869) fue librecambista", "Cánovas protegió el trigo", "Cánovas protegió el textil catalán"], ok: 0, porque: "El de Cánovas es proteccionista; el de Figuerola, librecambista." },
+        { q: "¿Cuál es FALSA?", op: ["En el siglo XIX España era un país industrial", "La industria se concentraba en pocas regiones", "Cataluña tenía textil", "El País Vasco tenía siderurgia"], ok: 0, porque: "España siguió siendo agraria; la industria era un fenómeno regional." },
+        { q: "¿Cuál es FALSA?", op: ["La UGT es un sindicato anarquista de 1888", "La UGT se fundó en 1888", "El PSOE se fundó en 1879", "Pablo Iglesias fundó el PSOE"], ok: 0, porque: "La UGT es el sindicato socialista." },
+        { q: "¿Cuál es FALSA?", op: ["En España el socialismo fue la corriente obrera mayoritaria en el XIX", "Fanelli difundió el anarquismo", "La FRE se fundó en 1870", "El anarquismo arraigó entre los jornaleros andaluces"], ok: 0, porque: "El anarquismo fue la corriente mayoritaria." },
+        { q: "¿Cuál es FALSA?", op: ["La peseta se creó con Madoz en 1855", "La peseta se creó en 1868", "Figuerola creó la peseta", "La peseta sustituyó a reales y escudos"], ok: 0, porque: "La peseta es de 1868, no de 1855." }
+      ]
+    },
+    tarjetas8: {
+      titulo: "Tarjetas del tema 8",
+      cartas: [
+        { a: "Desamortización", b: "Expropiar bienes amortizados y venderlos en subasta" },
+        { a: "Mendizábal (1836)", b: "Venta de bienes del clero regular; guerra carlista" },
+        { a: "Madoz (1855)", b: "Bienes de ayuntamientos y Estado; financiar obras públicas" },
+        { a: "Concordato de 1851", b: "La Iglesia acepta las ventas y el Estado paga culto y clero" },
+        { a: "Latifundio", b: "Finca de gran extensión en el sur" },
+        { a: "Jornalero", b: "Campesino sin tierra que cobra por días de trabajo" },
+        { a: "Bonaplata (1832)", b: "Primera fábrica de vapor de Barcelona" },
+        { a: "Ludismo", b: "Destrucción de máquinas (Alcoy 1821, Barcelona 1835)" },
+        { a: "Ley de Minas (1868)", b: "Facilita concesiones y atrae capital extranjero" },
+        { a: "Rio Tinto Company (1873)", b: "Compañía británica que compra las minas de Riotinto" },
+        { a: "Barcelona-Mataró (1848)", b: "Primer ferrocarril de la península (28 km)" },
+        { a: "Ley General de Ferrocarriles (1855)", b: "Red radial, concesiones, subvenciones y material importado" },
+        { a: "Ancho ibérico", b: "1,668 m, frente a los 1,435 m europeos" },
+        { a: "Pereire y Rothschild", b: "Capital francés en el Norte y MZA" },
+        { a: "Crisis de 1866", b: "Quiebras ferroviarias y financieras" },
+        { a: "Arancel", b: "Impuesto a los productos importados" },
+        { a: "Arancel Figuerola (1869)", b: "Librecambista, Sexenio" },
+        { a: "Arancel Cánovas (1891)", b: "Proteccionista, Restauración" },
+        { a: "Peseta (1868)", b: "Moneda única decimal creada por Figuerola" },
+        { a: "Banco de España", b: "Nace en 1856; monopolio de emisión desde 1874" },
+        { a: "Sociedad de clases", b: "Se acaban los privilegios; cuenta la riqueza" },
+        { a: "Proletariado", b: "Obreros asalariados de fábricas y minas" },
+        { a: "AIT (1864)", b: "Primera Internacional obrera; llega a España en 1868" },
+        { a: "Fanelli", b: "Bakuninista italiano que funda los primeros grupos de la AIT en España" },
+        { a: "PSOE (1879)", b: "Partido socialista; Pablo Iglesias" },
+        { a: "UGT (1888)", b: "Sindicato socialista, fundado en Barcelona" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, nv, enun, valor, unidad, pasos, res, tol) {
+    var c = { tipo: "num", etiqueta: unidad, valor: valor, unidad: unidad };
+    if (tol) c.tol = tol;
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+
+  // ---- nivel 1
+  O("he1", 1, "¿Qué es una desamortización?", ["Sacar a subasta bienes que estaban fuera del mercado", "Repartir la tierra entre los jornaleros", "Subir los impuestos a la Iglesia", "Prohibir la propiedad privada"], 0, ["Se expropian bienes «amortizados» (Iglesia, ayuntamientos) y se venden en subasta."]);
+  O("he2", 1, "¿En qué año fue la desamortización de Mendizábal?", ["1836", "1798", "1855", "1868"], 0, ["Decreto del 19 de febrero de 1836. 1798 es la de Godoy; 1855, la de Madoz."]);
+  O("he3", 1, "¿En qué año fue la desamortización de Madoz?", ["1855", "1836", "1868", "1891"], 0, ["Ley General del 1 de mayo de 1855, en el Bienio Progresista."]);
+  O("he4", 1, "La desamortización de Mendizábal afectó sobre todo a…", ["los bienes del clero regular", "los bienes comunales de los pueblos", "las tierras de la nobleza", "los bienes de los banqueros"], 0, ["Conventos y monasterios suprimidos; los comunales son sobre todo de Madoz."]);
+  M("he5", 1, "Empareja cada protagonista con su obra.", [
+    C("Mendizábal", ["Desamortización de 1836", "Desamortización de 1855", "La peseta (1868)", "El PSOE (1879)"], 0),
+    C("Madoz", ["Desamortización de 1836", "Desamortización de 1855", "La peseta (1868)", "El PSOE (1879)"], 1),
+    C("Figuerola", ["Desamortización de 1836", "Desamortización de 1855", "La peseta (1868)", "El PSOE (1879)"], 2),
+    C("Pablo Iglesias", ["Desamortización de 1836", "Desamortización de 1855", "La peseta (1868)", "El PSOE (1879)"], 3)],
+    ["Mendizábal, 1836; Madoz, 1855; Figuerola, peseta de 1868; Pablo Iglesias, PSOE de 1879."], "Mendizábal–1836; Madoz–1855; Figuerola–peseta; Iglesias–PSOE");
+  T("he6", 1, "Completa: la Ley General de Ferrocarriles es del año ______.", "Año =", ["1855"], ["3 de junio de 1855, en el Bienio Progresista."]);
+  O("he7", 1, "¿Qué línea fue el primer ferrocarril de la península?", ["Barcelona-Mataró", "Madrid-Aranjuez", "Madrid-Barcelona", "Bilbao-Santander"], 0, ["Barcelona-Mataró, el 28 de octubre de 1848; Madrid-Aranjuez es de 1851."]);
+  O("he8", 1, "¿Cuál es el ancho de vía español (ancho ibérico)?", ["1,668 m", "1,435 m", "1,000 m", "1,520 m"], 0, ["Seis pies castellanos; el europeo estándar es 1,435 m."]);
+  O("he9", 1, "¿Qué región fue el centro de la industria textil algodonera?", ["Cataluña", "Andalucía", "Galicia", "Extremadura"], 0, ["Barcelona y su entorno."]);
+  O("he10", 1, "¿Qué región destacó por la siderurgia y la minería del hierro?", ["El País Vasco", "Castilla-La Mancha", "Murcia", "Aragón"], 0, ["Vizcaya: mineral de hierro exportado a Gran Bretaña y altos hornos."]);
+  T("he11", 1, "Completa: la AIT llegó a España en el año ______.", "Año =", ["1868"], ["Con Fanelli, tras la revolución de septiembre de 1868."]);
+  O("he12", 1, "Giuseppe Fanelli difundió en España las ideas del…", ["anarquismo", "carlismo", "liberalismo moderado", "republicanismo federal"], 0, ["Era discípulo de Bakunin."]);
+  O("he13", 1, "¿Quién fundó el PSOE en 1879?", ["Pablo Iglesias", "Mendizábal", "Fanelli", "Cánovas del Castillo"], 0, ["Pablo Iglesias, tipógrafo, el 2 de mayo de 1879 en Madrid."]);
+  O("he14", 1, "¿En qué año se fundó la UGT?", ["1888", "1879", "1868", "1900"], 0, ["12 de agosto de 1888, en Barcelona."]);
+  O("he15", 1, "¿En qué año se creó la peseta?", ["1868", "1836", "1855", "1891"], 0, ["Octubre de 1868, con Figuerola."]);
+
+  // ---- nivel 2
+  V("he16", 2, "Las desamortizaciones crearon una amplia clase de pequeños propietarios.", false, [
+    "Es falso: compraron sobre todo burgueses y terratenientes con capital.",
+    "Es verdadero: era su objetivo y lo lograron.",
+    "Es verdadero: los jornaleros compraron en las subastas.",
+    "Es falso: no se vendió nada."], 0, ["Para pujar en las subastas hacía falta capital: la tierra cambió de dueño, no se repartió."], "Falso");
+  V("he17", 2, "El arancel Cánovas de 1891 fue proteccionista.", true, [
+    "Es verdadero: protegió al cereal castellano y al textil catalán.",
+    "Es falso: eliminó los aranceles.",
+    "Es falso: era de 1869.",
+    "Es verdadero, pero perjudicó a la industria."], 0, ["Frente a la crisis agraria y la competencia extranjera, subió los aranceles."], "Verdadero");
+  V("he18", 2, "La Ley General de Ferrocarriles de 1855 permitió importar material ferroviario sin aranceles.", true, [
+    "Es verdadero: facilitó la construcción, pero perjudicó a la siderurgia española.",
+    "Es falso: prohibió importar.",
+    "Es falso: nacionalizó la fabricación.",
+    "Es verdadero, y fortaleció a la industria vasca."], 0, ["Se construyó rápido con material extranjero; el ferrocarril apenas arrastró a la industria nacional."], "Verdadero");
+  V("he19", 2, "En el siglo XIX el socialismo fue la corriente mayoritaria del movimiento obrero español.", false, [
+    "Es falso: el anarquismo fue la corriente mayoritaria.",
+    "Es verdadero: el PSOE era el mayor partido.",
+    "Es verdadero: la UGT era la mayor organización desde 1870.",
+    "Es falso: no hubo movimiento obrero."], 0, ["La FRE (1870) fue de mayoría anarquista; el PSOE (1879) y la UGT (1888) crecieron más despacio."], "Falso");
+  M("he20", 2, "Empareja cada hecho ferroviario con su año.", [
+    C("Barcelona-Mataró", ["1848", "1851", "1855", "1866"], 0),
+    C("Madrid-Aranjuez", ["1848", "1851", "1855", "1866"], 1),
+    C("Ley General de Ferrocarriles", ["1848", "1851", "1855", "1866"], 2),
+    C("Crisis financiera y ferroviaria", ["1848", "1851", "1855", "1866"], 3)],
+    ["Mataró, 28-oct-1848; Aranjuez, 1851; Ley, 3-jun-1855; crisis, 1866."], "Mataró 1848; Aranjuez 1851; Ley 1855; crisis 1866");
+  O("he21", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Mendizábal → Fanelli → PSOE → UGT",
+    "Fanelli → Mendizábal → UGT → PSOE",
+    "PSOE → Mendizábal → Fanelli → UGT",
+    "Mendizábal → PSOE → Fanelli → UGT"], 0, ["1836, 1868, 1879, 1888."]);
+  O("he22", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Ley de Ferrocarriles → peseta → arancel Cánovas",
+    "Peseta → Ley de Ferrocarriles → arancel Cánovas",
+    "Arancel Cánovas → peseta → Ley de Ferrocarriles",
+    "Ley de Ferrocarriles → arancel Cánovas → peseta"], 0, ["1855, 1868, 1891."]);
+  O("he23", 2, "¿Para qué se hizo, sobre todo, la desamortización de Madoz?", ["Para reducir el déficit y financiar obras públicas como el ferrocarril", "Para pagar la guerra carlista", "Para reformar la Iglesia", "Para repartir tierras a los jornaleros"], 0, ["La de Mendizábal buscaba pagar la guerra carlista; la de Madoz, financiar infraestructuras."]);
+  O("he24", 2, "¿Qué efecto tuvo la Ley de Minas de 1868?", ["Atrajo capital extranjero a la minería", "Nacionalizó las minas", "Prohibió exportar mineral", "Creó la peseta"], 0, ["Dio seguridad a las concesiones y llegaron compañías francesas y británicas."]);
+  O("he25", 2, "El arancel Figuerola de 1869 fue…", ["librecambista", "proteccionista", "prohibicionista", "militar"], 0, ["Redujo los aranceles; el de 1891 fue proteccionista."]);
+  M("he26", 2, "Empareja cada término con su definición.", [
+    C("Jornalero", ["Campesino sin tierra que cobra por días", "Finca de gran extensión", "Impuesto a las importaciones", "Bienes que heredaba el primogénito"], 0),
+    C("Latifundio", ["Campesino sin tierra que cobra por días", "Finca de gran extensión", "Impuesto a las importaciones", "Bienes que heredaba el primogénito"], 1),
+    C("Arancel", ["Campesino sin tierra que cobra por días", "Finca de gran extensión", "Impuesto a las importaciones", "Bienes que heredaba el primogénito"], 2),
+    C("Mayorazgo", ["Campesino sin tierra que cobra por días", "Finca de gran extensión", "Impuesto a las importaciones", "Bienes que heredaba el primogénito"], 3)],
+    ["Jornalero, latifundio, arancel y mayorazgo."], "Jornalero–campesino sin tierra; latifundio–gran finca; arancel–impuesto de importación; mayorazgo–bienes vinculados");
+  O("he27", 2, "¿Cuál fue una causa del retraso industrial español?", ["Un mercado interior pequeño y pobre", "Una gran abundancia de carbón de calidad", "Un ferrocarril completo desde 1800", "El apoyo total del Estado a las fábricas"], 0, ["Los campesinos pobres compraban pocos productos industriales."]);
+  O("he28", 2, "¿Qué ocurrió con la fábrica Bonaplata de Barcelona en 1835?", ["Fue incendiada en una bullanga", "Fue nacionalizada", "Se convirtió en convento", "Fue vendida a ingleses"], 0, ["Fue la primera de vapor (1832); la quemó una multitud que temía a las máquinas."]);
+  O("he29", 2, "¿Qué lema tuvo la primera huelga general de Cataluña (1855)?", ["«Asociación o muerte»", "«Pan y trabajo»", "«Tierra y libertad»", "«Proletarios de todos los países, uníos»"], 0, ["Reclamaba el derecho de asociación obrera."]);
+  T("he30", 2, "Completa: el sindicato socialista fundado en 1888 es la ______.", "Siglas =", ["UGT"], ["Unión General de Trabajadores."]);
+  O("he31", 2, "En 1873 el Estado vendió las minas de Riotinto a…", ["una compañía británica", "una compañía vasca", "la Iglesia", "los mineros"], 0, ["La Rio Tinto Company."]);
+
+  // ---- nivel 3
+  NU("he32", 3, "Mendizábal desamortizó en 1836 y Madoz en 1855. ¿Cuántos años pasaron entre ambas?", 19, "años", ["1855 − 1836 = 19."], "19 años");
+  NU("he33", 3, "El ancho ibérico mide 1,668 m y el europeo estándar 1,435 m. ¿Cuántos milímetros de diferencia hay?", 233, "mm", ["1.668 mm − 1.435 mm = 233 mm."], "233 mm");
+  NU("he34", 3, "Con las cifras aproximadas del texto (5.000 km en 1866 y 13.000 km en 1900), ¿cuántas veces creció la red entre esos años?", 2.6, "veces", ["13.000 : 5.000 = 2,6."], "×2,6");
+  NU("he35", 3, "La población pasó de 10,5 millones (1797) a 18,6 millones (1900). ¿Qué porcentaje creció (redondea al entero)?", 77, "%", ["(18,6 − 10,5) : 10,5 = 0,771 → 77 %."], "≈ 77 %", 0.01);
+  NU("he36", 3, "El PSOE se fundó en 1879 y la UGT en 1888. ¿Cuántos años separan ambas fundaciones?", 9, "años", ["1888 − 1879 = 9."], "9 años");
+  NU("he37", 3, "La red pasó de unos 475 km (1855) a unos 5.000 km (1866). ¿Cuántas veces creció (un decimal)?", 10.5, "veces", ["5.000 : 475 = 10,5."], "×10,5");
+  O("he38", 3, "Texto: «Se trata de disminuir la deuda pública y de crear una copiosa familia de propietarios» (fragmento adaptado). ¿De qué es?", [
+    "De la exposición de Mendizábal de 1836",
+    "De la ley de Madoz de 1855",
+    "Del programa del PSOE",
+    "De la Ley General de Ferrocarriles"], 0, ["Texto jurídico-político de 1836: vender bienes del clero para reducir la deuda."], "Exposición de Mendizábal (1836)");
+  O("he39", 3, "Texto: «la posesión del poder político por la clase trabajadora» (fragmento adaptado). ¿De qué es?", [
+    "Del programa del PSOE de 1879",
+    "Del manifiesto de la FRE de 1870",
+    "Del arancel Cánovas",
+    "De la Ley de Minas de 1868"], 0, ["Es un objetivo del socialismo marxista de Pablo Iglesias, no del anarquismo (que rechaza tomar el poder del Estado)."], "Programa del PSOE (1879)");
+  O("he40", 3, "Con las cifras de la gráfica del ferrocarril (28 km en 1848; 475 en 1855; 5.000 en 1866; 13.000 en 1900), ¿en qué tramo se añadieron más kilómetros por año?", [
+    "1855-1866",
+    "1848-1855",
+    "1866-1900",
+    "Igual en los tres"], 0, ["1848-1855: unos 64 km/año; 1855-1866: unos 411 km/año; 1866-1900: unos 235 km/año."], "1855-1866 (unos 411 km por año)");
+  O("he41", 3, "¿Por qué la desamortización de Madoz perjudicó a los campesinos más pobres?", [
+    "Porque muchos pueblos perdieron los bienes comunales de los que vivían",
+    "Porque bajó el precio del pan",
+    "Porque les obligó a pagar el diezmo",
+    "Porque suprimió el ferrocarril"], 0, ["Pastos y leña comunes dejaron de estar a su alcance."]);
+  V("he42", 3, "La peseta se creó con la desamortización de Madoz en 1855.", false, [
+    "Es falso: se creó en 1868, con Figuerola.",
+    "Es verdadero: Madoz era ministro de Hacienda.",
+    "Es verdadero: la peseta es de 1836.",
+    "Es falso: se creó en 1891 con Cánovas."], 0, ["Madoz desamortizó en 1855; la peseta es de octubre de 1868."], "Falso");
+  V("he43", 3, "La Ley de Minas de 1868 nacionalizó todas las minas españolas.", false, [
+    "Es falso: facilitó las concesiones a particulares, también extranjeros.",
+    "Es verdadero: el Estado pasó a explotarlas.",
+    "Es verdadero: expulsó a los ingleses.",
+    "Es falso: no tuvo ningún efecto."], 0, ["Fue una ley liberal que atrajo capital extranjero; en 1873 se vendió Riotinto."], "Falso");
+  O("he44", 3, "¿Qué distingue la política arancelaria de 1869 y 1891?", [
+    "1869 es librecambista y 1891 proteccionista",
+    "1869 es proteccionista y 1891 librecambista",
+    "Las dos son librecambistas",
+    "Las dos son proteccionistas"], 0, ["Figuerola abrió el mercado; Cánovas lo cerró tras la crisis agraria."]);
+  R("he45", "Explica las desamortizaciones de Mendizábal y Madoz y sus consecuencias. (Pregunta tipo PAU)", 9, [
+    { t: "Concepto de desamortización y bienes amortizados", p: 0.3 },
+    { t: "Mendizábal (1836): clero regular; guerra carlista y deuda", p: 0.5 },
+    { t: "Madoz (1855): bienes de ayuntamientos; déficit y ferrocarril", p: 0.5 },
+    { t: "Consecuencias: latifundios, jornaleros, pérdida de comunales, Iglesia (Concordato de 1851)", p: 0.5 },
+    { t: "Conclusión: cambió el dueño, no hubo reforma agraria", p: 0.2 }],
+    ["Concepto.", "Mendizábal.", "Madoz.", "Consecuencias.", "Conclusión."], "Cambió de manos la tierra sin repartirla");
+  R("he46", "Explica por qué la industrialización española del siglo XIX fue tardía y desigual. (Pregunta tipo PAU)", 9, [
+    { t: "Rasgos: tardía, lenta y desigual", p: 0.3 },
+    { t: "Causas: mercado débil, transporte, carbón, agricultura, inestabilidad, pérdida de América", p: 0.6 },
+    { t: "Focos: textil catalán, siderurgia vasca, hulla asturiana", p: 0.5 },
+    { t: "Minería y capital extranjero (Ley de Minas de 1868)", p: 0.4 },
+    { t: "Conclusión: país agrario con islas industriales", p: 0.2 }],
+    ["Rasgos.", "Causas.", "Focos.", "Minería.", "Conclusión."], "Industria regional dentro de un país agrario");
+  R("he47", "Explica la importancia del ferrocarril en España en el siglo XIX. (Pregunta tipo PAU)", 9, [
+    { t: "Inicios: Barcelona-Mataró (1848), Madrid-Aranjuez (1851)", p: 0.3 },
+    { t: "Ley General de Ferrocarriles de 1855: red radial, concesiones, subvenciones, aranceles", p: 0.6 },
+    { t: "Capital extranjero (Pereire, Rothschild) y ancho ibérico", p: 0.4 },
+    { t: "Consecuencias: mercado nacional, poco arrastre industrial, crisis de 1866", p: 0.5 },
+    { t: "Conclusión: moderniza pero con dependencia", p: 0.2 }],
+    ["Inicios.", "Ley de 1855.", "Capital y ancho.", "Consecuencias.", "Conclusión."], "Mercado nacional con dependencia exterior");
+  R("he48", "Explica el nacimiento del movimiento obrero español hasta 1900. (Pregunta tipo PAU)", 9, [
+    { t: "Orígenes: ludismo, sociedades de tejedores (1840), huelga general de 1855", p: 0.4 },
+    { t: "AIT y Fanelli (1868); FRE (1870); anarquismo", p: 0.5 },
+    { t: "Socialismo: PSOE (1879), Pablo Iglesias y UGT (1888)", p: 0.5 },
+    { t: "Diferencias y por qué predominó el anarquismo", p: 0.4 },
+    { t: "Primeras leyes sociales y conclusión", p: 0.2 }],
+    ["Orígenes.", "AIT.", "Socialismo.", "Diferencias.", "Conclusión."], "Dos corrientes obreras en un país poco industrializado");
+  R("he49", "Comenta el texto de Mendizábal (1836): clasifícalo, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: texto jurídico-político, público (exposición de un decreto)", p: 0.4 },
+    { t: "Contexto: regencia de María Cristina y primera guerra carlista; deuda", p: 0.4 },
+    { t: "Ideas: venta de bienes del clero, reducir la deuda, crear propietarios afines", p: 0.5 },
+    { t: "Relación: Madoz, latifundios y resultado distinto del declarado", p: 0.4 },
+    { t: "Conclusión: revolución liberal agraria con límites", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Fundó la propiedad liberal pero no repartió la tierra");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Mendizábal y Madoz", ancha: true,
+      tabla: { cab: ["", "Mendizábal", "Madoz"], filas: [
+        ["Año", "1836", "1855"],
+        ["Bienes", "Clero regular", "Ayuntamientos y Estado"],
+        ["Fin", "Guerra carlista y deuda", "Déficit y ferrocarril"],
+        ["Pago", "Con títulos de deuda", "En dinero, a plazos"]
+      ] } },
+    { titulo: "Por qué fue tardía la industrialización",
+      pasos: ["Mercado interior pobre y pequeño.", "Transporte caro hasta el ferrocarril.", "Carbón escaso y caro.", "Agricultura atrasada, poco capital.", "Inestabilidad política y pérdida de América."],
+      nota: "Tres focos: Cataluña (textil), País Vasco (hierro) y Asturias (hulla)." },
+    { titulo: "Ferrocarril: fechas y cifras", ancha: true,
+      tabla: { cab: ["Fecha", "Hecho"], filas: [
+        ["1848", "Barcelona-Mataró"],
+        ["1851", "Madrid-Aranjuez"],
+        ["1855", "Ley General de Ferrocarriles (≈ 475 km)"],
+        ["1866", "Crisis (≈ 5.000 km)"],
+        ["1900", "≈ 13.000 km"]
+      ] } },
+    { titulo: "Aranceles", ancha: true,
+      tabla: { cab: ["", "Figuerola", "Cánovas"], filas: [
+        ["Año", "1869", "1891"],
+        ["Tendencia", "Librecambista", "Proteccionista"],
+        ["Época", "Sexenio", "Restauración"]
+      ] } },
+    { titulo: "Anarquismo y socialismo", ancha: true,
+      tabla: { cab: ["", "Anarquismo", "Socialismo"], filas: [
+        ["Teórico", "Bakunin", "Marx"],
+        ["Estado", "Suprimirlo ya", "Conquistarlo"],
+        ["Organizaciones", "FRE 1870, FTRE 1881", "PSOE 1879, UGT 1888"]
+      ] } },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Madoz desamortizó en 1836", bien: "Madoz en 1855; Mendizábal en 1836", por: "Mendizábal, clero; Madoz, ayuntamientos." },
+        { mal: "Las desamortizaciones repartieron la tierra", bien: "La vendieron en subasta", por: "Compraron los ricos; creció el latifundio." },
+        { mal: "El arancel Cánovas era librecambista", bien: "Era proteccionista (1891)", por: "El librecambista fue el de Figuerola (1869)." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t8", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: S,
+    nuevas: B.parte.hesp8a.nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
    Historia de la Filosofía · ampliaciones · Tema 1: Los orígenes: los presocráticos
