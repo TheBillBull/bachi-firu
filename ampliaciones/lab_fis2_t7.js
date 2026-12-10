@@ -55,9 +55,9 @@
     U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(PRE).map(function (k) { return { k: k, t: PRE[k].t }; }), "av", function (k) {
       st.n1 = PRE[k].a; st.n2 = PRE[k].b; sl.n1.set(st.n1); sl.n2.set(st.n2); pinta();
     });
-    sl.n1 = U.slider(ctl, { et: "Índice n₁ (arriba)", min: 1, max: 2.5, step: 0.01, val: st.n1, on: function (v) { st.n1 = v; pinta(); }, fmt: function (v) { return f2(v); } });
-    sl.n2 = U.slider(ctl, { et: "Índice n₂ (abajo)", min: 1, max: 2.5, step: 0.01, val: st.n2, on: function (v) { st.n2 = v; pinta(); }, fmt: function (v) { return f2(v); } });
-    sl.th = U.slider(ctl, { et: "Ángulo de incidencia θ₁", min: 0, max: 89, step: 1, val: st.th, on: function (v) { st.th = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "°"; } });
+    sl.n1 = U.slider(ctl, { et: "Índice n₁", min: 1, max: 2.5, step: 0.01, val: st.n1, on: function (v) { st.n1 = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.n2 = U.slider(ctl, { et: "Índice n₂", min: 1, max: 2.5, step: 0.01, val: st.n2, on: function (v) { st.n2 = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.th = U.slider(ctl, { et: "Ángulo θ₁", min: 0, max: 89, step: 1, val: st.th, on: function (v) { st.th = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "°"; } });
     function pinta() {
       var t1 = st.th * RAD, s2 = st.n1 * Math.sin(t1) / st.n2, total = s2 > 1 + 1e-12, t2 = total ? null : Math.asin(Math.min(1, s2)), L = 1.1;
       var lim = st.n1 > st.n2 ? Math.asin(st.n2 / st.n1) : null;
@@ -95,9 +95,9 @@
     var st = { n: 1.5, e: 4, th: 45 };
     var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
     var g = new B.Plot(cuerpo.querySelector(".w-plot"), { w: 600, h: 300, xmin: -9, xmax: 9, ymin: -8.5, ymax: 3.5, sinEjes: true, etiqueta: "Rayo que atraviesa una lámina de caras paralelas en el aire" });
-    U.slider(ctl, { et: "Índice de la lámina n", min: 1.1, max: 2.4, step: 0.01, val: st.n, on: function (v) { st.n = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    U.slider(ctl, { et: "Índice n", min: 1.1, max: 2.4, step: 0.01, val: st.n, on: function (v) { st.n = v; pinta(); }, fmt: function (v) { return f2(v); } });
     U.slider(ctl, { et: "Espesor e", min: 1, max: 6, step: 0.5, val: st.e, on: function (v) { st.e = v; pinta(); }, fmt: function (v) { return f1(v) + " cm"; } });
-    U.slider(ctl, { et: "Ángulo de incidencia θ₁", min: 0, max: 80, step: 1, val: st.th, on: function (v) { st.th = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "°"; } });
+    U.slider(ctl, { et: "Ángulo θ₁", min: 0, max: 80, step: 1, val: st.th, on: function (v) { st.th = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "°"; } });
     function pinta() {
       var t1 = st.th * RAD, t2 = Math.asin(Math.sin(t1) / st.n), e = st.e, d = e * Math.sin(t1 - t2) / Math.cos(t2), xe = e * Math.tan(t2), xo = e * Math.tan(t1);
       g.limpiar();
@@ -163,8 +163,8 @@
     var g = plotTraza(cuerpo, esp ? "Objeto, espejo, rayos notables e imagen" : "Objeto, lente, rayos notables e imagen");
     var tipos = esp ? [{ k: "conc", t: "Cóncavo (f < 0)" }, { k: "conv", t: "Convexo (f > 0)" }, { k: "plano", t: "Plano" }] : [{ k: "conv", t: "Convergente (f′ > 0)" }, { k: "div", t: "Divergente (f′ < 0)" }];
     U.fichas(cuerpo.querySelector("[data-tipo]"), tipos, st.tipo, function (k) { st.tipo = k; if (sl.F) sl.F.input.disabled = k === "plano"; pinta(); });
-    sl.d = U.slider(ctl, { et: "Distancia del objeto |s|", min: 2, max: 60, step: 1, val: st.d, on: function (v) { st.d = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
-    sl.F = U.slider(ctl, { et: esp ? "Distancia focal |f|" : "Distancia focal |f′|", min: 5, max: 30, step: 1, val: st.F, on: function (v) { st.F = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
+    sl.d = U.slider(ctl, { et: "Objeto |s|", min: 2, max: 60, step: 1, val: st.d, on: function (v) { st.d = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
+    sl.F = U.slider(ctl, { et: esp ? "Focal |f|" : "Focal |f′|", min: 5, max: 30, step: 1, val: st.F, on: function (v) { st.F = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
     var asa = g.punto(-st.d, st.y, { r: 9, clase: "c-red", capa: "top" });
     g.arrastrar(asa, function (x) { st.d = Math.max(2, Math.min(60, Math.round(-x))); sl.d.set(st.d); pinta(); }, { get: function () { return -st.d; }, paso: 1, etiqueta: "Posición del objeto (arrastra o usa las flechas)" });
 
@@ -249,10 +249,10 @@
     var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
     var g = plotTraza(cuerpo, "Dioptrio entre dos medios, objeto, rayos paraxiales e imagen");
     U.fichas(cuerpo.querySelector("[data-tipo]"), [{ k: "conv", t: "Convexo (R > 0)" }, { k: "conc", t: "Cóncavo (R < 0)" }, { k: "plano", t: "Plano (R = ∞)" }], "conv", function (k) { st.tipo = k; sl.R.input.disabled = k === "plano"; pinta(); });
-    sl.n = U.slider(ctl, { et: "Medio del objeto n", min: 1, max: 2, step: 0.01, val: st.n, on: function (v) { st.n = v; pinta(); }, fmt: function (v) { return f2(v); } });
-    sl.np = U.slider(ctl, { et: "Medio de la imagen n′", min: 1, max: 2, step: 0.01, val: st.np, on: function (v) { st.np = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.n = U.slider(ctl, { et: "Medio n", min: 1, max: 2, step: 0.01, val: st.n, on: function (v) { st.n = v; pinta(); }, fmt: function (v) { return f2(v); } });
+    sl.np = U.slider(ctl, { et: "Medio n′", min: 1, max: 2, step: 0.01, val: st.np, on: function (v) { st.np = v; pinta(); }, fmt: function (v) { return f2(v); } });
     sl.R = U.slider(ctl, { et: "Radio |R|", min: 5, max: 30, step: 1, val: st.R, on: function (v) { st.R = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
-    sl.d = U.slider(ctl, { et: "Distancia del objeto |s|", min: 5, max: 60, step: 1, val: st.d, on: function (v) { st.d = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
+    sl.d = U.slider(ctl, { et: "Objeto |s|", min: 5, max: 60, step: 1, val: st.d, on: function (v) { st.d = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " cm"; } });
     function pinta() {
       var n = st.n, np = st.np, s = -st.d, y = 3, plano = st.tipo === "plano", R = plano ? Infinity : (st.tipo === "conv" ? st.R : -st.R);
       var pot = plano ? 0 : (np - n) / R, den = np / s * 0 + n / s + pot, inf = Math.abs(den) < 1e-9, sp = inf ? Infinity : np / den;
@@ -301,8 +301,8 @@
     var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
     var g = new B.Plot(cuerpo.querySelector(".w-plot"), { w: 640, h: 300, xmin: -14, xmax: 30, ymin: -13, ymax: 13, sinEjes: true, etiqueta: "Ojo reducido: lente, retina y punto donde converge la luz" });
     U.fichas(cuerpo.querySelector("[data-obj]"), [{ k: "0", t: "Objeto lejano (∞)" }, { k: "0.5", t: "a 2 m" }, { k: "2", t: "a 50 cm" }, { k: "4", t: "a 25 cm" }, { k: "10", t: "a 10 cm" }], "0", function (k) { st.inv = +k; pinta(); });
-    U.fichas(cuerpo.querySelector("[data-cor]"), [{ k: "0", t: "Sin lente correctora" }, { k: "1", t: "Con lente correctora (para ver de lejos)" }], "0", function (k) { st.cor = +k; pinta(); });
-    sl.L = U.slider(ctl, { et: "Longitud del ojo", min: 16, max: 19, step: 0.5, val: st.L, on: function (v) { st.L = v; pinta(); }, fmt: function (v) { return f1(v) + " mm" + (v === 17 ? " (normal)" : v > 17 ? " (miope)" : " (hipermétrope)"); } });
+    U.fichas(cuerpo.querySelector("[data-cor]"), [{ k: "0", t: "Sin lente correctora" }, { k: "1", t: "Con lente correctora" }], "0", function (k) { st.cor = +k; pinta(); });
+    sl.L = U.slider(ctl, { et: "Largo del ojo", min: 16, max: 19, step: 0.5, val: st.L, on: function (v) { st.L = v; pinta(); }, fmt: function (v) { return f1(v) + " mm"; } });
     function pinta() {
       var L = st.L, Pc = st.cor ? 1000 / L - PREL : 0, inv = st.inv, base = 1000 / L + inv - Pc - PREL;    // base = acomodación necesaria (D)
       var A = Math.max(0, Math.min(ACOM, base)), Pt = PREL + A + Pc, v = 1000 / (Pt - inv);
