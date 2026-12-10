@@ -182,6 +182,8 @@ Química II es la **asignatura prioritaria**: la hija del usuario es quien más 
 | Física II t1 completo (≈5.500 palabras, 51 ejercicios, 3 interactivos nuevos + 6 reutilizados, 238 comprobaciones) | 161.049 (33 herramientas) | 12 min |
 | Física II t2 completo (≈6.100 palabras, 53 ejercicios, 3 interactivos nuevos, 296 comprobaciones) | 192.626 (32 herramientas) | 13 min |
 | Física II t3 completo (≈6.200 palabras, 47 ejercicios, 7 interactivos nuevos, 216 comprobaciones) | 193.490 (37 herramientas) | 15 min |
+| Física II t4 completo (≈6.400 palabras, 52 ejercicios, 8 interactivos nuevos, 338 comprobaciones) | 195.604 (39 herramientas) | 15 min |
+| Física II t5 completo (≈6.250 palabras, 57 ejercicios, 6 interactivos nuevos, 321 comprobaciones) | 217.068 (36 herramientas) | 18 min |
 | *(añadir aquí cada tanda nueva)* | | |
 
 **Obrero (10-dic-2026)**: `herramientas/obrero/` (`preparar_entrada.py` aquí, `revisar_historia.py` en Nodriza por Remote Control; Ollama, modelo `obrero` = gpt-oss:20b con 64k). Resultado en t1–t3: como «alumna» acertó 158 de 162 preguntas autocorregibles (las 4 discrepancias eran fallos suyos); como revisor de fechas dio 37 avisos y **ninguno era un error real** (confunde actividades de «encuentra el error» con teoría, inventa fechas). Conclusión: útil para confirmar que los ejercicios no son ambiguos; no sirve como verificador de datos históricos, y es lento (≈30–90 min por tema). El contraste real de datos lo hizo un agente con fuentes web.

@@ -1,0 +1,769 @@
+{
+"asig": "fisica2",
+"tema": "t5",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Constante Valor (SI)\n Velocidad del sonido en el aire, v 340 m/s\n Intensidad umbral de audición, I_0 1,0·10^(−12) W/m²\n Umbral del dolor 1 W/m² (120 dB)\nTodos los ejemplos y ejercicios usan estos valores. Algunos libros toman 343 m/s (aire a 20 °C): con un 1 % de diferencia, la corrección acepta ambos donde el redondeo lo permite.\nQué es una onda y cómo se clasifican\nUna onda es una perturbación que se propaga transportando energía y cantidad de movimiento sin transportar materia. Piensa en una ola de estadio: cada persona se levanta y se sienta en su sitio, pero la «ola» recorre el campo. Se clasifican de tres formas que conviene tener a mano:\n Criterio Tipos\n Medio de propagación Mecánicas (necesitan medio: sonido, cuerda, olas) · electromagnéticas (viajan también en el vacío: luz, radio)\n Dirección de vibración Transversales (vibra ⊥ a la propagación: cuerda, luz) · longitudinales (vibra ∥: sonido, muelle)\n Dimensiones Una (cuerda), dos (superficie del agua), tres (sonido, luz de una bombilla)\n Forma de la perturbación Pulso (una sacudida) · periódica (se repite) · armónica (senoidal: la más importante)\nUn frente de onda es el conjunto de puntos que vibran en fase; el rayo es la línea perpendicular al frente que indica por dónde viaja la energía. En una onda esférica, los frentes son esferas y los rayos salen radiales.\nMagnitudes: qué manda la fuente y qué manda el medio\nLa frecuencia f (y por tanto T = 1/f y ω = 2πf) la fija la fuente: es la del foco que vibra y no cambia cuando la onda pasa de un medio a otro. La velocidad de propagación v la fija el medio: en una cuerda tensa v = √(T/μ) (tensión entre masa por unidad de longitud); el sonido va a unos 340 m/s en el aire, 1 500 m/s en el agua y 5 000 m/s en el acero. La longitud de onda sale de la relación λ = v·T = v/f: si cambia el medio, v y λ cambian en la misma proporción y f no.\nOjo: Velocidad de propagación y velocidad de vibración son cosas distintas. La primera (v = λ·f) es la velocidad de la forma de la onda: constante y en la dirección de avance. La segunda es la de cada partícula, que oscila sobre su posición de equilibrio con un MAS: varía con el tiempo y su máximo es A·ω. Confundirlas es el error más frecuente del tema.\nCada partícula del medio realiza un movimiento armónico simple (el del tema 13 de Física y Química I) con la misma amplitud y frecuencia que la fuente, pero con retraso: el punto situado a una distancia x de la fuente repite lo que hizo la fuente un tiempo x/v antes. De ahí sale la ecuación de onda.",
+"De dónde sale la ecuación\nSi el foco (en x = 0) vibra según y(0,t) = A·sen(ωt), el punto de abscisa x vibra igual pero con un retraso x/v: y(x,t) = A·sen[ω(t − x/v)] = A·sen(ωt − kx), porque ω/v = 2πf/(λf) = 2π/λ = k. Con fase inicial:\ny(x,t) = A·sen(ωt ∓ kx + φ_0)   ·   ω = 2π/T = 2πf   ·   k = 2π/λ   ·   v = ω/k = λ/T = λf\nωt − kx: la onda viaja hacia +x (si aumentas t, para mantener la fase hay que aumentar x).\nωt + kx: viaja hacia −x.\nLa fase es el argumento completo θ = ωt ∓ kx + φ_0; φ_0 es la fase en x = 0, t = 0.\nOtra forma muy usada: y = A·sen 2π(t/T − x/λ).\nEn los exámenes de Madrid se usa casi siempre el seno. Si te dan un coseno, pásalo a seno con cos θ = sen(θ + π/2).\nCómo sacar los datos de una ecuación (método en cuatro pasos)\nEscribe la ecuación en la forma estándar con A positiva, seno y términos en el orden ωt, kx, φ₀.\nCompara: el número que multiplica a t es ω, el que multiplica a x es k, el factor de delante es A y la constante es φ_0.\nDeduce: T = 2π/ω, f = ω/2π, λ = 2π/k, v = ω/k. El signo entre ωt y kx da el sentido.\nSustituye los valores pedidos de x y t.\nOjo: Si te dan y = 0,1·sen(kx − ωt), no es la forma estándar: sen(kx − ωt) = −sen(ωt − kx) = sen(ωt − kx + π). Se propaga igualmente hacia +x, pero con φ_0 = π. Y si el coeficiente de delante es negativo, no es una amplitud negativa: añade π a la fase. La amplitud siempre es positiva.\nVelocidad y aceleración de vibración\nPara ver cómo se mueve un punto concreto (x fija) derivamos respecto al tiempo: v_y = ∂y/∂t = Aω·cos(ωt ∓ kx + φ_0) y a_y = −ω²·y. Sus máximos son v_máx = Aω y a_máx = Aω². Fíjate en que no aparece λ en la velocidad máxima de vibración: depende de A y de la frecuencia, no de lo rápido que viaje la onda. Una cuerda puede transmitir una onda lenta y agitarse con rapidez, o al revés.\nDos gráficas, dos preguntas distintas\n Gráfica Qué es Qué se lee\n y frente a x (a t fijo) una foto de toda la onda amplitud y longitud de onda (distancia entre dos crestas)\n y frente a t (a x fijo) el vídeo de un solo punto amplitud y periodo (tiempo entre dos crestas)\nCon las dos gráficas calculas v = λ/T. Un truco: en la foto, para saber si un punto sube o baja, desplaza mentalmente la onda un poquito en el sentido de avance: lo que había detrás de ese punto es lo que va a tener enseguida.\nDiferencia de fase entre dos puntos o dos instantes\nEntre dos puntos a distancias x_1 y x_2 (mismo instante) la diferencia de fase es Δφ = k·Δx = 2π·Δx/λ; para el mismo punto en dos instantes, Δφ = ω·Δt = 2π·Δt/T. Dos puntos están en fase (concordancia) si Δx = nλ (Δφ = 2πn) y en oposición de fase si Δx = (2n+1)λ/2 (Δφ = (2n+1)π): suben y bajan siempre al revés.\nEnergía que transporta una onda\nCada partícula de masa m tiene la energía de un MAS, E = ½m·ω²·A² = 2π²m·f²·A². Por eso la energía de una onda es proporcional al cuadrado de la amplitud y al cuadrado de la frecuencia: duplicar la amplitud cuadruplica la energía (¡y la potencia!). La onda no arrastra materia: lo que viaja es esa energía de unas partículas a las siguientes.",
+"Cómo se produce y se propaga\nUn altavoz, una cuerda vocal o una cuerda de guitarra empujan el aire y crean zonas de compresión (más presión) y de rarefacción (menos) que se propagan: una onda longitudinal. Las moléculas sólo oscilan unos micrómetros hacia delante y hacia atrás. Necesita medio material: en el vacío no hay sonido (por eso en el espacio, «nadie puede oírte gritar»). Va más rápido cuanto más rígido y menos denso es el medio: ~340 m/s en el aire, ~1 500 m/s en el agua, ~5 000 m/s en el acero. En el aire, la velocidad sube unos 0,6 m/s por cada grado de temperatura.\nEl oído humano percibe entre unos 20 Hz y 20 000 Hz: por debajo, infrasonidos (elefantes, terremotos); por encima, ultrasonidos (murciélagos, ecografía). Con v = 340 m/s, la longitud de onda audible va de 17 m (20 Hz) a 1,7 cm (20 000 Hz); eso explica por qué los graves rodean las esquinas (difracción) y los agudos no.\nIntensidad: cuánta energía llega por segundo y metro cuadrado\nLa intensidad es la energía que atraviesa una superficie perpendicular a la propagación por unidad de tiempo y de superficie, es decir, la potencia por metro cuadrado: I = P/S (W/m²). Para un foco puntual en un medio que no absorbe, la energía se reparte sobre una esfera de área 4πr²:\nI = P/(4πr²)   ⇒   I_1/I_2 = (r_2/r_1)²   ·   I ∝ A² ⇒ A ∝ 1/r\nAl doblar la distancia, la intensidad se reduce a la cuarta parte y la amplitud a la mitad. Esta es la atenuación geométrica; la absorción del medio añade una pérdida extra que estos problemas no consideran.\nNivel de intensidad: los decibelios\nEl oído responde de forma logarítmica: de 10⁻¹² a 1 W/m² hay un factor de un billón entre lo mínimo audible y lo doloroso. Por eso se mide con el nivel de intensidad:\nβ = 10·log(I/I_0) dB   ⇔   I = I_0·10^(β/10)   ·   I_0 = 10^(−12) W/m²\n Fuente β (dB) I (W/m²)\n Umbral de audición 0 10^(−12)\n Susurro en una biblioteca 30 10^(−9)\n Conversación 60 10^(−6)\n Tráfico intenso 80 10^(−4)\n Discoteca / concierto 110 10^(−1)\n Umbral del dolor 120 1\nReglas de oro que ahorran cuentas: cada +10 dB multiplica por 10 la intensidad; +3 dB la multiplican por 2 (10·log 2 = 3,01); doblar la distancia a un foco puntual da −6 dB (10·log 4 = 6,02). La diferencia entre dos niveles depende sólo del cociente: β_2 − β_1 = 10·log(I_2/I_1).\nOjo: Los decibelios no se suman: 60 dB + 60 dB no son 120 dB. Se suman las intensidades (en W/m²) y luego se calcula β: dos fuentes iguales de 60 dB dan 63 dB; diez, 70 dB.\nLas tres cualidades del sonido, con sus números\nLa intensidad (sonoridad) depende de la amplitud (I ∝ A²); el tono (grave/agudo) depende de la frecuencia; el timbre depende de la forma de la onda, es decir, de los armónicos que acompañan a la frecuencia fundamental. Un la de 440 Hz tocado por un violín y por una flauta tiene la misma frecuencia y la misma altura de tono, pero la mezcla de armónicos es distinta. Y cuidado: sonoridad (lo que el oído nota) y nivel en dB no son lo mismo que intensidad: el oído es más sensible a unas frecuencias (2–4 kHz) que a otras.",
+"El caso general: se mueven la fuente y el observador\nEl efecto Doppler es el cambio de la frecuencia percibida cuando hay movimiento relativo entre fuente y observador. Con una fuente que se acerca, los frentes se emiten «cada vez más cerca» unos de otros (λ menor) y se oye más agudo; con un observador que se acerca, recibe los frentes con más frecuencia. La fórmula general, con velocidades medidas respecto al aire:\nf′ = f·(v + v_o)/(v − v_s)   ·   v_s > 0 si la fuente se acerca al observador; v_o > 0 si el observador se acerca a la fuente\nRegla para no equivocarse: acercarse siempre sube la frecuencia. El numerador sube si el observador se acerca (+); el denominador baja si la fuente se acerca (−). Si se alejan, se cambia el signo: −v_o arriba y +v_s abajo. El original lo escribe sólo para la fuente que se acerca: f′ = f·v/(v − v_s).\nDetalles que se preguntan\nLa velocidad del sonido no cambia con el movimiento de la fuente: sólo depende del medio. Lo que cambia es λ (delante de la fuente, λ = (v − v_s)/f) y, con ella, la frecuencia recibida.\nLa frecuencia emitida no cambia: f sigue siendo la del foco. Lo que cambia es la percibida.\nSi la fuente se mueve más rápido que el sonido (v_s > v), los frentes se solapan en un cono y se produce una onda de choque (el «estampido sónico» de los aviones supersónicos); la fórmula de arriba ya no vale.\nTambién se da en la luz (corrimiento al rojo de las galaxias que se alejan, radar de velocidad, ecografía Doppler de la sangre).",
+"5. Fenómenos ondulatorios: reflexión, refracción, difracción e interferencia\nLas ondas se comportan de formas que las partículas no: éstas son las propiedades que las caracterizan.\n Fenómeno Qué ocurre Qué se conserva / cambia\n Reflexión la onda rebota en una superficie; ángulo de incidencia = ángulo de reflexión mismo medio: v, f y λ iguales. En un extremo fijo la onda reflejada se invierte (Δφ = π); en un extremo libre, no\n Refracción al pasar a otro medio cambia de dirección: sen i/v_1 = sen r/v_2 f no cambia; v y λ cambian en la misma proporción: λ_1/λ_2 = v_1/v_2. Si v disminuye, la onda se acerca a la normal\n Difracción la onda rodea obstáculos o se abre al pasar por una rendija es apreciable cuando el tamaño de la abertura es del orden de λ o menor: los graves (λ grande) rodean un muro; la luz (λ pequeñísima) apenas\n Interferencia dos ondas coherentes se suman (principio de superposición) constructiva si la diferencia de caminos Δr = nλ (en fase); destructiva si Δr = (2n+1)λ/2 (en oposición)\nPrincipio de superposición: cuando dos ondas coinciden en un punto, el desplazamiento resultante es la suma de los desplazamientos que producirían por separado, y después cada una sigue su camino como si nada. Con dos altavoces iguales y en fase, un punto a distancias r_1 y r_2 recibe sonido máximo si |r_2 − r_1| = nλ y silencio si es un número impar de semilongitudes de onda: el sonido más el sonido puede dar silencio, eso es lo que usan los auriculares con cancelación de ruido.\nOjo: Al refractarse, la que no cambia es la frecuencia (la impone la fuente). Un error típico es decir que «λ se mantiene». Si el sonido pasa del aire (340 m/s) al agua (1 500 m/s), con f = 500 Hz, λ pasa de 0,68 m a 3,0 m.",
+"6. Ondas estacionarias: nodos, vientres y armónicos\nCuando una onda armónica se refleja en un extremo y vuelve sobre sí misma, la incidente y la reflejada (de igual A, f y λ, y sentidos opuestos) se superponen. Con un extremo fijo en x = 0, la reflejada se invierte (Δφ = π) y la suma es\ny = A·sen(ωt + kx) − A·sen(ωt − kx) = 2A·sen(kx)·cos(ωt)\nNo es una onda que avanza: cada punto vibra con su propia amplitud 2A·|sen kx|, todos a la vez en fase o en oposición. Hay puntos que no se mueven nunca (nodos) y otros con la máxima amplitud 2A (vientres).\n Extremo fijo en x = 0 Extremo libre en x = 0\n Ecuación 2A·sen(kx)·cos(ωt) 2A·cos(kx)·sen(ωt)\n Nodos (y = 0 siempre) x = nλ/2 (en el extremo hay un nodo) x = (2n+1)λ/4\n Vientres (amplitud 2A) x = (2n+1)λ/4 x = nλ/2 (en el extremo hay un vientre)\nEn los dos casos, entre dos nodos consecutivos (o dos vientres) hay λ/2 y entre un nodo y un vientre, λ/4. Todos los puntos entre dos nodos vibran en fase; a un lado y otro de un nodo, en oposición.\nArmónicos: sólo caben algunas ondas\nSi el medio está limitado (cuerda atada por los dos extremos, tubo de órgano), sólo se mantienen las ondas estacionarias que cumplen las condiciones de contorno en los extremos: nodo en un extremo fijo o cerrado, vientre (de desplazamiento) en uno abierto o libre. Eso cuantiza las frecuencias.\n Sistema Condición Longitudes de onda y frecuencias\n Cuerda de longitud L, dos extremos fijos L = n·λ/2 λ_n = 2L/n; f_n = n·v/(2L) = n·f_1 (n = 1, 2, 3 …)\n Tubo abierto por los dos extremos L = n·λ/2 igual que la cuerda: todos los armónicos\n Tubo cerrado por un extremo L = (2n−1)·λ/4 λ_n = 4L/(2n−1); f = (2n−1)·v/(4L): sólo los impares (f_1, 3f_1, 5f_1 …)\nEl armónico fundamental (n = 1, f_1) es el más grave; los demás son múltiplos. La mezcla de armónicos de cada instrumento es su timbre. Un tubo cerrado suena una octava más grave que uno abierto de la misma longitud (λ_1 = 4L frente a 2L). En una cuerda, v = √(T/μ): más tensión, más agudo; más gruesa, más grave; más corta (el dedo del guitarrista), más aguda.\nOjo: Onda viajera frente a estacionaria. En la viajera todos los puntos tienen la misma amplitud y la fase avanza (ωt − kx); en la estacionaria la amplitud depende de x (2A·sen kx) y la fase no avanza: x y t están separados en dos factores. No transporta energía neta: la energía queda «encerrada» entre nodos.",
+"7. Del laboratorio a la calle: aplicaciones del sonido\nSonar y ecografía: medir con el eco\nUn sonar emite un pulso, espera el eco y calcula la distancia con d = v·t/2 (el tiempo incluye la ida y la vuelta). Con v = 1 500 m/s en el agua y un eco a 0,80 s, el fondo está a 600 m (ejercicio d6). La ecografía hace lo mismo con ultrasonidos de varios MHz: cada tejido refleja una parte del pulso, y el tiempo de vuelta da la profundidad. Se usan ultrasonidos porque su longitud de onda es pequeña (a 3 MHz en tejido blando, λ ≈ 0,5 mm) y permite distinguir detalles; con un sonido grave, la difracción lo emborronaría todo. Si el tejido se mueve (la sangre, el corazón), el eco vuelve con otra frecuencia por el efecto Doppler: es la ecografía Doppler.\nRuido y salud\nComo la escala de decibelios es logarítmica, una pequeña diferencia de nivel es una gran diferencia de energía: 85 dB, el nivel a partir del cual la exposición prolongada daña el oído, ya es 100 000 veces más intensidad que un susurro de 35 dB. Por eso las normas limitan el tiempo de exposición: cada +3 dB se reduce a la mitad el tiempo seguro. Un buen ejercicio de sentido común: unos auriculares a tope (≈ 100 dB) superan en 15 dB, es decir, unas 30 veces en intensidad, al umbral de riesgo.\nInstrumentos musicales: ondas estacionarias con nombre propio\nEn una guitarra o un violín la cuerda fija la frecuencia (f = v/2L) y la caja de resonancia amplifica y da el timbre. Al pisar un traste se acorta la cuerda y sube el tono. En una flauta (tubo abierto) tapar agujeros alarga la columna de aire efectiva y baja el tono; el clarinete se comporta como un tubo cerrado en un extremo y por eso suena una octava más grave que una flauta de la misma longitud y con un timbre «hueco» de armónicos impares. Un órgano tiene un tubo por cada nota. Y el vaso de cristal que se rompe con la voz es resonancia: si la frecuencia de la fuente coincide con una frecuencia propia del vaso, la amplitud crece hasta la rotura.\nVelocidad del sonido y temperatura\nLa velocidad del sonido en el aire sube con la temperatura (≈ 331 m/s a 0 °C y +0,6 m/s por grado). En un día de verano a 30 °C, v ≈ 349 m/s. Por eso un tubo de órgano «se afina» según la temperatura de la sala: con L fija, f = v/2L aumenta cuando el aire se calienta. En los problemas de Madrid se da v como dato; si no, usa 340 m/s.",
+"8. Problema PAU 1: analizar una ecuación de onda\nDe la ecuación a todas las magnitudesUna onda transversal se propaga por una cuerda según y(x,t) = 0,04·sen(10πt − 5πx + π/3) (SI). Calcula: a) amplitud, frecuencia, periodo, longitud de onda, velocidad y sentido de propagación; b) la elongación y la velocidad de vibración del punto x = 0,10 m en t = 0,05 s; c) la velocidad máxima de vibración; d) la diferencia de fase entre los puntos x_1 = 0,10 m y x_2 = 0,30 m; ¿cómo vibran uno respecto al otro?\nDatos: comparamos con y = A·sen(ωt − kx + φ_0): ya está en forma estándar. Esquema: una cuerda horizontal con la onda moviéndose a la derecha.\na) A = 0,04 m; ω = 10π rad/s ⇒ f = ω/2π = 5 Hz, T = 1/f = 0,2 s; k = 5π rad/m ⇒ λ = 2π/k = 0,4 m; v = λf = 0,4·5 = 2 m/s (= ω/k = 10π/5π ✓). El signo es «−»: se propaga hacia +x.\nb) Fase: θ = 10π·0,05 − 5π·0,10 + π/3 = π/2 − π/2 + π/3 = π/3. y = 0,04·sen(π/3) = 0,0346 m. Velocidad de vibración: v_y = Aω·cos θ = 0,04·10π·cos(π/3) = 0,4π·0,5 = 0,628 m/s (hacia arriba).\nc) v_máx = Aω = 0,04·10π = 0,4π = 1,26 m/s. Obsérvalo: es distinta de la velocidad de propagación, 2 m/s.\nd) Δφ = k·Δx = 5π·0,20 = π rad (180°). Δx = 0,20 m = λ/2: los puntos están en oposición de fase: cuando uno está en una cresta, el otro está en un valle. (El punto 2, más lejos de la fuente, va retrasado Δt = Δx/v = 0,1 s = T/2.)\nInterpretación: un tren de ondas de 5 Hz y 40 cm que avanza a 2 m/s, mientras cada punto de la cuerda se agita arriba y abajo con una velocidad máxima de 1,26 m/s.",
+"9. Problema PAU 2: intensidad y nivel de intensidad\nUna fuente sonora puntual y varios oyentesUna fuente sonora puntual emite con potencia de 0,50 W en un medio que no absorbe. Calcula: a) la intensidad a 2,0 m; b) el nivel de intensidad en ese punto; c) la distancia a la que el nivel es de 60 dB; d) el nivel de intensidad a 2,0 m si funcionan a la vez dos fuentes iguales.\nDatos: P = 0,50 W; r = 2,0 m; I_0 = 1,0·10^(−12) W/m². Esquema: ondas esféricas que se reparten la potencia sobre esferas crecientes.\na) I = P/(4πr²) = 0,50/(4π·2,0²) = 0,50/50,3 = 9,95·10^(−3) W/m².\nb) β = 10·log(I/I_0) = 10·log(9,95·10^(−3)/10^(−12)) = 10·log(9,95·10^(9)) = 10·(9,998) = 99,98 ≈ 100 dB.\nc) 60 dB ⇒ I = I_0·10^(6) = 10^(−6) W/m². r = √(P/(4πI)) = √(0,50/(4π·10^(−6))) = 199,5 m ≈ 2,0·10² m.\nd) Dos fuentes: se suman las intensidades, I′ = 2I = 1,99·10^(−2) W/m²; β′ = 10·log(1,99·10^(10)) = 102,99 ≈ 103 dB. (Comprobación: 100 + 10·log 2 = 103 dB.)\nInterpretación: 100 dB a dos metros de medio vatio es un volumen de discoteca; basta alejarse 200 m (100 veces más lejos) para bajar 40 dB, hasta el nivel de una conversación. Duplicar las fuentes sólo añade 3 dB: por eso hace falta mucha potencia para que se note.",
+"10. Problema PAU 3: efecto Doppler\nLa sirena de una ambulanciaUna ambulancia emite una sirena de 700 Hz. Calcula la frecuencia que percibe un peatón en reposo cuando: a) la ambulancia se acerca a 25 m/s; b) se aleja a 25 m/s; c) ¿qué frecuencia percibiría el peatón si, con la ambulancia parada, él caminara hacia ella a 10 m/s? d) ¿Y si se mueven los dos acercándose? Usa v = 340 m/s.\nDatos: f = 700 Hz; v = 340 m/s. Criterio: acercarse eleva la frecuencia: f′ = f(v + v_o)/(v − v_s), con v_s > 0 si la fuente se acerca y v_o > 0 si el observador se acerca.\na) f′ = 700·340/(340 − 25) = 700·340/315 = 755,6 Hz (más aguda).\nb) Se aleja: v_s = −25 m/s. f′ = 700·340/(340 + 25) = 700·340/365 = 652,1 Hz (más grave).\nc) Observador que se acerca, fuente en reposo: f′ = 700·(340 + 10)/340 = 720,6 Hz.\nd) Ambos: f′ = 700·(340 + 10)/(340 − 25) = 700·350/315 = 777,8 Hz.\nInterpretación: al pasar la ambulancia el tono cae de 756 a 652 Hz (≈ 100 Hz): ese «uiiiuuu» es el efecto Doppler. Observa que a) y c) no dan lo mismo aunque la velocidad relativa sea parecida: la fórmula no es simétrica porque lo que se mueve respecto al aire es distinto.",
+"11. Problema PAU 4: cuerda y tubo\nArmónicos de una cuerda y de un tubo cerradoUna cuerda de 0,80 m, sujeta por ambos extremos, transporta ondas a 100 m/s. a) Calcula la longitud de onda y la frecuencia del modo fundamental y del tercer armónico; b) escribe la posición de los nodos del segundo armónico; c) un tubo de 0,50 m cerrado por un extremo contiene aire (v = 340 m/s): calcula las tres frecuencias más bajas con que puede resonar.\nDatos: L = 0,80 m, v = 100 m/s (cuerda); L = 0,50 m, v = 340 m/s (tubo). Esquema: cuerda con nodos en los extremos; tubo con nodo en el cerrado y vientre en el abierto.\na) L = n·λ/2 ⇒ λ_1 = 2L = 1,6 m, f_1 = v/λ_1 = 100/1,6 = 62,5 Hz. Tercer armónico: λ_3 = 2L/3 = 0,533 m, f_3 = 3f_1 = 187,5 Hz.\nb) Segundo armónico: λ_2 = L = 0,80 m. Los nodos están cada λ/2 = 0,40 m: en x = 0, 0,40 m y 0,80 m (los dos extremos y el centro); el vientre, en 0,20 m y 0,60 m.\nc) Tubo cerrado: f = (2n−1)·v/(4L) = (2n−1)·340/2,0 = (2n−1)·170 Hz: 170 Hz, 510 Hz y 850 Hz (sólo impares).\nInterpretación: la cuerda tiene todos los múltiplos (62,5; 125; 187,5 …); el tubo cerrado sólo 1, 3, 5 veces la fundamental. Para tocar un la de 440 Hz con un tubo cerrado en su fundamental haría falta L = 340/(4·440) = 19 cm.",
+"12. Cómo se pregunta en la PAU y cómo responder\nEn Madrid, ondas y sonido aparece como una cuestión «razone» o como un problema que parte de una ecuación o de una gráfica. Patrones más repetidos:\n Pregunta típica Lo que hay que decir\n Dada y(x,t), calcula A, f, λ, v, sentido Forma estándar y comparar: ω = 2πf, k = 2π/λ, v = ω/k; el signo da el sentido.\n Velocidad de vibración de un punto Derivar respecto a t: Aω·cos(fase). Máximo Aω. No es v.\n Diferencia de fase entre dos puntos Δφ = kΔx; si Δx = λ/2, oposición de fase.\n ¿Qué pasa con la intensidad al duplicar la distancia? I/4 (I ∝ 1/r²); A/2; −6 dB.\n Nivel de intensidad con dos fuentes Se suman intensidades; dos iguales: +3 dB.\n ¿Qué cambia al pasar la onda a otro medio? v y λ cambian (en proporción); f y T no.\n Onda estacionaria: nodos y vientres Nodos cada λ/2; con extremo fijo hay un nodo en él.\n Frecuencia de un tubo o cuerda Fijar la condición de contorno, escribir L en función de λ y despejar f = v/λ.\n Doppler Fórmula con signos: acercarse sube f. La velocidad del sonido no cambia.\nPlantilla para responder bien\nDatos y unidades en el SI (cm → m, Hz, rad).\nIdentifica qué te piden: foto (x) o vídeo (t), onda viajera o estacionaria, intensidad o nivel.\nFórmula literal, luego números con unidades.\nCalculadora en radianes cuando evalúes un seno de la ecuación.\nUna frase que interprete el resultado.\nComprueba lo aprendido",
+"13. Practica con actividades\nTres actividades cortas para fijar unidades, distinguir onda viajera y estacionaria y recordar el método con decibelios."
+],
+"otros": "Una onda transporta energía sin transportar materia. La frecuencia la fija la fuente; la velocidad, el medio: v = λ·f = λ/T. Cambiar de medio cambia v y λ, no f.\nOnda armónica: y = A·sen(ωt ∓ kx + φ₀), con ω = 2π/T, k = 2π/λ, v = ω/k. «−» viaja hacia +x; «+», hacia −x. La velocidad de vibración (máx. Aω) no es la de propagación.\nDiferencia de fase entre dos puntos: Δφ = k·Δx. En fase si Δx = nλ; en oposición si Δx = (2n+1)·λ/2.\nSonido: onda mecánica longitudinal. I = P/(4πr²) (I/4 al doblar r), β = 10·log(I/I₀) (+3 dB al doblar I, −6 dB al doblar r). Se suman intensidades, no decibelios.\nOnda estacionaria: y = 2A·sen(kx)·cos(ωt); nodos cada λ/2. Cuerda y tubo abierto: f = n·v/2L; tubo cerrado: f = (2n−1)·v/4L. Doppler: f′ = f(v+v_o)/(v−v_s); acercarse sube la frecuencia.\nOndas. El sonido\nQué estudia\ncómo se propaga una perturbación con energía, sin transporte de materia, y el caso del sonido\nA (m) · λ (m) · T (s) · f (Hz) · v (m/s) · I (W/m²) · β (dB)\nChristian Doppler\n1842\ncambio de frecuencia por movimiento relativo\nBuys Ballot\n1845\nlo comprueba con una locomotora y trompetistas\nBell\n1876\nel decibelio se llama así en su honor\nv(sonido) = 340 m/s\nI₀ = 1,0·10⁻¹² W/m²\nMagnitudes de una onda\nv = λ·f = λ/T; ω = 2πf; k = 2π/λ.\nLa fuente fija f; el medio fija v.\nTransversal: vibra ⊥ a v. Longitudinal: vibra ∥.\nPropagación\nVibración\nv = λ/T, constante\nmáx. A·ω, variable\nde la onda entera\nde cada partícula (MAS)\nEcuación de onda\ny = A·sen(ωt ∓ kx + φ₀).\nωt − kx: hacia +x. ωt + kx: hacia −x.\nΔφ = k·Δx; en oposición si Δx = λ/2.\ny frente a x\ny frente a t\nfoto: se lee λ\nvídeo de un punto: se lee T\nSonido\nOnda mecánica y longitudinal; no existe en el vacío.\nAudible: 20 Hz a 20 000 Hz.\nTono ↔ f; intensidad ↔ A²; timbre ↔ armónicos.\nIntensidad y decibelios\nI = P/(4πr²); I ∝ A² ∝ 1/r².\nβ = 10·log(I/I₀), I₀ = 10⁻¹² W/m².\nDoblar r: I/4, −6 dB. Doblar I: +3 dB.\nβ (dB)\nI (W/m²)\n0 (umbral)\n10⁻¹²\n60\n10⁻⁶\n120 (dolor)\n1\nEstacionarias y armónicos\ny = 2A·sen(kx)·cos(ωt) (extremo fijo).\nNodos y vientres cada λ/2.\nCuerda y tubo abierto: f = n·v/2L; cerrado: f = (2n−1)·v/4L.\nExtremo fijo / cerrado\nExtremo libre / abierto\nnodo\nvientre\nDoppler y fenómenos\nf′ = f·(v + v_o)/(v − v_s); acercarse ⇒ f′ > f.\nRefracción: f no cambia; v y λ sí.\nInterferencia constructiva: Δr = nλ.\nLa velocidad de propagación es constante; la de vibración oscila y vale como máximo Aω.\nDoblar la distancia a un foco: I/4, amplitud/2, −6 dB.\nEstacionaria: sin transporte de energía; nodos cada λ/2.\nAl cambiar de medio, f se conserva; cambian v y λ.\nFísica y Química I, tema 13 (MAS):\ncada partícula del medio hace un MAS; ω = 2πf.\nTema 6 (óptica física):\nreflexión, refracción, interferencia: las mismas ideas con luz.\nMatemáticas II (trigonometría y derivadas):\nv_y = ∂y/∂t, sen/cos y desfases; logaritmos de los dB.\nLongitud de onda\ndistancia entre dos puntos consecutivos en fase\nNúmero de ondas k\nk = 2π/λ: ciclos de fase por metro (rad/m)\nFase\nargumento del seno: ωt ∓ kx + φ₀\nIntensidad\npotencia por unidad de superficie, I = P/S (W/m²)\nNivel de intensidad\nβ = 10·log(I/I₀) en decibelios\nOnda estacionaria\nsuperposición de dos ondas opuestas: nodos y vientres fijos\nNodo / vientre\npunto de amplitud nula / máxima (2A)\nArmónico\nmodo de vibración permitido: f = n·f₁\nEfecto Doppler\ncambio de la frecuencia percibida por movimiento relativo\nInterferencia\nsuma de ondas: constructiva en fase, destructiva en oposición\nLa onda viaja; el medio sólo vibra en su sitio.\nDato para recordar\nv = λ·f es de la onda; Aω es de cada partícula\nTest: ondas y sonido\nEn y = 0,2·sen(6t − 3x) (SI), la onda se propaga…\nhacia +x a 2 m/s\nhacia −x a 2 m/s\nhacia +x a 18 m/s\nhacia −x a 0,5 m/s\nEl signo «−» entre ωt y kx indica +x; v = ω/k = 6/3 = 2 m/s.\nLa velocidad de vibración de una partícula del medio…\nvaría con el tiempo y su máximo es Aω\nes siempre λ·f\nes constante\nes igual a la de propagación\nCada partícula hace un MAS: v_y = Aω cos(fase).\nUna onda pasa del aire al agua. ¿Qué magnitud no cambia?\nla frecuencia\nla longitud de onda\nla velocidad\nla amplitud siempre\nLa frecuencia la impone la fuente. v y λ cambian en la misma proporción.\nSi doblas la distancia a una fuente sonora puntual, la intensidad…\nse reduce a la cuarta parte\nse reduce a la mitad\nse duplica\nno cambia\nI = P/(4πr²) ∝ 1/r².\nDos fuentes iguales de 60 dB funcionan a la vez en un punto. El nivel es…\n63 dB\n120 dB\n66 dB\n60 dB\nSe suman intensidades: 2I ⇒ +10·log 2 = +3 dB.\nEntre dos nodos consecutivos de una onda estacionaria hay una distancia…\nλ/2\nλ\nλ/4\n2λ\nNodos (y vientres) cada media longitud de onda.\nUn tubo cerrado por un extremo puede resonar con…\nf₁, 3f₁, 5f₁…\nf₁, 2f₁, 3f₁…\nsólo f₁\nsólo con múltiplos de 4f₁\nL = (2n−1)λ/4: sólo armónicos impares.\nUna ambulancia con la sirena encendida se acerca. El peatón percibe…\nuna frecuencia mayor que la emitida\nuna menor\nla misma\nuna mayor sólo si el sonido va más rápido\nf′ = f·v/(v − v_s) > f.\nDos puntos de una onda separados λ/2 están…\nen oposición de fase\nen fase\nen cuadratura\ncon desfase nulo\nΔφ = 2π·(λ/2)/λ = π.\nEl sonido es una onda…\nmecánica y longitudinal\nelectromagnética y transversal\nmecánica y transversal\nelectromagnética y longitudinal\nNecesita medio material y las moléculas vibran en la dirección de avance.\n¿Qué falla aquí?\n«En y = 0,05·sen(10πt − 4πx), la velocidad de propagación es v = A·ω = 0,5π m/s».\nv = ω/k = 2,5 m/s; Aω es la velocidad máxima de vibración\nEs correcto\nv = k/ω\nv = A·k\nLa propagación es ω/k = 10π/4π = 2,5 m/s.\n«De 40 dB a 80 dB la intensidad se duplica».\nSe multiplica por 10⁴: cada 10 dB, ×10\nEs correcto\nSe multiplica por 40\nSe multiplica por 2⁴\nΔI/I = 10^(40/10) = 10 000.\n«Dos altavoces de 70 dB dan 140 dB».\nSe suman intensidades: 73 dB\nEs correcto\nDan 70 dB\nDan 35 dB\n70 + 10·log 2 = 73 dB.\n«Al pasar la luz de un medio a otro se mantiene la longitud de onda».\nLo que se mantiene es la frecuencia; v y λ cambian\nEs correcto\nCambian f y v, no λ\nNo cambia nada\nf la fija la fuente.\n«y = 0,1·sen(kx − ωt) tiene fase inicial 0».\nsen(kx − ωt) = sen(ωt − kx + π): φ₀ = π\nEs correcto\nφ₀ = π/2\nLa amplitud es −0,1\nSe pasa a la forma estándar con ωt primero.\n«Al doblar la distancia a la fuente, la intensidad se divide entre 2».\nSe divide entre 4 (I ∝ 1/r²)\nEs correcto\nSe divide entre 8\nNo cambia\nEl área de la esfera crece como r².\n«Una onda estacionaria transporta energía hacia el extremo».\nNo transporta energía neta: nodos y vientres fijos\nEs correcto\nSólo en los vientres\nSólo en los nodos\nLas dos ondas llevan energías opuestas.\n«Fuente que se aleja a 20 m/s: f′ = f·v/(v − 20)».\nSi se aleja, f′ = f·v/(v + 20)\nEs correcto\nf′ = f·(v + 20)/v\nf′ = f\nAlejarse baja la frecuencia.\nTarjetas: ondas y sonido\nVelocidad de una onda\nv = λ·f = λ/T = ω/k\nOnda armónica hacia +x\ny = A·sen(ωt − kx + φ₀)\nNúmero de ondas\nk = 2π/λ (rad/m)\nVelocidad de vibración\nv_y = Aω·cos(ωt − kx + φ₀); máx. Aω\nDiferencia de fase entre dos puntos\nΔφ = k·Δx = 2πΔx/λ\nIntensidad de una fuente puntual\nI = P/(4πr²)\nNivel de intensidad\nβ = 10·log(I/I₀), I₀ = 10⁻¹² W/m²\nDoblar la distancia a la fuente\nI/4, A/2, −6 dB\nOnda estacionaria (extremo fijo)\ny = 2A·sen(kx)·cos(ωt); nodos en x = nλ/2\nCuerda fija o tubo abierto\nf_n = n·v/(2L)\nTubo cerrado\nf_n = (2n−1)·v/(4L)\nEfecto Doppler\nf′ = f·(v + v_o)/(v − v_s); acercarse ⇒ f′ mayor\nRefracción\nf constante; λ₁/λ₂ = v₁/v₂\nInterferencia constructiva\nΔr = nλ; destructiva: (2n+1)λ/2\nMagnitud, símbolo y unidad\nUne cada magnitud con su unidad en el SI.\nFrecuencia f\nHz = s⁻¹\nNúmero de ondas k\nrad/m\nFrecuencia angular ω\nrad/s\nIntensidad I\nW/m²\nNivel de intensidad β\ndB\nVelocidad de vibración\nm/s\n¿Viajera o estacionaria?\nClasifica cada afirmación según el tipo de onda.\nOnda viajera\nOnda estacionaria\ny = A·sen(ωt − kx)\nTodos los puntos tienen la misma amplitud\nTransporta energía\ny = 2A·sen(kx)·cos(ωt)\nTiene nodos que nunca se mueven\nSe forma por reflexión e interferencia\nProblema de nivel de intensidad: los pasos\nOrdena el método.\nPasa los datos al SI (potencia en W, distancia en m).\nCalcula la intensidad I = P/(4πr²).\nSi hay varias fuentes, suma las intensidades.\nAplica β = 10·log(I/I₀) con I₀ = 10⁻¹² W/m².\nComprueba el orden de magnitud con las reglas +3 dB y −6 dB.\nInterpreta el resultado con una frase.\nOndas y sonido: las fórmulas\nSituación\nExpresión\nVelocidad de la onda\nv = λ·f = λ/T = ω/k\nEcuación armónica\ny = A·sen(ωt ∓ kx + φ₀)\nVibración\nv_y = Aω·cos(fase) · máx. Aω\nDesfase entre puntos\nΔφ = k·Δx = 2πΔx/λ\nIntensidad\nI = P/(4πr²)\nNivel\nβ = 10·log(I/I₀)\nEstacionaria\ny = 2A·sen(kx)·cos(ωt)\nCuerda / tubo abierto\nf_n = n·v/(2L)\nTubo cerrado\nf_n = (2n−1)·v/(4L)\nDoppler\nf′ = f·(v+v_o)/(v−v_s)\nDos gráficas\nGráfica\nSe lee\ny–x (foto)\nA y λ\ny–t (un punto)\nA y T\nCon ambas\nv = λ/T\nAnalizar una ecuación de onda\nForma estándar: A·sen(ωt ∓ kx + φ₀).\nω → f = ω/2π, T = 1/f.\nk → λ = 2π/k.\nv = ω/k; el signo da el sentido.\nSustituye con la calculadora en radianes.\nAmplitud siempre positiva: si sale negativa, suma π a la fase.\nErrores típicos\nv = A·ω es la velocidad de la onda\nv = λ·f; Aω es la máxima de vibración\nDos velocidades distintas.\nDoblar r: I/2\nI/4\nI ∝ 1/r².\n60 dB + 60 dB = 120 dB\n63 dB\nSe suman intensidades.\nAl refractarse se mantiene λ\nse mantiene f\nLa impone la fuente.\nTubo cerrado: todos los armónicos\nsólo los impares\nL = (2n−1)λ/4.\nCalculadora en grados con ωt − kx\nradianes\nLa fase está en rad.",
+"ejercicios": [
+{
+"id": "a1.1",
+"enunciado": "Una onda armónica tiene amplitud 0,05 m, periodo 2 s y longitud de onda 4 m. Calcula su frecuencia y su velocidad de propagación.",
+"etiqueta": "f =",
+"tipo": "num",
+"ok": 0.5,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "a1.2",
+"enunciado": "Una onda armónica tiene amplitud 0,05 m, periodo 2 s y longitud de onda 4 m. Calcula su frecuencia y su velocidad de propagación.",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "a2.1",
+"enunciado": "Una onda tiene frecuencia 5 Hz y longitud de onda 2 m. Calcula su número de ondas k y su frecuencia angular ω.",
+"etiqueta": "k =",
+"tipo": "num",
+"ok": 3.14159265,
+"tol": null,
+"unidad": "rad/m"
+},
+{
+"id": "a2.2",
+"enunciado": "Una onda tiene frecuencia 5 Hz y longitud de onda 2 m. Calcula su número de ondas k y su frecuencia angular ω.",
+"etiqueta": "ω =",
+"tipo": "num",
+"ok": 31.4159265,
+"tol": null,
+"unidad": "rad/s"
+},
+{
+"id": "a3",
+"enunciado": "La ecuación de una onda es y = 0,02·sen(4πt − 2πx) (SI). ¿Cuál es su frecuencia?",
+"etiqueta": "f =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "a4",
+"enunciado": "En la misma onda, y = 0,02·sen(4πt − 2πx), calcula la velocidad de propagación.",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "a5",
+"enunciado": "Un sonido de 680 Hz se propaga por el aire. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Calcula su longitud de onda.",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 0.5,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a6",
+"enunciado": "Calcula la longitud de onda de un sonido de 20 Hz (el más grave audible). (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 17,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a7",
+"enunciado": "Un foco sonoro puntual emite con 3 W. Calcula la intensidad a 1,5 m de distancia.",
+"etiqueta": "I =",
+"tipo": "num",
+"ok": 0.1061033,
+"tol": null,
+"unidad": "W/m²"
+},
+{
+"id": "a8",
+"enunciado": "Un sonido tiene intensidad 10⁻⁶ W/m². Calcula su nivel de intensidad. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "β =",
+"tipo": "num",
+"ok": 60,
+"tol": null,
+"unidad": "dB"
+},
+{
+"id": "a9",
+"enunciado": "Calcula el nivel de intensidad de un sonido de 2,0·10⁻⁶ W/m². (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "β =",
+"tipo": "num",
+"ok": 63.0103,
+"tol": null,
+"unidad": "dB"
+},
+{
+"id": "a10",
+"enunciado": "Un ruido tiene un nivel de 80 dB. Calcula su intensidad. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "I =",
+"tipo": "num",
+"ok": 0.0001,
+"tol": null,
+"unidad": "W/m²"
+},
+{
+"id": "a11",
+"enunciado": "Una ambulancia emite 500 Hz y se acerca a un observador en reposo a 20 m/s. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Calcula la frecuencia percibida.",
+"etiqueta": "f′ =",
+"tipo": "num",
+"ok": 531.25,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "a12",
+"enunciado": "Una cuerda de 0,60 m, fija por los dos extremos, transmite ondas a 120 m/s. Calcula la frecuencia del modo fundamental.",
+"etiqueta": "f₁ =",
+"tipo": "num",
+"ok": 100,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "b1",
+"enunciado": "El sonido en el aire es una onda…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"longitudinal y mecánica",
+"transversal y mecánica",
+"longitudinal y electromagnética",
+"transversal y electromagnética"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "Al refractarse una onda en otro medio, permanece constante…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la frecuencia",
+"la longitud de onda",
+"la velocidad",
+"el número de ondas"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "La onda y = A·sen(ωt + kx) se propaga hacia…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"−x",
+"+x",
+"arriba",
+"no se propaga"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "Si la amplitud de una onda sonora se duplica, su intensidad…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se cuadruplica",
+"se duplica",
+"se reduce a la mitad",
+"no cambia"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "El sonido puede propagarse en el vacío.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "El sonido puede propagarse en el vacío.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"necesita un medio material",
+"viaja a 3·10⁸ m/s",
+"sólo si es agudo",
+"las ondas electromagnéticas lo transportan"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "Al pasar una onda de un medio a otro cambia su frecuencia.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v2.2",
+"enunciado": "Al pasar una onda de un medio a otro cambia su frecuencia.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"la frecuencia la impone la fuente y no cambia",
+"cambia siempre",
+"cambia sólo si baja la velocidad",
+"cambia sólo la amplitud"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "La velocidad de vibración de una partícula es igual a la velocidad de propagación de la onda.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "La velocidad de vibración de una partícula es igual a la velocidad de propagación de la onda.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"son distintas: una varía y es transversal en la cuerda; la otra es constante",
+"son iguales por ser v = λf",
+"son iguales sólo en los máximos",
+"depende de la amplitud únicamente"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "Dos puntos de una onda separados una longitud de onda vibran en fase.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v4.2",
+"enunciado": "Dos puntos de una onda separados una longitud de onda vibran en fase.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"Δφ = 2π",
+"Δφ = π",
+"Δφ = π/2",
+"no tienen relación"
+],
+"ok": 0
+},
+{
+"id": "p1.1",
+"enunciado": "Una onda viene dada por y = 0,03·cos(50t − 2x) (SI). Calcula: a) su frecuencia; b) su longitud de onda; c) su velocidad de propagación.",
+"etiqueta": "a) f =",
+"tipo": "num",
+"ok": 7.957747,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p1.2",
+"enunciado": "Una onda viene dada por y = 0,03·cos(50t − 2x) (SI). Calcula: a) su frecuencia; b) su longitud de onda; c) su velocidad de propagación.",
+"etiqueta": "b) λ =",
+"tipo": "num",
+"ok": 3.141593,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p1.3",
+"enunciado": "Una onda viene dada por y = 0,03·cos(50t − 2x) (SI). Calcula: a) su frecuencia; b) su longitud de onda; c) su velocidad de propagación.",
+"etiqueta": "c) v =",
+"tipo": "num",
+"ok": 25,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p2",
+"enunciado": "Una onda es y = 0,05·sen(4πt − 2πx + π/6) (SI). Calcula la elongación del punto x = 0,25 m en t = 0,10 s (¡calculadora en radianes!).",
+"etiqueta": "y =",
+"tipo": "num",
+"ok": 0.0103956,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "p3.1",
+"enunciado": "Un punto de una cuerda vibra con amplitud 2 cm y frecuencia 50 Hz. Calcula: a) su velocidad máxima de vibración; b) su aceleración máxima.",
+"etiqueta": "a) v_máx =",
+"tipo": "num",
+"ok": 6.283185,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p3.2",
+"enunciado": "Un punto de una cuerda vibra con amplitud 2 cm y frecuencia 50 Hz. Calcula: a) su velocidad máxima de vibración; b) su aceleración máxima.",
+"etiqueta": "b) a_máx =",
+"tipo": "num",
+"ok": 1973.92,
+"tol": null,
+"unidad": "m/s²"
+},
+{
+"id": "p4",
+"enunciado": "En una onda de longitud de onda 2 m, calcula la diferencia de fase entre dos puntos separados 0,50 m en el mismo instante.",
+"etiqueta": "Δφ =",
+"tipo": "num",
+"ok": 1.570796,
+"tol": null,
+"unidad": "rad"
+},
+{
+"id": "p5",
+"enunciado": "El periodo de una onda es 0,40 s. Calcula la diferencia de fase de un mismo punto entre dos instantes separados 0,30 s.",
+"etiqueta": "Δφ =",
+"tipo": "num",
+"ok": 4.712389,
+"tol": null,
+"unidad": "rad"
+},
+{
+"id": "p6.1",
+"enunciado": "Un sonido de 500 Hz pasa del aire (340 m/s) al agua (1 500 m/s). Calcula: a) su longitud de onda en el aire; b) su longitud de onda en el agua; c) su frecuencia en el agua.",
+"etiqueta": "a) λ aire =",
+"tipo": "num",
+"ok": 0.68,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p6.2",
+"enunciado": "Un sonido de 500 Hz pasa del aire (340 m/s) al agua (1 500 m/s). Calcula: a) su longitud de onda en el aire; b) su longitud de onda en el agua; c) su frecuencia en el agua.",
+"etiqueta": "b) λ agua =",
+"tipo": "num",
+"ok": 3,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p6.3",
+"enunciado": "Un sonido de 500 Hz pasa del aire (340 m/s) al agua (1 500 m/s). Calcula: a) su longitud de onda en el aire; b) su longitud de onda en el agua; c) su frecuencia en el agua.",
+"etiqueta": "c) f agua =",
+"tipo": "num",
+"ok": 500,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p7",
+"enunciado": "Una fuente puntual de 100 W emite sonido en todas las direcciones. Calcula el nivel de intensidad a 10 m. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "β =",
+"tipo": "num",
+"ok": 109.0079,
+"tol": null,
+"unidad": "dB"
+},
+{
+"id": "p8",
+"enunciado": "A 3 m de un foco sonoro la intensidad es 4·10⁻⁵ W/m². Calcula la intensidad a 12 m.",
+"etiqueta": "I =",
+"tipo": "num",
+"ok": 2.5e-06,
+"tol": null,
+"unidad": "W/m²"
+},
+{
+"id": "p9",
+"enunciado": "Dos fuentes iguales producen cada una 70 dB en un punto. Calcula el nivel cuando funcionan a la vez. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "β =",
+"tipo": "num",
+"ok": 73.0103,
+"tol": null,
+"unidad": "dB"
+},
+{
+"id": "p10",
+"enunciado": "Un coche emite una bocina de 400 Hz y se aleja de un peatón en reposo a 30 m/s. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Calcula la frecuencia percibida.",
+"etiqueta": "f′ =",
+"tipo": "num",
+"ok": 367.5676,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p11",
+"enunciado": "Un observador se aleja a 15 m/s de una fuente en reposo que emite 600 Hz. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) ¿Qué frecuencia percibe?",
+"etiqueta": "f′ =",
+"tipo": "num",
+"ok": 573.5294,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p12.1",
+"enunciado": "Una cuerda fija por ambos extremos mide 1 m, con tensión de 64 N y densidad lineal 0,01 kg/m. Calcula: a) la velocidad de las ondas; b) la frecuencia fundamental.",
+"etiqueta": "a) v =",
+"tipo": "num",
+"ok": 80,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p12.2",
+"enunciado": "Una cuerda fija por ambos extremos mide 1 m, con tensión de 64 N y densidad lineal 0,01 kg/m. Calcula: a) la velocidad de las ondas; b) la frecuencia fundamental.",
+"etiqueta": "b) f₁ =",
+"tipo": "num",
+"ok": 40,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p13.1",
+"enunciado": "Un tubo abierto por los dos extremos mide 0,85 m. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Calcula las dos frecuencias más bajas con las que resuena.",
+"etiqueta": "f₁ =",
+"tipo": "num",
+"ok": 200,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p13.2",
+"enunciado": "Un tubo abierto por los dos extremos mide 0,85 m. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Calcula las dos frecuencias más bajas con las que resuena.",
+"etiqueta": "f₂ =",
+"tipo": "num",
+"ok": 400,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p14.1",
+"enunciado": "Un tubo cerrado por un extremo mide 0,425 m. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Calcula la frecuencia fundamental y la del siguiente armónico permitido.",
+"etiqueta": "f₁ =",
+"tipo": "num",
+"ok": 200,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p14.2",
+"enunciado": "Un tubo cerrado por un extremo mide 0,425 m. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Calcula la frecuencia fundamental y la del siguiente armónico permitido.",
+"etiqueta": "siguiente =",
+"tipo": "num",
+"ok": 600,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p15",
+"enunciado": "En una cuerda con ondas estacionarias de longitud de onda 0,60 m, ¿qué distancia hay entre dos nodos consecutivos?",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 0.3,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p16.1",
+"enunciado": "Una onda estacionaria es y = 0,02·sen(5πx)·cos(100πt) (SI). Calcula: a) la longitud de onda; b) la velocidad de las ondas que la forman; c) la amplitud de cada una de ellas.",
+"etiqueta": "a) λ =",
+"tipo": "num",
+"ok": 0.4,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p16.2",
+"enunciado": "Una onda estacionaria es y = 0,02·sen(5πx)·cos(100πt) (SI). Calcula: a) la longitud de onda; b) la velocidad de las ondas que la forman; c) la amplitud de cada una de ellas.",
+"etiqueta": "b) v =",
+"tipo": "num",
+"ok": 20,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p16.3",
+"enunciado": "Una onda estacionaria es y = 0,02·sen(5πx)·cos(100πt) (SI). Calcula: a) la longitud de onda; b) la velocidad de las ondas que la forman; c) la amplitud de cada una de ellas.",
+"etiqueta": "c) A =",
+"tipo": "num",
+"ok": 0.01,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "d1",
+"enunciado": "Si se triplica la distancia a un foco puntual, la intensidad se multiplica por…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"1/9",
+"1/3",
+"9",
+"3"
+],
+"ok": 0
+},
+{
+"id": "d2",
+"enunciado": "La onda y = 0,1·sen(kx − ωt) equivale a y = 0,1·sen(ωt − kx + φ₀) con φ₀ =",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"π",
+"0",
+"π/2",
+"−π/2"
+],
+"ok": 0
+},
+{
+"id": "d3.1",
+"enunciado": "Una onda estacionaria transporta energía de un extremo al otro.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "d3.2",
+"enunciado": "Una onda estacionaria transporta energía de un extremo al otro.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"no hay transporte neto de energía: nodos y vientres fijos",
+"transporta la misma que la viajera",
+"sólo la transporta en los vientres",
+"la transporta el doble"
+],
+"ok": 0
+},
+{
+"id": "d4",
+"enunciado": "Dos altavoces iguales y en fase emiten 170 Hz (λ = 2 m). Un punto está a 5 m de uno y a 6 m del otro. Allí hay…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"interferencia destructiva (silencio)",
+"interferencia constructiva",
+"el doble de intensidad",
+"ningún efecto"
+],
+"ok": 0
+},
+{
+"id": "d5",
+"enunciado": "Oyes un trueno 3,0 s después de ver el relámpago. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) ¿A qué distancia ha caído el rayo? (Desprecia el tiempo de la luz.)",
+"etiqueta": "d =",
+"tipo": "num",
+"ok": 1020,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "d6",
+"enunciado": "Un sonar emite un pulso y recibe el eco del fondo 0,80 s después. Si v = 1 500 m/s en el agua, calcula la profundidad.",
+"etiqueta": "h =",
+"tipo": "num",
+"ok": 600,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q1.1",
+"enunciado": "Una onda es y = 0,2·cos(100πt + 4πx) (SI). Escríbela en la forma A·sen(ωt ∓ kx + φ₀) y calcula: a) la velocidad de propagación; b) la fase inicial φ₀ (en rad); c) el sentido de avance.",
+"etiqueta": "a) v =",
+"tipo": "num",
+"ok": 25,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "q1.2",
+"enunciado": "Una onda es y = 0,2·cos(100πt + 4πx) (SI). Escríbela en la forma A·sen(ωt ∓ kx + φ₀) y calcula: a) la velocidad de propagación; b) la fase inicial φ₀ (en rad); c) el sentido de avance.",
+"etiqueta": "b) φ₀ =",
+"tipo": "num",
+"ok": 1.570796,
+"tol": null,
+"unidad": "rad"
+},
+{
+"id": "q1.3",
+"enunciado": "Una onda es y = 0,2·cos(100πt + 4πx) (SI). Escríbela en la forma A·sen(ωt ∓ kx + φ₀) y calcula: a) la velocidad de propagación; b) la fase inicial φ₀ (en rad); c) el sentido de avance.",
+"etiqueta": "c) Se propaga hacia…",
+"tipo": "opcion",
+"opciones": [
+"−x",
+"+x",
+"arriba",
+"no se propaga"
+],
+"ok": 0
+},
+{
+"id": "q2",
+"enunciado": "A 5 m de un altavoz el nivel es de 90 dB. ¿A qué distancia es de 70 dB? (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "r =",
+"tipo": "num",
+"ok": 50,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q3",
+"enunciado": "Diez máquinas iguales producen cada una 80 dB en un punto. ¿Qué nivel se mide con todas funcionando? (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "β =",
+"tipo": "num",
+"ok": 90,
+"tol": null,
+"unidad": "dB"
+},
+{
+"id": "q4",
+"enunciado": "Una fuente puntual de 0,20 W emite sonido sin absorción. ¿A qué distancia se haría inaudible (β = 0 dB)? (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "r =",
+"tipo": "num",
+"ok": 126156.6,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "q5.1",
+"enunciado": "Un tren que se mueve a 30 m/s hace sonar un silbato de 1 000 Hz. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Un viajero en reposo en el andén percibe: a) ¿qué frecuencia mientras el tren se acerca?; b) ¿y cuando ya se aleja?",
+"etiqueta": "a) acercándose f′ =",
+"tipo": "num",
+"ok": 1096.774,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "q5.2",
+"enunciado": "Un tren que se mueve a 30 m/s hace sonar un silbato de 1 000 Hz. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) Un viajero en reposo en el andén percibe: a) ¿qué frecuencia mientras el tren se acerca?; b) ¿y cuando ya se aleja?",
+"etiqueta": "b) alejándose f′ =",
+"tipo": "num",
+"ok": 918.919,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "q6",
+"enunciado": "Una fuente emite 800 Hz. Un observador en reposo percibe 880 Hz porque la fuente se acerca. ¿A qué velocidad? (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²)",
+"etiqueta": "v_s =",
+"tipo": "num",
+"ok": 30.909,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "q7",
+"enunciado": "Un tubo abierto por los dos extremos debe tener como fundamental el la de 440 Hz. (v_sonido = 340 m/s; I_0 = 10^(−12) W/m²) ¿Qué longitud necesita?",
+"etiqueta": "L =",
+"tipo": "num",
+"ok": 0.386364,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q8.1",
+"enunciado": "Una cuerda de guitarra de 0,65 m, atada por los dos extremos, suena a 110 Hz en su fundamental. a) Calcula la velocidad de las ondas en ella. b) El guitarrista pisa un traste, y la parte que vibra queda reducida; ¿qué longitud debe tener para que suene a 165 Hz?",
+"etiqueta": "a) v =",
+"tipo": "num",
+"ok": 143,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "q8.2",
+"enunciado": "Una cuerda de guitarra de 0,65 m, atada por los dos extremos, suena a 110 Hz en su fundamental. a) Calcula la velocidad de las ondas en ella. b) El guitarrista pisa un traste, y la parte que vibra queda reducida; ¿qué longitud debe tener para que suene a 165 Hz?",
+"etiqueta": "b) L′ =",
+"tipo": "num",
+"ok": 0.433333,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q9.1",
+"enunciado": "De una onda se sabe: en una foto, dos crestas consecutivas están en x = 0,20 m y x = 1,00 m; en el vídeo de un punto, dos crestas consecutivas están en t = 0,10 s y t = 0,50 s. Calcula: a) λ; b) T; c) v.",
+"etiqueta": "a) λ =",
+"tipo": "num",
+"ok": 0.8,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q9.2",
+"enunciado": "De una onda se sabe: en una foto, dos crestas consecutivas están en x = 0,20 m y x = 1,00 m; en el vídeo de un punto, dos crestas consecutivas están en t = 0,10 s y t = 0,50 s. Calcula: a) λ; b) T; c) v.",
+"etiqueta": "b) T =",
+"tipo": "num",
+"ok": 0.4,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "q9.3",
+"enunciado": "De una onda se sabe: en una foto, dos crestas consecutivas están en x = 0,20 m y x = 1,00 m; en el vídeo de un punto, dos crestas consecutivas están en t = 0,10 s y t = 0,50 s. Calcula: a) λ; b) T; c) v.",
+"etiqueta": "c) v =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "q10",
+"enunciado": "La amplitud de una onda esférica a 2 m del foco es de 4 mm. ¿Qué amplitud tiene a 8 m? (La amplitud es proporcional a 1/r.)",
+"etiqueta": "A =",
+"tipo": "num",
+"ok": 0.001,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q11",
+"enunciado": "La energía de una onda es proporcional a f²·A². Si se duplica la frecuencia y se reduce la amplitud a la mitad, ¿cuál es el cociente E₂/E₁?",
+"etiqueta": "E₂/E₁ =",
+"tipo": "num",
+"ok": 1,
+"tol": null,
+"unidad": ""
+}
+],
+"hechos": []
+}

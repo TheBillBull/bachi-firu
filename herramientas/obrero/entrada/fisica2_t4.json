@@ -1,0 +1,736 @@
+{
+"asig": "fisica2",
+"tema": "t4",
+"secciones": [
+"Las constantes de este tema\n Constante Valor (SI)\n Permeabilidad del vacío, μ_0 (sólo para calcular L de un solenoide) 4π·10^(−7) T·m/A\n Frecuencia de la red eléctrica europea 50 Hz (periodo 20 ms)\n Tensión de la red doméstica (valor eficaz) 220 V en los problemas (230 V nominales hoy)\nLa unidad de flujo es el weber (Wb): 1 Wb = 1 T·m². Y como veremos, 1 V = 1 Wb/s: un voltio es el voltaje que se induce cuando el flujo cambia un weber cada segundo. La unidad de autoinducción es el henrio (H) = 1 V·s/A = 1 Wb/A.\nEl flujo, paso a paso\nPiensa en un aro de alambre sujeto en medio de una corriente de agua: si el aro está de frente a la corriente pasa el máximo de agua; si lo giras de canto, casi nada. El flujo magnético es esa misma idea con las líneas de campo: es cuánto campo atraviesa la superficie. Con un campo uniforme y una superficie plana:\nΦ = B·S = B·S·cos θ\ndonde S es el vector superficie: módulo igual al área S, dirección perpendicular a la superficie (la normal n) y el sentido que tú elijas. El ángulo θ es el que forman B y la normal, no el que forman B y el plano. Es el error más repetido del tema: si el enunciado dice «el plano de la espira forma 30° con el campo», el ángulo con la normal es 60° y cos 60° = 0,5.\n θ (B con la normal) cos θ Φ Qué ocurre\n 0° 1 +B·S (máximo) B perpendicular a la espira, la atraviesa de frente\n 60° 0,5 +B·S/2 la mitad de líneas\n 90° 0 0 B paralelo al plano: «roza» la espira\n 180° −1 −B·S atraviesa de frente, pero en sentido contrario a n\nOjo: Signo del flujo. Φ es una magnitud con signo: cambia al invertir la normal. Da igual qué sentido elijas para n mientras lo mantengas todo el problema, porque en la ley de Faraday lo que importa es la variación de Φ y el sentido que le corresponde a la corriente (que se decide con Lenz, no con el signo de un número). Cuando el enunciado sólo pide «el valor de la fem», da el módulo y justifica el sentido con la ley de Lenz.\nPara un campo no uniforme o una superficie curva se suma (se integra) el flujo de cada trocito: Φ = ∫B·dS. En 2.º de Bachillerato casi siempre te darán B uniforme sobre una espira plana. Para una bobina de N espiras iguales se habla del flujo total N·Φ, porque cada espira lo atraviesa.\nÓrdenes de magnitud. El campo terrestre (5·10^(−5) T) a través de una puerta de 2 m² (de frente) da un flujo de 1·10^(−4) Wb. Un imán de nevera sobre una espira de 1 cm² da unos 5·10^(−7) Wb. Un flujo de 1 Wb es enorme: lo que se mueve en la práctica son mWb o µWb.\nFlujo con el plano inclinadoUna espira de 40 cm² está en un campo uniforme de 0,5 T. Calcula el flujo cuando su plano forma 30° con el campo y cuando es perpendicular al campo.\nDatos: S = 40 cm² = 4,0·10^(−3) m²; B = 0,5 T. Pasa siempre a m².\nPlano a 30° del campo: ángulo con la normal θ = 90° − 30° = 60°. Φ = 0,5·4,0·10^(−3)·cos 60° = 1,0·10^(−3) Wb.\nPlano perpendicular a B: la normal es paralela a B, θ = 0°, Φ = 0,5·4,0·10^(−3) = 2,0·10^(−3) Wb (el máximo).\nInterpretación: al inclinar la espira 60° respecto a la posición de frente, el flujo se reduce a la mitad aunque B y S no hayan cambiado: así de sensible es el flujo al ángulo.",
+"Qué dice exactamente la ley\nFaraday (1831) y, por su cuenta, Henry descubrieron que un campo magnético constante no produce corriente, pero uno que cambia sí. Lo que importa no es el valor del flujo, sino lo deprisa que cambia. La fuerza electromotriz inducida en un circuito de N espiras es:\nε = −N·dΦ/dt    (media: ε_m = −N·ΔΦ/Δt)\nEn la fórmula media pones el cambio de flujo total entre dos instantes dividido por el tiempo que ha tardado: da la fem media. En la fórmula instantánea (derivada) obtienes la fem en cada momento; es la que se usa si te dan Φ(t) como función, por ejemplo Φ = 0,5 t² − 0,2 t. Si el flujo varía linealmente, la media y la instantánea coinciden.\nUna fem es un «voltaje» que empuja las cargas por el circuito. Si el circuito está cerrado y tiene resistencia R, circula una corriente I = ε/R (ley de Ohm) y se disipa potencia P = ε²/R. Con el circuito abierto hay fem pero no hay corriente.\nLas tres maneras de variar el flujo\nComo Φ = B·S·cos θ, hay exactamente tres formas de que Φ cambie con el tiempo, y todas aparecen en la PAU:\n Cambia… Ejemplo cotidiano o de laboratorio Resultado\n el campo B acercar o alejar un imán a una bobina; electroimán que se conecta o se apaga ε = −N·S·cos θ·ΔB/Δt\n la superficie S una espira que se estira, o que entra o sale de la zona del campo; varilla que desliza ε = −N·B·cos θ·ΔS/Δt\n el ángulo θ una espira que gira (alternador, dínamo de bicicleta) ε = N·B·S·ω·sen ωt\nNúmero de espiras y cantidad de carga\nSi en vez de una espira usas una bobina de N espiras, la fem es N veces mayor porque las espiras están en serie (por eso las dinamos y los transformadores usan bobinas). Hay un resultado curioso que cae en problemas: la carga total que circula por el circuito es Q = ∫I dt = N·|ΔΦ|/R, independiente del tiempo que tarde el cambio: un cambio lento da poca corriente durante mucho tiempo y uno rápido da mucha durante poco, pero la carga es la misma.\nBobina en un campo que creceUna bobina de 50 espiras de 20 cm² está en un campo perpendicular que crece uniformemente de 0 a 0,6 T en 0,3 s. Su resistencia es 4 Ω. Calcula la fem media, la intensidad y la carga que circula.\nDatos: N = 50; S = 20 cm² = 2,0·10^(−3) m²; θ = 0°; ΔB = 0,6 T; Δt = 0,3 s; R = 4 Ω.\nVariación del flujo (por espira): ΔΦ = ΔB·S = 0,6·2,0·10^(−3) = 1,2·10^(−3) Wb.\nFem: |ε| = N·ΔΦ/Δt = 50·1,2·10^(−3)/0,3 = 0,20 V.\nIntensidad: I = ε/R = 0,20/4 = 0,050 A (50 mA).\nCarga: Q = I·Δt = 0,050·0,3 = 1,5·10^(−2) C; también Q = NΔΦ/R = 50·1,2·10^(−3)/4 = 1,5·10^(−2) C.\nInterpretación: con 50 espiras la fem es 50 veces mayor que con una; con un campo de 0,6 T se obtienen sólo décimas de voltio porque el cambio es suave.\nDe la gráfica Φ(t) a la gráfica ε(t)\nLa fem es menos la pendiente de la gráfica del flujo. Un tramo con Φ creciente da una ε negativa constante; un tramo horizontal (Φ constante, aunque Φ sea grande) da ε = 0; un tramo decreciente da ε positiva. Si la gráfica Φ(t) es una recta, ε es una línea horizontal; si es una parábola, ε es una recta; si Φ es senoidal, ε también lo es, desfasada un cuarto de periodo. Practica con el simulador cambiando los valores de B en cada tramo.\nVarilla móvil: la fem de movimiento\nUna varilla conductora de longitud L se desliza con velocidad v por dos carriles conectados por una resistencia, dentro de un campo B perpendicular al circuito. El área del circuito crece cada segundo en L·v, así que dΦ/dt = B·L·v y:\n|ε| = B·L·v    I = ε/R    F = B·I·L    P = ε·I = F·v\nEs el mismo resultado visto desde la fuerza de Lorentz del tema 3: sobre los electrones de la varilla actúa F = qv × B, que los empuja a lo largo de la varilla, y el trabajo por unidad de carga a lo largo de L es v·B·L. El sentido de la corriente en la varilla es el de v × B (mano derecha, para la carga positiva), y la fuerza magnética sobre la varilla (F = I·L × B) siempre se opone a v: si no te lo crees, es Lenz otra vez, porque si la fuerza ayudara al movimiento la varilla aceleraría por sí sola y se generaría energía de la nada.\nBalance de energía. Para mantener v constante tienes que empujar con una fuerza igual a B·I·L. La potencia mecánica que aportas (F·v = B·I·L·v) coincide con la eléctrica ε·I disipada en la resistencia. La inducción convierte trabajo mecánico en energía eléctrica sin crear ni destruir nada.\nOjo: Si la varilla se mueve paralela a B, o si v es paralela a la varilla, no hay fem: en la fórmula general ε = (v × B)·L los tres vectores deben ser mutuamente perpendiculares. Y si la varilla se mueve pero el circuito no está cerrado, hay ε entre sus extremos pero no corriente ni fuerza que la frene.",
+"Método para el sentido de la corriente inducida\nLa ley de Lenz es lo que da sentido al signo menos. Para aplicarla sin dudar, sigue siempre estos cuatro pasos:\n¿Qué campo atraviesa la espira? (entrando ⊗ o saliendo ⊙ del papel, o qué polo del imán está enfrente).\n¿Aumenta o disminuye el flujo? (en módulo: si el imán se acerca, o B crece, o la espira entra en el campo, aumenta; si se aleja, B decrece o la espira sale, disminuye).\nEl campo inducido se opone al cambio: si el flujo aumenta, B inducido tiene sentido contrario al externo; si disminuye, el mismo sentido que el externo (para compensar la pérdida).\nMano derecha: pulgar en el sentido de B inducido (dentro de la espira) y los otros dedos te dan el sentido de la corriente: ⊙ ⇒ antihoraria; ⊗ ⇒ horaria.\n B externo Flujo B inducido Corriente\n entra ⊗ aumenta sale ⊙ antihoraria ↺\n entra ⊗ disminuye entra ⊗ horaria ↻\n sale ⊙ aumenta entra ⊗ horaria ↻\n sale ⊙ disminuye sale ⊙ antihoraria ↺\nOjo: Error clásico: «la corriente inducida crea un campo opuesto al externo». Sólo es cierto si el flujo aumenta. Si el flujo disminuye, el campo inducido refuerza el externo. Lenz dice que se opone a la variación del flujo, no al campo.\nCon un imán\nSi acercas el polo norte de un imán a una espira, la corriente inducida convierte la cara de la espira que mira al imán en otro polo norte: repele al imán (te cuesta acercarlo). Si lo alejas, la cara se convierte en polo sur y lo atrae (te cuesta alejarlo). Con el polo sur, al revés. En los dos casos la espira se opone al movimiento, y es tu trabajo contra esa fuerza el que acaba convertido en energía eléctrica (calor en la espira). Si Lenz fuera al revés, el imán sería empujado hacia la espira cada vez más deprisa y la corriente crecería sin que nadie pusiera energía: un móvil perpetuo. La conservación de la energía obliga al signo menos.\nLenz en la vida real\nCocina de inducción: una bobina bajo el cristal crea un campo alterno que induce corrientes en el fondo metálico de la sartén y la calienta (efecto Joule); el cristal apenas se calienta.\nFreno magnético de atracciones y trenes: un imán que pasa junto a una placa metálica induce en ella corrientes (de Foucault) que frenan el movimiento sin contacto.\nCarga inalámbrica del móvil y micrófono dinámico: un campo variable o una bobina en movimiento inducen la señal.\nDetector de metales y tarjeta de transporte: la bobina del lector induce corriente en la antena de la tarjeta, que se alimenta y responde.",
+"De la espira que gira a la fórmula\nUna espira de área S gira con velocidad angular constante ω alrededor de un eje perpendicular a un campo uniforme B. El ángulo entre B y la normal es θ = ωt (tomamos θ = 0 en t = 0, con la espira de frente al campo). Para una bobina de N espiras:\nΦ(t) = N·B·S·cos ωt    ε(t) = −dΦ/dt = N·B·S·ω·sen ωt = ε_0·sen ωt\ncon ε_0 = N·B·S·ω (valor máximo o amplitud), ω = 2πf = 2π/T. Observa tres cosas que se preguntan: (1) la fem máxima crece con N, B, S y con la frecuencia; (2) Φ es máximo cuando ε = 0 (espira de frente a B: el flujo está en su máximo y por tanto no cambia en ese instante) y ε es máxima cuando Φ = 0 (espira paralela a B, donde el flujo cambia más deprisa); (3) la corriente cambia de sentido cada medio periodo.\nOjo: Convención de fase. Si el enunciado mide el ángulo desde el plano de la espira paralelo al campo, o si en t = 0 la espira está de canto, saldrá Φ = B·S·sen ωt y ε = ε₀·cos ωt. No hay una fórmula «correcta»: depende de dónde empiece el reloj. Lo que no cambia es ε₀ = N·B·S·ω y el desfase de 90° entre Φ y ε. En la PAU suelen darte ε(t) ya escrita, o decirte que en t = 0 la espira está perpendicular al campo.\nValor eficaz\nUna tensión alterna sube y baja, y su valor medio es cero. Para comparar con la continua se usa el valor eficaz: el de la tensión continua que calentaría una resistencia igual que la alterna. Para una sinusoide es ε_ef = ε_0/√2 ≈ 0,707·ε_0. Los 220 V de un enchufe son eficaces: el valor máximo es 220·√2 ≈ 311 V. Los voltímetros y amperímetros de alterna dan valores eficaces. Con una resistencia R, la potencia media es P_m = ε_ef²/R.\nDínamo, alternador y red eléctrica\nUn alternador (central eléctrica, coche) genera ε senoidal; una dínamo añade un conmutador que invierte las conexiones cada media vuelta y da una corriente de un solo sentido, pero pulsante. La red europea tiene f = 50 Hz: la espira del generador da 50 vueltas por segundo y la corriente se anula 100 veces por segundo (por eso una bombilla antigua «parpadea» pero no se nota). Un motor eléctrico es el proceso inverso (tema 3): corriente ⇒ par de giro; un generador: giro ⇒ corriente. De hecho, un motor que gira genera una fem que se opone a la tensión que lo alimenta (fuerza contraelectromotriz): otra vez Lenz.\nValores medios en medio giroUna espira de 100 cm² gira a 50 Hz en un campo de 0,2 T. ¿Cuánto vale la fem máxima y cuál es el valor medio de |ε| durante un cuarto de vuelta, desde Φ máximo hasta Φ = 0?\nFem máxima: ω = 2π·50 = 100π rad/s = 314 rad/s; ε_0 = B·S·ω = 0,2·0,01·314,2 = 0,628 V (con N = 1).\nMedia en T/4: el flujo pasa de B·S = 2·10^(−3) Wb a 0 en T/4 = 5 ms: |ε|_m = 2·10^(−3)/0,005 = 0,40 V.\nInterpretación: la media (0,40 V) es 2ε₀/π ≈ 0,64·ε₀, no ε₀; no confundas valor medio de un cuarto de vuelta (0,40 V), valor eficaz (0,444 V) y valor máximo (0,628 V).",
+"Cómo funciona\nUn transformador son dos bobinas (primario con N_1 espiras y secundario con N_2) arrolladas sobre un mismo núcleo de hierro que conduce el flujo. La corriente alterna del primario crea un flujo variable Φ(t) que atraviesa también el secundario. Como es el mismo flujo en ambas bobinas, las fem son ε_1 = −N_1·dΦ/dt y ε_2 = −N_2·dΦ/dt, y al dividir:\nV_2/V_1 = N_2/N_1    (ideal) I_1/I_2 = N_2/N_1    V_1·I_1 = V_2·I_2\n Elevador Reductor\n Espiras N₂ > N₁ N₂ < N₁\n Tensión V₂ > V₁ V₂ < V₁\n Intensidad I₂ < I₁ I₂ > I₁\n Potencia (ideal) P₂ = P₁ P₂ = P₁\n Dónde se usa salida de la central cargador del móvil, barrio, enchufe\nOjo: Un transformador no multiplica la energía. Si la tensión sube, la intensidad baja en la misma proporción: V·I se conserva (en uno real, P₂ es un 1–5 % menor por el calor en las bobinas y el núcleo). Y sólo funciona con corriente alterna: con continua, Φ es constante, dΦ/dt = 0 y no se induce nada en el secundario. Por eso, al enchufar un transformador a una pila, sólo notarás un cambio al conectar o desconectar.\nPor qué alta tensión para transportar energía\nUna central entrega una potencia P a una tensión V: la línea transporta una corriente I = P/V. Como los cables tienen resistencia R, se pierde por efecto Joule P_pérdida = I²·R = P²R/V². Si multiplicas la tensión por 10, la intensidad se divide por 10 y las pérdidas por 100. De ahí el esquema: un transformador elevador a la salida de la central (cientos de kV), líneas de alta tensión, y transformadores reductores sucesivos hasta los 230 V de tu casa.\nDos tensiones para la misma líneaUna línea de resistencia 10 Ω transporta 2 MW. Calcula la intensidad y la potencia perdida si se transporta a 20 kV y a 200 kV.\nDatos: P = 2·10^(6) W; R = 10 Ω.\nA 20 kV: I = P/V = 2·10^(6)/2·10^(4) = 100 A; P_pérd = I²R = 100²·10 = 1,0·10^(5) W (100 kW, un 5 %).\nA 200 kV: I = 2·10^(6)/2·10^(5) = 10 A; P_pérd = 10²·10 = 1,0·10^(3) W (1 kW, un 0,05 %).\nInterpretación: tensión ×10 ⇒ pérdidas ÷100. Se pierde cien veces menos energía, a costa de aislar bien los cables.",
+"6. Autoinducción\nHasta ahora el flujo lo variaba algo externo (un imán, otra bobina). Pero una bobina por la que pasa una corriente crea su propio campo, y ese campo crea un flujo a través de ella misma. Si la corriente cambia, el flujo propio cambia y se induce una fem en la propia bobina: es la autoinducción. El flujo propio es proporcional a la intensidad:\nΦ = L·I    ε_L = −L·dI/dt (media: −L·ΔI/Δt)    E = ½·L·I²\nL es el coeficiente de autoinducción y depende sólo de la geometría (y del núcleo). Para un solenoide largo de N espiras, área S y longitud ℓ: L = μ₀·N²·S/ℓ (porque B = μ₀NI/ℓ y Φ total = N·B·S). El signo menos es Lenz: la bobina se opone a los cambios de corriente. Al cerrar el interruptor, ε_L es contraria a la pila y retrasa la subida de la corriente; al abrirlo, ε_L tiene el sentido de la corriente que cae e intenta mantenerla (por eso salta una chispa al desenchufar algo con bobina). Es la «inercia eléctrica», igual que la masa es la inercia mecánica.\nLa energía almacenada en el campo de la bobina es E = ½·L·I²: es el trabajo que hace la pila contra la fem autoinducida mientras la corriente sube de 0 a I (se devuelve al circuito cuando la corriente cae). Se habla también de inducción mutua: una bobina induce fem en otra; ése es el principio del transformador.\nSolenoide y corriente variableUn solenoide de 500 espiras, 20 cm² de sección y 25 cm de longitud se recorre por una corriente que pasa de 0 a 4 A en 20 ms. Calcula su autoinducción, la fem autoinducida y la energía almacenada al final.\nDatos: N = 500; S = 2,0·10^(−3) m²; ℓ = 0,25 m; ΔI = 4 A; Δt = 0,020 s; μ_0 = 4π·10^(−7).\nAutoinducción: L = μ₀N²S/ℓ = 4π·10^(−7)·500²·2,0·10^(−3)/0,25 = 2,51·10^(−3) H (2,51 mH).\nFem: |ε_L| = L·ΔI/Δt = 2,51·10^(−3)·4/0,020 = 0,503 V, de sentido contrario a la corriente que crece.\nEnergía: E = ½·L·I² = 0,5·2,51·10^(−3)·16 = 2,01·10^(−2) J.\nInterpretación: sólo se inducen 0,5 V, pero si abres el circuito en 0,1 ms en vez de 20 ms, ε_L = 2,51·10^(−3)·4/10^(−4) ≈ 101 V: por eso aparecen chispas al abrir circuitos con bobinas.",
+"7. Problema PAU 1: espira en un campo variable\nFlujo, fem, intensidad y sentidoUna bobina de 10 espiras circulares de 5 cm de radio, resistencia total 2 Ω, está en un campo magnético uniforme, perpendicular a su plano y entrando en el papel, cuyo valor es B(t) = 0,2·t² (T, con t en s). Calcula: a) el flujo a través de una espira en t = 2 s; b) la fem inducida en t = 2 s; c) la intensidad; d) el sentido de la corriente.\nDatos: N = 10; r = 0,05 m ⇒ S = π·0,05² = 7,85·10^(−3) m²; R = 2 Ω; θ = 0° (B ∥ normal). Esquema: espira en el papel, B entrando ⊗, creciendo con t.\na) Flujo por espira: en t = 2 s, B = 0,2·2² = 0,80 T. Φ = B·S·cos 0° = 0,80·7,85·10^(−3) = 6,28·10^(−3) Wb.\nb) Fem: el flujo total es N·B(t)·S = 10·0,2·t²·S; derivando, ε = −N·S·dB/dt = −10·7,85·10^(−3)·0,4·t. En t = 2 s: ε = −10·7,85·10^(−3)·0,8 = −6,28·10^(−2) V (módulo 0,063 V). Atención: aquí sí hay que derivar; no valen valores medios.\nc) Intensidad: |I| = |ε|/R = 6,28·10^(−2)/2 = 3,14·10^(−2) A.\nd) Sentido (Lenz): el campo externo entra (⊗) y su módulo crece ⇒ el flujo aumenta ⇒ el campo inducido sale (⊙) para oponerse ⇒ con la mano derecha, la corriente es antihoraria.\nInterpretación: la fem crece con el tiempo porque dB/dt = 0,4t crece; y el signo negativo de ε = −dΦ/dt es coherente con haber tomado la normal entrante (paralela a B, Φ > 0 y creciente): ε < 0 significa sentido contrario al que daría la mano derecha con esa normal, es decir, antihorario.",
+"8. Problema PAU 2: alternador\nFem alterna de una bobina que giraUna bobina rectangular de 200 espiras y lados 10 cm × 5 cm gira a 50 Hz alrededor de un eje perpendicular a un campo uniforme de 0,2 T. En t = 0 la bobina está perpendicular al campo. Calcula: a) la expresión de la fem inducida; b) su valor eficaz; c) la fem en t = 1 ms; d) el primer instante en que la fem es máxima.\nDatos: N = 200; S = 0,10·0,05 = 5,0·10^(−3) m²; B = 0,2 T; f = 50 Hz ⇒ ω = 2π·50 = 314,2 rad/s.\na) Expresión: en t = 0, θ = 0 ⇒ Φ = N·B·S·cos ωt y ε(t) = N·B·S·ω·sen ωt. ε_0 = 200·0,2·5,0·10^(−3)·314,2 = 62,8 V; ε(t) = 62,8·sen(314,2·t) (V).\nb) Valor eficaz: ε_ef = ε_0/√2 = 62,8/1,414 = 44,4 V.\nc) t = 1 ms: ωt = 314,16·0,001 = 0,3142 rad = 18° ⇒ ε = 62,83·sen 18° = 19,4 V (calculadora en radianes, ¡o convierte a grados!).\nd) Primer máximo: sen ωt = 1 ⇒ ωt = π/2 ⇒ t = T/4 = 1/(4·50) = 5,0 ms.\nInterpretación: con una sola bobina se obtienen unas decenas de voltios; en un alternador real, el rotor tiene muchas espiras, campo intenso (electroimán) y gira más deprisa para llegar a miles de voltios.",
+"9. Problema PAU 3: varilla en carriles\nVarilla móvil: fem, corriente, fuerza y potenciaUna varilla conductora de 0,40 m se desliza sobre dos carriles horizontales unidos por una resistencia de 2 Ω, con velocidad constante de 6 m/s hacia la derecha, en un campo uniforme de 0,5 T perpendicular al plano del circuito y saliendo hacia ti (⊙). La resistencia de varilla y carriles es despreciable. Calcula: a) la fem; b) la intensidad y su sentido; c) la fuerza que hay que aplicar para mantener la velocidad; d) la potencia disipada y la que aportas.\nDatos: L = 0,40 m; v = 6 m/s; B = 0,5 T; R = 2 Ω. Esquema: el circuito queda a la izquierda de la varilla; al moverse a la derecha su área crece.\na) Fem: ε = B·L·v = 0,5·0,40·6 = 1,2 V.\nb) Intensidad: I = ε/R = 1,2/2 = 0,60 A. Sentido: el flujo saliente aumenta ⇒ B inducido entrante ⇒ corriente horaria; en la varilla va hacia abajo (comprobación: v × B con v = +x y B = +z da −y).\nc) Fuerza: sobre la varilla actúa F_m = B·I·L = 0,5·0,60·0,40 = 0,12 N, dirigida a la izquierda (opuesta a v); para mantener la velocidad hay que aplicar 0,12 N a la derecha.\nd) Potencias: disipada en R: ε·I = 1,2·0,6 = 0,72 W (o I²R = 0,36·2). Aportada: F·v = 0,12·6 = 0,72 W. Coinciden: conservación de la energía.\nInterpretación: si dejas de empujar, la fuerza magnética frena la varilla hasta pararla y toda su energía cinética se convierte en calor en la resistencia.",
+"10. Cómo se pregunta en la PAU y cómo responder\nEn Madrid, la inducción suele aparecer como una cuestión («razone el sentido de la corriente», «¿por qué el transformador no funciona con continua?») o como un problema con espira en campo variable, espira girando o varilla móvil, a menudo con una gráfica Φ(t) o ε(t). Patrones más repetidos:\n Pregunta típica Lo que hay que decir\n Enuncie la ley de Faraday-Lenz. ε = −dΦ/dt: la fem es menos la rapidez de variación del flujo; el signo (Lenz) indica que la corriente inducida se opone a la variación del flujo.\n Sentido de la corriente al acercar un imán Flujo aumenta ⇒ B inducido contrario ⇒ la cara de la espira se comporta como el mismo polo que se acerca (repele); mano derecha.\n ¿Hay corriente si B es grande pero constante? No: sólo importa dΦ/dt; Φ constante ⇒ ε = 0.\n Gráfica Φ(t): ¿cuándo es mayor la fem? Donde la pendiente sea mayor en módulo; donde Φ es constante, ε = 0.\n Espira que gira: ¿cuándo es máxima la fem? Cuando Φ = 0 (espira paralela a B) y cambia más deprisa; ε₀ = N·B·S·ω.\n ¿Por qué no funciona con corriente continua el transformador? Φ constante ⇒ dΦ/dt = 0 ⇒ sin fem en el secundario.\n ¿Por qué se transporta a alta tensión? P = V·I fija: más V ⇒ menos I ⇒ menos pérdidas I²R.\n Varilla móvil: ¿por qué hay que empujar? La corriente inducida sufre una fuerza B·I·L opuesta a v (Lenz); tu trabajo se convierte en energía eléctrica.\nPlantilla para responder bien\nDibujo: B (⊗/⊙), sentido de la normal que eliges, cómo cambia el flujo.\nFlujo: escribe Φ(t) con las magnitudes del problema (sin números).\nLey: ε = −N·dΦ/dt; deriva o toma ΔΦ/Δt.\nNúmero con unidades y, si piden I, I = ε/R.\nSentido con Lenz en dos frases: «el flujo aumenta/disminuye ⇒ B inducido…».\nComprueba: el orden de magnitud y que has pasado cm² a m² y mT a T.\nComprueba lo aprendido",
+"11. Practica con actividades\nTres actividades cortas para fijar unidades, distinguir qué variable hace cambiar el flujo y el método de la ley de Lenz."
+],
+"otros": "Φ = B·S·cos θ, con θ el ángulo entre B y la normal a la superficie; se mide en weber (Wb = T·m²). Es máximo con B perpendicular a la espira y nulo con B paralelo a ella.\nFaraday: ε = −N·dΦ/dt (media: −N·ΔΦ/Δt). Sólo importa que el flujo cambie (por B, por S o por θ); un flujo grande pero constante no induce nada. En una gráfica Φ(t), ε es menos la pendiente.\nLenz: la corriente inducida crea un campo que se opone a la variación del flujo (contrario al externo si el flujo aumenta, igual si disminuye); es la conservación de la energía. Varilla móvil: ε = B·L·v, I = ε/R y fuerza frenadora F = B·I·L.\nEspira que gira (ω = 2πf): Φ = N·B·S·cos ωt y ε = N·B·S·ω·sen ωt; ε₀ = N·B·S·ω y valor eficaz ε₀/√2. Φ y ε están desfasados 90°.\nTransformador: V₂/V₁ = N₂/N₁ = I₁/I₂ y P₁ = P₂ (ideal); sólo con alterna. Se transporta a alta tensión porque P_pérdida = I²R = P²R/V². Autoinducción: ε = −L·ΔI/Δt, E = ½LI².\nInducción electromagnética\nQué estudia\ncómo un flujo magnético que varía induce una fem y una corriente en un circuito\nΦ (Wb) · ε (V) · I (A) · L (H) · f (Hz) · N\nFaraday\n1831\ndescubre la inducción con una bobina y un imán\nHenry\n1831\nla observa de forma independiente en EE. UU.\nLenz\n1834\nregla del sentido de la corriente inducida\nMaxwell\n1865\nunifica electricidad, magnetismo y luz\n1 Wb = 1 T·m²\n1 V = 1 Wb/s\n1 H = 1 V·s/A\nμ₀ = 4π·10⁻⁷ T·m/A\nFlujo magnético\nΦ = B·S·cos θ (θ entre B y la normal).\nUnidad: weber, 1 Wb = 1 T·m².\nPara N espiras: flujo total N·Φ.\nθ\nΦ\n0°\nB·S (máx.)\n90°\n0\n180°\n−B·S\nFaraday y Lenz\nε = −N·dΦ/dt; media: −N·ΔΦ/Δt.\nSólo cuenta la variación (B, S o θ).\nLenz: la corriente se opone a la variación del flujo.\nFlujo\nB inducido\naumenta\ncontrario al externo\ndisminuye\nigual al externo\nVarilla móvil\nε = B·L·v; I = ε/R.\nFuerza frenadora F = B·I·L, opuesta a v.\nPotencia: ε·I = F·v.\nEspira que gira\nΦ = N·B·S·cos ωt; ε = N·B·S·ω·sen ωt.\nε₀ = N·B·S·ω; valor eficaz ε₀/√2.\nΦ máximo ⇒ ε = 0 (desfase de 90°).\nPosición\nΦ · ε\nB ⊥ espira\nΦ máx. · ε = 0\nB ∥ espira\nΦ = 0 · ε máx.\nTransformador\nV₂/V₁ = N₂/N₁ = I₁/I₂; P₁ = P₂.\nSólo corriente alterna.\nAlta tensión ⇒ menos I ⇒ menos pérdidas I²R.\nElevador\nReductor\nN₂ > N₁\nN₂ < N₁\nV₂ > V₁, I₂ < I₁\nV₂ < V₁, I₂ > I₁\nAutoinducción\nΦ = L·I; ε = −L·ΔI/Δt.\nSolenoide: L = μ₀N²S/ℓ.\nEnergía almacenada: E = ½·L·I².\nLa inducción necesita un flujo que varíe; el signo menos (Lenz) es la conservación de la energía.\nEspira girando: ε₀ = N·B·S·ω; el voltímetro marca el valor eficaz ε₀/√2.\nTransformador ideal: lo que sube en tensión baja en intensidad; con continua no funciona.\nPara mover una varilla (o un imán) hay que hacer trabajo: se convierte en energía eléctrica.\nTema 3 (campo magnético):\nla fuerza de Lorentz explica ε = B·L·v; motor y generador son procesos inversos.\nTema 5 (ondas):\nMaxwell: campos que varían se inducen entre sí y dan la onda electromagnética.\nMates II (derivadas, trigonometría) y FyQ I (energía, efecto Joule):\nε = −dΦ/dt; ε = ε₀ sen ωt; conservación de la energía.\nFlujo magnético\nΦ = B·S·cos θ; número de «líneas» que atraviesan la superficie\nWeber (Wb)\nunidad de flujo: 1 Wb = 1 T·m² = 1 V·s\nLey de Faraday\nε = −N·dΦ/dt: la fem es menos la rapidez de variación del flujo\nLey de Lenz\nla corriente inducida se opone a la variación del flujo que la produce\nFem de movimiento\nε = B·L·v para una varilla que se mueve perpendicular a B\nValor eficaz\nvalor de la continua que da la misma potencia: ε₀/√2\nAlternador\nbobina que gira en un campo y genera ε = ε₀·sen ωt\nTransformador\ndos bobinas sobre un núcleo: V₂/V₁ = N₂/N₁, sólo con alterna\nAutoinducción\nfem inducida en una bobina por la variación de su propia corriente\nHenrio (H)\nunidad de L: 1 H = 1 V·s/A\nEl flujo manda: sin variación del flujo no hay fem; el signo menos garantiza que no se crea energía.\nDato para recordar\nε = −dΦ/dt\nTest: inducción electromagnética\nUna espira está en un campo magnético uniforme de 1 T que no cambia en el tiempo. La fem inducida es…\ncero\nmáxima, porque B es grande\nproporcional a B·S\ndepende de la resistencia\nε = −dΦ/dt: con Φ constante no hay fem, sea grande o pequeño.\nEl flujo de B a través de una espira es máximo cuando…\nB es perpendicular al plano de la espira\nB es paralelo al plano de la espira\nB forma 45° con la normal\nla espira está en reposo\nΦ = B·S·cos θ vale B·S con θ = 0° (B ∥ normal ⇒ B ⊥ plano).\nSe acerca el polo norte de un imán a una espira. La cara de la espira que mira al imán se comporta como un polo…\nnorte (repele al imán)\nsur (atrae al imán)\nninguno\ndepende de la resistencia de la espira\nEl flujo aumenta; el campo inducido es contrario ⇒ polo norte enfrente, que repele (Lenz).\nUna espira sale de una región con B entrando en el papel. La corriente inducida es…\nhoraria\nantihoraria\nnula\nalterna\nEl flujo entrante disminuye; el campo inducido tiene el mismo sentido (entrante) ⇒ corriente horaria.\nUna espira gira con ω constante en un B uniforme. En el instante en que Φ es máximo, la fem es…\ncero\nmáxima\nla mitad de la máxima\nnegativa\nε = −dΦ/dt y en un máximo de Φ la derivada vale 0 (ε = ε₀ sen ωt con cos ωt = 1).\nSi se duplica la frecuencia de giro de un alternador (con N, B y S fijos), ε₀…\nse duplica\nse reduce a la mitad\nno cambia\nse cuadruplica\nε₀ = N·B·S·ω es proporcional a ω.\n¿Por qué no funciona un transformador con corriente continua?\nporque el flujo es constante y no se induce fem\nporque no hay resistencia\nporque la corriente continua es muy débil\nporque el núcleo se funde\nCon I constante, Φ constante y dΦ/dt = 0 ⇒ ε₂ = 0.\nAl transportar la misma potencia a una tensión diez veces mayor, las pérdidas por efecto Joule en la línea…\nse dividen por 100\nse dividen por 10\nse multiplican por 10\nno cambian\nI = P/V baja 10 veces y P_pérd = I²R baja 100 veces.\n¿Qué falla aquí?\n«Una espira de 50 cm² a 30° del campo (el plano forma 30° con B) tiene Φ = B·S·cos 30°».\nDebe usarse el ángulo con la normal: θ = 60° y Φ = B·S·cos 60°\nEs correcto\nDebe ser sen 60°\nFalta multiplicar por 2\nθ es el ángulo entre B y la normal, no con el plano.\n«S = 40 cm², B = 0,5 T ⇒ Φ = 0,5·40 = 20 Wb».\nHay que pasar cm² a m²: 4·10⁻³ m² ⇒ Φ = 2·10⁻³ Wb\nEs correcto\nEl flujo se mide en tesla\nFalta dividir entre 2\n1 cm² = 10⁻⁴ m²: error de unidades que cuesta 4 órdenes de magnitud.\n«Un imán se aleja de la espira: el campo inducido es opuesto al del imán».\nSi el flujo disminuye, el campo inducido tiene el mismo sentido que el del imán\nEs correcto: siempre es opuesto\nNo hay campo inducido\nDepende del tamaño de la espira\nLenz se opone a la variación: si baja el flujo, la espira intenta mantenerlo.\n«La fem de una bobina de 100 espiras es ε = −ΔΦ/Δt, con ΔΦ de una sola espira».\nFalta el factor N: ε = −N·ΔΦ/Δt\nEs correcto\nSobra el signo\nHay que dividir por N\nLas N espiras están en serie y las fem se suman.\n«Una tensión alterna de 311 V de amplitud se mide con un voltímetro: marca 311 V».\nMarca el valor eficaz: 311/√2 ≈ 220 V\nMarca 311·√2 V\nMarca 0 V (valor medio)\nEs correcto\nEl voltímetro de alterna da el valor eficaz ε₀/√2.\n«Si el transformador eleva la tensión de 220 V a 2 200 V, la intensidad también se multiplica por 10».\nLa intensidad se divide por 10: P = V·I se conserva\nEs correcto\nLa intensidad no cambia\nSe multiplica por 100\nV₁I₁ = V₂I₂ en el transformador ideal.\n«ε = N·B·S·sen(ωt) con f = 50 Hz, y ω = 50 rad/s».\nω = 2πf = 314 rad/s; no es la frecuencia en hercios\nEs correcto\nω = f/2π\nω = 100 rad/s\nConfundir f con ω es un error clásico: ω = 2π·f.\nTarjetas: inducción electromagnética\nFlujo magnético (superficie plana, B uniforme)\nΦ = B·S·cos θ, θ entre B y la normal; 1 Wb = 1 T·m²\nLey de Faraday-Henry\nε = −N·dΦ/dt; media: ε = −N·ΔΦ/Δt\nTres formas de variar el flujo\ncambiar B, cambiar S o cambiar el ángulo θ\nLey de Lenz\nla corriente inducida se opone a la variación del flujo (conservación de la energía)\nFlujo aumenta / disminuye: campo inducido\naumenta ⇒ contrario al externo; disminuye ⇒ del mismo sentido\nFem en una varilla móvil\nε = B·L·v; I = ε/R; F = B·I·L opuesta a v; P = ε·I = F·v\nEspira girando con ω\nΦ = N·B·S·cos ωt; ε = N·B·S·ω·sen ωt; ε₀ = N·B·S·ω\nValor eficaz\nε_ef = ε₀/√2 ≈ 0,707·ε₀ (220 V eficaces ⇒ 311 V de pico)\nRelación entre ω, f y T\nω = 2πf = 2π/T\nTransformador ideal\nV₂/V₁ = N₂/N₁ = I₁/I₂; P₁ = P₂; sólo con alterna\nPérdidas en una línea\nP = I²R = P²R/V²: tensión ×10 ⇒ pérdidas ÷100\nAutoinducción\nΦ = L·I; ε = −L·ΔI/Δt; 1 H = 1 V·s/A\nAutoinducción de un solenoide\nL = μ₀N²S/ℓ\nEnergía de una bobina\nE = ½·L·I²\nMagnitud y unidad\nUne cada magnitud con su unidad en el SI.\nFlujo magnético Φ\nWb = T·m²\nFem inducida ε\nV = Wb/s\nCampo magnético B\nT\nAutoinducción L\nH = V·s/A\nVelocidad angular ω\nrad/s\nFrecuencia f\nHz\n¿Qué cambia el flujo?\nClasifica cada situación según lo que varía en Φ = B·S·cos θ.\nVaría B\nVaría S\nVaría θ\nSe acerca un imán a una bobina fija\nSe conecta un electroimán que estaba apagado\nUna varilla desliza por los carriles\nUna espira entra en la región del campo\nUna espira gira en un campo uniforme\nUna dínamo de bicicleta en marcha\nSentido de la corriente inducida: los pasos\nOrdena el método de la ley de Lenz.\nIdentifica el campo externo que atraviesa la espira (⊗ o ⊙).\nDecide si el flujo aumenta o disminuye.\nSi aumenta, el campo inducido es contrario; si disminuye, del mismo sentido.\nCon la mano derecha, deduce el sentido de la corriente (pulgar en B inducido).\nCalcula el módulo con ε = −N·ΔΦ/Δt e I = ε/R.\nComprueba con la energía: la fuerza o el campo se opone al cambio.\nInducción: fórmulas clave\nSituación\nExpresión\nFlujo\nΦ = B·S·cos θ (Wb)\nLey de Faraday\nε = −N·ΔΦ/Δt\nVarilla móvil\nε = B·L·v; F = B·I·L\nEspira que gira\nε = N·B·S·ω·sen ωt\nValor eficaz\nε_ef = ε₀/√2\nTransformador ideal\nV₂/V₁ = N₂/N₁ = I₁/I₂\nPérdidas en la línea\nP = I²R = P²R/V²\nAutoinducción\nε = −L·ΔI/Δt; E = ½LI²\nSentido de la corriente (Lenz)\nB externo y flujo\nCorriente\n⊗ aumenta\nantihoraria\n⊗ disminuye\nhoraria\n⊙ aumenta\nhoraria\n⊙ disminuye\nantihoraria\nResolver un problema de inducción\nEscribe Φ(t) con B, S y θ.\nUsa ε = −N·dΦ/dt (deriva o toma ΔΦ/Δt).\nPasa a SI: cm² a m², mT a T.\nI = ε/R si piden corriente.\nSentido con Lenz (aumenta/disminuye).\nΦ constante ⇒ ε = 0, aunque Φ sea grande.\nErrores típicos\nθ = ángulo entre B y el plano\nθ es el ángulo con la normal\nΦ = B·S·cos θ.\ncm² sin pasar a m²\n1 cm² = 10⁻⁴ m²\nUnidades del SI.\nEl campo inducido siempre es opuesto al externo\nOpuesto a la variación del flujo\nSi el flujo disminuye, refuerza.\nε₀ = N·B·S, sin ω\nε₀ = N·B·S·ω\nε = −dΦ/dt.\nUsar f en lugar de ω\nω = 2πf\nEn sen ωt va ω.\nTransformador con corriente continua\nSólo funciona con alterna\nHace falta dΦ/dt ≠ 0.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Una espira de 50 cm² está en un campo uniforme de 0,4 T, perpendicular a su plano. Calcula el flujo magnético.",
+"etiqueta": "Φ =",
+"tipo": "num",
+"ok": 0.002,
+"tol": null,
+"unidad": "Wb"
+},
+{
+"id": "a2",
+"enunciado": "Una espira de 0,02 m² está en un campo de 0,5 T y la normal forma 60° con el campo. Calcula el flujo.",
+"etiqueta": "Φ =",
+"tipo": "num",
+"ok": 0.005,
+"tol": null,
+"unidad": "Wb"
+},
+{
+"id": "a4",
+"enunciado": "El flujo que atraviesa una espira baja de 0,06 Wb a 0,02 Wb en 0,2 s. Calcula el módulo de la fem media inducida.",
+"etiqueta": "|ε| =",
+"tipo": "num",
+"ok": 0.2,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a5",
+"enunciado": "Una bobina de 200 espiras ve cómo el flujo por espira varía 5 mWb en 0,1 s. Calcula el módulo de la fem inducida.",
+"etiqueta": "|ε| =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a6",
+"enunciado": "Una varilla de 0,5 m se mueve a 4 m/s perpendicularmente a un campo de 0,3 T (y a sí misma). Calcula la fem entre sus extremos.",
+"etiqueta": "ε =",
+"tipo": "num",
+"ok": 0.6,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a7",
+"enunciado": "La varilla anterior forma parte de un circuito cerrado de resistencia total 2 Ω. Calcula la intensidad.",
+"etiqueta": "I =",
+"tipo": "num",
+"ok": 0.3,
+"tol": null,
+"unidad": "A"
+},
+{
+"id": "a8",
+"enunciado": "Una bobina de 100 espiras y 0,05 m² gira a ω = 100 rad/s en un campo de 0,2 T. Calcula la fem máxima.",
+"etiqueta": "ε₀ =",
+"tipo": "num",
+"ok": 100,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a9",
+"enunciado": "Un alternador gira a 50 Hz. Calcula su velocidad angular.",
+"etiqueta": "ω =",
+"tipo": "num",
+"ok": 314.159,
+"tol": null,
+"unidad": "rad/s"
+},
+{
+"id": "a10",
+"enunciado": "Una tensión alterna tiene un valor máximo de 311 V. Calcula su valor eficaz.",
+"etiqueta": "ε_ef =",
+"tipo": "num",
+"ok": 219.91,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a11",
+"enunciado": "Un transformador tiene 1 000 espiras en el primario y 50 en el secundario, y su primario está a 230 V. Calcula la tensión del secundario.",
+"etiqueta": "V₂ =",
+"tipo": "num",
+"ok": 11.5,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a12",
+"enunciado": "Un transformador reductor ideal de 220 V a 12 V alimenta un aparato por el que pasan 2 A. Calcula la intensidad en el primario.",
+"etiqueta": "I₁ =",
+"tipo": "num",
+"ok": 0.10909,
+"tol": 0.01,
+"unidad": "A"
+},
+{
+"id": "a13",
+"enunciado": "Por una bobina de 0,5 H, la intensidad pasa de 0 a 2 A en 0,1 s. Calcula el módulo de la fem autoinducida.",
+"etiqueta": "|ε| =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "b1",
+"enunciado": "Una espira está en un campo que entra en el papel (⊗) y crece. La corriente inducida es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"antihoraria",
+"horaria",
+"nula",
+"alterna"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "Si el plano de una espira es paralelo al campo magnético, el flujo vale…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"cero",
+"B·S",
+"−B·S",
+"B·S/2"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "Se acerca el polo sur de un imán a una espira. La cara de la espira que lo mira se comporta como…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"polo sur, que repele al imán",
+"polo norte, que lo atrae",
+"polo sur, que lo atrae",
+"no se comporta como ningún polo"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "El transformador funciona sólo con…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"corriente alterna",
+"corriente continua",
+"ambas",
+"ninguna: es un condensador"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "Si por una espira pasa un flujo grande pero constante, se induce una fem grande.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "Si por una espira pasa un flujo grande pero constante, se induce una fem grande.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"ε = −dΦ/dt: Φ constante ⇒ ε = 0",
+"ε = B·S siempre",
+"ε es proporcional a Φ",
+"depende de la resistencia"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "La corriente inducida siempre crea un campo magnético de sentido contrario al campo externo.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v2.2",
+"enunciado": "La corriente inducida siempre crea un campo magnético de sentido contrario al campo externo.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"si el flujo disminuye, el campo inducido tiene el mismo sentido que el externo",
+"es verdad siempre",
+"sólo es contraria con imanes",
+"es perpendicular al externo"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "La unidad de flujo magnético en el SI es el weber (Wb), igual a 1 T·m².",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v3.2",
+"enunciado": "La unidad de flujo magnético en el SI es el weber (Wb), igual a 1 T·m².",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"Φ = B·S: tesla por metro cuadrado",
+"es igual a 1 V",
+"es igual a 1 A·m",
+"es igual a 1 N/C"
+],
+"ok": 0
+},
+{
+"id": "p1.1",
+"enunciado": "Una espira circular de 5 cm de radio, perpendicular a un campo magnético, ve crecer éste uniformemente de 0 a 0,8 T en 0,4 s. Su resistencia es 0,5 Ω. Calcula: a) la fem inducida (módulo); b) la intensidad.",
+"etiqueta": "a) |ε| =",
+"tipo": "num",
+"ok": 0.015708,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p1.2",
+"enunciado": "Una espira circular de 5 cm de radio, perpendicular a un campo magnético, ve crecer éste uniformemente de 0 a 0,8 T en 0,4 s. Su resistencia es 0,5 Ω. Calcula: a) la fem inducida (módulo); b) la intensidad.",
+"etiqueta": "b) I =",
+"tipo": "num",
+"ok": 0.031416,
+"tol": null,
+"unidad": "A"
+},
+{
+"id": "p2",
+"enunciado": "Una espira rectangular de 20 cm × 30 cm sale completamente de una región de campo uniforme de 0,5 T (perpendicular al plano) en 0,3 s. Calcula la fem media inducida (módulo).",
+"etiqueta": "|ε| =",
+"tipo": "num",
+"ok": 0.1,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p3.1",
+"enunciado": "Una bobina de 50 espiras y 100 cm² gira a 50 Hz en un campo de 0,4 T. Calcula: a) la fem máxima; b) la fem eficaz.",
+"etiqueta": "a) ε₀ =",
+"tipo": "num",
+"ok": 62.832,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p3.2",
+"enunciado": "Una bobina de 50 espiras y 100 cm² gira a 50 Hz en un campo de 0,4 T. Calcula: a) la fem máxima; b) la fem eficaz.",
+"etiqueta": "b) ε_ef =",
+"tipo": "num",
+"ok": 44.429,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p4",
+"enunciado": "La fem de un alternador es ε(t) = 20·sen(100π·t) en voltios. Calcula su valor en t = 1/300 s.",
+"etiqueta": "ε =",
+"tipo": "num",
+"ok": 17.3205,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p5",
+"enunciado": "Un alternador de 50 Hz da una fem máxima de 311 V. Calcula la fem en t = 2,5 ms (en t = 0 vale cero y es creciente).",
+"etiqueta": "ε =",
+"tipo": "num",
+"ok": 219.91,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p6.1",
+"enunciado": "Una varilla de 0,4 m se mueve a 6 m/s sobre carriles unidos por una resistencia de 3 Ω, en un campo perpendicular de 0,5 T. Calcula: a) la fem; b) la intensidad; c) la fuerza magnética sobre la varilla.",
+"etiqueta": "a) ε =",
+"tipo": "num",
+"ok": 1.2,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p6.2",
+"enunciado": "Una varilla de 0,4 m se mueve a 6 m/s sobre carriles unidos por una resistencia de 3 Ω, en un campo perpendicular de 0,5 T. Calcula: a) la fem; b) la intensidad; c) la fuerza magnética sobre la varilla.",
+"etiqueta": "b) I =",
+"tipo": "num",
+"ok": 0.4,
+"tol": null,
+"unidad": "A"
+},
+{
+"id": "p6.3",
+"enunciado": "Una varilla de 0,4 m se mueve a 6 m/s sobre carriles unidos por una resistencia de 3 Ω, en un campo perpendicular de 0,5 T. Calcula: a) la fem; b) la intensidad; c) la fuerza magnética sobre la varilla.",
+"etiqueta": "c) F =",
+"tipo": "num",
+"ok": 0.08,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "p8",
+"enunciado": "El flujo a través de una espira varía con el tiempo como Φ(t) = 0,5·t² − 0,2·t (Wb, t en s). Calcula la fem instantánea en t = 2 s (con su signo).",
+"etiqueta": "ε =",
+"tipo": "num",
+"ok": -1.8,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p9",
+"enunciado": "Un transformador reductor debe convertir 220 V en 12 V y el secundario tiene 60 espiras. ¿Cuántas espiras debe tener el primario?",
+"etiqueta": "N₁ =",
+"tipo": "num",
+"ok": 1100,
+"tol": null,
+"unidad": "espiras"
+},
+{
+"id": "p10.1",
+"enunciado": "Un transformador ideal tiene 2 300 espiras en el primario (230 V) y 100 en el secundario, conectado a una resistencia de 5 Ω. Calcula: a) V₂; b) I₂; c) I₁.",
+"etiqueta": "a) V₂ =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p10.2",
+"enunciado": "Un transformador ideal tiene 2 300 espiras en el primario (230 V) y 100 en el secundario, conectado a una resistencia de 5 Ω. Calcula: a) V₂; b) I₂; c) I₁.",
+"etiqueta": "b) I₂ =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "A"
+},
+{
+"id": "p10.3",
+"enunciado": "Un transformador ideal tiene 2 300 espiras en el primario (230 V) y 100 en el secundario, conectado a una resistencia de 5 Ω. Calcula: a) V₂; b) I₂; c) I₁.",
+"etiqueta": "c) I₁ =",
+"tipo": "num",
+"ok": 0.086957,
+"tol": 0.01,
+"unidad": "A"
+},
+{
+"id": "p11.1",
+"enunciado": "Una central transporta 10 MW por una línea de 5 Ω. Calcula la potencia perdida si se transporta a: a) 100 kV; b) 10 kV.",
+"etiqueta": "a) P_pérd (100 kV) =",
+"tipo": "num",
+"ok": 50000,
+"tol": null,
+"unidad": "W"
+},
+{
+"id": "p11.2",
+"enunciado": "Una central transporta 10 MW por una línea de 5 Ω. Calcula la potencia perdida si se transporta a: a) 100 kV; b) 10 kV.",
+"etiqueta": "b) P_pérd (10 kV) =",
+"tipo": "num",
+"ok": 5000000,
+"tol": null,
+"unidad": "W"
+},
+{
+"id": "p12.1",
+"enunciado": "Un solenoide de 1 000 espiras, 10 cm² de sección y 0,5 m de longitud se recorre por una intensidad que pasa de 0 a 3 A en 10 ms. (μ_0 = 4π·10^(−7) T·m/A) Calcula: a) su autoinducción; b) el módulo de la fem autoinducida.",
+"etiqueta": "a) L =",
+"tipo": "num",
+"ok": 0.0025133,
+"tol": null,
+"unidad": "H"
+},
+{
+"id": "p12.2",
+"enunciado": "Un solenoide de 1 000 espiras, 10 cm² de sección y 0,5 m de longitud se recorre por una intensidad que pasa de 0 a 3 A en 10 ms. (μ_0 = 4π·10^(−7) T·m/A) Calcula: a) su autoinducción; b) el módulo de la fem autoinducida.",
+"etiqueta": "b) |ε| =",
+"tipo": "num",
+"ok": 0.75398,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p13",
+"enunciado": "Calcula la energía almacenada en una bobina de 0,2 H por la que circulan 3 A.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 0.9,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p14",
+"enunciado": "Una espira de 0,03 m² gira en un campo de 0,6 T desde la posición perpendicular al campo hasta la paralela en 0,05 s. Calcula la fem media (módulo).",
+"etiqueta": "|ε| =",
+"tipo": "num",
+"ok": 0.36,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p15",
+"enunciado": "Una bobina de 100 espiras de 100 cm² está en un campo perpendicular B(t) = 0,2 + 0,5·t (T). Calcula el módulo de la fem inducida.",
+"etiqueta": "|ε| =",
+"tipo": "num",
+"ok": 0.5,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p16",
+"enunciado": "Una varilla de 0,5 m se mueve perpendicularmente a un campo de 0,2 T y se mide entre sus extremos 0,4 V. Calcula su velocidad.",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 4,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p17.1",
+"enunciado": "El flujo en una bobina de una espira varía así: de 0 a 0,04 Wb entre 0 y 2 s, constante entre 2 y 4 s, y de 0,04 a −0,02 Wb entre 4 y 6 s. Calcula la fem (con signo) en: a) el tramo 0–2 s; b) el tramo 4–6 s. En el tramo 2–4 s, razona que vale 0.",
+"etiqueta": "a) ε (0–2 s) =",
+"tipo": "num",
+"ok": -0.02,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p17.2",
+"enunciado": "El flujo en una bobina de una espira varía así: de 0 a 0,04 Wb entre 0 y 2 s, constante entre 2 y 4 s, y de 0,04 a −0,02 Wb entre 4 y 6 s. Calcula la fem (con signo) en: a) el tramo 0–2 s; b) el tramo 4–6 s. En el tramo 2–4 s, razona que vale 0.",
+"etiqueta": "b) ε (4–6 s) =",
+"tipo": "num",
+"ok": 0.03,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "b5",
+"enunciado": "Si Φ(t) es una parábola (Φ = a·t²), la fem inducida en función del tiempo es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"una recta que pasa por el origen",
+"una constante",
+"otra parábola",
+"una senoide"
+],
+"ok": 0
+},
+{
+"id": "b6",
+"enunciado": "Una espira gira con frecuencia f. Si se duplica f manteniendo N, B y S, la fem máxima…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se duplica",
+"se reduce a la mitad",
+"no cambia",
+"se cuadruplica"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "Una tensión alterna de 311 V de amplitud equivale (en potencia en una resistencia) a una continua de 220 V.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v4.2",
+"enunciado": "Una tensión alterna de 311 V de amplitud equivale (en potencia en una resistencia) a una continua de 220 V.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"ε_ef = ε₀/√2 = 311/1,414 ≈ 220 V",
+"siempre coinciden valor máximo y eficaz",
+"ε_ef = ε₀·√2",
+"ε_ef = ε₀/2"
+],
+"ok": 0
+},
+{
+"id": "v5.1",
+"enunciado": "Un transformador elevador ideal aumenta la potencia que llega al secundario respecto a la del primario.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v5.2",
+"enunciado": "Un transformador elevador ideal aumenta la potencia que llega al secundario respecto a la del primario.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"P₂ = P₁: sube V pero baja I",
+"P₂ = P₁·N₂/N₁",
+"la potencia se multiplica por la tensión",
+"siempre se gana energía si N₂ > N₁"
+],
+"ok": 0
+},
+{
+"id": "q1.1",
+"enunciado": "Una varilla de 0,5 m se desplaza a 5 m/s por dos carriles horizontales conectados por una resistencia de 2 Ω, en un campo vertical de 0,4 T. Calcula: a) la fem; b) la intensidad; c) la fuerza que hay que aplicar para mantener v constante; d) la potencia que se disipa en la resistencia.",
+"etiqueta": "a) ε =",
+"tipo": "num",
+"ok": 1,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "q1.2",
+"enunciado": "Una varilla de 0,5 m se desplaza a 5 m/s por dos carriles horizontales conectados por una resistencia de 2 Ω, en un campo vertical de 0,4 T. Calcula: a) la fem; b) la intensidad; c) la fuerza que hay que aplicar para mantener v constante; d) la potencia que se disipa en la resistencia.",
+"etiqueta": "b) I =",
+"tipo": "num",
+"ok": 0.5,
+"tol": null,
+"unidad": "A"
+},
+{
+"id": "q1.3",
+"enunciado": "Una varilla de 0,5 m se desplaza a 5 m/s por dos carriles horizontales conectados por una resistencia de 2 Ω, en un campo vertical de 0,4 T. Calcula: a) la fem; b) la intensidad; c) la fuerza que hay que aplicar para mantener v constante; d) la potencia que se disipa en la resistencia.",
+"etiqueta": "c) F =",
+"tipo": "num",
+"ok": 0.1,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "q1.4",
+"enunciado": "Una varilla de 0,5 m se desplaza a 5 m/s por dos carriles horizontales conectados por una resistencia de 2 Ω, en un campo vertical de 0,4 T. Calcula: a) la fem; b) la intensidad; c) la fuerza que hay que aplicar para mantener v constante; d) la potencia que se disipa en la resistencia.",
+"etiqueta": "d) P =",
+"tipo": "num",
+"ok": 0.5,
+"tol": null,
+"unidad": "W"
+},
+{
+"id": "q2.1",
+"enunciado": "Una bobina de 100 espiras de 10 cm × 20 cm gira a 3 000 rpm en un campo de 0,5 T; en t = 0 es perpendicular al campo. Calcula: a) ω; b) ε₀; c) ε en t = 1 ms; d) ε_ef.",
+"etiqueta": "a) ω =",
+"tipo": "num",
+"ok": 314.159,
+"tol": null,
+"unidad": "rad/s"
+},
+{
+"id": "q2.2",
+"enunciado": "Una bobina de 100 espiras de 10 cm × 20 cm gira a 3 000 rpm en un campo de 0,5 T; en t = 0 es perpendicular al campo. Calcula: a) ω; b) ε₀; c) ε en t = 1 ms; d) ε_ef.",
+"etiqueta": "b) ε₀ =",
+"tipo": "num",
+"ok": 314.159,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "q2.3",
+"enunciado": "Una bobina de 100 espiras de 10 cm × 20 cm gira a 3 000 rpm en un campo de 0,5 T; en t = 0 es perpendicular al campo. Calcula: a) ω; b) ε₀; c) ε en t = 1 ms; d) ε_ef.",
+"etiqueta": "c) ε(1 ms) =",
+"tipo": "num",
+"ok": 97.0806,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "q2.4",
+"enunciado": "Una bobina de 100 espiras de 10 cm × 20 cm gira a 3 000 rpm en un campo de 0,5 T; en t = 0 es perpendicular al campo. Calcula: a) ω; b) ε₀; c) ε en t = 1 ms; d) ε_ef.",
+"etiqueta": "d) ε_ef =",
+"tipo": "num",
+"ok": 222.144,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "q3",
+"enunciado": "Una bobina de 20 espiras de 25 cm² está en un campo uniforme de 0,8 T. Inicialmente su normal forma 60° con el campo y gira hasta que la normal es paralela a B, en 0,1 s. Calcula la fem media (módulo).",
+"etiqueta": "|ε| =",
+"tipo": "num",
+"ok": 0.2,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "q4.1",
+"enunciado": "Una espira cuadrada de 20 cm de lado y 0,2 Ω de resistencia está en un campo perpendicular B(t) = 0,1·t² (T, t en s). Calcula en t = 3 s: a) el módulo de la fem inducida; b) la intensidad.",
+"etiqueta": "a) |ε| =",
+"tipo": "num",
+"ok": 0.024,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "q4.2",
+"enunciado": "Una espira cuadrada de 20 cm de lado y 0,2 Ω de resistencia está en un campo perpendicular B(t) = 0,1·t² (T, t en s). Calcula en t = 3 s: a) el módulo de la fem inducida; b) la intensidad.",
+"etiqueta": "b) I =",
+"tipo": "num",
+"ok": 0.12,
+"tol": null,
+"unidad": "A"
+},
+{
+"id": "q5.1",
+"enunciado": "Una central genera 5 MW a 10 kV y los eleva a 200 kV para transportarlos por una línea de 40 Ω. Calcula: a) la relación N₂/N₁ del transformador; b) la intensidad en la línea; c) la potencia perdida; d) el porcentaje que representa.",
+"etiqueta": "a) N₂/N₁ =",
+"tipo": "num",
+"ok": 20,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "q5.2",
+"enunciado": "Una central genera 5 MW a 10 kV y los eleva a 200 kV para transportarlos por una línea de 40 Ω. Calcula: a) la relación N₂/N₁ del transformador; b) la intensidad en la línea; c) la potencia perdida; d) el porcentaje que representa.",
+"etiqueta": "b) I =",
+"tipo": "num",
+"ok": 25,
+"tol": null,
+"unidad": "A"
+},
+{
+"id": "q5.3",
+"enunciado": "Una central genera 5 MW a 10 kV y los eleva a 200 kV para transportarlos por una línea de 40 Ω. Calcula: a) la relación N₂/N₁ del transformador; b) la intensidad en la línea; c) la potencia perdida; d) el porcentaje que representa.",
+"etiqueta": "c) P_pérd =",
+"tipo": "num",
+"ok": 25000,
+"tol": null,
+"unidad": "W"
+},
+{
+"id": "q5.4",
+"enunciado": "Una central genera 5 MW a 10 kV y los eleva a 200 kV para transportarlos por una línea de 40 Ω. Calcula: a) la relación N₂/N₁ del transformador; b) la intensidad en la línea; c) la potencia perdida; d) el porcentaje que representa.",
+"etiqueta": "d) pérdida =",
+"tipo": "num",
+"ok": 0.5,
+"tol": null,
+"unidad": "%"
+},
+{
+"id": "q6.1",
+"enunciado": "Al abrir un interruptor, la intensidad de 5 A que circula por una bobina de 0,8 H cae a cero en 2 ms. Calcula: a) el módulo de la fem autoinducida media; b) la energía que almacenaba la bobina.",
+"etiqueta": "a) |ε| =",
+"tipo": "num",
+"ok": 2000,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "q6.2",
+"enunciado": "Al abrir un interruptor, la intensidad de 5 A que circula por una bobina de 0,8 H cae a cero en 2 ms. Calcula: a) el módulo de la fem autoinducida media; b) la energía que almacenaba la bobina.",
+"etiqueta": "b) E =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "q7",
+"enunciado": "Una varilla se mueve hacia la izquierda sobre unos carriles, en un campo que entra en el papel (⊗), con el circuito cerrado a su izquierda. La corriente inducida en el circuito es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"horaria (hacia abajo en la varilla)",
+"antihoraria (hacia arriba en la varilla)",
+"horaria (hacia arriba en la varilla)",
+"no hay corriente"
+],
+"ok": 0
+},
+{
+"id": "q8",
+"enunciado": "Una varilla de 50 g y 0,4 m cae por dos carriles verticales unidos por una resistencia de 0,1 Ω, en un campo horizontal de 0,5 T perpendicular al plano de los carriles. Calcula la velocidad límite (cuando F magnética = peso). Usa g = 9,8 m/s².",
+"etiqueta": "v lím =",
+"tipo": "num",
+"ok": 1.225,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "q9",
+"enunciado": "Un alternador de 50 Hz produce ε = ε₀·sen ωt. ¿En qué primer instante t > 0 la fem vale la mitad de su máximo?",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 0.0016667,
+"tol": null,
+"unidad": "s"
+}
+],
+"hechos": []
+}
