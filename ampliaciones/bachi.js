@@ -10188,6 +10188,350 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 3: campo magnético (widgets nuevos)
+   f2_mano      → regla de la mano derecha: F = q·v×B con v y B en seis direcciones
+   f2_lorentz   → carga en un campo B uniforme: trayectoria, radio, periodo, hélice
+   f2_selector  → selector de velocidades (E y B cruzados) con la trayectoria integrada
+   f2_espectro  → espectrómetro de masas: dos isótopos y su separación
+   f2_fuentes   → campo de un hilo, una espira y un solenoide
+   f2_hilos     → dos hilos paralelos: campo en un punto, fuerza por metro y neutro
+   f2_espira    → momento de giro sobre una espira: τ = N·I·A·B·sen θ
+   Constantes de Madrid: μ₀ = 4π·10⁻⁷, e = 1,6·10⁻¹⁹ C, m_e = 9,1·10⁻³¹, m_p = 1,67·10⁻²⁷, m_α = 6,64·10⁻²⁷, 1 u = 1,66·10⁻²⁷ kg.
+   Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var MU0 = 4 * Math.PI * 1e-7, E = 1.6e-19, PI = Math.PI;
+  function cient(x, d) { return U.cient(x, d == null ? 3 : d); }
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function lon(x) {
+    var a = Math.abs(x);
+    if (a >= 1) return fmt(x, 2) + " m";
+    if (a >= 1e-2) return fmt(x * 100, 2) + " cm";
+    if (a >= 1e-3) return fmt(x * 1e3, 2) + " mm";
+    return fmt(x * 1e6, 2) + " µm";
+  }
+  function tes(x) {
+    var a = Math.abs(x);
+    if (a >= 1) return fmt(x, 3) + " T";
+    if (a >= 1e-3) return fmt(x * 1e3, 3) + " mT";
+    return fmt(x * 1e6, 3) + " µT";
+  }
+  var PART = {
+    p: { t: "Protón", q: E, m: 1.67e-27 },
+    e: { t: "Electrón", q: -E, m: 9.1e-31 },
+    a: { t: "Partícula α", q: 2 * E, m: 6.64e-27 }
+  };
+
+  // ============================================================
+  // F2_MANO: regla de la mano derecha, F = q v × B
+  // ============================================================
+  var DIR = {
+    d: { v: [1, 0, 0], t: "→ derecha (+x)" }, i: { v: [-1, 0, 0], t: "← izquierda (−x)" },
+    a: { v: [0, 1, 0], t: "↑ arriba (+y)" }, b: { v: [0, -1, 0], t: "↓ abajo (−y)" },
+    s: { v: [0, 0, 1], t: "⊙ sale del papel (+z)" }, n: { v: [0, 0, -1], t: "⊗ entra en el papel (−z)" }
+  };
+  function cruz(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function nombreDir(v) {
+    for (var k in DIR) if (DIR[k].v[0] === v[0] && DIR[k].v[1] === v[1] && DIR[k].v[2] === v[2]) return DIR[k].t;
+    return "—";
+  }
+  B.w.f2_mano = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Regla de la mano derecha: F = q·v × B");
+    cuerpo.innerHTML = '<p class="w-pie" style="margin-top:0">Elige el signo de la carga y las direcciones de <b style="color:var(--pen)">v</b> y de <b style="color:var(--red)">B</b>. Antes de mirar el resultado, aplica tú la regla: dedos de la mano derecha en la dirección de v, gíralos hacia B; el pulgar da v × B.</p>' +
+      '<div data-q></div><div data-v></div><div data-b></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { q: 1, v: "d", b: "n" }, g, lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function fichasDir(sel, clave) {
+      U.fichas(cuerpo.querySelector(sel), Object.keys(DIR).map(function (k) { return { k: k, t: (clave === "v" ? "v " : "B ") + DIR[k].t.split(" ")[0] }; }), st[clave], function (k) { st[clave] = k; pinta(); });
+    }
+    U.fichas(cuerpo.querySelector("[data-q]"), [{ k: "1", t: "Carga positiva (+q)" }, { k: "-1", t: "Carga negativa (−q)" }], "1", function (k) { st.q = +k; pinta(); });
+    fichasDir("[data-v]", "v"); fichasDir("[data-b]", "b");
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -3, xmax: 3, ymin: -2, ymax: 2, w: 600, h: 280, sinEjes: true, sinY: true, sinGrid: true, etiqueta: "Vectores v, B y F en el plano del papel" });
+    function pon(v, x0, y0, cl, et, off) {
+      if (v[2] !== 0) { g.texto(x0 + off, y0 + 0.05, v[2] > 0 ? "⊙" : "⊗", { ancla: "middle", clase: cl }); g.texto(x0 + off, y0 - 0.45, et + (v[2] > 0 ? " sale" : " entra"), { ancla: "middle", clase: cl }); }
+      else { U.flecha(g, x0, y0, x0 + 1.7 * v[0], y0 + 1.4 * v[1], { clase: "c-" + cl, grosor: 4 }); g.texto(x0 + 1.9 * v[0], y0 + 1.6 * v[1], et, { ancla: "middle", clase: cl }); }
+    }
+    function pinta() {
+      var v = DIR[st.v].v, b = DIR[st.b].v, c = cruz(v, b), F = [c[0] * st.q, c[1] * st.q, c[2] * st.q], nulo = !F[0] && !F[1] && !F[2];
+      g.limpiar();
+      g.punto(0, 0, { r: 9, clase: st.q > 0 ? "c-red" : "c-pen" }); g.texto(0, 0, st.q > 0 ? "+" : "−", { ancla: "middle", dy: 5, clase: "" });
+      pon(v, 0, 0, "pen", "v", -0.55); pon(b, 0, 0, "red", "B", 0.55);
+      if (!nulo) pon(F, 0, 0, "ok", "F", 0); else g.texto(0, -1.5, "F = 0 (v ∥ B)", { ancla: "middle", clase: "ok" });
+      var paral = nulo;
+      lectura.innerHTML =
+        lec("v", nombreDir(v), "pen") + lec("B", nombreDir(b), "red") +
+        lec("v × B (unitarios)", nulo ? "0 (paralelos)" : nombreDir(c), "") +
+        lec("F = q·v × B (q " + (st.q > 0 ? ">" : "<") + " 0)", paral ? "F = 0: la carga no nota el campo" : nombreDir(F), "ok");
+      pie.innerHTML = paral ? "Si <b>v</b> y <b>B</b> son paralelos (o antiparalelos), sen θ = 0 y no hay fuerza. Es el caso de una carga que viaja a lo largo de las líneas de campo." :
+        "El producto vectorial <b>v × B</b> es perpendicular a los dos. Para una carga <b>negativa</b> la fuerza se invierte: es −(v × B). Truco: con la mano derecha, índice = v, corazón = B, pulgar = v × B.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_LORENTZ: carga en un campo B uniforme
+  // ============================================================
+  B.w.f2_lorentz = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Una carga en un campo magnético uniforme");
+    cuerpo.innerHTML = '<div data-pre></div><div data-sen></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { p: "p", v: 10, B: 100, th: 90, bz: -1 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(PART).map(function (k) { return { k: k, t: PART[k].t }; }), "p", function (k) { st.p = k; pinta(); });
+    U.fichas(cuerpo.querySelector("[data-sen]"), [{ k: "-1", t: "B entra en el papel ⊗" }, { k: "1", t: "B sale del papel ⊙" }], "-1", function (k) { st.bz = +k; pinta(); });
+    U.slider(ctl, { et: "Velocidad", min: 1, max: 100, step: 1, val: st.v, on: function (x) { st.v = x; pinta(); }, fmt: function (x) { return fmt(x * 100, 0) + " km/s"; } });
+    U.slider(ctl, { et: "Campo B", min: 1, max: 500, step: 1, val: st.B, on: function (x) { st.B = x; pinta(); }, fmt: function (x) { return fmt(x, 0) + " mT"; } });
+    U.slider(ctl, { et: "Ángulo θ", min: 10, max: 90, step: 5, val: st.th, on: function (x) { st.th = x; pinta(); }, fmt: function (x) { return fmt(x, 0) + "°"; } });
+    function pinta() {
+      var P = PART[st.p], v = st.v * 1e5, Bt = st.B * 1e-3, th = st.th * PI / 180, vp = v * Math.sin(th), vl = v * Math.cos(th);
+      var F = Math.abs(P.q) * v * Bt * Math.sin(th), r = P.m * vp / (Math.abs(P.q) * Bt), T = 2 * PI * P.m / (Math.abs(P.q) * Bt), paso = vl * T;
+      var fy = -Math.sign(P.q) * st.bz, cy = fy * r, ccw = fy > 0;
+      g.rangoIso(0, cy, 1.55 * r); g.limpiar();
+      var s = r / 1.1, i, j;   // símbolos del campo
+      var cc = g.c, semi = 1.55 * r, sw = semi * (cc.w - cc.izq - cc.der) / (cc.h - cc.arr - cc.abj);
+      for (i = -8; i <= 8; i++) for (j = -4; j <= 4; j++) if (Math.abs(i * s * 1.2) < sw * 0.94 && Math.abs(j * s * 1.2) < semi * 0.94) g.texto(i * s * 1.2, cy + j * s * 1.2, st.bz < 0 ? "⊗" : "⊙", { ancla: "middle", dy: 5, clase: "faint" });
+      g.arco(0, cy, r, 0, 360, { clase: "c-ok" }).setAttribute("stroke-width", 3);
+      g.punto(0, 0, { r: 6, clase: P.q > 0 ? "c-red" : "c-pen" });
+      U.flecha(g, 0, 0, 0.55 * r, 0, { clase: "c-pen", grosor: 4 }); g.texto(0.6 * r, 0, "v", { dy: -8, clase: "pen" });
+      U.flecha(g, 0, 0, 0, fy * 0.55 * r, { clase: "c-red", grosor: 4 }); g.texto(0.06 * r, fy * 0.55 * r, "F", { dx: 6, clase: "red" });
+      g.punto(0, cy, { r: 3, clase: "c-faint" });
+      lectura.innerHTML =
+        lec("F = |q|·v·B·sen θ", cient(F, 3) + " N", "red") +
+        lec("Radio r = m·v⊥/(|q|·B)", cient(r, 3) + " m (" + lon(r) + ")", "ok") +
+        lec("Periodo T = 2πm/(|q|·B)", cient(T, 3) + " s", "pen") +
+        lec("Frecuencia f = 1/T", cient(1 / T, 3) + " Hz", "pen") +
+        lec("Sentido del giro (visto de frente)", (ccw ? "antihorario" : "horario"), "") +
+        lec("Paso de la hélice v∥·T", st.th === 90 ? "0 (círculo)" : cient(paso, 3) + " m", "");
+      pie.innerHTML = "La fuerza (rojo) es <b>siempre perpendicular a v</b> (azul): cambia la dirección, no el módulo de v; no hace trabajo. <b>T no depende de v</b>: si duplicas v, r se duplica y la vuelta se recorre en el mismo tiempo (idea del ciclotrón). Con θ &lt; 90° la carga describe una <b>hélice</b>: círculo de radio m·v·sen θ/(|q|B) más avance v·cos θ a lo largo de B (aquí se ve la proyección). La figura se reescala sola para que la circunferencia siempre se vea entera. Datos: e = 1,6·10⁻¹⁹ C; m<sub>p</sub> = 1,67·10⁻²⁷ kg; m<sub>e</sub> = 9,1·10⁻³¹ kg; m<sub>α</sub> = 6,64·10⁻²⁷ kg.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -3, xmax: 3, ymin: -2, ymax: 2, w: 600, h: 320, sinEjes: true, sinY: true, etiqueta: "Trayectoria circular de una carga en un campo magnético" });
+    pinta();
+  };
+
+  // ============================================================
+  // F2_SELECTOR: filtro de velocidades (E y B cruzados)
+  // ============================================================
+  B.w.f2_selector = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Selector de velocidades: E y B cruzados");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { p: "p", v: 50, E: 50, B: 100 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sl = {};
+    var L = 0.06, D = 0.01;   // longitud de las placas y semiseparación (m)
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "p", t: "Protón" }, { k: "e", t: "Electrón" }, { k: "a", t: "Partícula α" }], "p", function (k) { st.p = k; pinta(); });
+    sl.v = U.slider(ctl, { et: "Velocidad v", min: 10, max: 150, step: 1, val: st.v, on: function (x) { st.v = x; pinta(); }, fmt: function (x) { return fmt(x * 10, 0) + " km/s"; } });
+    sl.E = U.slider(ctl, { et: "Campo E", min: 10, max: 100, step: 5, val: st.E, on: function (x) { st.E = x; pinta(); }, fmt: function (x) { return fmt(x, 0) + " kV/m"; } });
+    sl.B = U.slider(ctl, { et: "Campo B", min: 20, max: 200, step: 5, val: st.B, on: function (x) { st.B = x; pinta(); }, fmt: function (x) { return fmt(x, 0) + " mT"; } });
+    function trayecto(P, v0, Ef, Bf) {   // RK4; E hacia −y, B entrando (−z)
+      var s = [0, 0, v0, 0], pts = [[0, 0]], n = 400, h = (L / v0) / n, k, chocar = false;
+      function f(u) { return [u[2], u[3], (P.q / P.m) * (-u[3] * Bf), (P.q / P.m) * (-Ef + u[2] * Bf)]; }
+      for (k = 0; k < n; k++) {
+        var a = f(s), b2 = f([s[0] + h / 2 * a[0], s[1] + h / 2 * a[1], s[2] + h / 2 * a[2], s[3] + h / 2 * a[3]]),
+          c = f([s[0] + h / 2 * b2[0], s[1] + h / 2 * b2[1], s[2] + h / 2 * b2[2], s[3] + h / 2 * b2[3]]),
+          d = f([s[0] + h * c[0], s[1] + h * c[1], s[2] + h * c[2], s[3] + h * c[3]]);
+        for (var i = 0; i < 4; i++) s[i] += h / 6 * (a[i] + 2 * b2[i] + 2 * c[i] + d[i]);
+        pts.push([s[0], s[1]]);
+        if (Math.abs(s[1]) >= D) { chocar = true; break; }
+      }
+      if (!chocar) pts.push([L + 0.02, s[1] + s[3] / s[2] * 0.02]);
+      return { pts: pts, choca: chocar };
+    }
+    function pinta() {
+      var P = PART[st.p], v = st.v * 1e4, Ef = st.E * 1e3, Bf = st.B * 1e-3, v0 = Ef / Bf, Fe = Math.abs(P.q) * Ef, Fm = Math.abs(P.q) * v * Bf;
+      var tr = trayecto(P, v, Ef, Bf), cm = 100;
+      g.limpiar();
+      g.rect(0, -D * cm, L * cm, D * cm, { clase: "z-pen" });
+      g.segmento(0, D * cm, L * cm, D * cm, { clase: "c-faint" }); g.segmento(0, -D * cm, L * cm, -D * cm, { clase: "c-faint" });
+      g.texto(0.2, D * cm + 0.2, "placa +", { clase: "faint" }); g.texto(0.2, -D * cm - 0.35, "placa −", { clase: "faint" });
+      g.texto(L * cm / 2, 0.45, "B ⊗ (entra)", { ancla: "middle", clase: "red" });
+      U.flecha(g, L * cm - 0.6, 0.55, L * cm - 0.6, 0.0 - 0.05, { clase: "c-ok", grosor: 2 }); g.texto(L * cm - 0.45, 0.3, "E", { clase: "ok" });
+      g.polilinea(tr.pts.map(function (p) { return [p[0] * cm, p[1] * cm]; }), { clase: P.q > 0 ? "c-red" : "c-pen" }).setAttribute("stroke-width", 3);
+      var u = tr.pts[tr.pts.length - 1]; g.punto(u[0] * cm, u[1] * cm, { r: 5, clase: tr.choca ? "c-red" : "c-ok" });
+      var ok = Math.abs(Fe - Fm) / Fe < 0.005;
+      var res = ok ? "pasa en línea recta: F<sub>e</sub> = F<sub>m</sub> (v = E/B)" : (Fm > Fe ? "gana la fuerza magnética" : "gana la fuerza eléctrica") + (tr.choca ? " y choca con una placa" : " y se desvía, pero sale");
+      var haciaArriba = (P.q > 0) === (Fm > Fe);
+      lectura.innerHTML =
+        lec("v seleccionada = E/B", cient(v0, 3) + " m/s", "ok") + lec("v de la partícula", cient(v, 3) + " m/s", "pen") +
+        lec("F<sub>e</sub> = |q|·E", cient(Fe, 3) + " N", "red") + lec("F<sub>m</sub> = |q|·v·B", cient(Fm, 3) + " N", "red") +
+        lec("Resultado", res + (ok ? "" : (haciaArriba ? " (hacia arriba)" : " (hacia abajo)")), "ancho");
+      pie.innerHTML = "Las dos fuerzas son opuestas: sólo se compensan si <b>q·E = q·v·B</b>, es decir <b>v = E/B</b>. La carga y la masa se cancelan, así que el selector deja pasar <b>protones, electrones o α a la misma velocidad</b>. Prueba con el electrón: las dos fuerzas cambian de sentido a la vez y la condición no cambia. Placas de 6 cm, separadas 2 cm.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -0.3, xmax: 8.3, ymin: -1.6, ymax: 1.6, w: 600, h: 260, etx: "x (cm)", ety: "y (cm)", etiqueta: "Trayectoria de una carga entre las placas de un selector de velocidades" });
+    pinta();
+  };
+
+  // ============================================================
+  // F2_ESPECTRO: espectrómetro de masas
+  // ============================================================
+  var ISO = {
+    ne: { t: "Neón: ²⁰Ne y ²²Ne", A: [20, 22], n: ["²⁰Ne⁺", "²²Ne⁺"] },
+    cl: { t: "Cloro: ³⁵Cl y ³⁷Cl", A: [35, 37], n: ["³⁵Cl⁺", "³⁷Cl⁺"] },
+    c: { t: "Carbono: ¹²C y ¹⁴C", A: [12, 14], n: ["¹²C⁺", "¹⁴C⁺"] }
+  };
+  var UMA = 1.66e-27;
+  B.w.f2_espectro = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Espectrómetro de masas: separar isótopos");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { i: "ne", v: 200, B: 200 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(ISO).map(function (k) { return { k: k, t: ISO[k].t }; }), "ne", function (k) { st.i = k; pinta(); });
+    U.slider(ctl, { et: "Velocidad v", min: 50, max: 500, step: 10, val: st.v, on: function (x) { st.v = x; pinta(); }, fmt: function (x) { return fmt(x, 0) + " km/s"; } });
+    U.slider(ctl, { et: "Campo B′", min: 50, max: 500, step: 10, val: st.B, on: function (x) { st.B = x; pinta(); }, fmt: function (x) { return fmt(x, 0) + " mT"; } });
+    function pinta() {
+      var I = ISO[st.i], v = st.v * 1e3, Bt = st.B * 1e-3, m = I.A.map(function (a) { return a * UMA; });
+      var r = m.map(function (mm) { return mm * v / (E * Bt); }), d = r.map(function (x) { return 2 * x; }), rm = Math.max(r[0], r[1]);
+      g.rangoIso(rm, rm * 0.55, rm * 1.35); g.limpiar();
+      g.segmento(-rm * 0.3, 0, rm * 2.7, 0, { clase: "c-faint" }); g.texto(rm * 2.6, 0, "placa", { ancla: "end", dy: 16, clase: "faint" });
+      ["c-red", "c-pen"].forEach(function (cl, k) {
+        var pts = [], a; for (a = 0; a <= 180; a += 3) pts.push([r[k] - r[k] * Math.cos(a * PI / 180), r[k] * Math.sin(a * PI / 180)]);
+        g.polilinea(pts, { clase: cl }).setAttribute("stroke-width", 3);
+        g.punto(d[k], 0, { r: 6, clase: cl }); g.texto(d[k], 0, I.n[k], { ancla: "middle", dy: -12, clase: k ? "pen" : "red" });
+      });
+      g.punto(0, 0, { r: 5, clase: "c-ok" }); g.texto(0, 0, "entrada", { ancla: "middle", dy: 18, clase: "ok" });
+      g.texto(rm * 0.2, rm * 1.15, "B′ ⊙ (sale del papel)", { clase: "red" });
+      lectura.innerHTML =
+        lec("r = m·v/(e·B′) de " + I.n[0], cient(r[0], 3) + " m (" + lon(r[0]) + ")", "red") +
+        lec("r de " + I.n[1], cient(r[1], 3) + " m (" + lon(r[1]) + ")", "pen") +
+        lec("Impacto a 2r: " + I.n[0], cient(d[0], 3) + " m", "red") + lec("Impacto a 2r: " + I.n[1], cient(d[1], 3) + " m", "pen") +
+        lec("Separación Δd = 2(r₂ − r₁)", cient(d[1] - d[0], 3) + " m (" + lon(d[1] - d[0]) + ")", "ok") +
+        lec("Cociente r₂/r₁ = m₂/m₁", fmt(r[1] / r[0], 4), "");
+      pie.innerHTML = "Todos los iones entran con la misma v (la fija el selector) y la misma carga e; <b>r = m·v/(e·B′)</b> sólo depende de la masa: el más pesado gira en un círculo mayor y cae más lejos. Midiendo la distancia de impacto 2r se obtiene la masa: m = e·B′·r/v. Datos: e = 1,6·10⁻¹⁹ C; 1 u = 1,66·10⁻²⁷ kg (la masa de cada isótopo se toma como A·u).";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -1, xmax: 1, ymin: -1, ymax: 1, w: 600, h: 300, sinEjes: true, sinY: true, etiqueta: "Semicircunferencias de dos isótopos en un espectrómetro de masas" });
+    pinta();
+  };
+
+  // ============================================================
+  // F2_FUENTES: campo de un hilo, una espira y un solenoide
+  // ============================================================
+  B.w.f2_fuentes = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Campo creado por un hilo, una espira y un solenoide");
+    cuerpo.innerHTML = '<div data-pre></div><div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { m: "hilo", I: 5, r: 10, N: 100, R: 5, x: 0, L: 20, Ns: 500, Is: 2 }, g, ctlH = cuerpo.querySelector("[data-ctl]"), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var Rs = 0.02;   // radio del solenoide (m)
+    function Bsol(x, L, N, I) { var n = N / L, a = x + L / 2, b = x - L / 2; return MU0 * n * I / 2 * (a / Math.hypot(a, Rs) - b / Math.hypot(b, Rs)); }
+    function Besp(x, N, I, R) { return MU0 * N * I * R * R / (2 * Math.pow(R * R + x * x, 1.5)); }
+    function controles() {
+      ctlH.innerHTML = ""; var c = U.ctl(ctlH);
+      function S(et, k, mn, mx, stp, uni) { U.slider(c, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: function (v) { return fmt(v, uni === "A" ? 1 : 0) + " " + uni; } }); }
+      if (st.m === "hilo") { S("Intensidad I", "I", 1, 50, 1, "A"); S("Distancia r", "r", 1, 40, 1, "cm"); }
+      else if (st.m === "espira") { S("Intensidad I", "I", 1, 20, 1, "A"); S("Vueltas N", "N", 1, 500, 1, "vueltas"); S("Radio R", "R", 1, 20, 1, "cm"); S("Distancia x al centro", "x", 0, 30, 1, "cm"); }
+      else { S("Intensidad I", "Is", 1, 10, 1, "A"); S("Vueltas N", "Ns", 50, 2000, 50, "vueltas"); S("Longitud L", "L", 5, 50, 1, "cm"); }
+    }
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "hilo", t: "Hilo recto" }, { k: "espira", t: "Espira (eje)" }, { k: "sol", t: "Solenoide" }], "hilo", function (k) { st.m = k; controles(); pinta(); });
+    function pinta() {
+      var h = lectura, f, val, xs, xm, ym, et, txt;
+      g.limpiar();
+      if (st.m === "hilo") {
+        var I = st.I, r = st.r / 100; val = MU0 * I / (2 * PI * r);
+        g.rango(0, 40, 0, 2.2e-4); g.limpiar();
+        g.curva(function (x) { return MU0 * I / (2 * PI * Math.max(x, 0.5) / 100); }, { clase: "c-ok", n: 200 }).setAttribute("stroke-width", 3);
+        g.punto(st.r, Math.min(val, 2.15e-4), { r: 6, clase: "c-red" });
+        h.innerHTML = lec("B = μ₀·I/(2π·r)", tes(val), "ok") + lec("Con r doble", tes(val / 2), "") + lec("Con I doble", tes(val * 2), "") +
+          lec("Forma de las líneas", "circunferencias alrededor del hilo (mano derecha)", "ancho");
+        pie.innerHTML = "<b>B ∝ 1/r</b>: al duplicar la distancia el campo se reduce a la mitad (no a la cuarta parte, como en el campo gravitatorio o el eléctrico). El eje vertical llega a 220 µT. μ₀ = 4π·10⁻⁷ T·m/A.";
+      } else if (st.m === "espira") {
+        var N = st.N, Ri = st.R / 100, Ii = st.I, x0 = st.x / 100; val = Besp(x0, N, Ii, Ri);
+        var c0 = Besp(0, N, Ii, Ri);
+        g.rango(-30, 30, 0, c0 * 1.15); g.limpiar();
+        g.curva(function (x) { return Besp(x / 100, N, Ii, Ri); }, { clase: "c-ok", n: 240 }).setAttribute("stroke-width", 3);
+        g.punto(st.x, val, { r: 6, clase: "c-red" }); g.punto(-st.x, val, { r: 4, clase: "c-faint" });
+        h.innerHTML = lec("En el centro: μ₀·N·I/(2R)", tes(c0), "pen") + lec("En el punto x del eje", tes(val), "ok") +
+          lec("Cociente B(x)/B(0)", fmt(val / c0, 3), "") + lec("Sentido de B en el eje", "el que da la mano derecha: dedos con I, pulgar a lo largo del eje", "ancho");
+        pie.innerHTML = "Sobre el eje: <b>B(x) = μ₀·N·I·R²/[2·(R² + x²)<sup>3/2</sup>]</b>. En el centro vale μ₀NI/2R (fórmula que cae en la PAU); a una distancia x ≫ R decrece como 1/x³. Eje horizontal: x (cm), desde −30 hasta 30.";
+      } else {
+        var Ls = st.L / 100, Nn = st.Ns, Is = st.Is, ideal = MU0 * Nn * Is / Ls; val = Bsol(0, Ls, Nn, Is);
+        g.rango(-Ls * 100, Ls * 100, 0, ideal * 1.2); g.limpiar();
+        g.curva(function (x) { return Bsol(x / 100, Ls, Nn, Is); }, { clase: "c-ok", n: 240 }).setAttribute("stroke-width", 3);
+        g.horizontal(ideal, { clase: "c-faint", dash: "4 4" });
+        g.segmento(-Ls * 50, 0, -Ls * 50, ideal * 1.2, { clase: "c-red", dash: "3 4" }); g.segmento(Ls * 50, 0, Ls * 50, ideal * 1.2, { clase: "c-red", dash: "3 4" });
+        g.punto(0, val, { r: 6, clase: "c-red" });
+        h.innerHTML = lec("Ideal: μ₀·N·I/L", tes(ideal), "pen") + lec("Exacto en el centro (R = 2 cm)", tes(val), "ok") +
+          lec("Densidad de espiras n = N/L", fmt(Nn / Ls, 0) + " esp/m", "") + lec("Fuera, lejos del solenoide", "casi 0 (campo confinado)", "");
+        pie.innerHTML = "Dentro de un solenoide largo el campo es <b>uniforme</b>: <b>B = μ₀·n·I = μ₀·N·I/L</b>, y fuera es casi nulo. Las líneas rojas discontinuas marcan los extremos; la curva verde es el campo sobre el eje de un solenoide real de radio 2 cm, que cae a la mitad en los extremos. Eje horizontal: x (cm) desde el centro.";
+      }
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 40, ymin: 0, ymax: 2.2e-4, w: 600, h: 280, etx: "x (cm)", ety: "B (T)", etiqueta: "Módulo del campo magnético según la distancia" });
+    controles(); pinta();
+  };
+
+  // ============================================================
+  // F2_HILOS: dos hilos paralelos
+  // ============================================================
+  B.w.f2_hilos = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Dos hilos paralelos: campo y fuerza entre conductores");
+    cuerpo.innerHTML = '<div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { I1: 10, I2: 20, d: 10, x: 0 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function S(et, k, mn, mx, stp, uni) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " " + uni; } }); }
+    S("Corriente I₁", "I1", -30, 30, 1, "A"); S("Corriente I₂", "I2", -30, 30, 1, "A"); S("Distancia d", "d", 4, 30, 1, "cm"); S("Posición de P", "x", -28, 28, 1, "cm");
+    function by(I, xw, x) { return MU0 * I / (2 * PI * (x - xw)); }   // componente y en el eje x (I>0 sale del papel)
+    function sentido(b) { return b > 0 ? "hacia arriba (+y)" : "hacia abajo (−y)"; }
+    function pinta() {
+      var d = st.d / 100, x1 = -d / 2, x2 = d / 2, x = st.x / 100, I1 = st.I1, I2 = st.I2, s = 0;
+      g.limpiar();
+      g.segmento(-30, 0, 30, 0, { clase: "c-faint", dash: "2 4" });
+      var ca = [[st.d / -2, I1, "c-pen", "pen", "I₁"], [st.d / 2, I2, "c-red", "red", "I₂"]];
+      ca.forEach(function (w) {
+        g.punto(w[0], 0, { r: 11, clase: w[2] });
+        g.texto(w[0], 0, w[1] === 0 ? "0" : w[1] > 0 ? "⊙" : "⊗", { ancla: "middle", dy: 5, clase: "" });
+        g.texto(w[0], -3, w[4] + " = " + fmt(Math.abs(w[1]), 0) + " A", { ancla: "middle", clase: w[3] });
+      });
+      var f12 = MU0 * I1 * I2 / (2 * PI * d);   // fuerza por metro (>0 atrae)
+      if (f12 !== 0) {
+        var dir = f12 > 0 ? 1 : -1;   // atracción: la 1 va hacia la derecha, la 2 hacia la izquierda
+        U.flecha(g, st.d / -2 + 2, 3.2, st.d / -2 + 2 + dir * 5, 3.2, { clase: "c-pen", grosor: 3 }); U.flecha(g, st.d / 2 - 2, 3.2, st.d / 2 - 2 - dir * 5, 3.2, { clase: "c-red", grosor: 3 });
+      }
+      var b1 = by(I1, x1, x), b2 = by(I2, x2, x), bt = b1 + b2, mx = Math.max(Math.abs(b1), Math.abs(b2), Math.abs(bt), 1e-12), esc = 9 / mx;
+      if (Math.abs(x - x1) > 1e-9 && Math.abs(x - x2) > 1e-9) {
+        if (b1) U.flecha(g, st.x, 0, st.x, b1 * esc, { clase: "c-pen", grosor: 3 });
+        if (b2) U.flecha(g, st.x + 0.9, 0, st.x + 0.9, b2 * esc, { clase: "c-red", grosor: 3 });
+        if (Math.abs(bt) > 1e-3 * mx) U.flecha(g, st.x - 0.9, 0, st.x - 0.9, bt * esc, { clase: "c-ok", grosor: 4 });
+        g.punto(st.x, 0, { r: 4, clase: "c-ok" }); g.texto(st.x, 0, "P", { dx: 8, dy: 16, clase: "ok" });
+      }
+      var enHilo = Math.abs(x - x1) < 1e-9 || Math.abs(x - x2) < 1e-9, nulo = !enHilo && Math.abs(bt) < 1e-3 * mx;
+      var Bh1 = MU0 * Math.abs(I1) / (2 * PI * d);
+      lectura.innerHTML =
+        lec("B₁ en P (hilo azul)", enHilo ? "—" : tes(Math.abs(b1)) + " " + sentido(b1), "pen") +
+        lec("B₂ en P (hilo rojo)", enHilo ? "—" : tes(Math.abs(b2)) + " " + sentido(b2), "red") +
+        lec("B total en P (suma vectorial)", enHilo ? "P está sobre un hilo: elige otro x" : (nulo ? "0 (punto neutro)" : tes(Math.abs(bt)) + " " + sentido(bt)), "ok") +
+        lec("B₁ en el hilo 2", tes(Bh1), "") +
+        lec("F/L = μ₀·I₁·I₂/(2π·d)", f12 === 0 ? "0" : cient(Math.abs(f12), 3) + " N/m — " + (f12 > 0 ? "se atraen" : "se repelen"), "ancho");
+      pie.innerHTML = "Convenio: <b>I &gt; 0 sale del papel (⊙)</b> e I &lt; 0 entra (⊗). En P cada hilo crea su campo (vertical, mano derecha) y se <b>suman con signo</b>. Corrientes en el <b>mismo</b> sentido: los campos se restan entre los hilos (punto neutro entre ellos) y los hilos se <b>atraen</b>; en sentido <b>contrario</b>: se suman entre los hilos y se <b>repelen</b>. La fuerza que cada hilo hace sobre el otro tiene el mismo módulo (3.ª ley de Newton), aunque I₁ ≠ I₂. Escala de las flechas: la mayor mide 9 unidades.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -30, xmax: 30, ymin: -16, ymax: 16, w: 600, h: 300, sinEjes: true, sinY: true, etx: "x (cm)", etiqueta: "Sección de dos hilos paralelos, campo en un punto P del eje x" });
+    pinta();
+  };
+
+  // ============================================================
+  // F2_ESPIRA: momento sobre una espira en un campo uniforme
+  // ============================================================
+  B.w.f2_espira = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Momento de giro sobre una espira (motor eléctrico)");
+    cuerpo.innerHTML = '<div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { N: 100, I: 2, A: 100, B: 200, th: 90 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Espiras N", "N", 1, 500, 1, function (v) { return fmt(v, 0); });
+    S("Intensidad I", "I", 0.5, 10, 0.5, function (v) { return fmt(v, 1) + " A"; });
+    S("Área A", "A", 10, 400, 10, function (v) { return fmt(v, 0) + " cm²"; });
+    S("Campo B", "B", 10, 500, 10, function (v) { return fmt(v, 0) + " mT"; });
+    S("Ángulo θ", "th", 0, 360, 5, function (v) { return fmt(v, 0) + "°"; });
+    function pinta() {
+      var A = st.A * 1e-4, Bt = st.B * 1e-3, m = st.N * st.I * A, tmax = m * Bt, tau = tmax * Math.sin(st.th * PI / 180);
+      g.rango(0, 360, -tmax * 1.25, tmax * 1.25); g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      g.curva(function (x) { return tmax * Math.sin(x * PI / 180); }, { clase: "c-ok", n: 240 }).setAttribute("stroke-width", 3);
+      g.punto(st.th, tau, { r: 7, clase: "c-red" });
+      var txt = Math.abs(tau) < 1e-9 * Math.max(tmax, 1e-30) ? "τ = 0: espira en equilibrio (" + (Math.abs(((st.th % 360) + 360) % 360) < 1 ? "estable, θ = 0°" : "inestable, θ = 180°") + ")" : "τ " + (tau > 0 ? ">" : "<") + " 0: tiende a girar hacia θ = " + (tau > 0 ? "0°/360°" : "0° (por el otro lado)");
+      lectura.innerHTML =
+        lec("Momento magnético m = N·I·A", cient(m, 3) + " A·m²", "pen") +
+        lec("τ = N·I·A·B·sen θ", cient(tau, 3) + " N·m", "red") +
+        lec("τ máximo (θ = 90°)", cient(tmax, 3) + " N·m", "ok") +
+        lec("Fuerza en un lado, F = B·I·L", "N·I·B·L: cada lado de longitud L", "") +
+        lec("Interpretación", txt, "ancho");
+      pie.innerHTML = "θ es el ángulo entre la <b>normal</b> a la espira y <b>B</b>. El momento es máximo cuando el plano de la espira es <b>paralelo</b> a B (θ = 90°) y nulo cuando es perpendicular (θ = 0° ó 180°). En un motor, el conmutador invierte I cada media vuelta para que τ no cambie de signo y la espira siga girando. Vectorialmente, <b>τ = m × B</b>.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 360, ymin: -1, ymax: 1, w: 600, h: 260, etx: "θ (°)", ety: "τ (N·m)", etiqueta: "Momento sobre la espira según el ángulo" });
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -42703,6 +43047,429 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis2a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 3: Campo magnético
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t03b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t3.js: f2_mano, f2_lorentz, f2_selector, f2_espectro, f2_fuentes, f2_hilos, f2_espira.
+   Estilo de Física II (igual que el tema 1): constantes en tabla al principio, signos y criterios en «ojo», problemas PAU
+   con datos, esquema, planteamiento, cálculo con unidades, resultado e interpretación, y cierre con «Cómo se pregunta en la PAU».
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Dirección y sentido de F = q·v×B (mano derecha, carga negativa, B entrando/saliendo) → sección 1 + widget f2_mano.
+   2. «La fuerza magnética no realiza trabajo»: Ec constante, MCU → sección 1 y 2, rúbrica c1, test.
+   3. Radio y periodo de la trayectoria (T no depende de v; hélice si v no es ⊥ B) → sección 2 + f2_lorentz + problema 1.
+   4. Selector de velocidades v = E/B y espectrómetro de masas (masa por el radio) → sección 2 + f2_selector, f2_espectro.
+   5. Campo de hilo, espira (centro) y solenoide; mano derecha para B → sección 3 + f2_fuentes.
+   6. Superposición de campos de dos hilos, punto neutro, suma con signo → sección 3 y 4 + f2_hilos + problema 2.
+   7. Fuerza entre conductores paralelos: atracción/repulsión y el amperio → sección 4 + f2_hilos.
+   8. Fuerza sobre un conductor y momento sobre una espira: ángulo θ (con la normal o con el plano) → sección 4 + f2_espira.
+   9. Diferencias campo magnético/eléctrico: no conservativo, sin monopolos, no actúa sobre cargas en reposo → sección 3, tabla, rúbrica c4.
+   10. Ciclotrón: frecuencia fija y energía máxima por el radio → sección 2 + ejercicios.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t3/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Lorentz
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Constante", "Valor (SI)"], [
+      ["Permeabilidad del vacío, <i>μ</i><sub>0</sub>", "4π·10<sup>−7</sup> T·m/A"],
+      ["Carga elemental, <i>e</i>", "1,6·10<sup>−19</sup> C"],
+      ["Masa del electrón, <i>m</i><sub>e</sub>", "9,1·10<sup>−31</sup> kg"],
+      ["Masa del protón, <i>m</i><sub>p</sub>", "1,67·10<sup>−27</sup> kg"],
+      ["Masa de la partícula α (2 p + 2 n)", "6,64·10<sup>−27</sup> kg, carga 2<i>e</i>"],
+      ["Unidad de masa atómica, 1 u", "1,66·10<sup>−27</sup> kg"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. La unidad de campo magnético en el SI es el <b>tesla</b> (T): 1 T = 1 N/(A·m) = 1 N·s/(C·m). Es una unidad grande: el campo de la Tierra en la superficie es de unos 5·10<sup>−5</sup> T (50 µT), un imán de nevera da unos 5 mT, un altavoz unos 0,5 T y un equipo de resonancia magnética de hospital entre 1,5 y 3 T. Verás también el <i>gauss</i> (1 G = 10<sup>−4</sup> T), por eso se dice que la Tierra tiene «medio gauss».</p>" +
+    "<h5>La fuerza de Lorentz, paso a paso</h5>" +
+    "<p>Una carga <i>q</i> que se mueve con velocidad <b>v</b> en un campo magnético <b>B</b> sufre <b>F</b> = <i>q</i>·<b>v</b> × <b>B</b>. Cuatro cosas que conviene tener claras:</p>" +
+    "<ol><li><b>Módulo</b>: <i>F</i> = |<i>q</i>|·<i>v</i>·<i>B</i>·sen θ, con θ el ángulo entre <b>v</b> y <b>B</b>.</li>" +
+    "<li><b>Dirección</b>: perpendicular a <b>v</b> y a <b>B</b> a la vez (al plano que forman).</li>" +
+    "<li><b>Sentido</b>: el del producto vectorial <b>v</b> × <b>B</b> si <i>q</i> &gt; 0, y el <b>opuesto</b> si <i>q</i> &lt; 0.</li>" +
+    "<li><b>Una carga en reposo</b> (<i>v</i> = 0) <b>no sufre fuerza magnética</b>, y una que se mueve <b>a lo largo</b> de <b>B</b> (θ = 0° ó 180°) tampoco.</li></ol>" +
+    "<p><b>Regla de la mano derecha</b>: coloca los dedos de la mano derecha apuntando como <b>v</b>, gíralos (por el camino corto) hacia <b>B</b>: el pulgar apunta como <b>v</b> × <b>B</b>. Otra versión: índice = <b>v</b>, corazón = <b>B</b>, pulgar = <b>F</b> (para carga positiva). Con carga negativa, la fuerza sale al revés. Entrénalo con el interactivo; es una de las cosas que más puntos pierde la gente por despiste.</p>" +
+    w("f2_mano") +
+    ojo("Para dibujar vectores perpendiculares al papel se usa <b>⊙</b> (el vector <b>sale</b> hacia ti: la punta de una flecha que viene hacia tu ojo) y <b>⊗</b> (<b>entra</b>: las plumas de la flecha que se aleja). Si <b>B</b> es ⊗ y un protón se mueve hacia la derecha, la fuerza va hacia arriba.") +
+    "<h5>La fuerza magnética no hace trabajo</h5>" +
+    "<p>Como <b>F</b> ⊥ <b>v</b>, el producto escalar <b>F</b>·<b>v</b> es cero en cada instante: la potencia es nula y <b>la energía cinética no cambia</b>. El campo magnético puede <i>desviar</i> una partícula, nunca <i>acelerarla</i> ni frenarla. Para aumentar la energía de una carga hace falta un campo eléctrico (así funciona un acelerador).</p>" +
+    "<h5>Si hay campo eléctrico y magnético a la vez</h5>" +
+    "<p>La fuerza total sobre una carga es la suma de las dos: <b>F</b> = <i>q</i>(<b>E</b> + <b>v</b> × <b>B</b>). La parte eléctrica actúa también sobre cargas en reposo y sí hace trabajo; la magnética, no. Esta suma es la que usa el selector de velocidades.</p>" +
+    "<h5>De dónde sale la idea (un poco de historia)</h5>" +
+    "<p>En 1897 J. J. Thomson midió la relación carga/masa del electrón desviando un haz de rayos catódicos con campos E y B cruzados: ahí empezó la idea de que el átomo tiene partes. Hendrik Lorentz escribió la expresión completa de la fuerza hacia 1895. Y en 1820 Ørsted había visto, por casualidad en una clase, que una corriente desvía la aguja de una brújula: electricidad y magnetismo eran la misma cosa.</p>");
+
+  // ---------------------------------------------------------------- 2. Movimiento circular
+  secciones[1] = env(
+    "<h5>Trayectoria circular: radio, periodo y frecuencia</h5>" +
+    "<p>Si la carga entra perpendicular a un campo uniforme, la fuerza de Lorentz es la fuerza centrípeta: |<i>q</i>|·<i>v</i>·<i>B</i> = <i>m</i>·<i>v</i>²/<i>r</i>. De ahí:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>r</i> = <i>m</i>·<i>v</i>/(|<i>q</i>|·<i>B</i>) &nbsp; · &nbsp; <i>T</i> = 2π<i>m</i>/(|<i>q</i>|·<i>B</i>) &nbsp; · &nbsp; <i>f</i> = |<i>q</i>|·<i>B</i>/(2π<i>m</i>)</div></div>" +
+    "<p>Lo que hay que retener: el <b>radio</b> crece con la velocidad y con la masa, y disminuye con la carga y con el campo; el <b>periodo no depende de la velocidad</b> ni del radio. Una partícula rápida da un círculo grande, una lenta uno pequeño, y las dos tardan lo mismo en una vuelta. Un electrón da vueltas más pequeñas y más rápidas que un protón (su masa es 1 836 veces menor). El sentido de giro lo marca la mano derecha: un protón en un campo que <b>entra</b> en el papel gira en sentido <b>antihorario</b>; un electrón, en sentido horario.</p>" +
+    w("f2_lorentz") +
+    ojo("«<i>r</i> = <i>m·v/(q·B)</i>» sirve sólo si <b>v</b> es perpendicular a <b>B</b>. Si forman un ángulo θ, en esa fórmula va la componente <i>v</i>·sen θ, y además la carga avanza a lo largo de <b>B</b> con <i>v</i>·cos θ: la trayectoria es una <b>hélice</b>. Con θ = 0° la carga sigue recta, sin desviarse.") +
+    "<p>Ejemplos de la vida real: las <b>auroras boreales</b> son partículas solares que el campo terrestre obliga a describir hélices alrededor de las líneas de campo hasta los polos, donde chocan con el aire; en una <b>cámara de burbujas</b> la curvatura de cada traza permite saber la carga (hacia dónde se curva) y el momento <i>m·v</i> (radio) de una partícula nueva; el <b>tubo de rayos catódicos</b> de las viejas televisiones desviaba el haz con bobinas.</p>" +
+    "<h5>Selector de velocidades</h5>" +
+    "<p>Si en una zona hay un campo eléctrico <b>E</b> y uno magnético <b>B</b> <b>perpendiculares entre sí y a la velocidad</b>, las dos fuerzas son opuestas: <i>qE</i> hacia un lado y <i>qvB</i> hacia el otro. Sólo las partículas con <i>qE</i> = <i>qvB</i> siguen recto:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>v</i> = <i>E</i>/<i>B</i></div></div>" +
+    "<p>La carga y la masa desaparecen: el selector filtra por <b>velocidad</b>, no por tipo de partícula. Si <i>v</i> &gt; <i>E</i>/<i>B</i> gana la fuerza magnética; si <i>v</i> &lt; <i>E</i>/<i>B</i>, la eléctrica. Pruébalo, incluido el electrón.</p>" +
+    w("f2_selector") +
+    "<h5>Espectrómetro de masas</h5>" +
+    "<p>Tras el selector, los iones, todos con la misma velocidad <i>v</i>, entran en una cámara con otro campo <i>B</i>′ y describen una semicircunferencia de radio <i>r</i> = <i>mv</i>/(<i>qB</i>′). Chocan con una placa a una distancia 2<i>r</i> de la entrada. Como <i>v</i>, <i>q</i> y <i>B</i>′ son iguales, <b>r ∝ m</b>: los isótopos pesados caen más lejos. Midiendo 2<i>r</i> se despeja la masa, <i>m</i> = <i>q·B</i>′·<i>r</i>/<i>v</i>, y se identifican isótopos (¹²C frente a ¹⁴C, que se usa para datar restos orgánicos).</p>" +
+    w("f2_espectro") +
+    "<h5>Ciclotrón</h5>" +
+    "<p>Un ciclotrón son dos cajas en forma de «D» dentro de un campo <b>B</b> uniforme, con un campo eléctrico alterno en el hueco. La partícula describe semicircunferencias y cada vez que cruza el hueco el campo eléctrico la <b>acelera</b>. Como el periodo no depende de la velocidad, el campo eléctrico puede oscilar con <b>frecuencia fija</b> <i>f</i> = <i>qB</i>/2π<i>m</i> y siempre llega a tiempo. A medida que gana energía, el radio crece; al llegar al radio <i>R</i> de las «D» sale con <i>v</i> = <i>qBR</i>/<i>m</i> y energía cinética <i>E</i><sub>c</sub> = <i>q</i>²<i>B</i>²<i>R</i>²/2<i>m</i>. Con <i>B</i> = 1,5 T y <i>R</i> = 0,5 m, un protón sale con unos 27 MeV (ejercicio del tema).</p>" +
+    "<p><b>Cuando la velocidad se acerca a c</b> el periodo sí empieza a depender de v (relatividad) y el ciclotrón simple deja de funcionar; por eso en los aceleradores grandes se varía la frecuencia.</p>");
+
+  // ---------------------------------------------------------------- 3. Campo creado por corrientes
+  secciones[2] = env(
+    "<h5>Las cargas en movimiento crean campo magnético</h5>" +
+    "<p>Una corriente crea un campo <b>B</b> a su alrededor. Su sentido sale de la <b>regla de la mano derecha</b> (versión «hilo»): pulgar en el sentido de la <b>corriente</b> (convencional, de + a −), los demás dedos se curvan como las líneas de <b>B</b>. En una espira o un solenoide se usa al revés: los dedos siguen la <b>corriente</b> y el pulgar da el sentido de <b>B</b> dentro.</p>" +
+    "<h5>Tres fuentes que hay que saber</h5>" +
+    tabla(["Fuente", "Módulo del campo", "Dónde"], [
+      ["Hilo recto muy largo", "<i>B</i> = <i>μ</i><sub>0</sub><i>I</i>/(2π<i>r</i>)", "a distancia <i>r</i> del hilo; líneas circulares"],
+      ["Espira circular (radio <i>R</i>, <i>N</i> vueltas)", "<i>B</i> = <i>μ</i><sub>0</sub><i>NI</i>/(2<i>R</i>)", "en el <b>centro</b> de la espira"],
+      ["Solenoide largo (<i>N</i> espiras, longitud <i>L</i>)", "<i>B</i> = <i>μ</i><sub>0</sub><i>NI</i>/<i>L</i> = <i>μ</i><sub>0</sub><i>n I</i>", "en su <b>interior</b> (uniforme); fuera ≈ 0"]
+    ], "q3t") +
+    "<p>Compara con lo que ya sabes de los campos central: en el hilo el campo cae como <b>1/<i>r</i></b> (no 1/<i>r</i>²), porque el hilo es infinito y la «fuente» no es un punto. Un solenoide es como un imán de barra: el interior tiene un campo uniforme e intenso, el equivalente magnético de las placas de un condensador. Para la PAU basta con las tres fórmulas; la de la espira fuera de su centro (sobre el eje, <i>B</i> = <i>μ</i><sub>0</sub><i>N I R</i>²/[2(<i>R</i>² + <i>x</i>²)<sup>3/2</sup>]) sirve para entender que el campo decae rápido al alejarse.</p>" +
+    w("f2_fuentes") +
+    "<p>El hilo, la espira y el solenoide son casos de dos leyes: la de <b>Biot-Savart</b> (cada trozo de corriente aporta un poco de campo) y la <b>de Ampère</b>, que relaciona la circulación de <b>B</b> a lo largo de una curva cerrada con la corriente que la atraviesa. En Bachillerato no se hace el cálculo, pero explican por qué estas fórmulas tienen esa forma.</p>" +
+    "<h5>Superposición</h5>" +
+    "<p>Si hay varias corrientes, el campo en un punto es la <b>suma vectorial</b> de los campos de cada una. El caso típico: dos hilos paralelos y un punto <i>P</i> del plano que los une. Dibuja el campo de cada hilo en <i>P</i> con la mano derecha (perpendicular a la línea que une <i>P</i> con el hilo), calcula su módulo con <i>μ</i><sub>0</sub><i>I</i>/2π<i>r</i> y <b>suma o resta según los sentidos</b>.</p>" +
+    ojo("Los campos de dos hilos con corrientes del <b>mismo</b> sentido se <b>restan entre los hilos</b> (apuntan en sentidos opuestos) y se suman fuera; con corrientes de sentidos <b>contrarios</b> es al revés. Hay un punto neutro (<b>B</b> = 0) <b>entre</b> los hilos si las corrientes tienen el mismo sentido, y <b>fuera</b>, del lado del hilo de menor corriente, si son opuestas.") +
+    "<h5>Líneas de campo magnético y diferencias con el eléctrico</h5>" +
+    "<p>Las líneas de <b>B</b> son <b>cerradas</b>: no nacen ni mueren en ningún sitio. Un imán partido en dos da dos imanes, cada uno con su norte y su sur: <b>no existen monopolos magnéticos</b> aislados (nunca se han observado). Por eso el flujo de <b>B</b> a través de una superficie cerrada es siempre cero.</p>" +
+    tabla(["Campo eléctrico", "Campo magnético"], [
+      ["Lo crean cargas (en reposo o no)", "Lo crean cargas <b>en movimiento</b> (corrientes) e imanes"],
+      ["Líneas abiertas: salen de + y entran en −", "Líneas <b>cerradas</b>; no hay monopolos"],
+      ["Actúa sobre cualquier carga, también en reposo", "Sólo sobre cargas <b>en movimiento</b>"],
+      ["Fuerza paralela al campo: <i>q</i>·<b>E</b>", "Fuerza <b>perpendicular</b> a B y a v"],
+      ["Conservativo: hay potencial <i>V</i>", "<b>No conservativo</b>: no se define potencial escalar"],
+      ["Hace trabajo y acelera la carga", "No hace trabajo; sólo desvía"]
+    ], "q3t") +
+    "<p>Y una advertencia: en el tema 2 (campo eléctrico) las unidades de <i>k</i> eran 9·10<sup>9</sup> N·m²/C²; aquí aparece <i>μ</i><sub>0</sub>. No son independientes: <i>c</i> = 1/√(<i>ε</i><sub>0</sub><i>μ</i><sub>0</sub>) = 3·10<sup>8</sup> m/s, y eso conecta con las ondas electromagnéticas (tema 6).</p>");
+
+  // ---------------------------------------------------------------- 4. Fuerza sobre conductores y espiras
+  secciones[3] = env(
+    "<h5>Fuerza sobre un conductor</h5>" +
+    "<p>La corriente es un conjunto de cargas en movimiento; la suma de sus fuerzas de Lorentz da, sobre un tramo recto de longitud <i>L</i>, <b>F</b> = <i>I</i>·<b>L</b> × <b>B</b>, con el vector <b>L</b> orientado <b>en el sentido de la corriente</b>. Su módulo es <i>F</i> = <i>B</i>·<i>I</i>·<i>L</i>·sen θ. La dirección y el sentido se obtienen con la misma regla de la mano derecha que para una carga positiva (la corriente convencional ya es la de cargas positivas). Máxima si el cable es perpendicular al campo, nula si es paralelo.</p>" +
+    ojo("En la fórmula <i>F</i> = <i>B I L</i> sen θ, θ es el ángulo entre el <b>conductor</b> y <b>B</b>. En la de la espira, τ = <i>N I A B</i> sen θ, θ es el ángulo entre la <b>normal</b> a la espira y <b>B</b>. Si el enunciado da el ángulo con el <i>plano</i> de la espira, hay que pasar al complementario (sen θ se convierte en cos).") +
+    "<h5>Fuerza entre dos corrientes paralelas</h5>" +
+    "<p>El hilo 1 crea en el hilo 2 un campo <i>B</i><sub>1</sub> = <i>μ</i><sub>0</sub><i>I</i><sub>1</sub>/(2π<i>d</i>) perpendicular al hilo; ese campo ejerce sobre un tramo <i>L</i> del hilo 2 una fuerza <i>B</i><sub>1</sub>·<i>I</i><sub>2</sub>·<i>L</i>. Por unidad de longitud:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>F</i>/<i>L</i> = <i>μ</i><sub>0</sub>·<i>I</i><sub>1</sub>·<i>I</i><sub>2</sub>/(2π·<i>d</i>)</div></div>" +
+    "<p>Corrientes en el <b>mismo sentido ⇒ se atraen</b>; en sentidos <b>contrarios ⇒ se repelen</b> (justo al revés que las cargas de igual signo, y un clásico de «razone»). Cada hilo ejerce sobre el otro una fuerza del <b>mismo módulo</b> y sentido contrario (tercera ley de Newton), aunque <i>I</i><sub>1</sub> ≠ <i>I</i><sub>2</sub>. Esta fuerza sirve para <b>definir el amperio</b>: es la intensidad que, circulando por dos hilos paralelos infinitos separados 1 m en el vacío, produce entre ellos una fuerza de 2·10<sup>−7</sup> N por metro (definición histórica; hoy el amperio se define a partir de la carga elemental, y el valor de <i>μ</i><sub>0</sub> es aproximado).</p>" +
+    w("f2_hilos") +
+    "<h5>Momento sobre una espira: el motor eléctrico</h5>" +
+    "<p>En una espira rectangular dentro de un campo uniforme, las fuerzas sobre dos lados opuestos son iguales y contrarias: la fuerza total es cero, pero forman un <b>par</b> que la hace girar. Su momento es <b>τ</b> = <b>m</b> × <b>B</b>, con <b>m</b> = <i>N I A</i>·<b>n</b> el <b>momento magnético</b> (<b>n</b> unitario normal, sentido por la mano derecha), y en módulo <i>τ</i> = <i>N I A B</i> sen θ. Es máximo con el plano de la espira paralelo a <b>B</b> (θ = 90°) y nulo con la espira perpendicular a <b>B</b> (θ = 0° estable, θ = 180° inestable). Un motor de corriente continua invierte <i>I</i> cada media vuelta (conmutador) para que <i>τ</i> no cambie de signo; un galvanómetro es lo mismo con un muelle que frena el giro y así mide <i>I</i>.</p>" +
+    w("f2_espira") +
+    "<p>Pasar de que el motor gire a que genere electricidad es el tema 4: si en vez de pasar corriente a la espira la <i>giras</i> tú en un campo, aparece una fem inducida.</p>");
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "5. Problema PAU 1: protón acelerado en un campo magnético", html: env(
+    ejemplo("Un protón, un campo B y una circunferencia",
+      "Un protón, inicialmente en reposo, se acelera con una diferencia de potencial de 2 000 V y entra perpendicularmente en un campo magnético uniforme de 0,2 T. Calcula: a) su velocidad al entrar; b) el radio de la trayectoria y su periodo; c) la fuerza magnética sobre él; d) ¿cambia su energía cinética dentro del campo?",
+      ["<b>Datos:</b> <i>q</i> = 1,6·10<sup>−19</sup> C; <i>m</i><sub>p</sub> = 1,67·10<sup>−27</sup> kg; Δ<i>V</i> = 2 000 V; <i>B</i> = 0,2 T; <b>v</b> ⊥ <b>B</b>. <b>Esquema:</b> un círculo de radio <i>r</i>, con <b>B</b> perpendicular al papel, <b>v</b> tangente y <b>F</b> hacia el centro.",
+       "<b>a) Energía:</b> el campo eléctrico hace un trabajo <i>q</i>Δ<i>V</i> que pasa a energía cinética: <i>q</i>Δ<i>V</i> = ½<i>mv</i>². <i>v</i> = √(2·1,6·10<sup>−19</sup>·2 000/1,67·10<sup>−27</sup>) = <b>6,19·10<sup>5</sup> m/s</b>.",
+       "<b>b) Radio:</b> <i>r</i> = <i>mv</i>/(<i>qB</i>) = 1,67·10<sup>−27</sup>·6,19·10<sup>5</sup>/(1,6·10<sup>−19</sup>·0,2) = <b>3,23·10<sup>−2</sup> m</b> (3,2 cm). <b>Periodo:</b> <i>T</i> = 2π<i>m</i>/(<i>qB</i>) = 2π·1,67·10<sup>−27</sup>/(1,6·10<sup>−19</sup>·0,2) = <b>3,28·10<sup>−7</sup> s</b>.",
+       "<b>c) Fuerza:</b> <i>F</i> = <i>qvB</i> = 1,6·10<sup>−19</sup>·6,19·10<sup>5</sup>·0,2 = <b>1,98·10<sup>−14</sup> N</b>, perpendicular a <b>v</b> y a <b>B</b>, dirigida al centro. Comprobación: <i>mv</i>²/<i>r</i> da lo mismo.",
+       "<b>d)</b> No: <b>F</b> ⊥ <b>v</b> ⇒ <i>W</i> = 0 ⇒ <i>E</i><sub>c</sub> constante (3,2·10<sup>−16</sup> J = 2 keV). Sólo cambia la dirección de <b>v</b>.",
+       "<b>Interpretación:</b> el protón da una circunferencia de 3 cm de radio en unos 0,33 µs; un electrón con la misma energía tendría un radio √1 836 ≈ 43 veces menor (misma energía, masa menor ⇒ <i>mv</i> menor)."])) });
+
+  nuevas.push({ h: "6. Problema PAU 2: dos hilos paralelos", html: env(
+    ejemplo("Campo en dos puntos y fuerza entre los hilos",
+      "Dos hilos rectilíneos, paralelos e indefinidos, separados 0,20 m, transportan <i>I</i><sub>1</sub> = 6 A e <i>I</i><sub>2</sub> = 9 A en el mismo sentido. Calcula: a) el campo magnético en el punto medio entre los hilos; b) el campo en un punto situado a 0,10 m del hilo 2, fuera de la zona entre hilos (a 0,30 m del hilo 1); c) la fuerza por unidad de longitud entre los hilos y si es atractiva o repulsiva; d) ¿existe algún punto entre los hilos donde <b>B</b> = 0?",
+      ["<b>Datos:</b> <i>μ</i><sub>0</sub> = 4π·10<sup>−7</sup> T·m/A; hilos en <i>x</i> = −0,10 m (1) y <i>x</i> = +0,10 m (2); corrientes hacia ti (⊙). <b>Esquema:</b> mano derecha, el campo de cada hilo es antihorario (a la derecha de un hilo apunta hacia arriba; a su izquierda, hacia abajo).",
+       "<b>a) Punto medio</b> (a 0,10 m de cada hilo): <i>B</i><sub>1</sub> = 4π·10<sup>−7</sup>·6/(2π·0,10) = 1,2·10<sup>−5</sup> T hacia arriba (está a la derecha del 1); <i>B</i><sub>2</sub> = 4π·10<sup>−7</sup>·9/(2π·0,10) = 1,8·10<sup>−5</sup> T hacia abajo (a la izquierda del 2). Se restan: <b><i>B</i> = 6·10<sup>−6</sup> T hacia abajo</b>.",
+       "<b>b) Punto a la derecha del hilo 2</b> (<i>r</i><sub>1</sub> = 0,30 m, <i>r</i><sub>2</sub> = 0,10 m): los dos campos apuntan hacia arriba. <i>B</i><sub>1</sub> = 2·10<sup>−7</sup>·6/0,30 = 4,0·10<sup>−6</sup> T; <i>B</i><sub>2</sub> = 2·10<sup>−7</sup>·9/0,10 = 1,8·10<sup>−5</sup> T. Se suman: <b><i>B</i> = 2,2·10<sup>−5</sup> T hacia arriba</b>.",
+       "<b>c) Fuerza por metro:</b> <i>F</i>/<i>L</i> = <i>μ</i><sub>0</sub><i>I</i><sub>1</sub><i>I</i><sub>2</sub>/(2π<i>d</i>) = 2·10<sup>−7</sup>·6·9/0,20 = <b>5,4·10<sup>−5</sup> N/m</b>. Corrientes en el mismo sentido: <b>atractiva</b>. El hilo 1 tira del 2 con la misma fuerza con que el 2 tira del 1.",
+       "<b>d) Punto neutro:</b> entre los hilos los campos son opuestos; <i>I</i><sub>1</sub>/<i>x</i> = <i>I</i><sub>2</sub>/(<i>d</i> − <i>x</i>) ⇒ <i>x</i> = <i>d</i>·<i>I</i><sub>1</sub>/(<i>I</i><sub>1</sub> + <i>I</i><sub>2</sub>) = 0,20·6/15 = <b>0,080 m del hilo 1</b> (más cerca del que lleva menos corriente). Aquí el punto medio da 6·10<sup>−6</sup> T hacia abajo, porque domina el hilo 2.",
+       "<b>Interpretación:</b> los campos se suman como vectores; el resultado entre hilos es menor que fuera. Misma estructura que el problema de dos masas del tema 1, con la diferencia de que aquí el sentido (mano derecha) decide si se suma o se resta."])) });
+
+  nuevas.push({ h: "7. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid, el campo magnético suele aparecer como un <b>problema</b> (carga en un campo, o hilos con superposición y fuerza) y como una <b>cuestión</b> «razone». Los patrones más repetidos:</p>" +
+    tabla(["Pregunta típica", "Lo que hay que decir"], [
+      ["¿Realiza trabajo la fuerza magnética?", "No: <b>F</b> ⊥ <b>v</b>; <i>E</i><sub>c</sub> y |<b>v</b>| constantes; sólo cambia la dirección."],
+      ["¿Qué trayectoria sigue una carga que entra ⊥ a B?", "Circunferencia (MCU), <i>r</i> = <i>mv</i>/(<i>qB</i>); si θ ≠ 90°, hélice; si θ = 0°, recta."],
+      ["¿Cómo se mueve en un E y un B cruzados sin desviarse?", "<i>qE</i> = <i>qvB</i> ⇒ <i>v</i> = <i>E</i>/<i>B</i>, sea cual sea <i>q</i> y <i>m</i>."],
+      ["¿Se atraen o repelen dos hilos?", "Mismo sentido de corriente: atracción; sentido contrario: repulsión."],
+      ["¿Es conservativo el campo magnético?", "No: líneas cerradas, no hay potencial; la fuerza no hace trabajo."],
+      ["¿Qué fuerza siente una carga en reposo en un campo B?", "Ninguna: <i>F</i> = <i>qvB</i> sen θ con <i>v</i> = 0."],
+      ["¿Por qué gira una espira con corriente?", "Las fuerzas en lados opuestos forman un par: τ = <i>N I A B</i> sen θ."]
+    ], "q3t") +
+    "<h5>Plantilla para responder bien</h5>" +
+    "<ol><li><b>Dibujo</b>: ejes, <b>B</b> con ⊙/⊗, <b>v</b>, signo de la carga y <b>F</b> con la mano derecha.</li><li><b>Ley</b>: Lorentz, igualar a la centrípeta, o campo del hilo y fuerza sobre el segundo hilo.</li><li><b>Fórmula literal</b> antes de sustituir; después números con unidades del SI.</li><li><b>Vectores</b>: dirección y sentido, sobre todo con cargas negativas y con superposición.</li><li><b>Una frase</b> que interprete.</li></ol>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis3a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 3 (parte B): Campo magnético
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (las de los exámenes de Madrid): μ₀ = 4π·10⁻⁷ T·m/A; e = 1,6·10⁻¹⁹ C; m_e = 9,1·10⁻³¹ kg;
+   m_p = 1,67·10⁻²⁷ kg; 1 u = 1,66·10⁻²⁷ kg; g = 9,8 m/s².
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t3.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t3/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "La fuerza de Lorentz es <b>F = q·v × B</b>: perpendicular a v y a B, nula si v ∥ B o si v = 0; con carga negativa el sentido se invierte (mano derecha).",
+    "Como F ⊥ v, la fuerza magnética <b>no hace trabajo</b>: |v| y la energía cinética no cambian. Con v ⊥ B la carga describe una circunferencia de <b>r = mv/(qB)</b> y periodo <b>T = 2πm/(qB)</b>, independiente de v.",
+    "Aplicaciones: selector de velocidades (<b>v = E/B</b>), espectrómetro de masas (<b>r ∝ m</b>) y ciclotrón (frecuencia fija <b>f = qB/2πm</b>).",
+    "Una corriente crea campo: hilo <b>B = μ₀I/2πr</b>, centro de espira <b>μ₀NI/2R</b>, solenoide <b>μ₀NI/L</b>; las líneas de B son cerradas (no hay monopolos) y el campo no es conservativo.",
+    "Sobre un conductor, <b>F = I·L × B</b>; entre dos hilos paralelos, <b>F/L = μ₀I₁I₂/2πd</b>: se atraen si las corrientes van en el mismo sentido. Una espira sufre un par <b>τ = N·I·A·B·sen θ</b> (motor)."
+  ];
+
+  var vistazo = {
+    titulo: "Campo magnético",
+    autores: [
+      { n: "Qué estudia", f: "las fuerzas sobre cargas y corrientes en movimiento y los campos que crean las corrientes", l: "B (T) · F (N) · r (m) · T (s) · I (A) · τ (N·m)" },
+      { n: "Ørsted", f: "1820", l: "una corriente desvía una brújula" },
+      { n: "Ampère", f: "1820–1826", l: "fuerza entre corrientes paralelas" },
+      { n: "Lorentz", f: "≈ 1895", l: "fuerza sobre una carga en E y B" },
+      { n: "Thomson", f: "1897", l: "mide e/m del electrón con E y B cruzados" }
+    ],
+    obras: ["μ₀ = 4π·10⁻⁷ T·m/A", "e = 1,6·10⁻¹⁹ C", "m_e = 9,1·10⁻³¹ kg", "m_p = 1,67·10⁻²⁷ kg"],
+    bloques: [
+      { t: "Fuerza de Lorentz", frases: ["<b>F = q·v × B</b>, |F| = |q|·v·B·sen θ.", "Perpendicular a v y B; mano derecha, invertida si q &lt; 0.", "Nula si v = 0 o v ∥ B."],
+        tabla: { cab: ["Campo eléctrico", "Campo magnético"], filas: [["actúa sobre cargas en reposo", "sólo en movimiento"], ["F ∥ E, hace trabajo", "F ⊥ v, no hace trabajo"], ["conservativo (V)", "no conservativo"]] } },
+      { t: "Movimiento en B uniforme", frases: ["v ⊥ B: circunferencia, <b>r = mv/(qB)</b>.", "<b>T = 2πm/(qB)</b>: no depende de v.", "θ ≠ 90°: hélice; θ = 0°: recta."] },
+      { t: "Selector y espectrómetro", frases: ["Selector: qE = qvB ⇒ <b>v = E/B</b>.", "Espectrómetro: <b>r = mv/(qB′)</b>, r ∝ m.", "Ciclotrón: <b>f = qB/2πm</b>, E<sub>c</sub> = q²B²R²/2m."],
+        tabla: { cab: ["Si v &gt; E/B", "Si v &lt; E/B"], filas: [["gana F magnética", "gana F eléctrica"]] } },
+      { t: "Campo creado por corrientes", frases: ["Hilo: <b>B = μ₀I/(2πr)</b>.", "Centro de espira: <b>μ₀NI/(2R)</b>; solenoide: <b>μ₀NI/L</b>.", "Líneas cerradas; no hay monopolos."],
+        tabla: { cab: ["Fuente", "B"], filas: [["hilo", "∝ 1/r"], ["espira (centro)", "∝ N·I/R"], ["solenoide (dentro)", "uniforme, ∝ n·I"]] } },
+      { t: "Fuerzas sobre conductores", frases: ["<b>F = I·L × B</b>, F = B·I·L·sen θ.", "Hilos paralelos: <b>F/L = μ₀I₁I₂/(2πd)</b>."],
+        tabla: { cab: ["Corrientes", "Fuerza entre hilos"], filas: [["mismo sentido", "atracción"], ["sentidos contrarios", "repulsión"]] } },
+      { t: "Espira y motor", frases: ["<b>τ = N·I·A·B·sen θ</b> (θ: normal-B).", "Máximo con el plano paralelo a B.", "El conmutador invierte I: el motor sigue girando."] }
+    ],
+    resumen: [
+      "La fuerza magnética es <b>perpendicular a v</b>: curva la trayectoria pero no cambia la rapidez.",
+      "<b>r = mv/qB</b> depende de la partícula; <b>T = 2πm/qB</b> no depende de v.",
+      "Corrientes <b>paralelas</b> en el <b>mismo</b> sentido se <b>atraen</b>.",
+      "Campo magnético: líneas cerradas, sin monopolos, no conservativo."
+    ],
+    conecta: [
+      { con: "Tema 2 (campo eléctrico):", rel: "F = q(E + v × B); comparación de ambos campos." },
+      { con: "Tema 4 (inducción):", rel: "espira que gira en B genera fem (motor al revés)." },
+      { con: "Mates II (producto vectorial) y FyQ I (fuerza centrípeta, MCU):", rel: "base de la mano derecha y del radio r." }
+    ],
+    claves: [
+      ["Tesla (T)", "unidad de B: 1 T = 1 N/(A·m)"],
+      ["Fuerza de Lorentz", "F = q·v × B sobre una carga en movimiento"],
+      ["Regla de la mano derecha", "da el sentido de v × B (invertir si q &lt; 0)"],
+      ["Selector de velocidades", "E y B cruzados: pasan las partículas con v = E/B"],
+      ["Espectrómetro de masas", "separa iones por el radio r = mv/(qB)"],
+      ["Ciclotrón", "acelera partículas con frecuencia fija f = qB/2πm"],
+      ["Ley de Ampère", "relaciona la circulación de B con la corriente que atraviesa la curva"],
+      ["Solenoide", "bobina larga; B = μ₀NI/L uniforme en su interior"],
+      ["Momento magnético", "m = N·I·A (normal por la mano derecha); τ = m × B"],
+      ["Amperio", "intensidad que da 2·10⁻⁷ N/m entre dos hilos a 1 m"]
+    ],
+    cita: { txt: "El campo magnético desvía la carga pero no la acelera: su fuerza no hace trabajo.", autor: "Dato para recordar", obra: "F ⊥ v ⇒ W = 0 ⇒ Ec constante" }
+  };
+
+  var datos = {
+    quiz1: { titulo: "Test: campo magnético", preguntas: [
+      { q: "Una carga positiva se mueve hacia la derecha en un campo B que entra en el papel. La fuerza magnética apunta…", op: ["hacia arriba", "hacia abajo", "hacia la derecha", "hacia ti (sale del papel)"], ok: 0, porque: "v × B: x × (−z) = +y. Hacia arriba (y hacia abajo si la carga fuera negativa)." },
+      { q: "Si se duplica la velocidad de una partícula que gira en un campo B uniforme (v ⊥ B), el periodo…", op: ["no cambia", "se duplica", "se reduce a la mitad", "se cuadruplica"], ok: 0, porque: "T = 2πm/(qB) no depende de v; el radio sí se duplica." },
+      { q: "¿Qué trabajo realiza la fuerza magnética sobre una carga en movimiento?", op: ["Nulo, porque F ⊥ v", "Positivo siempre", "q·v·B·r", "Depende del periodo"], ok: 0, porque: "W = F·dr = 0: la fuerza es perpendicular al desplazamiento." },
+      { q: "Dos hilos paralelos con corrientes en sentidos contrarios…", op: ["se repelen", "se atraen", "no interaccionan", "giran"], ok: 0, porque: "Mismo sentido: atracción; contrario: repulsión." },
+      { q: "En un selector de velocidades pasan sin desviarse las partículas con v =", op: ["E/B", "B/E", "E·B", "√(E/B)"], ok: 0, porque: "qE = qvB ⇒ v = E/B." },
+      { q: "En el interior de un solenoide largo el campo magnético es…", op: ["uniforme y de valor μ₀NI/L", "nulo", "máximo en los extremos", "proporcional a 1/r"], ok: 0, porque: "B = μ₀·n·I dentro; fuera es casi cero." },
+      { q: "Al duplicar la distancia a un hilo recto indefinido, el campo B…", op: ["se reduce a la mitad", "se reduce a la cuarta parte", "se duplica", "no cambia"], ok: 0, porque: "B = μ₀I/(2πr) ∝ 1/r." },
+      { q: "El campo magnético es no conservativo porque…", op: ["sus líneas son cerradas", "es muy débil", "es un escalar", "depende de la carga"], ok: 0, porque: "Líneas cerradas: la circulación no es cero (Ampère); no hay potencial." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«El electrón se mueve hacia la derecha con B ⊗: F = q v × B apunta hacia arriba».", op: ["Para q &lt; 0 la fuerza se invierte: apunta hacia abajo", "B ⊗ da fuerza hacia la derecha", "No hay fuerza", "Es correcto"], ok: 0, porque: "x × (−z) = +y, pero q &lt; 0 invierte el sentido." },
+      { q: "«Radio de un protón: r = m·v/(e·B) = 1,67·10⁻²⁷·10⁶/(1,6·10⁻¹⁹·0,1) = 1,04 cm».", op: ["Es 1,04·10⁻¹ m = 10,4 cm; mal convertido", "La fórmula es r = qB/mv", "Falta elevar v al cuadrado", "Es correcto"], ok: 0, porque: "El cálculo da 0,104 m = 10,4 cm." },
+      { q: "«La fuerza magnética acelera al protón y por eso aumenta su energía».", op: ["F ⊥ v: no hace trabajo y Ec no cambia", "Sí, la fuerza acelera siempre", "Sólo si v es pequeña", "Es correcto"], ok: 0, porque: "El campo magnético sólo cambia la dirección de v." },
+      { q: "«Hilo de 5 A: a 0,1 m, B = 4π·10⁻⁷·5/0,1 = 6,3·10⁻⁵ T».", op: ["Falta el 2π del denominador: B = 10⁻⁵ T", "Debe ir r², no r", "Es correcto", "μ₀ es 4π·10⁻⁷ N"], ok: 0, porque: "B = μ₀I/(2πr) = 10⁻⁵ T." },
+      { q: "«Dos hilos con corrientes en el mismo sentido se repelen, como las cargas del mismo signo».", op: ["Se atraen; el magnetismo es al revés que en la electrostática", "Se repelen siempre", "No se afectan", "Es correcto"], ok: 0, porque: "El campo de uno ejerce sobre el otro una fuerza hacia él cuando las corrientes son paralelas." },
+      { q: "«Una carga en reposo en un campo B sufre F = qB».", op: ["Si v = 0 no hay fuerza magnética", "Es correcto", "F = qB²", "F = q/B"], ok: 0, porque: "F = qvB sen θ: sin velocidad, no hay fuerza." },
+      { q: "«El campo en el centro de una espira de N vueltas es B = μ₀I/(2R), sin N».", op: ["Falta el factor N: B = μ₀NI/(2R)", "Es correcto", "Sobra el 2", "Es μ₀I·R/2"], ok: 0, porque: "Cada vuelta aporta lo mismo: N veces el campo de una." }
+    ] },
+    tj1: { titulo: "Tarjetas: campo magnético", cartas: [
+      { a: "Fuerza de Lorentz", b: "F = q·v × B; |F| = |q|·v·B·sen θ" },
+      { a: "Radio de la trayectoria (v ⊥ B)", b: "r = m·v/(|q|·B)" },
+      { a: "Periodo y frecuencia", b: "T = 2πm/(|q|B); f = |q|B/(2πm); no dependen de v" },
+      { a: "Selector de velocidades", b: "qE = qvB ⇒ v = E/B" },
+      { a: "Espectrómetro de masas", b: "r = mv/(qB′); impacto a 2r; r ∝ m" },
+      { a: "Energía de salida de un ciclotrón", b: "Ec = q²B²R²/(2m)" },
+      { a: "Campo de un hilo", b: "B = μ₀I/(2πr), líneas circulares" },
+      { a: "Campo en el centro de una espira", b: "B = μ₀NI/(2R)" },
+      { a: "Campo en un solenoide", b: "B = μ₀NI/L = μ₀nI (dentro)" },
+      { a: "Fuerza sobre un conductor", b: "F = I·L × B; F = B·I·L·sen θ" },
+      { a: "Fuerza entre dos hilos paralelos", b: "F/L = μ₀I₁I₂/(2πd); mismo sentido ⇒ atracción" },
+      { a: "Momento sobre una espira", b: "τ = N·I·A·B·sen θ = m × B" },
+      { a: "Hélice", b: "v no ⊥ B: r = mv sen θ/(qB); paso = v cos θ·T" },
+      { a: "Fuerza si hay E y B", b: "F = q(E + v × B)" }
+    ] },
+    emp1: { titulo: "Magnitud, unidad y carácter", consigna: "Une cada magnitud con su unidad en el SI.", pares: [
+      ["Campo magnético B", "T = N/(A·m)"],
+      ["Fuerza de Lorentz", "N"],
+      ["Constante μ₀", "T·m/A"],
+      ["Momento magnético m = N·I·A", "A·m²"],
+      ["Momento de giro τ", "N·m"],
+      ["Frecuencia de ciclotrón", "Hz"]
+    ] },
+    cla1: { titulo: "Qué hace cada campo", consigna: "Clasifica cada afirmación según el campo al que corresponde.", categorias: ["Campo eléctrico", "Campo magnético"], items: [
+      { t: "Actúa sobre una carga en reposo", c: 0 }, { t: "Sus líneas salen de las cargas positivas", c: 0 }, { t: "Realiza trabajo sobre la carga", c: 0 },
+      { t: "La fuerza es perpendicular a v", c: 1 }, { t: "Sus líneas son cerradas", c: 1 }, { t: "No existen monopolos", c: 1 }
+    ] },
+    orden1: { titulo: "Carga en un campo B: los pasos", consigna: "Ordena el método para calcular la trayectoria de una carga.", items: [
+      { t: "Dibuja B (⊙/⊗), v y el signo de la carga." },
+      { t: "Obtén el sentido de F con la mano derecha (invierte si q &lt; 0)." },
+      { t: "Iguala F = |q|vB con la fuerza centrípeta mv²/r." },
+      { t: "Despeja r = mv/(|q|B) y T = 2πm/(|q|B)." },
+      { t: "Sustituye en el SI y da el resultado con unidades." },
+      { t: "Interpreta: no hay trabajo, Ec constante." }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTE = " (e = 1,6·10<sup>−19</sup> C; m<sub>e</sub> = 9,1·10<sup>−31</sup> kg; m<sub>p</sub> = 1,67·10<sup>−27</sup> kg; μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A)";
+
+  // ---- nivel 1
+  X("a1", 1, "Una carga de 3 µC se mueve a 4·10⁵ m/s perpendicularmente a un campo de 0,2 T. Calcula la fuerza magnética.", "F =", 0.24, "N", ["F = q·v·B·sen 90°.", "= 3·10⁻⁶·4·10⁵·0,2."], "F = 0,24 N", { ph: "0,24" });
+  X("a2", 1, "Un electrón se mueve a 3·10⁶ m/s perpendicular a un campo de 0,02 T. Calcula el módulo de la fuerza magnética." + CTE, "F =", 9.6e-15, "N", ["F = e·v·B.", "= 1,6·10⁻¹⁹·3·10⁶·0,02."], "F = 9,6·10⁻¹⁵ N", { ph: "9,6*10^-15" });
+  X("a3", 1, "Un protón con v = 2·10⁶ m/s entra en un campo de 0,1 T formando 30° con él. Calcula la fuerza." + CTE, "F =", 1.6e-14, "N", ["F = q·v·B·sen θ con sen 30° = 0,5.", "= 1,6·10⁻¹⁹·2·10⁶·0,1·0,5."], "F = 1,6·10⁻¹⁴ N", { ph: "1,6*10^-14" });
+  X("a4", 1, "Calcula el radio de la trayectoria de un protón que entra perpendicularmente en un campo de 0,1 T con v = 10⁶ m/s." + CTE, "r =", 0.104375, "m", ["r = mv/(qB).", "= 1,67·10⁻²⁷·10⁶/(1,6·10⁻¹⁹·0,1)."], "r ≈ 0,104 m (10,4 cm)", { ph: "0,104", tol: 0.01 });
+  X("a5", 1, "Un electrón con v = 4·10⁶ m/s entra perpendicularmente en un campo de 5 mT. Calcula el radio de su órbita." + CTE, "r =", 0.00455, "m", ["B = 5·10⁻³ T (¡pasa de mT a T!).", "r = mv/(eB) = 9,1·10⁻³¹·4·10⁶/(1,6·10⁻¹⁹·5·10⁻³)."], "r ≈ 4,55·10⁻³ m (4,55 mm)", { ph: "4,55*10^-3" });
+  X("a6", 1, "Calcula el periodo del movimiento circular de un electrón en un campo uniforme de 0,01 T." + CTE, "T =", 3.5736e-9, "s", ["T = 2πm/(eB).", "= 2π·9,1·10⁻³¹/(1,6·10⁻¹⁹·0,01)."], "T ≈ 3,57·10⁻⁹ s", { ph: "3,57*10^-9" });
+  X("a7", 1, "Calcula el campo magnético a 5 cm de un hilo rectilíneo muy largo por el que circulan 10 A." + CTE, "B =", 4e-5, "T", ["B = μ₀I/(2πr).", "= 4π·10⁻⁷·10/(2π·0,05) = 2·10⁻⁷·10/0,05."], "B = 4·10⁻⁵ T (40 µT)", { ph: "4*10^-5" });
+  X("a8", 1, "Calcula el campo en el centro de una espira circular de 10 cm de radio por la que circulan 5 A." + CTE, "B =", 3.1416e-5, "T", ["B = μ₀I/(2R) con N = 1.", "= 4π·10⁻⁷·5/(2·0,1) = π·10⁻⁵."], "B ≈ 3,14·10⁻⁵ T", { ph: "3,14*10^-5" });
+  X("a9", 1, "Un solenoide de 1 000 espiras y 0,5 m de longitud lleva 2 A. Calcula el campo en su interior." + CTE, "B =", 0.0050265, "T", ["n = N/L = 2 000 espiras/m.", "B = μ₀nI = 4π·10⁻⁷·2 000·2."], "B ≈ 5,03·10⁻³ T", { ph: "5,03*10^-3" });
+  X("a10", 1, "Un tramo de 0,3 m de conductor con 5 A es perpendicular a un campo de 0,4 T. Calcula la fuerza." , "F =", 0.6, "N", ["F = B·I·L·sen 90°.", "= 0,4·5·0,3."], "F = 0,6 N", { ph: "0,6" });
+  X("a11", 1, "Dos hilos paralelos separados 10 cm transportan 10 A cada uno. Calcula la fuerza por unidad de longitud entre ellos." + CTE, "F/L =", 2e-4, "N/m", ["F/L = μ₀I₁I₂/(2πd).", "= 2·10⁻⁷·10·10/0,1."], "F/L = 2·10⁻⁴ N/m", { ph: "2*10^-4" });
+  X("a12", 1, "Una bobina de 50 espiras, 200 cm² y 2 A está en un campo de 0,3 T con su plano paralelo al campo. Calcula el momento de giro." , "τ =", 0.6, "N·m", ["Plano ∥ B ⇒ normal ⊥ B ⇒ θ = 90°.", "τ = N·I·A·B = 50·2·0,02·0,3 (A = 0,02 m²)."], "τ = 0,6 N·m", { ph: "0,6" });
+  O("b1", 1, "Un protón se mueve hacia la derecha en un campo magnético que sale del papel (⊙). La fuerza sobre él apunta…", ["hacia abajo", "hacia arriba", "hacia la derecha", "hacia la izquierda"], 0, ["v × B: x × z = −y."], "hacia abajo");
+  O("b2", 1, "La fuerza magnética sobre una carga en movimiento…", ["no cambia su energía cinética", "aumenta su energía cinética", "disminuye su energía cinética", "siempre la frena"], 0, ["F ⊥ v ⇒ W = 0."]);
+  O("b3", 1, "Una partícula cargada entra en una zona con E y B cruzados y no se desvía. Su velocidad vale…", ["E/B", "E·B", "B/E", "depende de su carga y su masa"], 0, ["qE = qvB."]);
+  O("b4", 1, "Dos hilos paralelos con corrientes del mismo sentido…", ["se atraen", "se repelen", "no se afectan", "giran sin moverse"], 0, ["El campo de uno actúa sobre el otro: F/L = μ₀I₁I₂/(2πd) hacia el otro."]);
+  V("v1", 1, "Un electrón en reposo en un campo magnético sufre una fuerza magnética.", false, ["F = qvB sen θ vale 0 si v = 0", "F = qB siempre", "los electrones siempre sufren fuerza", "depende de la dirección de B"], 0, ["La fuerza magnética necesita velocidad."]);
+  V("v2", 1, "El periodo de una partícula que describe circunferencias en un campo B uniforme no depende de su velocidad.", true, ["T = 2πm/(qB) no contiene v", "T = 2πr/v y v es fija", "T depende de v al cuadrado", "sólo si B es débil"], 0, ["Si v aumenta, r aumenta en la misma proporción."]);
+  V("v3", 1, "Las líneas de campo magnético son cerradas.", true, ["no existen monopolos magnéticos", "salen de los polos norte y mueren en los sur sin continuar", "salen de las cargas positivas", "sólo son cerradas en los solenoides"], 0, ["Dentro del imán van del sur al norte."]);
+  V("v4", 1, "La fuerza magnética sobre una carga en movimiento es paralela al campo B.", false, ["es perpendicular a B y a v", "es paralela a v", "es paralela a B si q &gt; 0", "es paralela a B si v ⊥ B"], 0, ["F = q·v × B es perpendicular a ambos."]);
+
+  // ---- nivel 2
+  M("p1", 2, "Un electrón, inicialmente en reposo, se acelera con 500 V y entra perpendicularmente en un campo de 2 mT. Calcula: a) su velocidad; b) el radio de su órbita." + CTE,
+    [Nn("a) v =", 13259871, "m/s", { ph: "1,33*10^7" }), Nn("b) r =", 0.0377078, "m", { ph: "3,77*10^-2" })],
+    ["a) eΔV = ½mv² ⇒ v = √(2eΔV/m) = 1,33·10⁷ m/s.", "b) r = mv/(eB) = 9,1·10⁻³¹·1,326·10⁷/(1,6·10⁻¹⁹·2·10⁻³)."], "v = 1,33·10⁷ m/s · r = 3,77·10⁻² m");
+  M("p2", 2, "En un selector de velocidades hay E = 3·10⁴ V/m y B = 0,06 T. Los protones que lo atraviesan sin desviarse entran después en otro campo de 0,2 T perpendicular a su velocidad. Calcula: a) su velocidad; b) el radio de su órbita." + CTE,
+    [Nn("a) v =", 500000, "m/s", { ph: "5*10^5" }), Nn("b) r =", 0.02609375, "m", { ph: "2,61*10^-2" })],
+    ["a) v = E/B = 3·10⁴/0,06 = 5·10⁵ m/s.", "b) r = mv/(eB′) = 1,67·10⁻²⁷·5·10⁵/(1,6·10⁻¹⁹·0,2)."], "v = 5·10⁵ m/s · r = 2,61·10⁻² m");
+  M("p3", 2, "Un ion con carga +e y velocidad 10⁵ m/s entra en un espectrómetro con B′ = 0,5 T y choca con la placa a 10 cm del punto de entrada. Calcula: a) su masa; b) su número másico (1 u = 1,66·10⁻²⁷ kg)." + CTE,
+    [Nn("a) m =", 4e-26, "kg", { ph: "4,0*10^-26" }), Nn("b) A =", 24.096, "u", { ph: "24,1", tol: 0.01 })],
+    ["Impacto a 2r = 0,10 m ⇒ r = 0,05 m.", "a) m = eB′r/v = 1,6·10⁻¹⁹·0,5·0,05/10⁵ = 4,0·10⁻²⁶ kg.", "b) A = m/(1 u) = 4,0·10⁻²⁶/1,66·10⁻²⁷ ≈ 24 (¡magnesio-24!)."], "m = 4,0·10⁻²⁶ kg · A ≈ 24");
+  M("p4", 2, "Un ciclotrón tiene B = 1,5 T y las «D» miden R = 0,5 m. Para protones, calcula: a) la frecuencia del campo eléctrico; b) la energía cinética máxima al salir." + CTE,
+    [Nn("a) f =", 22872567, "Hz", { ph: "2,29*10^7" }), Nn("b) E<sub>c</sub> =", 4.3114e-12, "J", { ph: "4,31*10^-12" })],
+    ["a) f = eB/(2πm) = 1,6·10⁻¹⁹·1,5/(2π·1,67·10⁻²⁷) = 2,29·10⁷ Hz.", "b) v = eBR/m; Ec = e²B²R²/(2m) = (1,2·10⁻¹⁹)²/(3,34·10⁻²⁷) = 4,31·10⁻¹² J (≈ 27 MeV)."], "f = 2,29·10⁷ Hz · Ec = 4,31·10⁻¹² J");
+  X("p5", 2, "¿A qué distancia de un hilo recto largo que lleva 8 A el campo magnético vale 4·10⁻⁵ T?" + CTE, "r =", 0.04, "m", ["r = μ₀I/(2πB).", "= 2·10⁻⁷·8/4·10⁻⁵."], "r = 0,04 m (4 cm)", { ph: "0,04" });
+  X("p6", 2, "Dos hilos paralelos, separados 10 cm, llevan 4 A y 8 A en sentidos contrarios. Calcula el módulo del campo en el punto medio." + CTE, "B =", 4.8e-5, "T", ["Cada hilo está a 0,05 m del punto medio.", "Corrientes opuestas: entre los hilos los campos tienen el mismo sentido y se SUMAN: 2·10⁻⁷(4 + 8)/0,05."], "B = 4,8·10⁻⁵ T", { ph: "4,8*10^-5" });
+  X("p7", 2, "Dos hilos paralelos separados 0,4 m llevan 3 A y 9 A en el mismo sentido. ¿A qué distancia del hilo de 3 A, entre los dos, el campo es nulo?", "x =", 0.1, "m", ["I₁/x = I₂/(d − x) ⇒ x = d·I₁/(I₁ + I₂).", "= 0,4·3/12."], "x = 0,10 m", { ph: "0,10" });
+  X("p8", 2, "Un conductor de 0,25 m con 6 A forma 30° con un campo uniforme de 0,8 T. Calcula la fuerza sobre él.", "F =", 0.6, "N", ["F = B·I·L·sen θ con θ = 30°.", "= 0,8·6·0,25·0,5."], "F = 0,6 N", { ph: "0,6" });
+  X("p9", 2, "Dos hilos paralelos separados 6 cm llevan 5 A y 12 A. Calcula la fuerza sobre un tramo de 2 m de cualquiera de ellos." + CTE, "F =", 4e-4, "N", ["F/L = μ₀I₁I₂/(2πd) = 2·10⁻⁷·60/0,06 = 2·10⁻⁴ N/m.", "F = (F/L)·L con L = 2 m."], "F = 4·10⁻⁴ N", { ph: "4*10^-4" });
+  X("p10", 2, "¿Cuántas espiras debe tener un solenoide de 40 cm de longitud, con 2 A, para crear en su interior 0,01 T?" + CTE, "N =", 1591.5, "espiras", ["B = μ₀NI/L ⇒ N = B·L/(μ₀·I).", "= 0,01·0,4/(4π·10⁻⁷·2)."], "N ≈ 1 592 espiras", { ph: "1592", tol: 0.01 });
+  X("p11", 2, "Una bobina de 20 espiras de 5 cm de radio lleva 3 A. Calcula el campo en su centro." + CTE, "B =", 7.5398e-4, "T", ["B = μ₀NI/(2R).", "= 4π·10⁻⁷·20·3/(2·0,05)."], "B ≈ 7,54·10⁻⁴ T", { ph: "7,54*10^-4" });
+  M("p12", 2, "Un protón con v = 10⁶ m/s entra en un campo de 0,1 T formando 60° con él. Calcula: a) el radio de la hélice; b) su paso (avance por vuelta)." + CTE,
+    [Nn("a) r =", 0.0903914, "m", { ph: "9,04*10^-2" }), Nn("b) paso =", 0.327904, "m", { ph: "0,328" })],
+    ["a) r = m·v·sen θ/(eB) = 1,67·10⁻²⁷·10⁶·0,866/(1,6·10⁻²⁰).", "b) T = 2πm/(eB) = 6,56·10⁻⁷ s; paso = v·cos θ·T = 5·10⁵·6,56·10⁻⁷."], "r = 9,04·10⁻² m · paso = 0,328 m");
+  O("d1", 2, "Un protón y un electrón entran con la misma velocidad perpendicularmente en el mismo campo B. ¿Cuál describe una circunferencia mayor?", ["el protón: mayor masa, mayor radio", "el electrón: tiene más carga", "las dos iguales", "ninguna: no se desvían"], 0, ["r = mv/(|q|B): misma |q|, v y B; r ∝ m."]);
+  V("v5", 2, "Dos hilos paralelos con corrientes de sentidos contrarios se atraen.", false, ["se repelen: el campo de uno empuja al otro hacia fuera", "se atraen porque las cargas opuestas se atraen", "no se afectan", "sólo se atraen si I₁ = I₂"], 0, ["Mismo sentido ⇒ atracción; contrario ⇒ repulsión."]);
+  V("v6", 2, "Una carga que entra paralela a las líneas de campo magnético sigue una trayectoria recta.", true, ["sen θ = 0 ⇒ F = 0", "el campo siempre desvía", "describe una espiral", "su velocidad se anula"], 0, ["Sin fuerza, MRU."]);
+  O("d2", 2, "En una espira rectangular, el momento de giro es máximo cuando…", ["su plano es paralelo a B", "su plano es perpendicular a B", "no hay corriente", "es cero siempre"], 0, ["τ = NIAB sen θ con θ entre la normal y B: máximo con θ = 90°, es decir, plano ∥ B."]);
+  O("d3", 2, "Si se duplica el campo magnético B en el que gira una partícula (misma v), su radio…", ["se reduce a la mitad", "se duplica", "no cambia", "se reduce a la cuarta parte"], 0, ["r ∝ 1/B."]);
+
+  // ---- nivel 3
+  X("q1", 3, "Un haz de iones atraviesa sin desviarse una zona con E = 10⁴ V/m y B = 0,1 T. Si se quita el campo eléctrico, los iones describen una circunferencia de 5 cm de radio. Calcula su relación carga/masa.", "q/m =", 2e7, "C/kg", ["v = E/B = 10⁵ m/s.", "Sólo B: r = mv/(qB) ⇒ q/m = v/(B·r) = 10⁵/(0,1·0,05)."], "q/m = 2·10⁷ C/kg", { ph: "2*10^7" });
+  M("q2", 3, "Un hilo recto con 50 A lleva la corriente hacia el norte. A 5 cm, un electrón se mueve paralelo al hilo, también hacia el norte, con v = 2·10⁶ m/s. Calcula: a) el campo en el electrón; b) la fuerza sobre él; c) razona si el electrón se acerca o se aleja del hilo." + CTE,
+    [Nn("a) B =", 2e-4, "T", { ph: "2*10^-4" }), Nn("b) F =", 6.4e-17, "N", { ph: "6,4*10^-17" }), C("c) El electrón…", ["se aleja del hilo (repulsión)", "se acerca al hilo (atracción)", "no se desvía", "gira alrededor del hilo sin cambiar de distancia"], 0)],
+    ["a) B = μ₀I/(2πr) = 2·10⁻⁷·50/0,05 = 2·10⁻⁴ T.", "b) F = evB = 1,6·10⁻¹⁹·2·10⁶·2·10⁻⁴ (v ⊥ B).", "c) Una carga positiva paralela a la corriente sería atraída (como un hilo paralelo); el electrón, negativo, es repelido."], "B = 2·10⁻⁴ T · F = 6,4·10⁻¹⁷ N · se aleja");
+  X("q3", 3, "Un hilo horizontal de 20 cm y 10 g está en un campo horizontal de 0,5 T perpendicular al hilo. ¿Qué intensidad debe circular para que el hilo quede suspendido sin caer? (g = 9,8 m/s².)", "I =", 0.98, "A", ["F magnética hacia arriba = peso: B·I·L = m·g.", "I = m·g/(B·L) = 0,01·9,8/(0,5·0,2)."], "I = 0,98 A (con g = 9,81: 0,981 A)", { ph: "0,98", tol: 0.01 });
+  X("q4", 3, "Iones ²⁰Ne⁺ y ²²Ne⁺ (masa = A·u, 1 u = 1,66·10⁻²⁷ kg) entran con v = 2·10⁵ m/s en un espectrómetro con B′ = 0,2 T. Calcula la distancia entre los puntos de impacto." + CTE, "Δd =", 0.0415, "m", ["d = 2r = 2mv/(eB′); Δd = 2(m₂ − m₁)v/(eB′).", "= 2·(2·1,66·10⁻²⁷)·2·10⁵/(1,6·10⁻¹⁹·0,2)."], "Δd = 4,15·10⁻² m (4,15 cm)", { ph: "4,15*10^-2" });
+  X("q5", 3, "Una bobina de 200 espiras rectangulares de 5 × 8 cm lleva 1,5 A en un campo de 0,4 T. La normal al plano de la bobina forma 30° con el campo. Calcula el momento de giro.", "τ =", 0.24, "N·m", ["A = 0,05·0,08 = 4·10⁻³ m².", "τ = N·I·A·B·sen 30° = 200·1,5·4·10⁻³·0,4·0,5."], "τ = 0,24 N·m", { ph: "0,24" });
+  O("q6", 3, "Un electrón da una vuelta completa en un campo magnético uniforme. El trabajo realizado por la fuerza magnética en esa vuelta es…", ["cero", "positivo, 2πr·F", "negativo", "igual a su energía cinética"], 0, ["F ⊥ v en cada instante ⇒ W = 0, y además vuelve al punto de partida con la misma Ec."]);
+  R("c1", "Razone por qué la fuerza magnética no realiza trabajo sobre una carga y qué trayectoria describe una carga que entra perpendicularmente en un campo magnético uniforme.",
+    [{ t: "F = q·v × B es perpendicular a v", p: 0.25 }, { t: "P = F·v = 0: no hace trabajo, Ec y |v| constantes", p: 0.25 }, { t: "F de módulo constante y ⊥ v: fuerza centrípeta, MCU", p: 0.25 }, { t: "Obtiene r = mv/(qB) (o T = 2πm/qB)", p: 0.25 }],
+    ["Producto vectorial ⇒ F ⊥ v.", "Igualar a mv²/r."], "Como F = q·v × B es perpendicular a v, F·v = 0: no hay trabajo y la rapidez es constante. Con v ⊥ B la fuerza es constante en módulo y centrípeta: movimiento circular uniforme de radio r = mv/(|q|B).");
+  R("c2", "Explique el funcionamiento de un selector de velocidades y deduzca la velocidad de las partículas que lo atraviesan sin desviarse. ¿Depende de su carga o de su masa?",
+    [{ t: "E y B perpendiculares entre sí y a v", p: 0.25 }, { t: "Fuerza eléctrica qE y magnética qvB en sentidos opuestos", p: 0.25 }, { t: "Igualdad qE = qvB ⇒ v = E/B", p: 0.25 }, { t: "No depende de q ni de m (se cancelan)", p: 0.25 }],
+    ["Equilibrio de fuerzas."], "Si qE = qvB las fuerzas se compensan y la partícula sigue recta: v = E/B. La carga y la masa no intervienen, así que el selector filtra sólo por velocidad.");
+  R("c3", "Dos conductores rectilíneos, paralelos e indefinidos, transportan corrientes I₁ e I₂. Deduzca la fuerza por unidad de longitud entre ellos y razone cuándo se atraen y cuándo se repelen.",
+    [{ t: "Campo de un hilo en el otro: B₁ = μ₀I₁/(2πd)", p: 0.25 }, { t: "Fuerza sobre el segundo: F = B₁·I₂·L, perpendicular", p: 0.25 }, { t: "F/L = μ₀I₁I₂/(2πd), igual en módulo en los dos (3.ª ley)", p: 0.25 }, { t: "Mismo sentido ⇒ atracción; contrario ⇒ repulsión (mano derecha)", p: 0.25 }],
+    ["Campo del hilo + fuerza sobre un conductor."], "B₁ = μ₀I₁/(2πd) en el hilo 2; F = B₁I₂L ⇒ F/L = μ₀I₁I₂/(2πd). Los hilos se atraen si las corrientes tienen el mismo sentido y se repelen si son opuestos.");
+  R("c4", "Enumere tres diferencias entre el campo magnético y el campo eléctrico y razone por qué el campo magnético no es conservativo.",
+    [{ t: "B actúa sólo sobre cargas en movimiento; E también en reposo", p: 0.25 }, { t: "F magnética ⊥ v (no trabaja); F eléctrica ∥ E", p: 0.25 }, { t: "Líneas de B cerradas, sin monopolos; las de E salen de + y llegan a −", p: 0.25 }, { t: "No conservativo: líneas cerradas / circulación no nula, sin potencial", p: 0.25 }],
+    ["Tabla de contraste."], "B actúa sólo sobre cargas en movimiento; su fuerza es perpendicular a v y no hace trabajo; sus líneas son cerradas. Por eso la circulación de B a lo largo de una línea cerrada no es nula (Ampère) y no se puede definir un potencial.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Fuerzas y campos magnéticos", ancha: true,
+      tabla: { cab: ["Situación", "Expresión"], filas: [
+        ["Fuerza sobre una carga", "F = q·v × B"], ["Radio / periodo (v ⊥ B)", "r = mv/(qB) · T = 2πm/(qB)"], ["Selector de velocidades", "v = E/B"],
+        ["Hilo recto", "B = μ₀I/(2πr)"], ["Centro de una espira", "B = μ₀NI/(2R)"], ["Solenoide (interior)", "B = μ₀NI/L"],
+        ["Conductor", "F = I·L × B"], ["Dos hilos paralelos", "F/L = μ₀I₁I₂/(2πd)"], ["Espira", "τ = N·I·A·B·sen θ"]
+      ] } },
+    { titulo: "Mano derecha", ancha: true,
+      tabla: { cab: ["Qué quieres", "Cómo"], filas: [
+        ["F sobre carga +", "dedos en v → hacia B; pulgar = F"], ["F sobre carga −", "lo mismo y se invierte"], ["B de un hilo", "pulgar = I; dedos = líneas de B"], ["B en una espira", "dedos = I; pulgar = B dentro"]
+      ] } },
+    { titulo: "Resolver un problema de carga en B",
+      pasos: ["Dibuja B (⊙/⊗), v y el signo de q.", "Sentido de F con la mano derecha.", "|q|vB = mv²/r.", "Despeja r y T.", "Interpreta: Ec constante."],
+      nota: "Con q negativa, invierte la fuerza." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Carga negativa: mismo sentido de F que la positiva", bien: "F se invierte", por: "F = q·v × B." },
+        { mal: "B = μ₀I/(2π·r²)", bien: "B = μ₀I/(2π·r)", por: "El hilo da 1/r." },
+        { mal: "La fuerza magnética acelera la carga", bien: "Sólo la desvía", por: "F ⊥ v." },
+        { mal: "Hilos con I en el mismo sentido se repelen", bien: "se atraen", por: "Al contrario que las cargas." },
+        { mal: "mT sin pasar a T", bien: "1 mT = 10⁻³ T", por: "Unidades del SI." }
+      ] }
+  ];
+
+  // ---------------------------------------------------------------- sección final de práctica
+  var nuevas = B.parte.fis3a.nuevas;
+  nuevas.push({ h: "8. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para fijar unidades, contrastar los dos campos y el método de los problemas de cargas en un campo magnético.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t3", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis3a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
