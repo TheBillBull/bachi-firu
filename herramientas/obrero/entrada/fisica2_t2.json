@@ -1,0 +1,682 @@
+{
+"asig": "fisica2",
+"tema": "t2",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Constante Valor (SI)\n Constante de Coulomb, k = 1/(4πε_0) 9·10^(9) N·m²/C²\n Permitividad del vacío, ε_0 8,85·10^(−12) C²/(N·m²)\n Carga elemental, e 1,6·10^(−19) C\n Masa del electrón, m_e 9,1·10^(−31) kg\n Masa del protón, m_p 1,67·10^(−27) kg\n Constante de gravitación, G (solo para comparar) 6,67·10^(−11) N·m²/kg²\n Prefijos habituales 1 µC = 10^(−6) C · 1 nC = 10^(−9) C · 1 pC = 10^(−12) C\nTodos los ejemplos y ejercicios usan estos valores. Si en tu libro k aparece como 8,99·10^(9) el resultado cambia en la tercera cifra: no pasa nada, pero usa siempre los datos del enunciado.\nQué es la carga y por qué solo hay «unidades enteras»\nLa carga eléctrica es una propiedad de las partículas. Hay dos clases, que por convenio llamamos positiva (protón) y negativa (electrón). Dos propiedades fundamentales:\nSe conserva: la carga total de un sistema aislado no cambia. Al frotar un peine con un jersey no se «crea» carga; los electrones pasan de un material a otro, uno queda con defecto (+) y el otro con exceso (−).\nEstá cuantizada: toda carga es un múltiplo entero de e = 1,6·10^(−19) C (q = n·e). Millikan lo midió entre 1909 y 1913 con gotitas de aceite: siempre salían múltiplos de ese valor. Por eso 1 C equivale a 6,25·10^(18) electrones, y por eso los coulombios «cotidianos» son enormes: un peine frotado ronda los 10^(−8) C.\nEjemplos cotidianos. Los pelos de punta con un globo, la chispa al tocar el pomo de una puerta, el papel que se queda pegado a una regla frotada, el rayo (nubes con ~10^(9) V respecto al suelo), la fotocopiadora y los filtros electrostáticos de las chimeneas (que cargan las partículas de humo y las atraen hacia placas) son todos fuerza de Coulomb en acción.\nLa ley de Coulomb en forma vectorial\nEn módulo, F = k·|q_1·q_2|/r². Como vector, sobre la carga q_2 debida a q_1, con u_r el vector unitario que va de q_1 hacia q_2:\nF_12 = k·q_1·q_2/r² · u_r\nAquí las cargas se escriben con su signo: si q_1·q_2 > 0 (mismo signo), la fuerza tiene el sentido de u_r: repulsión. Si < 0, tiene el sentido contrario: atracción. (Compáralo con la gravedad, donde aparecía un «−» fijo porque la gravedad siempre atrae.) Se cumple la tercera ley de Newton: F_21 = −F_12.\nCharles-Augustin de Coulomb midió esta fuerza en 1785 con una balanza de torsión. La constante se escribe también k = 1/(4πε_0), con ε_0 = 8,85·10^(−12) C²/(N·m²). Para varias cargas rige el principio de superposición: la fuerza sobre una carga es la suma vectorial de las fuerzas de cada una de las otras, como si las demás no estuvieran.\nOjo: Dos cargas de 1 µC separadas 1 m se repelen con solo F = 9·10^(9)·10^(−12)/1 = 9·10^(−3) N. Con 1 C a 1 m serían 9·10^(9) N, el peso de casi un millón de toneladas. Si te sale una carga de varios coulombios en un problema, comprueba las potencias de diez: en los ejercicios casi siempre son µC o nC.\nEléctrica frente a gravitatoria: el átomo de hidrógeno\nEn el átomo de hidrógeno el electrón y el protón están a unos r = 5,3·10^(−11) m. La fuerza eléctrica es F_e = k e²/r² = 8,2·10^(−8) N; la gravitatoria entre sus masas es G m_em_p/r² = 3,6·10^(−47) N. El cociente vale 2,27·10^(39), y no depende de r porque ambas fuerzas varían como 1/r². Por eso en física atómica la gravedad se desprecia por completo; y si en la vida diaria la gravedad manda es porque los cuerpos grandes son neutros: las cargas + y − casi se cancelan, mientras que las masas siempre se suman.",
+"Campo: lo que una carga hace al espacio que la rodea\nUna carga Q modifica el espacio: en cada punto, una carga de prueba q (pequeña y positiva, para no perturbar) sentiría una fuerza. La intensidad de campo es esa fuerza por unidad de carga: E = F/q, en N/C (que equivale a V/m). Para una carga puntual,\nE = k·Q/r² · u_r    (u_r va de la carga al punto)\nCon Q > 0 el campo se aleja de la carga; con Q < 0 apunta hacia ella. Una vez conocido E, la fuerza sobre cualquier carga es F = q·E: misma dirección que E si q > 0, opuesta si q < 0. Esta es la razón de que un electrón en un campo vaya «al revés» de las líneas.\nPrincipio de superposición con cargas de distinto signo\nEl campo total es la suma vectorial de los creados por cada carga. Con dos cargas, el método seguro:\nDibuja las cargas y el punto P con unos ejes, y calcula las distancias r_1 y r_2.\nCalcula los módulos E_i = k|q_i|/r_i² (sin signos).\nDecide el sentido de cada uno: sale de las cargas +, entra en las cargas −; dibuja las flechas.\nDescompón en componentes (con el triángulo del dibujo: senos y cosenos de ángulos que salen de los datos) y suma componente a componente.\nMódulo = √(E_x² + E_y²) y ángulo con la tangente. Nunca sumes módulos salvo que los vectores sean paralelos.\n¿Dónde está el punto neutro?\nEs el punto donde E = 0 porque los campos de las cargas se compensan. Para que sean opuestos:\n Cargas Dónde puede estar el punto neutro Distancia a la carga mayor, q_1 (separación d)\n Mismo signo (+ y +, o − y −) Entre ellas, más cerca de la menor x = d/(1 + √(q_2/q_1))\n Signo opuesto (+ y −) Fuera del segmento, del lado de la menor (en valor absoluto) x = d/(1 − √(|q_2|/q_1))\n Signo opuesto e iguales en valor absoluto No existe (a distancia finita) —\nSe obtiene igualando k q_1/x² = k|q_2|/(x ∓ d)² y extrayendo la raíz. En la PAU conviene plantearlo directamente con la ecuación y no memorizar la fórmula. Entre cargas de signo opuesto el campo no se anula: los dos vectores apuntan al mismo lado (salen de la + y entran en la −), así que se suman.\nOjo: El punto neutro tiene E = 0, pero su potencial no tiene por qué ser 0. Y al revés: en el plano que equidista de un dipolo, V = 0 y E ≠ 0 (apunta de la + a la −). E y V son magnitudes distintas: E es un vector que mide cómo cambia V, no el valor de V.\nLíneas de campo: cómo se dibujan y qué dicen\nUna línea de campo es una curva cuya tangente en cada punto marca la dirección de E. Reglas que hay que saber:\nSalen de las cargas positivas (o del infinito) y llegan a las negativas (o al infinito). En gravedad solo había «sumideros»; aquí hay fuentes y sumideros.\nNunca se cortan (en un punto, E tiene una sola dirección); en un punto neutro no hay línea porque E = 0.\nCuanto más juntas, más intenso es el campo; el número de líneas que salen de una carga es proporcional a su valor.\nSon perpendiculares a las superficies equipotenciales y apuntan hacia donde V disminuye.\nCampo uniforme y dipolo\nEntre dos placas paralelas muy grandes con cargas opuestas (un condensador) el campo es uniforme: líneas paralelas y equiespaciadas, mismo módulo y dirección en todos los puntos (de la placa + a la −). Es el «campo constante» que usarás para mover cargas, igual que g es constante cerca del suelo. Un dipolo son dos cargas iguales y opuestas muy próximas; la molécula de agua se comporta como uno, y por eso el agua líquida disuelve las sales: sus extremos (+) y (−) rodean a los iones.",
+"Potencial y energía potencial, con el signo bien puesto\nLa fuerza eléctrica es conservativa (central, como la gravitatoria), así que tiene energía potencial. Para una carga puntual Q, con el origen de energías en el infinito:\nV = k·Q/r    E_p = q·V = k·Q·q/r\nDiferencia clave con la gravedad: aquí Q y q llevan su signo, así que V y E_p pueden ser positivos o negativos. Si Q > 0, V > 0 y decrece al alejarse hasta 0; si Q < 0, V < 0 y crece hasta 0. La energía potencial de dos cargas del mismo signo es positiva (repulsión: hay que gastar energía para acercarlas) y la de signo opuesto, negativa (atracción: están «ligadas», como un satélite). El potencial se mide en voltios, 1 V = 1 J/C.\nCon varias cargas, el potencial se suma como escalar: V = Σ k q_i/r_i, con signos y sin vectores. La energía de un sistema de cargas es la suma de las k q_iq_j/r_ij de cada pareja (para tres cargas, tres términos).\nOjo: Cuando sustituyas en E_p = kQq/r o en V = kQ/r, mete el signo de las cargas. Cuando sustituyas en el módulo del campo E = k|Q|/r², no lo metas: el sentido lo decides con el dibujo. Mezclar las dos reglas es la fuente más común de errores de signo.\nTrabajo del campo y movimiento espontáneo\nEl trabajo que hace el campo al llevar q de A a B es W_A→B = −ΔE_p = q·(V_A − V_B): no depende del camino, y es nulo sobre una equipotencial (V constante) y en una trayectoria cerrada. Consecuencias para razonar sin cuentas:\n Carga Se mueve espontáneamente hacia… Entonces el campo hace…\n q > 0 potenciales menores (a favor de E) trabajo positivo; E_p baja, E_c sube\n q < 0 potenciales mayores (contra E) trabajo positivo; E_p baja, E_c sube\nSi una fuerza externa (tú, una pila) mueve la carga sin variar su energía cinética, el trabajo externo es el opuesto al del campo: W_ext = +ΔE_p. En un problema, lee quién hace el trabajo y no mezcles los dos signos.\nRelación entre campo y potencial\nE apunta hacia donde V disminuye más deprisa, y es perpendicular a las equipotenciales; en una dimensión E = −dV/dr (comprueba que con V = kQ/r sale kQ/r²). Para un campo uniforme la relación es simple: E = |ΔV|/d. Dos placas con 300 V de diferencia y 1,5 cm de separación dan E = 300/0,015 = 2·10^(4) V/m = 2·10^(4) N/C. Una consecuencia útil: las unidades V/m y N/C son lo mismo.\nSuperficies equipotenciales\nSon los puntos con el mismo V. Alrededor de una carga puntual, esferas concéntricas (circunferencias en el dibujo); en un campo uniforme, planos paralelos a las placas; en un dipolo, el plano medio es la equipotencial V = 0. Se dibujan perpendiculares a las líneas de campo, y más juntas donde E es mayor, porque allí V cambia más rápido. Dos equipotenciales distintas nunca se cortan.\nEl electronvoltio\nPara partículas atómicas el julio es absurdamente grande. Se usa el electronvoltio: la energía que gana un electrón (o un protón) al recorrer 1 V de diferencia de potencial. 1 eV = 1,6·10^(−19) C · 1 V = 1,6·10^(−19) J. Una partícula de carga e acelerada con 1 000 V gana 1 000 eV = 1,6·10^(−16) J; una de carga 2e, el doble, con la misma ddp.",
+"Flujo del campo eléctrico\nEl flujo mide «cuántas líneas atraviesan» una superficie: Φ = ∮E·dS (con dS perpendicular a la superficie y hacia fuera). Para un campo uniforme y una superficie plana de área S con el campo formando un ángulo θ con la normal, Φ = E S cos θ. Se mide en N·m²/C. Si las líneas «salen» de la superficie cerrada, el flujo es positivo; si «entran», negativo.\nTeorema de Gauss\nΦ = ∮ E·dS = Q_enc/ε_0\nEl flujo a través de cualquier superficie cerrada solo depende de la carga encerrada, no de cómo es la superficie ni de dónde están las cargas dentro (ni de las de fuera, que contribuyen con flujo de entrada y de salida que se compensan). Es consecuencia de la dependencia 1/r² y es equivalente a la ley de Coulomb. Su utilidad: si hay simetría, se elige una superficie donde E sea constante y perpendicular, y E sale fuera de la integral.\nCarga puntual y esfera: demostrar que E = kQ/r²\nCon una superficie esférica de radio r centrada en la carga, E es radial y constante: Φ = E·4πr² = Q/ε_0, luego E = Q/(4πε_0r²) = k Q/r². Lo mismo vale para una esfera de carga con distribución esférica, en los puntos exteriores: se comporta como una carga puntual en el centro. (Es el mismo argumento que para la gravedad de una esfera.)\nConductor en equilibrio: la carga vive en la superficie\nEn un conductor las cargas se mueven libremente hasta que dejan de moverse (equilibrio electrostático). Eso exige:\nE = 0 en el interior: si no, las cargas seguirían moviéndose.\nPor Gauss, una superficie interior no encierra carga, así que toda la carga está en la superficie.\nV es constante en todo el conductor (volumen y superficie): es un volumen equipotencial, con V = kQ/R para una esfera de radio R.\nEn la superficie, E es perpendicular a ella y vale E = σ/ε_0 (σ = densidad superficial de carga); es mayor donde la superficie es más puntiaguda: efecto de las puntas, que usa el pararrayos.\n Esfera conductora de radio R, carga Q E V\n Interior (r < R) 0 kQ/R (constante)\n Superficie (r = R) kQ/R² (salto brusco: de 0 a este valor) kQ/R\n Exterior (r > R) kQ/r² kQ/r\nJaula de Faraday (Faraday, 1836). Dentro de una cavidad rodeada de metal el campo exterior no entra: las cargas del metal se reordenan y lo cancelan. Por eso estás a salvo en un coche durante una tormenta (las cargas del rayo circulan por la carrocería) y por eso se pierde la cobertura en un ascensor metálico.\nAmpliación: otras distribuciones con simetría\n Distribución Campo (módulo) Observación\n Esfera aislante con carga uniforme, r < R kQr/R³ crece linealmente desde 0; fuera es kQ/r²\n Hilo infinito, λ = carga por unidad de longitud λ/(2πε_0r) decrece como 1/r, no 1/r²\n Plano infinito, σ σ/(2ε_0) uniforme: no depende de la distancia\n Entre las placas de un condensador σ/ε_0 dos planos: los campos se suman entre ellos y se anulan fuera\nOjo: Gauss no dice «E = 0 si Φ = 0». Que el flujo total por una superficie sea nulo solo significa que la carga encerrada es nula (entra tanto como sale), pero el campo puede ser enorme en cada punto de la superficie. Y a la inversa: E = 0 dentro del conductor sí viene de las cargas libres, no de que no haya carga alrededor.\nGauss gravitatorio. La misma construcción da g = GM/r² fuera de una esfera: es la prueba de que «toda la masa se puede concentrar en el centro». La diferencia: dentro de un conductor E = 0 porque las cargas se apartan a la superficie; con masas no hay conductores que lo hagan (y no existe «jaula» antigravitatoria, porque no hay masas negativas).",
+"Energía: una carga entre dos puntos\nCon solo la fuerza eléctrica, la energía mecánica se conserva: ΔE_c + ΔE_p = 0, es decir, ½mv_B² − ½mv_A² = q(V_A − V_B) = W_campo. Fíjate en que q y la diferencia de potencial llevan signo: si el resultado es positivo, la partícula acelera; si es negativo, frena (y puede pararse y volver).\nCargas aceleradas por una diferencia de potencial\nUna partícula de carga q y masa m que parte del reposo y atraviesa una ddp ΔV adquiere\nE_c = |q|·ΔV  ⇒  v = √(2|q|ΔV/m)\nEs el principio del experimento con que J. J. Thomson midió en 1897 la relación carga/masa del electrón, del tubo de rayos catódicos de las viejas televisiones, del microscopio electrónico y de los aceleradores de partículas. Para un electrón con 100 V: v = 5,9·10^(6) m/s (2 % de c). Para el mismo ΔV, un protón sale mucho más lento, porque tiene la misma energía y 1 836 veces más masa. Con voltajes de decenas de kV la fórmula clásica deja de valer (efectos relativistas), pero la PAU no llega ahí.\nUn campo uniforme es como la gravedad cerca del suelo\nEn un campo uniforme E, la fuerza qE es constante y la partícula tiene aceleración a = qE/m, con el sentido de E si q > 0 y el contrario si q < 0. Si entra perpendicularmente al campo con v_0, es un tiro horizontal:\nEje x (sin fuerza): x = v_0t, velocidad constante.\nEje y (fuerza constante): v_y = at, y = ½at²; trayectoria parabólica: y = (a/2v_0²)·x².\nA la salida de unas placas de longitud L: t = L/v_0, desviación y = ½a(L/v_0)², ángulo tg θ = v_y/v_0.\nSi la partícula entra paralelamente al campo, el movimiento es rectilíneo uniformemente acelerado (o decelerado): se resuelve con la energía o con v² = v_0² + 2ad. En una órbita circular dentro de un campo magnético, que verás en el tema 3, la fuerza no hace trabajo; aquí, en cambio, sí lo hace.\n¿Y el peso? Despreciable\nPara un electrón en un campo de 25 000 N/C, la fuerza eléctrica es 4·10^(−15) N y su peso es mg = 8,9·10^(−30) N: ¡la fuerza eléctrica es 4,5·10^(14) veces mayor! En problemas con partículas elementales se ignora el peso. Solo cuenta en partículas macroscópicas, como la gota de aceite de Millikan, donde la fuerza eléctrica equilibra el peso: qE = mg.\nConsejo de método\n¿Te dan la ddp o las posiciones? Con ddp, usa energía (más rápido). Con campo y geometría (tiempos, desviaciones), usa cinemática con a = qE/m. Si hay dos formas de hacerlo, haz la segunda como comprobación: te da la nota de «interpretación» sin esfuerzo.",
+"6. Gravitatorio y eléctrico frente a frente\nEl campo eléctrico es, matemáticamente, un «calco» del gravitatorio con una diferencia fundamental: hay dos signos. Si dominas el tema 1, dominas casi todo este: sustituye G por k y las masas por cargas, y vuelve a mirar cada signo.\n Magnitud Campo gravitatorio (T1) Campo eléctrico (T2)\n Fuente masa M (siempre positiva) carga Q (positiva o negativa)\n Fuerza F = GMm/r², siempre atractiva F = kQq/r², atractiva o repulsiva\n Constante G = 6,67·10^(−11) (muy pequeña) k = 9·10^(9) (enorme)\n Campo g = −GM/r²·u_r (hacia M) E = kQ/r²·u_r (sale de +, entra en −)\n Potencial V = −GM/r (siempre < 0) V = kQ/r (signo de Q)\n Energía potencial −GMm/r (siempre < 0, ligado) kQq/r (< 0 si se atraen, > 0 si se repelen)\n Trabajo del campo m(V_A − V_B) q(V_A − V_B)\n Líneas de campo solo entran en las masas salen de + y entran en −\n Apantallamiento imposible: no hay masa negativa posible (conductor, jaula de Faraday)\n Aceleración de la partícula g, independiente de m qE/m: depende de q y de m\n Gauss Φ_g = −4πG M_enc Φ = Q_enc/ε_0\nLa diferencia que más se pregunta: la aceleración\nEn gravedad, el campo da la misma aceleración a todos los cuerpos (la masa inercial y la gravitatoria se cancelan): una pluma y un martillo caen igual en el vacío. En electricidad la aceleración es a = qE/m: un electrón y un protón en el mismo campo van en sentidos contrarios y con aceleraciones que difieren en un factor 1 836 (más el cociente de cargas). Por eso se puede separar partículas con campos eléctricos y no con la gravedad.\nOjo: Aviso para el examen: si una pregunta pide «razone qué se parece y qué se diferencia entre el campo gravitatorio y el eléctrico», responde con tres ideas: (1) ambos son conservativos y centrales, con r^(−2) y potencial r^(−1); (2) la gravedad solo atrae y la fuerza eléctrica atrae o repele; (3) k ≫ G, de modo que a escala atómica la gravedad es despreciable y en la vida diaria domina porque los cuerpos son neutros.",
+"7. Problema PAU 1: campo, potencial y trabajo con cargas de distinto signo\nEs el esquema más repetido: dos cargas, un punto, y luego una tercera carga que se mueve. Orden de trabajo: dibujo → módulos → sentidos → componentes → suma → potencial (escalar) → trabajo.\nUna carga positiva y otra negativaSe colocan q_1 = +5 µC en A(−4, 0) m y q_2 = −3 µC en B(4, 0) m. Calcula: a) el campo eléctrico en P(0, 3) m; b) el potencial en P; c) la fuerza sobre una carga q = −2 nC situada en P; d) el trabajo del campo al llevar esa carga de P al origen O(0, 0). Datos: k = 9·10^(9) N·m²/C².\nEsquema: las distancias son r_1 = r_2 = √(4² + 3²) = 5 m. De A (carga +) sale E_1, que se aleja de A: apunta en la dirección de A a P, (4, 3)/5. Hacia B (carga −) apunta E_2: dirección de P a B, (4, −3)/5.\na) Módulos: E_1 = 9·10^(9)·5·10^(−6)/5² = 1 800 N/C; E_2 = 9·10^(9)·3·10^(−6)/5² = 1 080 N/C.\nVectores: E_1 = 1 800·(0,8; 0,6) = (1 440; 1 080) N/C; E_2 = 1 080·(0,8; −0,6) = (864; −648) N/C.\nSuma: E = (2 304; 432) N/C ⇒ |E| = √(2 304² + 432²) = 2,34·10^(3) N/C, con ángulo arctg(432/2 304) = 10,6° sobre el eje x (nota: 1 800 + 1 080 = 2 880 ≠ 2 344).\nb) Potencial (escalar): V = 9·10^(9)·(5·10^(−6) − 3·10^(−6))/5 = 3,6·10^(3) V (positivo: gana la carga positiva, mayor).\nc) Fuerza: F = qE = −2·10^(−9)·(2 304; 432) = (−4,61·10^(−6); −8,64·10^(−7)) N; |F| = 4,69·10^(−6) N. Como q < 0, F tiene sentido opuesto al campo.\nd) Trabajo: en O, r = 4 m para las dos: V_O = 9·10^(9)·(5 − 3)·10^(−6)/4 = 4,5·10^(3) V. W = q(V_P − V_O) = −2·10^(−9)·(3 600 − 4 500) = +1,8·10^(−6) J.\nInterpretación: el trabajo es positivo: una carga negativa se mueve espontáneamente hacia potenciales mayores (de 3 600 V a 4 500 V), y el campo hace el trabajo; la energía cinética subiría 1,8 µJ si no hubiese otra fuerza.\nPruébalo con el simulador de la sección 2: selecciona «+5 y −3 (problema resuelto)» y comprueba que salen estos números.\nPunto neutro y puntos de potencial nuloDos cargas, q_1 = +4 µC en x = 0 y q_2 = −1 µC en x = 0,6 m. a) ¿En qué punto del eje x se anula el campo? b) ¿Cuánto vale ahí el potencial? c) ¿En qué puntos del eje es nulo el potencial?\nDónde buscar: entre las cargas los campos apuntan en el mismo sentido (salen de + y entran en −): no puede anularse. Tiene que estar fuera, del lado de la carga menor (q_2), es decir, x > 0,6 m.\na) Planteamiento: k·4/x² = k·1/(x − 0,6)² ⇒ 2(x − 0,6) = x ⇒ x = 1,2 m. Comprobación: E_1 = 9·10^(9)·4·10^(−6)/1,44 = 2,5·10^(4) N/C (hacia +x); E_2 = 9·10^(9)·10^(−6)/0,36 = 2,5·10^(4) N/C (hacia −x). ✓\nb) V = 9·10^(9)·(4·10^(−6)/1,2 − 10^(−6)/0,6) = 9·10^(9)·(3,33 − 1,67)·10^(−6) = 1,5·10^(4) V: E = 0 y V ≠ 0.\nc) V = 0 ⇒ 4/|x| = 1/|x − 0,6|. Entre las cargas: 4(0,6 − x) = x ⇒ x = 0,48 m. Fuera, a la derecha: 4(x − 0,6) = x ⇒ x = 0,80 m. En ambos V = 0 pero el campo no es nulo.\nInterpretación: los dos conceptos no coinciden: el campo se anula en x = 1,2 m, y el potencial en 0,48 m y 0,80 m. Es la pregunta de teoría más típica del tema.",
+"8. Problema PAU 2: cargas aceleradas y desviadas\nUn electrón entre dos placasEntre dos placas paralelas separadas 2 cm hay una diferencia de potencial de 500 V. Un electrón parte del reposo de la placa negativa. Calcula: a) el campo entre las placas; b) el trabajo del campo y la velocidad con que llega a la placa positiva; c) la aceleración y el tiempo que tarda; d) cuántas veces mayor es la fuerza eléctrica que el peso. Datos: e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; g = 9,8 m/s².\na) Campo uniforme: E = ΔV/d = 500/0,02 = 2,5·10^(4) V/m, dirigido de la placa positiva a la negativa.\nb) El electrón (negativo) se mueve contra el campo, hacia la placa positiva (potencial mayor): W = q(V_A − V_B) = (−1,6·10^(−19))·(0 − 500) = 8·10^(−17) J (= 500 eV). Como parte del reposo, E_c = W: v = √(2·8·10^(−17)/9,1·10^(−31)) = 1,33·10^(7) m/s (4,4 % de c).\nc) a = eE/m = 1,6·10^(−19)·2,5·10^(4)/9,1·10^(−31) = 4,40·10^(15) m/s²; t = v/a = 1,33·10^(7)/4,40·10^(15) = 3,0·10^(−9) s. Comprobación: d = ½at² = 0,5·4,40·10^(15)·(3,02·10^(−9))² = 0,020 m ✓.\nd) F_e = eE = 4,0·10^(−15) N; P = mg = 8,9·10^(−30) N; cociente ≈ 4,5·10^(14).\nInterpretación: un electrón alcanza 13 000 km/s en tres milmillonésimas de segundo, y el peso se puede olvidar sin cometer error apreciable.\nUn electrón desviado en un campo uniformeUn electrón entra con v_0 = 4·10^(7) m/s, perpendicularmente a un campo uniforme de 1,5·10^(4) N/C, en una región de longitud L = 5 cm. Calcula: a) la aceleración; b) el tiempo en el campo; c) la desviación vertical a la salida y el ángulo de salida; d) la energía cinética ganada (comprueba con qEy).\nPlanteamiento: tiro horizontal: en x velocidad constante; en y, aceleración constante a = eE/m (hacia abajo si el campo va hacia arriba, porque q < 0).\na) a = 1,6·10^(−19)·1,5·10^(4)/9,1·10^(−31) = 2,64·10^(15) m/s².\nb) t = L/v_0 = 0,05/4·10^(7) = 1,25·10^(−9) s.\nc) y = ½at² = 0,5·2,64·10^(15)·(1,25·10^(−9))² = 2,06·10^(−3) m (2,1 mm). v_y = at = 3,30·10^(6) m/s; tg θ = 3,30·10^(6)/4·10^(7) = 0,0824 ⇒ θ = 4,7°.\nd) ΔE_c = ½m v_y² = 0,5·9,1·10^(−31)·(3,30·10^(6))² = 4,9·10^(−18) J. Con la energía: eEy = 1,6·10^(−19)·1,5·10^(4)·2,06·10^(−3) = 4,9·10^(−18) J ✓ (el campo solo hace trabajo a lo largo de la desviación vertical).\nInterpretación: el electrón sale desviado 4,7° hacia la placa positiva, y su rapidez aumenta solo de 4,00·10^(7) a 4,01·10^(7) m/s: la mayor parte de su energía sigue siendo horizontal.\nOjo: Cuando una partícula entra perpendicular al campo, no le sumes la ddp «a ojo» a la energía: solo hay trabajo por la caída de potencial recorrida (Ey), no por toda la ddp entre las placas. Y la velocidad final es el módulo de las dos componentes: v = √(v_0² + v_y²).",
+"9. Cómo se pregunta en la PAU y cómo responder\nCuestiones teóricas de «razone»\n Pregunta típica Respuesta en una línea (argumento clave)\n ¿Puede ser nulo el campo en un punto donde el potencial no lo es? ¿Y al revés? Sí a las dos: E es un vector que se suma por componentes y V un escalar con signos. Punto neutro: E = 0, V ≠ 0. Dipolo, plano medio: V = 0, E ≠ 0.\n ¿Qué trabajo hace el campo al mover una carga sobre una equipotencial? Cero: W = q(V_A − V_B) = 0, porque la fuerza es perpendicular al desplazamiento.\n Una carga negativa se suelta en reposo en un campo. ¿Hacia dónde va? Hacia potenciales mayores (contra E): ahí su E_p = qV es menor.\n ¿Por qué las líneas de campo no se cortan? En cada punto E tiene una dirección única; si se cortaran habría dos.\n ¿Qué campo hay dentro de un conductor cargado en equilibrio y por qué? Nulo: si no, las cargas libres se moverían; la carga está en la superficie (Gauss).\n ¿Qué se parece y qué difiere entre campo eléctrico y gravitatorio? Ambos conservativos, centrales y ∝ 1/r²; el eléctrico puede repeler, la gravedad solo atrae; k ≫ G.\n ¿Cómo se mueve un electrón entre dos placas si entra perpendicular al campo? Parábola: v constante en x y a = eE/m en y; sale desviado hacia la placa +.\n ¿Cuánta energía gana una partícula de carga 2e acelerada con 1 000 V? 2 000 eV = 3,2·10^(−16) J: ΔE_c = |q|ΔV, sin importar la masa.\nPlantilla para responder bien\nDibujo con ejes, cargas (con su signo) y vectores en el punto.\nPrincipio que usas: Coulomb, superposición, conservación de la energía, Gauss.\nFórmula literal antes de sustituir; datos en el SI (µC → 10^(−6) C, cm → 10^(−2) m).\nSignos: en V y E_p con el signo de las cargas; en el módulo de E sin signo y el sentido del dibujo.\nResultado con unidades y una frase de interpretación (¿tiene sentido el signo? ¿es la carga la que acelera o frena?).\nComprueba lo aprendido",
+"10. Practica con actividades\nCuatro actividades cortas para fijar unidades, el carácter escalar o vectorial, las diferencias entre gravedad y electricidad y el método de los problemas de cargas."
+],
+"otros": "La ley de Coulomb F = kq₁q₂/r² repele si las cargas tienen el mismo signo y atrae si son opuestas; el campo E = kQ/r² sale de las cargas + y entra en las −, y con varias cargas se suman vectores.\nV = kQ/r y Ep = qV llevan el signo de las cargas; el trabajo del campo es W = q(V_A − V_B), nulo sobre una equipotencial. Las cargas + van a V menor y las − a V mayor.\nGauss: Φ = Q_enc/ε₀. Un conductor en equilibrio tiene E = 0 dentro, V constante y toda la carga en la superficie; fuera se comporta como una carga puntual.\nUna carga acelerada por una ddp gana Ec = |q|ΔV; en un campo uniforme describe una parábola con a = qE/m. Frente a la gravedad: mismo esquema, pero con dos signos y k ≫ G.\nCampo eléctrico\nQué estudia\nla interacción entre cargas: campo, potencial y movimiento\nq (C) · E (N/C = V/m) · V (V) · Ep, W (J) · Φ (N·m²/C)\nCoulomb\n1785\nley de fuerza entre cargas (balanza de torsión)\nFaraday\n1836\njaula de Faraday: el campo no entra en un conductor hueco\nThomson\n1897\nrelación carga/masa del electrón desviándolo en campos\nMillikan\n1909–1913\nla carga está cuantizada: q = n·e\nk = 9·10⁹ N·m²/C²\ne = 1,6·10⁻¹⁹ C\nmₑ = 9,1·10⁻³¹ kg\nε₀ = 8,85·10⁻¹² C²/(N·m²)\nCarga y ley de Coulomb\nF = kq₁q₂/r²: repele si mismo signo, atrae si distinto.\nLa carga se conserva y está cuantizada (q = n·e).\nCon varias cargas: superposición de fuerzas (vectores).\nGravitatorio (T1)\nEléctrico (T2)\nmasa (siempre +)\ncarga (+ o −)\nsolo atrae\natrae o repele\nG = 6,67·10⁻¹¹\nk = 9·10⁹\nCampo eléctrico\nE = F/q = kQ/r²: sale de + y entra en −.\nFuerza sobre q: F = qE (opuesta a E si q < 0).\nVarias cargas: suma de vectores; punto neutro con E = 0.\nPotencial y energía\nV = kQ/r y Ep = qV, con el signo de las cargas.\nVarias cargas: V se suma como escalar.\nW_campo = q(V_A − V_B) = −ΔEp; sobre equipotencial, 0.\nCarga\nVa espontáneamente a…\nq > 0\nV menor (a favor de E)\nq < 0\nV mayor (contra E)\nLíneas y equipotenciales\nLas líneas salen de + y llegan a −; nunca se cortan.\nLas equipotenciales son perpendiculares a las líneas.\nCampo uniforme: E = ΔV/d, de la placa + a la −.\nTeorema de Gauss\nΦ = Q_enc/ε₀ para una superficie cerrada.\nConductor en equilibrio: E = 0 dentro; carga en la superficie.\nFuera de una esfera, E = kQ/r² (como una carga puntual).\nEsfera conductora\nE y V\nr < R\nE = 0; V = kQ/R\nr = R\nE = kQ/R²\nr > R\nE = kQ/r²; V = kQ/r\nMovimiento de cargas\nAcelerada por ΔV: Ec = |q|ΔV; v = √(2|q|ΔV/m).\n1 eV = 1,6·10⁻¹⁹ J.\nEn campo uniforme: a = qE/m y trayectoria parabólica.\nMisma estructura que la gravedad, pero con dos signos: hay repulsión y V, Ep pueden ser + o −.\nE es un vector (se suma por componentes); V y Ep son escalares (se suman con su signo).\nE = 0 no implica V = 0 (punto neutro) ni V = 0 implica E = 0 (plano medio de un dipolo).\nDentro de un conductor, E = 0 y V es constante; el peso de una partícula atómica es despreciable.\nTema 1 (campo gravitatorio):\ncalco de fórmulas con k en lugar de G y signos de carga.\nTema 3 (campo magnético):\nfuerza de Lorentz F = q(E + v×B) y la partícula en E y B.\nMates II (vectores y integrales):\nsuperposición por componentes y flujo como integral.\nFyQ I (trabajo y energía):\nteorema trabajo–energía cinética, conservación de Em.\nCarga elemental\ne = 1,6·10⁻¹⁹ C; toda carga es múltiplo entero de e\nLey de Coulomb\nfuerza entre cargas puntuales, ∝ q₁q₂/r²\nIntensidad de campo\nfuerza por unidad de carga positiva: E = F/q (N/C)\nPrincipio de superposición\nel campo total es la suma vectorial de los de cada carga\nPotencial eléctrico\nenergía potencial por unidad de carga: V = kQ/r (V)\nSuperficie equipotencial\npuntos con igual V; perpendicular a las líneas de campo\nDiferencia de potencial\nΔV = V_A − V_B; el campo trabaja q(V_A − V_B)\nFlujo y teorema de Gauss\nΦ = Q_enc/ε₀ por cualquier superficie cerrada\nElectronvoltio\nenergía de un electrón al pasar 1 V: 1,6·10⁻¹⁹ J\nJaula de Faraday\ncavidad metálica en cuyo interior E = 0\nEl campo y el potencial no se anulan a la vez: E = 0 no es V = 0.\nDato para recordar\ndipolo: V = 0 y E ≠ 0; punto neutro: E = 0 y V ≠ 0\nTest: campo eléctrico\nSi se duplica la distancia a una carga puntual, el campo eléctrico…\nse reduce a la cuarta parte\nse reduce a la mitad\nno cambia\nse duplica\nE = kQ/r²: al duplicar r, E se divide por 2² = 4.\nUna carga negativa crea un campo que…\napunta hacia ella\nse aleja de ella\nes circular\nes nulo\nEl campo apunta hacia donde iría una carga de prueba positiva: atraída por la negativa.\nUn electrón se abandona en reposo en un campo uniforme. Se mueve…\nen sentido contrario a las líneas de campo\na favor de las líneas de campo\nperpendicular al campo\nno se mueve\nF = qE con q < 0: la fuerza es opuesta a E.\nEntre dos cargas de igual valor y signo opuesto, el campo en el punto medio…\nno es nulo: es doble del de cada una\nes nulo\nes el de una sola carga\ndepende de la masa\nAmbos campos apuntan de la + a la − y se suman.\nEl potencial en el punto medio entre dos cargas +q y −q es…\ncero\n2kq/r\n−2kq/r\nkq/r\nV = kq/r − kq/r = 0 (escalares con signo).\nEl trabajo del campo al mover una carga por una superficie equipotencial es…\ncero\npositivo\nnegativo\ndepende del camino\nW = q(V_A − V_B) = 0 porque V es constante.\nEn el interior de un conductor cargado en equilibrio, el campo vale…\ncero\nkQ/R²\nkQ/r²\nσ/ε₀\nSi no fuera cero, las cargas libres se moverían y no habría equilibrio.\nUna carga positiva se mueve espontáneamente hacia…\npotenciales menores\npotenciales mayores\nla superficie equipotencial más cercana\nlas cargas positivas\nEs la dirección de E y de menor Ep = qV.\nTest: potencial, Gauss y movimiento de cargas\nLa energía potencial de dos cargas del mismo signo es…\npositiva\nnegativa\nnula\ndepende de las masas\nEp = kq₁q₂/r > 0 si q₁q₂ > 0: hay que gastar energía para acercarlas.\nUn protón y una partícula de carga 2e se aceleran desde el reposo con la misma ddp. Ganan…\nmás energía la de carga 2e (el doble)\nla misma energía\nmás energía el protón\nmás velocidad la de 2e\nEc = |q|ΔV: depende de la carga, no de la masa.\nEl campo entre dos placas paralelas separadas d con ddp ΔV vale…\nΔV/d\nΔV·d\nd/ΔV\nΔV/d²\nEn un campo uniforme, E = |ΔV|/d (V/m = N/C).\nEl flujo de E a través de una superficie cerrada que encierra +4 µC es…\n4·10⁻⁶/ε₀, sea cual sea la forma de la superficie\ncero\nkQ/r²\ndepende del tamaño de la superficie\nGauss: Φ = Q_enc/ε₀.\nEn el tiro horizontal de un electrón entre placas, su trayectoria es…\nuna parábola\nuna recta\nuna circunferencia\nuna hipérbola\nx uniforme e y con aceleración constante da y ∝ x².\nUn electronvoltio equivale a…\n1,6·10⁻¹⁹ J\n1,6·10⁻¹⁹ V\n9,1·10⁻³¹ J\n1 J/C\n1 eV = e·(1 V) = 1,6·10⁻¹⁹ J.\n¿Qué falla aquí?\n«Campo de +5 µC y −3 µC en un punto: E = 1 800 + 1 080 = 2 880 N/C» (sin tener en cuenta el ángulo).\nLos campos son vectores: hay que sumar componentes\nFalta multiplicar por k\nDebe restarse siempre\nNo hay error\nSolo se suman módulos si los vectores son paralelos y del mismo sentido.\n«V = kq₁/r₁ + kq₂/r₂ con q₂ = −3 µC: V = 9·10⁹·(5 + 3)·10⁻⁶/5».\nHay que usar el signo de q₂: (5 − 3)\nHay que elevar r al cuadrado\nV es un vector\nNo hay error\nEn V y Ep, las cargas van con su signo: V = 9·10⁹·(5 − 3)·10⁻⁶/5 = 3 600 V.\n«La fuerza de Coulomb es F = k·q₁q₂/r, porque el campo es kq/r».\nVa dividida por r², no por r\nFalta una constante\nEs correcta\nDebe ir multiplicada por r\nLa ley de Coulomb es F = kq₁q₂/r²; el potencial es el que lleva 1/r.\n«Un electrón en un campo hacia la derecha se acelera hacia la derecha».\nSe acelera hacia la izquierda: q < 0\nEs correcto\nNo se acelera\nGira alrededor del campo\nF = qE: con q negativa, F y E son opuestos.\n«El trabajo del campo vale W = q(V_B − V_A)».\nEs W = q(V_A − V_B) = −ΔEp\nEs correcto\nEs q·ΔV sin signo\nEs q/ΔV\nEl campo trabaja con W = −ΔEp = q(V_inicial − V_final).\n«En el punto neutro entre una carga +4 µC y una −1 µC, a 0,3 m de cada una, E = 0».\nEntre cargas opuestas los campos se suman: no hay punto neutro ahí\nEs correcto\nFalta la constante k\nDebe valer V = 0\nEl campo apunta de + a − entre las dos: ambos vectores van en el mismo sentido.\n«Con 30 cm de separación entre placas: r = 30 → E = ΔV/r con r = 30».\nHay que pasar a metros: 0,30 m\nFalta elevar al cuadrado\nSe divide por ΔV\nNo hay error\nSiempre en el SI: 30 cm = 0,30 m; µC = 10⁻⁶ C.\nTarjetas: campo eléctrico\nLey de Coulomb\nF = kq₁q₂/r² (k = 9·10⁹); repele si q₁q₂ > 0\nCampo de una carga puntual\nE = kQ/r² (sale de + y entra en −)\nFuerza sobre una carga en un campo\nF = qE (opuesta a E si q < 0)\nPotencial y energía potencial\nV = kQ/r; Ep = qV = kQq/r (con signos)\nTrabajo del campo entre A y B\nW = q(V_A − V_B) = −ΔEp\nCampo uniforme entre placas\nE = ΔV/d (V/m = N/C)\nTeorema de Gauss\nΦ = ∮E·dS = Q_enc/ε₀\nEsfera conductora\nE = 0 dentro; V = kQ/R constante; fuera E = kQ/r²\nCarga acelerada por ΔV\nEc = |q|ΔV → v = √(2|q|ΔV/m)\nCarga en campo uniforme\na = qE/m; parábola en el tiro horizontal\nElectronvoltio\n1 eV = 1,6·10⁻¹⁹ J\nPunto neutro\nE = 0; entre cargas iguales, fuera si son opuestas (lado de la menor)\nMagnitud y unidad\nUne cada magnitud con su unidad en el SI.\nIntensidad de campo E\nN/C = V/m\nPotencial V\nV = J/C\nCarga q\nC (culombio)\nEnergía potencial Ep\nJ (julio)\nConstante k\nN·m²/C²\nFlujo Φ\nN·m²/C\nEscalar o vectorial\nClasifica cada magnitud.\nVectorial\nEscalar\nCampo eléctrico E\nFuerza eléctrica\nDesplazamiento de la carga\nPotencial V\nEnergía potencial\nFlujo Φ\n¿Gravitatorio, eléctrico o ambos?\nClasifica cada afirmación.\nSolo gravitatorio\nSolo eléctrico\nAmbos\nLa fuerza solo puede ser atractiva\nExiste una jaula que blinda el campo\nLa fuerza es conservativa y central\nEl campo disminuye como 1/r²\nLas líneas de campo pueden salir de la fuente\nLa aceleración no depende de la masa de la partícula\nProblema de dos cargas: los pasos\nOrdena el método para calcular el campo y el potencial en un punto.\nDibuja las cargas con su signo y el punto P; calcula r₁ y r₂.\nCalcula los módulos E₁ = k|q₁|/r₁² y E₂ = k|q₂|/r₂².\nDibuja cada E: sale de las + y entra en las −.\nDescompón en componentes y suma: E = E₁ + E₂.\nCalcula V = kq₁/r₁ + kq₂/r₂ con los signos de las cargas.\nDa el resultado con unidades e interpreta el signo.\nFórmulas del campo eléctrico\nMagnitud\nExpresión\nFuerza (Coulomb)\nF = kq₁q₂/r²\nCampo\nE = kQ/r² (sale de +)\nPotencial\nV = kQ/r\nEnergía potencial\nEp = qV = kQq/r\nTrabajo del campo\nW = q(V_A − V_B) = −ΔEp\nGauss\nΦ = Q_enc/ε₀\nCargas en movimiento\nSituación\nFórmulas\nAcelerada por ΔV\nEc = |q|ΔV; v = √(2|q|ΔV/m)\nCampo uniforme\nE = ΔV/d; a = qE/m\nEntra ⟂ al campo\nt = L/v₀; y = ½at²; tg θ = v_y/v₀\nElectronvoltio\n1 eV = 1,6·10⁻¹⁹ J\nResolver un problema de cargas\nDibuja cargas (con signo) y punto P.\nCalcula distancias y módulos.\nSentido: sale de +, entra en −.\nSuma vectorial; V con signos.\nInterpreta el signo.\nTodo en unidades del SI.\nErrores típicos\n|E| = |E₁| + |E₂|\nsuma vectorial\nLos campos son vectores.\nV sin signo de q\nV = kq₁/r₁ + kq₂/r₂\nEl signo va en V y Ep.\nF = kq₁q₂/r\nF = kq₁q₂/r²\nCoulomb va con r².\nElectrón a favor del campo\ncontra el campo\nq negativa.\nE = 0 ⇒ V = 0\nno implica\nMagnitudes distintas.\ncm sin pasar a m\nSI siempre\nr en metros.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Calcula la fuerza entre dos cargas puntuales q_1 = +3 µC y q_2 = −5 µC separadas 0,3 m. ¿Es atractiva o repulsiva? (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 1.5,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "a2",
+"enunciado": "Calcula el campo eléctrico creado por una carga de +2 nC a 0,1 m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1800,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "a3",
+"enunciado": "Calcula el módulo de la fuerza que actúa sobre un electrón situado en un campo eléctrico de 5 000 N/C. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 8e-16,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "a4",
+"enunciado": "Calcula el potencial eléctrico creado por una carga de −6 nC a 0,3 m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "V =",
+"tipo": "num",
+"ok": -180,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a5",
+"enunciado": "Calcula la energía potencial electrostática de dos cargas de +4 µC y +1 µC separadas 0,2 m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "E_p =",
+"tipo": "num",
+"ok": 0.18,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a6",
+"enunciado": "Entre dos placas paralelas separadas 1,5 cm hay una diferencia de potencial de 300 V. Calcula el campo eléctrico (uniforme) entre ellas.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 20000,
+"tol": null,
+"unidad": "V/m"
+},
+{
+"id": "a7",
+"enunciado": "Una carga de +3 µC se mueve del punto A (V_A = 200 V) al punto B (V_B = 50 V). Calcula el trabajo que realiza el campo.",
+"etiqueta": "W =",
+"tipo": "num",
+"ok": 0.00045,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a8",
+"enunciado": "Un protón se acelera desde el reposo con una diferencia de potencial de 1 000 V. ¿Qué energía cinética adquiere? (e = 1,6·10^(−19) C)",
+"etiqueta": "E_c =",
+"tipo": "num",
+"ok": 1.6e-16,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a9",
+"enunciado": "Un electrón parte del reposo y se acelera con 100 V. Calcula su velocidad final. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 5930000,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "a10",
+"enunciado": "¿A qué distancia deben estar dos cargas de +1 µC para que se repelan con una fuerza de 0,9 N? (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "r =",
+"tipo": "num",
+"ok": 0.1,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a11",
+"enunciado": "Una esfera conductora de radio 0,1 m tiene una carga de +2 µC. Calcula el campo eléctrico en un punto de su superficie. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1800000,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "a12",
+"enunciado": "¿Cuántos electrones en exceso hay en un cuerpo con una carga de −1 µC? (e = 1,6·10^(−19) C)",
+"etiqueta": "n =",
+"tipo": "num",
+"ok": 6250000000000,
+"tol": null,
+"unidad": "electrones"
+},
+{
+"id": "b1",
+"enunciado": "Si la distancia a una carga puntual se triplica, el campo eléctrico…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se reduce a la novena parte",
+"se reduce a la tercera parte",
+"se triplica",
+"no cambia"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "Las líneas de campo de una carga puntual negativa son…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"radiales y entrantes",
+"radiales y salientes",
+"circunferencias",
+"paralelas"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "La unidad N/C del campo eléctrico es equivalente a…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"V/m",
+"J/C",
+"C/m",
+"V·m"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "Dos cargas del mismo signo tienen una energía potencial…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"positiva",
+"negativa",
+"nula",
+"igual a la cinética"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "El campo eléctrico dentro de un conductor cargado en equilibrio es nulo.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v1.2",
+"enunciado": "El campo eléctrico dentro de un conductor cargado en equilibrio es nulo.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"si no, las cargas libres seguirían moviéndose",
+"porque no hay carga en el conductor",
+"solo si el conductor es esférico",
+"solo si está a tierra"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "Dos líneas de campo eléctrico pueden cortarse en un punto neutro.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v2.2",
+"enunciado": "Dos líneas de campo eléctrico pueden cortarse en un punto neutro.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"en cada punto E tiene una única dirección, y en el punto neutro no hay línea",
+"porque las líneas son rectas",
+"porque las cargas se repelen",
+"solo en campos uniformes"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "Una carga negativa abandonada en reposo se mueve hacia potenciales menores.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "Una carga negativa abandonada en reposo se mueve hacia potenciales menores.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"se mueve hacia potenciales mayores, donde su Ep = qV es menor",
+"la fuerza va en el sentido del campo",
+"no se mueve",
+"depende de su masa"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "Si una de dos cargas que interactúan se duplica, la fuerza entre ellas se duplica.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v4.2",
+"enunciado": "Si una de dos cargas que interactúan se duplica, la fuerza entre ellas se duplica.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"F = kq₁q₂/r² es proporcional a cada carga",
+"F es proporcional al cuadrado de la carga",
+"F no cambia",
+"F se reduce a la mitad"
+],
+"ok": 0
+},
+{
+"id": "m1",
+"enunciado": "Dos cargas positivas, q_1 = +2 µC y q_2 = +8 µC, están separadas 0,6 m. ¿A qué distancia de q_1 (sobre la recta que las une) el campo es nulo?",
+"etiqueta": "x =",
+"tipo": "num",
+"ok": 0.2,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "m2",
+"enunciado": "Una carga de +9 µC está en x = 0 y otra de −4 µC en x = 1 m. ¿En qué punto del eje x se anula el campo?",
+"etiqueta": "x =",
+"tipo": "num",
+"ok": 3,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "m3",
+"enunciado": "Dos cargas, +3 µC y −3 µC, están separadas 0,4 m. Calcula el módulo del campo en el punto medio. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1350000,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "m4",
+"enunciado": "Dos cargas, +3 µC y −1 µC, están separadas 0,4 m. Calcula el potencial en el punto medio. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "V =",
+"tipo": "num",
+"ok": 90000,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "m5",
+"enunciado": "Una carga q_1 = +3 µC está en A(0, 0) m y q_2 = −3 µC en B(0,3; 0) m. Calcula el módulo de la fuerza sobre una carga q = +2 µC situada en C(0; 0,4) m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "|F| =",
+"tipo": "num",
+"ok": 0.20958,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "m6",
+"enunciado": "Un campo uniforme de 500 N/C desplaza una carga de +2 µC una distancia de 0,3 m en el sentido del campo. Calcula el trabajo del campo.",
+"etiqueta": "W =",
+"tipo": "num",
+"ok": 0.0003,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "m7",
+"enunciado": "Un protón parte del reposo y se acelera con una ddp de 2 000 V. Calcula su velocidad (m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C).",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 619000,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "m8",
+"enunciado": "Calcula la aceleración de un electrón en un campo uniforme de 1 000 N/C. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "a =",
+"tipo": "num",
+"ok": 175800000000000,
+"tol": null,
+"unidad": "m/s²"
+},
+{
+"id": "m9.1",
+"enunciado": "Una esfera conductora de radio 5 cm tiene una carga de −8 nC. Calcula: a) el módulo del campo a 10 cm de su centro; b) el potencial en su superficie. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "a) |E| =",
+"tipo": "num",
+"ok": 7200,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "m9.2",
+"enunciado": "Una esfera conductora de radio 5 cm tiene una carga de −8 nC. Calcula: a) el módulo del campo a 10 cm de su centro; b) el potencial en su superficie. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "b) V =",
+"tipo": "num",
+"ok": -1440,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "m10",
+"enunciado": "¿Qué trabajo debe realizar una fuerza externa para traer, muy despacio, una carga de +1 µC desde el infinito hasta 0,5 m de otra carga fija de +2 µC? (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "W_ext =",
+"tipo": "num",
+"ok": 0.036,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "m11",
+"enunciado": "Un electrón con 3·10^(6) m/s se mueve contra una diferencia de potencial retardadora de 20 V (va hacia un potencial 20 V menor). Calcula su velocidad al final. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 1402500,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "m12",
+"enunciado": "Calcula el cociente entre la fuerza eléctrica y la gravitatoria entre dos protones (m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C; G = 6,67·10^(−11); k = 9·10^(9)).",
+"etiqueta": "F_e/F_g =",
+"tipo": "num",
+"ok": 1.2386e+36,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "m13.1",
+"enunciado": "Una carga de +5 µC crea un potencial de 1 500 V en un punto. Calcula: a) la distancia de ese punto a la carga; b) el campo eléctrico en él. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "a) r =",
+"tipo": "num",
+"ok": 30,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "m13.2",
+"enunciado": "Una carga de +5 µC crea un potencial de 1 500 V en un punto. Calcula: a) la distancia de ese punto a la carga; b) el campo eléctrico en él. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "b) E =",
+"tipo": "num",
+"ok": 50,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "m14.1",
+"enunciado": "Una gotita de aceite de 1,0·10^(−15) kg con 2 electrones de más (q = −3,2·10^(−19) C) flota en equilibrio entre dos placas horizontales separadas 1 cm (g = 9,8 m/s²). Calcula: a) el campo; b) la ddp entre las placas.",
+"etiqueta": "a) E =",
+"tipo": "num",
+"ok": 30625,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "m14.2",
+"enunciado": "Una gotita de aceite de 1,0·10^(−15) kg con 2 electrones de más (q = −3,2·10^(−19) C) flota en equilibrio entre dos placas horizontales separadas 1 cm (g = 9,8 m/s²). Calcula: a) el campo; b) la ddp entre las placas.",
+"etiqueta": "b) ΔV =",
+"tipo": "num",
+"ok": 306.25,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "m15",
+"enunciado": "Un electrón recorre 2 cm a favor de la fuerza en un campo uniforme de 3 000 N/C. ¿Cuántos electronvoltios gana de energía cinética?",
+"etiqueta": "ΔE_c =",
+"tipo": "num",
+"ok": 60,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "b5",
+"enunciado": "Entre una carga +Q y una carga −Q, el potencial en cualquier punto del plano que las separa a igual distancia es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"0, pero el campo no es nulo",
+"0 y el campo es nulo",
+"no nulo y el campo es nulo",
+"no nulo y el campo no es nulo"
+],
+"ok": 0
+},
+{
+"id": "b6",
+"enunciado": "Una carga positiva se mueve a favor de un campo eléctrico. Su energía potencial…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"disminuye y su energía cinética aumenta",
+"aumenta y su energía cinética aumenta",
+"disminuye y su energía cinética disminuye",
+"no cambia"
+],
+"ok": 0
+},
+{
+"id": "b7",
+"enunciado": "Un electrón y un protón, soltados en reposo en el mismo campo uniforme, tienen aceleraciones…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"opuestas y la del electrón 1 836 veces mayor",
+"iguales",
+"opuestas e iguales en módulo",
+"en el mismo sentido y distintas"
+],
+"ok": 0
+},
+{
+"id": "v5.1",
+"enunciado": "En un punto en el que el campo eléctrico es nulo, el potencial es necesariamente nulo.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v5.2",
+"enunciado": "En un punto en el que el campo eléctrico es nulo, el potencial es necesariamente nulo.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"E = 0 no implica V = 0: por ejemplo, el punto neutro entre dos cargas iguales",
+"porque E = −dV/dr y V es la integral",
+"solo si las cargas son positivas",
+"porque V = E·r"
+],
+"ok": 0
+},
+{
+"id": "v6.1",
+"enunciado": "La energía potencial electrostática de dos cargas de signo opuesto es negativa.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v6.2",
+"enunciado": "La energía potencial electrostática de dos cargas de signo opuesto es negativa.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"Ep = kq₁q₂/r con q₁q₂ < 0: están ligadas",
+"porque la fuerza es repulsiva",
+"porque r es negativa",
+"solo si las masas son iguales"
+],
+"ok": 0
+},
+{
+"id": "p1.1",
+"enunciado": "Se colocan una carga q_1 = +6 µC en A(0, 0) m y una carga q_2 = −2 µC en B(0,6; 0) m. Calcula: a) el módulo del campo en P(0,3; 0,4) m; b) el ángulo que forma con el eje x; c) el potencial en P; d) el trabajo del campo al llevar una carga de +5 nC desde P hasta M(0,3; 0) m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "a) |E| =",
+"tipo": "num",
+"ok": 207680,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "p1.2",
+"enunciado": "Se colocan una carga q_1 = +6 µC en A(0, 0) m y una carga q_2 = −2 µC en B(0,6; 0) m. Calcula: a) el módulo del campo en P(0,3; 0,4) m; b) el ángulo que forma con el eje x; c) el potencial en P; d) el trabajo del campo al llevar una carga de +5 nC desde P hasta M(0,3; 0) m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "b) θ =",
+"tipo": "num",
+"ok": 33.69,
+"tol": 0.01,
+"unidad": "°"
+},
+{
+"id": "p1.3",
+"enunciado": "Se colocan una carga q_1 = +6 µC en A(0, 0) m y una carga q_2 = −2 µC en B(0,6; 0) m. Calcula: a) el módulo del campo en P(0,3; 0,4) m; b) el ángulo que forma con el eje x; c) el potencial en P; d) el trabajo del campo al llevar una carga de +5 nC desde P hasta M(0,3; 0) m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "c) V_P =",
+"tipo": "num",
+"ok": 72000,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p1.4",
+"enunciado": "Se colocan una carga q_1 = +6 µC en A(0, 0) m y una carga q_2 = −2 µC en B(0,6; 0) m. Calcula: a) el módulo del campo en P(0,3; 0,4) m; b) el ángulo que forma con el eje x; c) el potencial en P; d) el trabajo del campo al llevar una carga de +5 nC desde P hasta M(0,3; 0) m. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "d) W =",
+"tipo": "num",
+"ok": -0.00024,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p2.1",
+"enunciado": "Una esfera conductora de 20 cm de radio tiene una carga de +8 µC. Calcula: a) el campo a 50 cm del centro; b) el potencial en el centro de la esfera; c) el trabajo del campo al llevar una carga de +1 nC desde la superficie hasta ese punto a 50 cm. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "a) E =",
+"tipo": "num",
+"ok": 288000,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "p2.2",
+"enunciado": "Una esfera conductora de 20 cm de radio tiene una carga de +8 µC. Calcula: a) el campo a 50 cm del centro; b) el potencial en el centro de la esfera; c) el trabajo del campo al llevar una carga de +1 nC desde la superficie hasta ese punto a 50 cm. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "b) V_centro =",
+"tipo": "num",
+"ok": 360000,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p2.3",
+"enunciado": "Una esfera conductora de 20 cm de radio tiene una carga de +8 µC. Calcula: a) el campo a 50 cm del centro; b) el potencial en el centro de la esfera; c) el trabajo del campo al llevar una carga de +1 nC desde la superficie hasta ese punto a 50 cm. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "c) W =",
+"tipo": "num",
+"ok": 0.000216,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p3.1",
+"enunciado": "Cuatro cargas de ±2 µC ocupan los vértices de un cuadrado de 0,4 m de lado: +2 µC en (0, 0) y (0,4; 0), y −2 µC en (0; 0,4) y (0,4; 0,4). Calcula el campo en el centro del cuadrado e indica cuánto vale el potencial ahí. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "|E| centro =",
+"tipo": "num",
+"ok": 636400,
+"tol": null,
+"unidad": "N/C"
+},
+{
+"id": "p3.2",
+"enunciado": "Cuatro cargas de ±2 µC ocupan los vértices de un cuadrado de 0,4 m de lado: +2 µC en (0, 0) y (0,4; 0), y −2 µC en (0; 0,4) y (0,4; 0,4). Calcula el campo en el centro del cuadrado e indica cuánto vale el potencial ahí. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "Potencial en el centro",
+"tipo": "opcion",
+"opciones": [
+"V = 0",
+"V = 4kq/r > 0",
+"V < 0",
+"no se puede calcular"
+],
+"ok": 0
+},
+{
+"id": "p4.1",
+"enunciado": "Un electrón entra con v_0 = 3·10^(7) m/s perpendicularmente a un campo uniforme de 2·10^(4) N/C que ocupa una región de 4 cm de longitud. Calcula: a) la desviación vertical a la salida; b) el ángulo de salida; c) la energía cinética que gana el electrón. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "a) y =",
+"tipo": "num",
+"ok": 0.003126,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p4.2",
+"enunciado": "Un electrón entra con v_0 = 3·10^(7) m/s perpendicularmente a un campo uniforme de 2·10^(4) N/C que ocupa una región de 4 cm de longitud. Calcula: a) la desviación vertical a la salida; b) el ángulo de salida; c) la energía cinética que gana el electrón. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "b) θ =",
+"tipo": "num",
+"ok": 8.883,
+"tol": 0.01,
+"unidad": "°"
+},
+{
+"id": "p4.3",
+"enunciado": "Un electrón entra con v_0 = 3·10^(7) m/s perpendicularmente a un campo uniforme de 2·10^(4) N/C que ocupa una región de 4 cm de longitud. Calcula: a) la desviación vertical a la salida; b) el ángulo de salida; c) la energía cinética que gana el electrón. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "c) ΔE_c =",
+"tipo": "num",
+"ok": 1.0002e-17,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p5",
+"enunciado": "Un protón se lanza con 10^(6) m/s directamente hacia otro protón que se mantiene fijo, desde muy lejos. Calcula la distancia mínima a la que se acerca (m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C; k = 9·10^(9)).",
+"etiqueta": "r_mín =",
+"tipo": "num",
+"ok": 2.7593e-13,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p6",
+"enunciado": "Tres cargas iguales de +2 µC están en los vértices de un triángulo equilátero de 0,3 m de lado. Calcula la energía potencial electrostática del sistema (trabajo necesario para formarlo desde el infinito). (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "E_p =",
+"tipo": "num",
+"ok": 0.36,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p7.1",
+"enunciado": "Una esfera conductora de 10 cm de radio tiene una carga de +5 µC. Con el teorema de Gauss (ε_0 = 8,85·10^(−12) C²/(N·m²)) calcula: a) el flujo eléctrico a través de una superficie esférica de 30 cm de radio concéntrica con ella; b) el campo en esa superficie.",
+"etiqueta": "a) Φ =",
+"tipo": "num",
+"ok": 564972,
+"tol": 0.01,
+"unidad": "N·m²/C"
+},
+{
+"id": "p7.2",
+"enunciado": "Una esfera conductora de 10 cm de radio tiene una carga de +5 µC. Con el teorema de Gauss (ε_0 = 8,85·10^(−12) C²/(N·m²)) calcula: a) el flujo eléctrico a través de una superficie esférica de 30 cm de radio concéntrica con ella; b) el campo en esa superficie.",
+"etiqueta": "b) E =",
+"tipo": "num",
+"ok": 499540,
+"tol": 0.01,
+"unidad": "N/C"
+},
+{
+"id": "p8",
+"enunciado": "Una partícula de 2 g con una carga de +3 µC se suelta en reposo a 0,2 m de una carga fija de +5 µC. ¿Qué velocidad tiene cuando está a 1 m de ella? Desprecia el peso. (k = 9·10^(9) N·m²/C²)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 23.238,
+"tol": null,
+"unidad": "m/s"
+}
+],
+"hechos": []
+}

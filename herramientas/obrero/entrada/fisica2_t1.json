@@ -1,0 +1,606 @@
+{
+"asig": "fisica2",
+"tema": "t1",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Constante Valor (SI)\n Constante de gravitación universal, G 6,67·10^(−11) N·m²/kg²\n Masa de la Tierra, M_T 5,97·10^(24) kg\n Radio de la Tierra, R_T 6,37·10^(6) m\n Masa y radio de la Luna 7,35·10^(22) kg · 1,74·10^(6) m\n Distancia Tierra–Luna 3,84·10^(8) m\n Masa del Sol 1,99·10^(30) kg\n Gravedad en la superficie, g_0 9,8 m/s² (el cálculo GM/R² da 9,81)\nTodos los ejemplos y ejercicios usan estos valores. Si en tu libro aparece G = 6,674·10^(−11) o g = 9,81, el resultado cambia en la tercera cifra: no pasa nada, pero usa siempre los datos que da el enunciado. En los ejercicios de este tema la tolerancia de corrección tiene en cuenta ese redondeo.\nLa ley de gravitación en forma vectorial\nEn 1.º viste el módulo, F = G·m_1m_2/r². En 2.º hay que escribirla como un vector: si la masa M está en el origen y la masa m a una distancia r, con u_r el vector unitario que va de M hacia m,\nF = −G·M·m/r² · u_r\nEl signo menos no significa que la fuerza sea «negativa»: significa que apunta hacia M, en sentido contrario a u_r. La gravedad siempre atrae. Además cumple la tercera ley de Newton: la Tierra atrae a la Luna con la misma fuerza (1,98·10^(20) N) con que la Luna atrae a la Tierra, aunque sus aceleraciones sean muy distintas porque sus masas lo son.\nOjo: r es la distancia entre los centros de las masas, no la altura sobre la superficie. Un satélite a h = 400 km de altura está a r = R_T + h = 6,77·10^(6) m. Olvidar sumar el radio terrestre es el error más repetido del tema.\nCuándo vale «g = 9,8» y cuándo no\nEl valor 9,8 m/s² solo es válido en la superficie. A una altura h el campo es g = GM/(R + h)² = g_0·(R/(R + h))². A 400 km (donde orbita la Estación Espacial) vale 8,69 m/s²: casi el 89 % del valor de la superficie. Los astronautas flotan no porque allí «no haya gravedad», sino porque la estación y ellos caen juntos alrededor de la Tierra.",
+"Campo: una propiedad del espacio\nUna masa M modifica el espacio que la rodea: en cada punto, cualquier masa de prueba m sentiría una fuerza. El campo g es esa fuerza por unidad de masa, g = F/m = −GM/r²·u_r. Se mide en N/kg o, lo que es lo mismo, en m/s². Es un campo central (apunta siempre al centro de M), atractivo y conservativo.\nUna esfera (o un planeta) de masa M crea fuera de ella el mismo campo que una masa puntual de valor M situada en su centro. Por eso se puede hablar de «la distancia a la Tierra» como la distancia a su centro.\nPrincipio de superposición\nSi hay varias masas, el campo total en un punto es la suma vectorial de los campos que crearía cada una por separado: g = g_1 + g_2 + … Cada masa actúa como si las demás no existieran. En un examen suele haber dos masas y un punto P. El método seguro:\nDibuja las masas, el punto P y las distancias r_1 y r_2.\nDibuja g_1 y g_2 en P, cada uno apuntando hacia su masa.\nCalcula los módulos GM_i/r_i².\nEscribe cada uno en componentes (i, j) y suma componente a componente.\nDa el módulo, √(g_x² + g_y²), y la dirección.\nOjo: |g| no es |g_1| + |g_2| salvo que los dos vectores tengan la misma dirección y sentido. Los campos se suman como vectores, no como números.\nPunto neutro\nEntre dos masas hay un punto, sobre la recta que las une, donde los dos campos tienen el mismo módulo y sentidos opuestos: g = 0. Si x es su distancia a M_1 y d la distancia entre las masas, GM_1/x² = GM_2/(d − x)², de donde x = d/(1 + √(M_2/M_1)). El punto neutro queda más cerca de la masa pequeña. En el punto neutro el campo vale cero, pero el potencial no: es la suma de dos números negativos.\nLíneas de campo\nLas líneas de campo son curvas tangentes en cada punto a g. Reglas para dibujarlas: entran en las masas (el campo es atractivo; no hay «cargas negativas» gravitatorias de donde salgan); no se cortan nunca; cuanto más juntas, más intenso es el campo. Alrededor de una masa puntual son radiales hacia ella; cerca de la superficie de un planeta, vistas en un trozo pequeño, son paralelas y equiespaciadas: un campo uniforme de 9,8 N/kg hacia abajo.\nFicha de contraste: campo gravitatorio y campo eléctrico (para el Tema 2)\n Gravitatorio Eléctrico\n Fuente: la masa (siempre positiva) Fuente: la carga (positiva o negativa)\n Solo atractivo Atractivo o repulsivo\n g = GM/r² E = kQ/r²\n Las líneas entran en las masas Salen de + y entran en −\n Muy débil (G = 6,67·10^(−11)) Muy intenso (k = 9·10^(9))",
+"De dónde sale el signo menos\nUna fuerza conservativa permite definir una energía potencial con W_campo = −ΔE_p. Elegimos el origen de energías en el infinito (E_p(∞) = 0). Para traer una masa m desde el infinito hasta r, el campo realiza trabajo positivo (fuerza y desplazamiento van en el mismo sentido), así que ΔE_p = E_p(r) − 0 tiene que ser negativa: E_p = −GMm/r. Al acercarse a M, la energía potencial disminuye (se hace más negativa): la masa «cae» en un pozo.\nEl potencial es lo mismo pero por unidad de masa: V = E_p/m = −GM/r (J/kg). Fíjate en la diferencia: g es un vector, V es un escalar. Con varias masas, el potencial total es la suma de números: V = −G(M_1/r_1 + M_2/r_2), sin descomponer en ejes.\nTrabajo del campo y trabajo de una fuerza externa\n Quién trabaja Expresión Signo típico al alejarse de M\n El campo gravitatorio W_campo = −ΔE_p = m(V_A − V_B) negativo (el campo frena)\n Una fuerza externa (a velocidad constante) W_ext = +ΔE_p positivo (tú empujas)\nEl trabajo del campo no depende de la trayectoria, solo de los puntos inicial y final (por eso es conservativo). Y a lo largo de una superficie equipotencial (V constante) el trabajo del campo es cero, porque ΔV = 0: las superficies equipotenciales son esferas concéntricas, siempre perpendiculares a las líneas de campo.\nOjo: «La energía potencial es negativa» no significa que la masa tenga «energía menos que nada». Significa que está ligada: hay que aportar energía para sacarla hasta el infinito, donde E_p = 0. Y el campo siempre desplaza a las masas hacia donde E_p es menor (hacia M).\nPor qué mgh es una aproximación\nSubir una masa desde R hasta R + h aumenta la energía potencial en ΔE_p = GMm(1/R − 1/(R + h)) = GMm·h/(R(R + h)). Si h ≪ R, el denominador es ≈ R² y, con g_0 = GM/R², queda ΔE_p ≈ m·g_0·h. A 100 km de altura el error de usar mgh ya es de ≈ 1,5 %; a 6 000 km es enorme. Regla: si el enunciado habla de satélites o de alturas comparables a R, usa −GMm/r.\nTrabajo al subir un satélite¿Qué trabajo hace el campo gravitatorio terrestre cuando un satélite de 500 kg pasa de la superficie a una altura h = R_T? ¿Qué trabajo debe hacer una fuerza externa para subirlo sin variar su energía cinética?\nDatos: m = 500 kg; r_1 = R_T = 6,37·10^(6) m; r_2 = R_T + h = 2R_T. Aquí r_2 es la distancia al centro.\nPlanteamiento: W_campo = −ΔE_p = −[E_p(r_2) − E_p(r_1)].\nE_p(r_1) = −GM_Tm/R_T = −6,67·10^(−11)·5,97·10^(24)·500/6,37·10^(6) = −3,13·10^(10) J; E_p(r_2) = la mitad en valor absoluto = −1,56·10^(10) J.\nΔE_p = −1,56·10^(10) − (−3,13·10^(10)) = +1,56·10^(10) J. Por tanto W_campo = −1,56·10^(10) J y W_ext = +1,56·10^(10) J.\nInterpretación: el campo frena al satélite al subir (trabajo negativo) y nosotros ponemos la energía. Con mgh saldría 500·9,8·6,37·10^(6) = 3,12·10^(10) J: el doble, porque g disminuye con la altura y mgh no lo tiene en cuenta.",
+"Las tres leyes de Kepler, con su porqué\n Ley Enunciado Se explica por…\n 1.ª Los planetas describen elipses con el Sol en uno de los focos fuerza que decrece como 1/r²\n 2.ª El radio vector barre áreas iguales en tiempos iguales conservación del momento angular (fuerza central)\n 3.ª T² es proporcional a a³ (a: semieje mayor) gravitación + dinámica del movimiento circular\nMomento angular: la clave para perihelio y afelio\nL = r × mv. Como la fuerza gravitatoria es central (F ∥ r), su momento respecto al Sol es r × F = 0, y entonces dL/dt = 0: L es constante (módulo, dirección y sentido). Dos consecuencias: la órbita es plana y la velocidad areolar, dA/dt = L/(2m), es constante (2.ª ley). En el perihelio y el afelio la velocidad es perpendicular al radio, así que |L| = m·r·v y\nr_p·v_p = r_a·v_a\n(la masa m se cancela). Cuanto más lejos, más lenta. Fíjate en lo que cambia y lo que no: en una órbita elíptica no se conserva la velocidad ni la energía cinética ni la potencial por separado; se conservan el momento angular y la energía mecánica.\nTercera ley: de dónde sale y para qué sirve\nPara una órbita circular, la gravedad hace de fuerza centrípeta: GMm/r² = m·v²/r con v = 2πr/T. Despejando, T² = 4π²r³/(GM). La constante depende solo de la masa central M, no de la del satélite. Dos usos clásicos: (1) comparar dos satélites de un mismo astro, T_1²/r_1³ = T_2²/r_2³ (sin necesidad de G ni de M); (2) pesar un astro a partir del periodo y el radio de un satélite: M = 4π²r³/(G·T²). Para una elipse se sustituye r por el semieje mayor a.\nPesar la Tierra con la LunaLa Luna orbita la Tierra a 3,84·10^(8) m con un periodo de 27,3 días. Calcula la masa de la Tierra.\nDatos: r = 3,84·10^(8) m; T = 27,3 d·86 400 s/d = 2,36·10^(6) s.\nPlanteamiento: fuerza gravitatoria = fuerza centrípeta ⇒ M = 4π²r³/(G T²).\nCálculo: r³ = 5,66·10^(25) m³; 4π²·5,66·10^(25) = 2,23·10^(27); G T² = 6,67·10^(−11)·5,57·10^(12) = 3,72·10^(2); M = 2,23·10^(27)/3,72·10^(2) ≈ 6,0·10^(24) kg.\nInterpretación: coincide con la masa conocida de la Tierra (5,97·10^(24) kg) con un 1 % de diferencia: la Luna «pesa» a la Tierra sin necesidad de balanza.",
+"Órbita circular: todo en función de r\nDe GMm/r² = mv²/r salen la velocidad orbital y la energía cinética; con E_p = −GMm/r sale la mecánica:\n Magnitud Expresión Al aumentar r…\n Velocidad orbital v = √(GM/r) disminuye\n Periodo T = 2π√(r³/GM) aumenta\n Energía cinética E_c = GMm/2r disminuye\n Energía potencial E_p = −GMm/r aumenta (menos negativa)\n Energía mecánica E_m = −GMm/2r aumenta (menos negativa)\nRelaciones que te ahorran cuentas: E_m = −E_c = E_p/2. Ninguna depende de otra cosa que de M, m y r. Y la velocidad orbital no depende de la masa del satélite: un tornillo y la estación espacial a la misma altura van igual de rápido.\nOjo: Un satélite que sube de órbita va más despacio, no más deprisa, aunque haya ganado energía mecánica. La energía que se le da se convierte en energía potencial (que aumenta el doble de lo que baja la cinética). Es la paradoja típica de «razone».\nCambio de órbita\nPara pasar de una órbita circular de radio r_1 a otra de radio r_2 > r_1 hay que aportar ΔE_m = E_m2 − E_m1 = (GMm/2)(1/r_1 − 1/r_2) > 0. Y para subir un satélite desde el suelo a una órbita hay que tener en cuenta que en el suelo (en reposo respecto al centro) la energía mecánica es −GMm/R, mientras que en órbita es −GMm/2r: la energía necesaria es la diferencia (se desprecia el giro de la Tierra, salvo que el enunciado lo pida). Juega con las dos órbitas:\nSatélite geoestacionario\nEs el que tiene periodo T = 24 h y órbita ecuatorial, así que está siempre sobre el mismo punto de la Tierra (televisión, comunicaciones). De T² = 4π²r³/GM con T = 86 400 s: r = 4,22·10^(7) m, es decir, h = r − R_T = 3,59·10^(7) m ≈ 36 000 km sobre la superficie, con v = 3,07 km/s. Solo hay un radio posible: no se puede «colocar a otra altura» un satélite geoestacionario.\nEnergía mecánica y tipo de trayectoria\n Energía mecánica Tipo de movimiento Ejemplo\n E_m < 0 ligado: órbita cerrada (circular o elíptica) o vuelve a caer planetas, satélites, la piedra que lanzas\n E_m = 0 justo escapa: llega al infinito con v = 0 (parábola) lanzar con la velocidad de escape\n E_m > 0 escapa y llega al infinito con velocidad (hipérbola) sondas interplanetarias\nVelocidad de escape y alturas máximas\nEs la velocidad mínima para que una masa lanzada desde la superficie llegue al infinito con velocidad cero: E_m = ½mv_e² − GMm/R = 0 ⇒ v_e = √(2GM/R) = √2·v_orbital rasante. Para la Tierra, 1,12·10^(4) m/s; para la Luna, 2,37·10^(3) m/s (por eso la Luna no retiene atmósfera). Y si se lanza con una velocidad menor, la altura máxima sale de conservar la energía mecánica: ½v_0² − GM/R = −GM/r_máx.\nOjo: La velocidad de escape es el doble de energía que la órbita rasante, no el doble de velocidad: v_e = √2·v_orb ≈ 1,41·v_orb. Tampoco depende de la masa del objeto que escapa ni de la dirección del lanzamiento (si se desprecia la atmósfera).\nAgujeros negros\nSi la velocidad de escape desde una superficie llegara a ser c = 3·10^(8) m/s, ni la luz escaparía. Igualando √(2GM/R) = c aparece el radio de Schwarzschild, R_s = 2GM/c²: para el Sol, 2,95 km; para la Tierra, unos 9 mm. (Es un cálculo ilustrativo: la descripción rigurosa es de la relatividad general.)",
+"Corrimiento al rojo y ley de Hubble, con cifras\nEl corrimiento al rojo se mide con z = (λ_obs − λ_0)/λ_0; para velocidades pequeñas frente a c, z ≈ v/c. En 1929 Edwin Hubble (con datos de Slipher y la interpretación previa de Lemaître, 1927) halló que v = H_0·d, con H_0 ≈ 70 km/s por megaparsec (1 Mpc ≈ 3,1·10^(22) m). Una galaxia a 100 Mpc se aleja a unos 7 000 km/s. Como 1/H_0 ≈ 1,4·10^(10) años, da un orden de magnitud de la edad del universo, coherente con los 13 800 millones de años.\nTres pruebas del Big Bang\n Evidencia Qué se observa\n Expansión las galaxias se alejan más rápido cuanto más lejos (Hubble)\n Fondo cósmico de microondas radiación a 2,7 K llegando de todas partes (Penzias y Wilson, 1965): la luz «enfriada» del universo joven\n Abundancia de elementos ligeros ≈ 75 % de H y ≈ 25 % de He en masa, como predice la nucleosíntesis primordial\nOtra pista de la gravitación a gran escala: las estrellas del borde de las galaxias giran más rápido de lo que la materia visible permite. Se explica con materia oscura, que solo notamos por su gravedad. Para la PAU basta con saber que es una hipótesis, de qué observación nace y que no es lo mismo que la energía oscura (que se asocia a la aceleración de la expansión).",
+"7. Problema PAU 1: campo y potencial de dos masas\nEs el problema más repetido del tema. Fíjate en el orden: dibujo, módulos, vectores, suma, potencial.\nDos masas iguales y un punto fuera de la rectaDos masas iguales de 3·10^(24) kg están en los puntos A(−4·10^(7), 0) m y B(4·10^(7), 0) m. Calcula en P(0, 3·10^(7)) m: a) el campo gravitatorio, b) el potencial, c) el trabajo del campo para llevar 10 kg desde P hasta el origen.\nEsquema: P está en el eje y; las distancias a A y B son iguales: r = √((4·10^(7))² + (3·10^(7))²) = 5·10^(7) m. Los dos campos apuntan hacia sus masas (abajo y hacia cada lado).\na) Módulos: g_1 = g_2 = GM/r² = 6,67·10^(−11)·3·10^(24)/(5·10^(7))² = 8,00·10^(−2) m/s².\nComponentes: el ángulo con la vertical cumple cos α = 3/5 y sen α = 4/5. g_1 = 0,08·(4/5, −3/5) = (0,064, −0,048); g_2 = (−0,064, −0,048) m/s².\nSuma: las componentes horizontales se anulan por simetría: g = (0, −0,096) m/s², es decir, |g| = 9,6·10^(−2) m/s² hacia el origen (nota: 0,096 ≠ 0,16 = g_1 + g_2).\nb) Potencial (suma de escalares): V = 2·(−GM/r) = −2·6,67·10^(−11)·3·10^(24)/5·10^(7) = −8,0·10^(6) J/kg.\nc) En el origen r = 4·10^(7) m para cada masa: V_0 = −2·6,67·10^(−11)·3·10^(24)/4·10^(7) = −1,0·10^(7) J/kg. W = m(V_P − V_0) = 10·(−8,0·10^(6) + 1,0·10^(7)) = +2,0·10^(7) J.\nInterpretación: el trabajo es positivo: el campo «tira» de la masa hacia el origen, donde el potencial es menor (más negativo).",
+"8. Problema PAU 2: satélite, energía y cambio de órbita\nUn satélite de 500 kg alrededor de la TierraUn satélite de 500 kg describe una órbita circular de radio 2R_T alrededor de la Tierra. Calcula: a) su velocidad y su periodo, b) su energía mecánica, c) la energía que hay que comunicarle para pasarlo a una órbita de radio 4R_T, d) razona cómo cambian E_c y E_p.\nDatos: r_1 = 2R_T = 1,274·10^(7) m; r_2 = 4R_T = 2,548·10^(7) m; GM_T = 6,67·10^(−11)·5,97·10^(24) = 3,982·10^(14) m³/s². (¡Radio de la órbita, no altura!)\na) v = √(GM/r_1) = √(3,982·10^(14)/1,274·10^(7)) = 5,59·10^(3) m/s. T = 2πr_1/v = 2π·1,274·10^(7)/5,59·10^(3) = 1,43·10^(4) s ≈ 3,98 h.\nb) E_m1 = −GMm/2r_1 = −3,982·10^(14)·500/(2·1,274·10^(7)) = −7,81·10^(9) J.\nc) E_m2 = −GMm/2r_2 = −3,91·10^(9) J. ΔE_m = E_m2 − E_m1 = +3,91·10^(9) J (la mitad en valor absoluto de E_m1, porque r se duplica).\nd) E_c = −E_m pasa de +7,81·10^(9) a +3,91·10^(9) J (disminuye, va más lento); E_p = 2E_m pasa de −1,56·10^(10) a −7,81·10^(9) J (aumenta). Aumenta más la E_p (7,81·10^(9)) de lo que disminuye la E_c (3,91·10^(9)): la diferencia es la energía aportada.\nInterpretación: subir de órbita cuesta energía, y el satélite acaba más lento. Comprobación: ΔE_p + ΔE_c = 7,81·10^(9) − 3,91·10^(9) = 3,91·10^(9) J ✓.\nAltura máxima y velocidad de escapeSe lanza verticalmente desde la superficie terrestre una sonda con v_0 = 5 000 m/s. Calcula la altura máxima (sin rozamiento) y compárala con la que daría h = v_0²/2g. ¿Y con qué velocidad se escaparía?\nPlanteamiento: la energía mecánica se conserva: ½v_0² − GM/R_T = −GM/r_máx.\n½v_0² = 1,25·10^(7) J/kg; GM/R_T = 6,25·10^(7) J/kg. Luego E_m/m = −5,00·10^(7) J/kg < 0: ligada, volverá a caer.\nr_máx = GM/(5,00·10^(7)) = 7,96·10^(6) m ⇒ h = r_máx − R_T = 1,59·10^(6) m.\nCon g constante: h = 5000²/(2·9,8) = 1,28·10^(6) m: un 20 % menos, porque g decrece al subir.\nEscape: v_e = √(2GM/R) = 1,12·10^(4) m/s (11,2 km/s): hacen falta más del doble de velocidad que los 5 km/s del lanzamiento.\nOjo: La altura no es proporcional a v_0, porque g cambia con la altura. Con v_0 = 10 km/s la sonda alcanza ≈ 2,5·10^(7) m, unas 16 veces más que con 5 km/s, y muy cerca ya de la velocidad de escape el resultado se dispara.",
+"9. Cómo se pregunta en la PAU y cómo responder\nCuestiones teóricas de «razone»\n Pregunta típica Respuesta en una línea (argumento clave)\n ¿Por qué la energía mecánica de un satélite es negativa? Porque está ligado: E_m = −GMm/2r = −E_c; hay que aportar |E_m| para llevarlo al infinito (E_m = 0).\n ¿Puede haber un punto donde g = 0 y V ≠ 0? Sí: el punto neutro entre dos masas; V es suma de números negativos y nunca se anula.\n ¿Qué trabajo se realiza al mover una masa sobre una equipotencial? Cero: W = m(V_A − V_B) = 0; la fuerza es perpendicular al desplazamiento.\n ¿Un satélite que sube de órbita va más rápido? No: v = √(GM/r) disminuye; gana E_p y pierde E_c.\n ¿Depende la velocidad de escape de la masa del cuerpo? No: m se cancela al igualar E_m = 0; depende de M y R del astro.\n ¿Por qué un planeta va más rápido en el perihelio? Se conserva L = m r v: si r baja, v sube.\nPlantilla para responder bien\nDibujo con ejes, masas y vectores.\nPrincipio o ley que usas (gravitación, conservación de la energía o de L, 3.ª ley).\nFórmula literal antes de sustituir; después números con unidades del SI.\nSigno y sentido del resultado.\nUna frase que diga qué significa.\nComprueba lo aprendido",
+"10. Practica con actividades\nTres actividades cortas para fijar unidades, el carácter escalar o vectorial y el método de los problemas de satélite."
+],
+"otros": "El campo gravitatorio g = GM/r² es un vector que apunta a la masa; con varias masas se suman vectores (superposición). El punto neutro tiene g = 0 pero V ≠ 0.\nEl potencial V = −GM/r y la energía potencial Ep = −GMm/r son negativos (ligado); el campo hace trabajo W = −ΔEp = m(V_A − V_B), nulo sobre una equipotencial.\nLa fuerza es central: se conserva el momento angular L = m·r·v (2.ª ley de Kepler: más rápido en el perihelio) y la 3.ª ley da T² = 4π²r³/GM.\nEn órbita circular: v = √(GM/r), Ec = GMm/2r, Em = −GMm/2r; al subir de órbita v baja y Em sube. La velocidad de escape √(2GM/R) no depende de la masa que escapa.\nCampo gravitatorio\nQué estudia\nla interacción entre masas: campo, energía y órbitas\ng (m/s²) · V (J/kg) · Ep, Em (J) · L (kg·m²/s)\nKepler\n1609–1619\ntres leyes del movimiento planetario\nNewton\n1687\nley de gravitación universal (Principia)\nCavendish\n1798\nmide G con una balanza de torsión\nHubble\n1929\nv = H₀·d: el universo se expande\nG = 6,67·10⁻¹¹\nM_T = 5,97·10²⁴ kg\nR_T = 6,37·10⁶ m\ng₀ = 9,8 m/s²\nCampo y superposición\ng = −GM/r²·uᵣ: vector hacia la masa; siempre atractivo.\nVarias masas: se suman vectores (¡no módulos!).\nr es la distancia al centro (r = R + h).\nGravitatorio\nEléctrico (T2)\nfuente: masa (+)\ncarga (+ o −)\nsolo atractivo\natractivo o repulsivo\nG = 6,67·10⁻¹¹\nk = 9·10⁹\nPotencial y energía potencial\nV = −GM/r (escalar); Ep = −GMm/r, con Ep(∞) = 0.\nW_campo = −ΔEp = m(V_A − V_B); sobre equipotencial, 0.\nmgh solo vale si h ≪ R.\nMomento angular y Kepler\nFuerza central ⇒ L = m·r·v constante.\n2.ª ley: r_pv_p = r_av_a (más veloz en el perihelio).\n3.ª ley: T² = 4π²r³/GM; sirve para pesar astros.\nÓrbita circular\nv = √(GM/r); Ec = GMm/2r; Ep = −GMm/r.\nEm = −GMm/2r = −Ec = Ep/2 < 0 (ligado).\nSubir de órbita: v ↓, T ↑, Ep ↑, Em ↑.\nAl aumentar r\nEfecto\nv\ndisminuye\nT\naumenta\nEm\naumenta (menos negativa)\nEscape y energía mecánica\nv_e = √(2GM/R) = √2·v_orb; no depende de m.\nEm < 0 ligado · Em = 0 escape justo · Em > 0 escapa.\nAltura máxima: ½v₀² − GM/R = −GM/r_máx.\nCuerpo\nv escape\nTierra\n11,2 km/s\nLuna\n2,37 km/s\nCosmología\nHubble: v = H₀·d, H₀ ≈ 70 km/s/Mpc.\nPruebas del Big Bang: expansión, fondo de microondas (2,7 K), H y He.\nCorrimiento al rojo: z = Δλ/λ₀ ≈ v/c.\nLa gravedad es atractiva: g y fuerza hacia la masa; V, Ep y Em ligada son negativos.\ng es un vector (se suma por componentes); V y Ep son escalares (se suman con su signo).\nFuerza central ⇒ se conserva L; fuerza conservativa ⇒ se conserva Em.\nUn satélite que sube de órbita va más lento pero tiene más energía.\nTema 2 (campo eléctrico):\nmisma estructura con k y Q; allí hay repulsión.\nMates II (vectores, producto vectorial):\nL = r × p y superposición por componentes.\nFyQ I (T11, trabajo y energía):\nley de gravitación, mgh como aproximación.\nCampo gravitatorio\nfuerza por unidad de masa: g = F/m (N/kg)\nPotencial\nenergía potencial por unidad de masa: V = −GM/r\nSuperficie equipotencial\npuntos con igual V; perpendicular a las líneas de campo\nFuerza central\nsu dirección pasa siempre por el mismo punto\nMomento angular\nL = r × m·v; constante bajo una fuerza central\nPerihelio / afelio\npunto de la órbita más cercano / más lejano al Sol\nVelocidad de escape\nmínima para llegar al infinito con v = 0 (Em = 0)\nEnergía de ligadura\n|Em| de un satélite: lo que hay que aportar para escapar\nPunto neutro\ndonde g = 0 por compensarse dos campos\nLey de Hubble\nv = H₀·d: las galaxias se alejan más rápido cuanto más lejos\nUn satélite que sube de órbita va más lento, no más rápido.\nDato para recordar\nv = √(GM/r): a mayor r, menor v\nTest: campo gravitatorio\n¿Cómo cambia g si la distancia al centro de la Tierra se duplica?\nSe reduce a la cuarta parte\nSe reduce a la mitad\nNo cambia\nSe duplica\ng = GM/r²: al duplicar r, g se divide por 2² = 4.\nLa energía potencial gravitatoria de una masa m a distancia r de M es…\n−GMm/r\n+GMm/r\n−GMm/r²\nmgh siempre\nCon Ep(∞) = 0 es negativa. mgh solo vale cerca de la superficie.\nUn satélite en órbita circular tiene energía mecánica…\nnegativa e igual a −Ec\npositiva e igual a Ec\nnula\nnegativa e igual a −2Ec\nEm = Ec + Ep = GMm/2r − GMm/r = −GMm/2r = −Ec.\nEntre dos masas distintas, el punto neutro está…\nmás cerca de la masa menor\nmás cerca de la masa mayor\nsiempre en el punto medio\nfuera de la recta que las une\nx = d/(1 + √(M₂/M₁)): la masa pequeña necesita estar más cerca para igualar el campo de la grande.\nEn el afelio, un planeta tiene…\nvelocidad mínima\nvelocidad máxima\nmomento angular nulo\nenergía mecánica mayor que en el perihelio\nr·v se conserva: r máximo ⇒ v mínima. Em también es constante.\nLa velocidad de escape de la Tierra para un cohete de 5 000 kg frente a un guijarro es…\nla misma\n5 000 veces mayor\n5 000 veces menor\ndepende del combustible\nm se cancela: v_e = √(2GM/R).\nEl trabajo del campo gravitatorio al mover una masa sobre una superficie equipotencial es…\ncero\npositivo\nnegativo\ndepende del camino\nW = m(V_A − V_B) = 0 porque V es constante.\nSi un satélite pasa a una órbita de mayor radio, su energía mecánica…\naumenta (se hace menos negativa)\ndisminuye\nse mantiene\nse hace positiva\nEm = −GMm/2r crece hacia 0 al aumentar r.\n¿Qué falla aquí?\n«Satélite a 400 km de altura: g = 6,67·10⁻¹¹·5,97·10²⁴/(4·10⁵)²».\nUsa la altura como r; debe ser R_T + h\nFalta multiplicar por m\nG está mal\nNo hay error\nr es la distancia al centro: r = 6,37·10⁶ + 4·10⁵ = 6,77·10⁶ m.\n«Para subir el satélite 1 000 km: Ep = mgh = m·9,8·10⁶».\ng no es constante a esa altura; hay que usar −GMm/r\nFalta pasar km a m\nEp debe ser negativa\nNo hay error\nA 1 000 km g ya es ≈ 7,3 m/s², y mgh no sirve para alturas comparables a R.\n«|g| = |g₁| + |g₂| = 0,08 + 0,08 = 0,16 m/s²» (campos con ángulo entre sí).\nLos campos son vectores: hay que sumar componentes\nFalta elevar al cuadrado\nDebe restarse\nNo hay error\nSolo se suman módulos si los vectores tienen la misma dirección y sentido.\n«Energía mecánica del satélite: Em = Ec + Ep = GMm/2r + GMm/r = +3GMm/2r».\nEp es negativa: Em = −GMm/2r\nEc es negativa\nFalta dividir por m\nNo hay error\nEp = −GMm/r. Em = GMm/2r − GMm/r = −GMm/2r.\n«Al subir de órbita el satélite gana energía, así que va más rápido».\nVa más lento: v = √(GM/r) disminuye\nEs correcto\nVa igual\nSolo vale en órbitas elípticas\nLa energía ganada se invierte en Ep (que sube el doble de lo que baja Ec).\n«Velocidad de escape: v = √(GM/R)».\nFalta el factor 2: √(2GM/R)\nSobra la raíz\nEs la velocidad de escape de la Luna\nNo hay error\n√(GM/R) es la velocidad orbital rasante; la de escape es √2 veces mayor.\n«El potencial en el punto neutro es 0 porque g = 0».\ng = 0 no implica V = 0: V es suma de términos negativos\nEs correcto\nV vale infinito\nV vale GM/r\ng es la derivada (gradiente) de V, no V.\nTarjetas: campo gravitatorio\nCampo gravitatorio de una masa M\ng = GM/r² hacia M (N/kg = m/s²)\nPotencial y energía potencial\nV = −GM/r; Ep = −GMm/r (Ep(∞) = 0)\nTrabajo del campo entre A y B\nW = −ΔEp = m(V_A − V_B)\nVelocidad orbital\nv = √(GM/r), independiente de m\nEnergías en órbita circular\nEc = GMm/2r · Ep = −GMm/r · Em = −GMm/2r\nTercera ley de Kepler\nT² = 4π²r³/(GM)\nSegunda ley y momento angular\nL = m·r·v constante: r_p v_p = r_a v_a\nVelocidad de escape\nv_e = √(2GM/R) (Em = 0)\nPunto neutro entre M₁ y M₂\nx = d/(1 + √(M₂/M₁)) desde M₁\nEnergía para cambiar de órbita (r₁ → r₂)\nΔEm = (GMm/2)(1/r₁ − 1/r₂)\nLey de Hubble\nv = H₀·d, H₀ ≈ 70 km/s/Mpc\nRadio de Schwarzschild\nR_s = 2GM/c²\nMagnitud, unidad y carácter\nUne cada magnitud con su unidad en el SI.\nIntensidad de campo g\nN/kg = m/s²\nPotencial V\nJ/kg\nEnergía potencial Ep\nJ\nMomento angular L\nkg·m²/s\nConstante G\nN·m²/kg²\nConstante de Hubble H₀\nkm/s por Mpc\nEscalar o vectorial\nClasifica cada magnitud.\nVectorial\nEscalar\nIntensidad de campo g\nFuerza gravitatoria\nMomento angular L\nPotencial V\nEnergía potencial\nEnergía mecánica\nProblema de satélite: los pasos\nOrdena el método para calcular la energía de un satélite.\nDibuja la órbita y marca r = R + h (al centro).\nIguala fuerza gravitatoria y fuerza centrípeta.\nDespeja v = √(GM/r).\nCalcula Ec = GMm/2r y Ep = −GMm/r.\nSuma: Em = −GMm/2r y comprueba que es negativa.\nDa el resultado con unidades e interprétalo.\nFórmulas del campo gravitatorio\nMagnitud\nExpresión\nCampo\ng = GM/r² (hacia M)\nPotencial\nV = −GM/r\nEnergía potencial\nEp = −GMm/r\nTrabajo del campo\nW = −ΔEp = m(V_A − V_B)\nVelocidad de escape\nv_e = √(2GM/R)\nÓrbita circular (radio r)\nMagnitud\nExpresión\nv\n√(GM/r)\nT\n2π√(r³/GM)\nEc\nGMm/2r\nEp\n−GMm/r\nEm\n−GMm/2r = −Ec\nResolver un problema de satélite\nDibuja y marca r = R + h.\nFuerza gravitatoria = centrípeta.\nDespeja v (y T).\nCalcula Ec, Ep y Em con signo.\nInterpreta el signo.\nr siempre al centro del astro.\nErrores típicos\nr = h\nr = R + h\nLa distancia es al centro.\n|g| = |g₁| + |g₂|\nsuma vectorial\nLos campos son vectores.\nEm = +GMm/2r\nEm = −GMm/2r\nEp es negativa.\nAl subir de órbita va más rápido\nva más lento\nv = √(GM/r).\nv_e = √(GM/R)\nv_e = √(2GM/R)\nEs √2 veces la orbital.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Calcula la intensidad del campo gravitatorio en la superficie de la Tierra. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "g =",
+"tipo": "num",
+"ok": 9.813,
+"tol": 0.01,
+"unidad": "m/s²"
+},
+{
+"id": "a2",
+"enunciado": "¿Cuánto vale g a 400 km de altura sobre la superficie terrestre (órbita de la Estación Espacial)? (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "g =",
+"tipo": "num",
+"ok": 8.688,
+"tol": null,
+"unidad": "m/s²"
+},
+{
+"id": "a3",
+"enunciado": "Calcula la fuerza con que la Tierra atrae a la Luna (M_L = 7,35·10²² kg; distancia 3,84·10⁸ m). (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 198480000000000000000,
+"tol": 0.01,
+"unidad": "N"
+},
+{
+"id": "a4",
+"enunciado": "Calcula g en la superficie de la Luna (M_L = 7,35·10²² kg; R_L = 1,74·10⁶ m; G = 6,67·10⁻¹¹).",
+"etiqueta": "g_L =",
+"tipo": "num",
+"ok": 1.6193,
+"tol": null,
+"unidad": "m/s²"
+},
+{
+"id": "a5",
+"enunciado": "Calcula la energía potencial gravitatoria de una masa de 100 kg en la superficie terrestre (origen de energías en el infinito). (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "E_p =",
+"tipo": "num",
+"ok": -6251200000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a6",
+"enunciado": "Calcula el potencial gravitatorio terrestre a una altura sobre la superficie igual al radio de la Tierra. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "V =",
+"tipo": "num",
+"ok": -31256000,
+"tol": null,
+"unidad": "J/kg"
+},
+{
+"id": "a7",
+"enunciado": "Calcula la velocidad orbital de un satélite que describe una órbita circular a 600 km de altura sobre la Tierra. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 7558.5,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "a8",
+"enunciado": "Calcula la velocidad de escape desde la superficie de la Tierra. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "v_e =",
+"tipo": "num",
+"ok": 11181,
+"tol": 0.01,
+"unidad": "m/s"
+},
+{
+"id": "a9",
+"enunciado": "Calcula el radio de la órbita de un satélite geoestacionario (periodo 24 h = 86 400 s). (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "r =",
+"tipo": "num",
+"ok": 42227000,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "a10",
+"enunciado": "Calcula la energía mecánica de un satélite de 200 kg en una órbita circular de radio 2R_T. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "E_m =",
+"tipo": "num",
+"ok": -3125600000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a11",
+"enunciado": "Un planeta tarda 8 años terrestres en dar una vuelta al Sol. ¿Cuál es el semieje mayor de su órbita en unidades astronómicas (UA)?",
+"etiqueta": "a =",
+"tipo": "num",
+"ok": 4,
+"tol": 0.005,
+"unidad": "UA"
+},
+{
+"id": "a12",
+"enunciado": "La Tierra (5,97·10²⁴ kg) orbita el Sol a 1,496·10¹¹ m con v = 2,98·10⁴ m/s (perpendicular al radio). Calcula el módulo de su momento angular.",
+"etiqueta": "L =",
+"tipo": "num",
+"ok": 2.6615e+40,
+"tol": null,
+"unidad": "kg·m²/s"
+},
+{
+"id": "b1",
+"enunciado": "Si la distancia al centro de un planeta se triplica, el campo gravitatorio…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se reduce a la novena parte",
+"se reduce a la tercera parte",
+"se triplica",
+"no cambia"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "El signo de la energía potencial gravitatoria Ep = −GMm/r indica que…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la masa está ligada: hay que aportar energía para llevarla al infinito",
+"la fuerza es repulsiva",
+"la masa no tiene energía",
+"m es negativa"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "En una órbita elíptica alrededor del Sol se conserva…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el momento angular y la energía mecánica",
+"la velocidad",
+"la energía cinética",
+"la energía potencial"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "Las líneas de campo gravitatorio de una masa puntual son…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"radiales y entrantes",
+"radiales y salientes",
+"circunferencias",
+"paralelas"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "La velocidad de escape de un planeta depende de la masa del objeto que se lanza.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "La velocidad de escape de un planeta depende de la masa del objeto que se lanza.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"m se cancela al imponer Em = 0",
+"a mayor masa, más energía hace falta, luego más velocidad",
+"depende solo de la dirección",
+"se lanza siempre a 11,2 km/s"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "Las líneas de campo gravitatorio de dos masas pueden cortarse en el punto neutro.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v2.2",
+"enunciado": "Las líneas de campo gravitatorio de dos masas pueden cortarse en el punto neutro.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"en cada punto g tiene una sola dirección; en el punto neutro simplemente no hay línea (g = 0)",
+"se cortan en ángulo recto",
+"se cortan siempre",
+"el punto neutro es una masa"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "El trabajo del campo gravitatorio al llevar una masa por una superficie equipotencial es nulo.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v3.2",
+"enunciado": "El trabajo del campo gravitatorio al llevar una masa por una superficie equipotencial es nulo.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"W = m(V_A − V_B) = 0 porque V es constante",
+"la fuerza es nula",
+"no hay desplazamiento",
+"siempre es positivo"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "Si g = 0 en un punto entre dos masas, entonces el potencial en ese punto también es 0.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v4.2",
+"enunciado": "Si g = 0 en un punto entre dos masas, entonces el potencial en ese punto también es 0.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"V = −G(M₁/r₁ + M₂/r₂) es suma de términos negativos y no se anula",
+"V siempre vale 0 si g = 0",
+"V es infinito",
+"g y V son proporcionales"
+],
+"ok": 0
+},
+{
+"id": "m1",
+"enunciado": "Calcula el trabajo que realiza el campo gravitatorio terrestre cuando un satélite de 500 kg pasa de la superficie a una altura igual a R_T. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "W_campo =",
+"tipo": "num",
+"ok": -15628000000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "m2",
+"enunciado": "Se lanza verticalmente una sonda desde la superficie de la Tierra con 5 000 m/s. Calcula la altura máxima sobre la superficie (sin rozamiento). (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "h_máx =",
+"tipo": "num",
+"ok": 1592100,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "m3",
+"enunciado": "Calcula a qué distancia del centro de la Tierra el campo gravitatorio terrestre-lunar es nulo (sobre la recta que las une). M_L = 7,35·10²² kg; d = 3,84·10⁸ m; M_T = 5,97·10²⁴ kg.",
+"etiqueta": "x =",
+"tipo": "num",
+"ok": 345650000,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "m4",
+"enunciado": "Dos masas de 3·10²⁴ kg están en A(−4·10⁷, 0) m y B(4·10⁷, 0) m. Calcula el módulo del campo gravitatorio en P(0, 3·10⁷) m (G = 6,67·10⁻¹¹).",
+"etiqueta": "|g| =",
+"tipo": "num",
+"ok": 0.096048,
+"tol": null,
+"unidad": "m/s²"
+},
+{
+"id": "m5",
+"enunciado": "Con las mismas masas del ejercicio anterior (3·10²⁴ kg en A y B), calcula el potencial gravitatorio en P(0, 3·10⁷) m (G = 6,67·10⁻¹¹).",
+"etiqueta": "V =",
+"tipo": "num",
+"ok": -8004000,
+"tol": null,
+"unidad": "J/kg"
+},
+{
+"id": "m6",
+"enunciado": "Un meteorito se deja caer desde el reposo a una altura igual a R_T sobre la superficie. Calcula con qué velocidad llega al suelo, sin atmósfera. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 7906.4,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "m7",
+"enunciado": "¿Qué energía hay que comunicar a un satélite de 1 000 kg, inicialmente en reposo en el suelo, para ponerlo en órbita circular a 400 km de altura? (desprecia el giro de la Tierra). (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "ΔE =",
+"tipo": "num",
+"ok": 33103000000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "m8",
+"enunciado": "¿Qué energía hay que aportar a un satélite de 500 kg para pasarlo de una órbita circular de radio 1,5R_T a otra de radio 3R_T? (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "ΔE_m =",
+"tipo": "num",
+"ok": 5209300000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "m9",
+"enunciado": "Un cometa pasa por el perihelio a 8,8·10¹⁰ m del Sol con v = 5,4·10⁴ m/s. En el afelio está a 5,25·10¹² m. Calcula su velocidad en el afelio.",
+"etiqueta": "v_a =",
+"tipo": "num",
+"ok": 905.14,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "m10",
+"enunciado": "La Luna tarda 27,3 días (2,36·10⁶ s) en dar una vuelta a la Tierra, a 3,84·10⁸ m. Calcula la masa de la Tierra. (G = 6,67·10⁻¹¹)",
+"etiqueta": "M_T =",
+"tipo": "num",
+"ok": 6.0173e+24,
+"tol": 0.02,
+"unidad": "kg"
+},
+{
+"id": "m11",
+"enunciado": "¿A qué altura sobre la superficie de la Tierra el campo gravitatorio vale la mitad que en la superficie? (R_T = 6,37·10⁶ m)",
+"etiqueta": "h =",
+"tipo": "num",
+"ok": 2638500,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "m12",
+"enunciado": "Calcula la velocidad de escape de la Luna (M_L = 7,35·10²² kg; R_L = 1,74·10⁶ m; G = 6,67·10⁻¹¹).",
+"etiqueta": "v_e =",
+"tipo": "num",
+"ok": 2373.8,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "m13",
+"enunciado": "Calcula el periodo, en minutos, de la Estación Espacial en órbita circular a 400 km de altura. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 92.44,
+"tol": null,
+"unidad": "min"
+},
+{
+"id": "m14",
+"enunciado": "Calcula la densidad media de la Tierra (suponla esférica). (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "ρ =",
+"tipo": "num",
+"ok": 5514,
+"tol": null,
+"unidad": "kg/m³"
+},
+{
+"id": "m15",
+"enunciado": "Si a 100 km de altura se calcula el aumento de energía potencial con mgh (g₀ = GM/R²) en lugar de la fórmula exacta, ¿qué error relativo (en %) se comete?",
+"etiqueta": "error =",
+"tipo": "num",
+"ok": 1.5456,
+"tol": 0.01,
+"unidad": "%"
+},
+{
+"id": "b5",
+"enunciado": "Un satélite pasa a una órbita de mayor radio. Entonces…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"Ec disminuye, Ep aumenta y Em aumenta",
+"Ec aumenta, Ep disminuye y Em disminuye",
+"las tres aumentan",
+"Em no cambia"
+],
+"ok": 0
+},
+{
+"id": "b6",
+"enunciado": "Un cuerpo se lanza con Em > 0 desde la superficie de un planeta. Su trayectoria es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"abierta: llega al infinito con velocidad no nula",
+"una elipse",
+"una circunferencia",
+"cae al planeta"
+],
+"ok": 0
+},
+{
+"id": "b7",
+"enunciado": "Dos satélites A y B de masas m y 4m orbitan a la misma altura. Entonces…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"tienen la misma velocidad y B tiene 4 veces más energía cinética",
+"B va 4 veces más rápido",
+"B va 2 veces más rápido",
+"A tiene más energía cinética"
+],
+"ok": 0
+},
+{
+"id": "v5.1",
+"enunciado": "Un satélite en órbita circular tiene energía mecánica negativa.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v5.2",
+"enunciado": "Un satélite en órbita circular tiene energía mecánica negativa.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"Em = −GMm/2r < 0: está ligado",
+"Em = +GMm/2r",
+"Em = 0 en toda órbita",
+"Em es positiva si v es grande"
+],
+"ok": 0
+},
+{
+"id": "v6.1",
+"enunciado": "Al subir un satélite de órbita, el trabajo del campo es positivo.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v6.2",
+"enunciado": "Al subir un satélite de órbita, el trabajo del campo es positivo.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"el campo atrae y el desplazamiento es hacia fuera: W = −ΔEp < 0",
+"el campo empuja hacia fuera",
+"el campo no hace trabajo",
+"W = ΔEp"
+],
+"ok": 0
+},
+{
+"id": "p1.1",
+"enunciado": "Un satélite de 500 kg describe una órbita circular de radio 2R_T alrededor de la Tierra. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m) Calcula: a) su velocidad; b) su energía mecánica; c) la energía que hay que aportarle para pasar a una órbita de radio 4R_T.",
+"etiqueta": "a) v =",
+"tipo": "num",
+"ok": 5590.7,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p1.2",
+"enunciado": "Un satélite de 500 kg describe una órbita circular de radio 2R_T alrededor de la Tierra. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m) Calcula: a) su velocidad; b) su energía mecánica; c) la energía que hay que aportarle para pasar a una órbita de radio 4R_T.",
+"etiqueta": "b) E_m =",
+"tipo": "num",
+"ok": -7814000000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p1.3",
+"enunciado": "Un satélite de 500 kg describe una órbita circular de radio 2R_T alrededor de la Tierra. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m) Calcula: a) su velocidad; b) su energía mecánica; c) la energía que hay que aportarle para pasar a una órbita de radio 4R_T.",
+"etiqueta": "c) ΔE =",
+"tipo": "num",
+"ok": 3907000000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p2.1",
+"enunciado": "Calcula en el punto medio entre la Tierra y la Luna: a) el módulo del campo gravitatorio total; b) el potencial gravitatorio. (M_T = 5,97·10²⁴ kg; M_L = 7,35·10²² kg; d = 3,84·10⁸ m; G = 6,67·10⁻¹¹)",
+"etiqueta": "a) |g| =",
+"tipo": "num",
+"ok": 0.010669,
+"tol": null,
+"unidad": "m/s²"
+},
+{
+"id": "p2.2",
+"enunciado": "Calcula en el punto medio entre la Tierra y la Luna: a) el módulo del campo gravitatorio total; b) el potencial gravitatorio. (M_T = 5,97·10²⁴ kg; M_L = 7,35·10²² kg; d = 3,84·10⁸ m; G = 6,67·10⁻¹¹)",
+"etiqueta": "b) V =",
+"tipo": "num",
+"ok": -2099500,
+"tol": null,
+"unidad": "J/kg"
+},
+{
+"id": "p3",
+"enunciado": "Un satélite artificial de la Tierra con órbita de radio 7,0·10⁶ m tiene un periodo de 5 830 s. Otro satélite orbita a 2,8·10⁷ m del centro. Sin usar G ni M, calcula su periodo.",
+"etiqueta": "T_2 =",
+"tipo": "num",
+"ok": 46640,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "p4.1",
+"enunciado": "Un planeta tiene M = 6,42·10²³ kg y R = 3,39·10⁶ m (G = 6,67·10⁻¹¹). Calcula: a) la velocidad de escape; b) la energía mínima necesaria para que una sonda de 2 000 kg en su superficie escape.",
+"etiqueta": "a) v_e =",
+"tipo": "num",
+"ok": 5026.3,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p4.2",
+"enunciado": "Un planeta tiene M = 6,42·10²³ kg y R = 3,39·10⁶ m (G = 6,67·10⁻¹¹). Calcula: a) la velocidad de escape; b) la energía mínima necesaria para que una sonda de 2 000 kg en su superficie escape.",
+"etiqueta": "b) E_mín =",
+"tipo": "num",
+"ok": 25263000000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p5",
+"enunciado": "Una sonda se lanza desde la superficie terrestre con 12 000 m/s. Calcula su velocidad cuando esté muy lejos de la Tierra (en el infinito), sin rozamiento. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m)",
+"etiqueta": "v_∞ =",
+"tipo": "num",
+"ok": 4356.2,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p6.1",
+"enunciado": "Un satélite geoestacionario de 1 000 kg órbita la Tierra con periodo 24 h. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m) Calcula: a) su altura sobre la superficie; b) su energía mecánica; c) su velocidad.",
+"etiqueta": "a) h =",
+"tipo": "num",
+"ok": 35857000,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "p6.2",
+"enunciado": "Un satélite geoestacionario de 1 000 kg órbita la Tierra con periodo 24 h. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m) Calcula: a) su altura sobre la superficie; b) su energía mecánica; c) su velocidad.",
+"etiqueta": "b) E_m =",
+"tipo": "num",
+"ok": -4715000000,
+"tol": 0.01,
+"unidad": "J"
+},
+{
+"id": "p6.3",
+"enunciado": "Un satélite geoestacionario de 1 000 kg órbita la Tierra con periodo 24 h. (G = 6,67·10^(−11) N·m²/kg²; M_T = 5,97·10^(24) kg; R_T = 6,37·10^(6) m) Calcula: a) su altura sobre la superficie; b) su energía mecánica; c) su velocidad.",
+"etiqueta": "c) v =",
+"tipo": "num",
+"ok": 3070.8,
+"tol": 0.01,
+"unidad": "m/s"
+}
+],
+"hechos": []
+}

@@ -1,0 +1,594 @@
+{
+"asig": "fisica2",
+"tema": "t3",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Constante Valor (SI)\n Permeabilidad del vacío, μ_0 4π·10^(−7) T·m/A\n Carga elemental, e 1,6·10^(−19) C\n Masa del electrón, m_e 9,1·10^(−31) kg\n Masa del protón, m_p 1,67·10^(−27) kg\n Masa de la partícula α (2 p + 2 n) 6,64·10^(−27) kg, carga 2e\n Unidad de masa atómica, 1 u 1,66·10^(−27) kg\nTodos los ejemplos y ejercicios usan estos valores. La unidad de campo magnético en el SI es el tesla (T): 1 T = 1 N/(A·m) = 1 N·s/(C·m). Es una unidad grande: el campo de la Tierra en la superficie es de unos 5·10^(−5) T (50 µT), un imán de nevera da unos 5 mT, un altavoz unos 0,5 T y un equipo de resonancia magnética de hospital entre 1,5 y 3 T. Verás también el gauss (1 G = 10^(−4) T), por eso se dice que la Tierra tiene «medio gauss».\nLa fuerza de Lorentz, paso a paso\nUna carga q que se mueve con velocidad v en un campo magnético B sufre F = q·v × B. Cuatro cosas que conviene tener claras:\nMódulo: F = |q|·v·B·sen θ, con θ el ángulo entre v y B.\nDirección: perpendicular a v y a B a la vez (al plano que forman).\nSentido: el del producto vectorial v × B si q > 0, y el opuesto si q < 0.\nUna carga en reposo (v = 0) no sufre fuerza magnética, y una que se mueve a lo largo de B (θ = 0° ó 180°) tampoco.\nRegla de la mano derecha: coloca los dedos de la mano derecha apuntando como v, gíralos (por el camino corto) hacia B: el pulgar apunta como v × B. Otra versión: índice = v, corazón = B, pulgar = F (para carga positiva). Con carga negativa, la fuerza sale al revés. Entrénalo con el interactivo; es una de las cosas que más puntos pierde la gente por despiste.\nOjo: Para dibujar vectores perpendiculares al papel se usa ⊙ (el vector sale hacia ti: la punta de una flecha que viene hacia tu ojo) y ⊗ (entra: las plumas de la flecha que se aleja). Si B es ⊗ y un protón se mueve hacia la derecha, la fuerza va hacia arriba.\nLa fuerza magnética no hace trabajo\nComo F ⊥ v, el producto escalar F·v es cero en cada instante: la potencia es nula y la energía cinética no cambia. El campo magnético puede desviar una partícula, nunca acelerarla ni frenarla. Para aumentar la energía de una carga hace falta un campo eléctrico (así funciona un acelerador).\nSi hay campo eléctrico y magnético a la vez\nLa fuerza total sobre una carga es la suma de las dos: F = q(E + v × B). La parte eléctrica actúa también sobre cargas en reposo y sí hace trabajo; la magnética, no. Esta suma es la que usa el selector de velocidades.\nDe dónde sale la idea (un poco de historia)\nEn 1897 J. J. Thomson midió la relación carga/masa del electrón desviando un haz de rayos catódicos con campos E y B cruzados: ahí empezó la idea de que el átomo tiene partes. Hendrik Lorentz escribió la expresión completa de la fuerza hacia 1895. Y en 1820 Ørsted había visto, por casualidad en una clase, que una corriente desvía la aguja de una brújula: electricidad y magnetismo eran la misma cosa.",
+"Trayectoria circular: radio, periodo y frecuencia\nSi la carga entra perpendicular a un campo uniforme, la fuerza de Lorentz es la fuerza centrípeta: |q|·v·B = m·v²/r. De ahí:\nr = m·v/(|q|·B)   ·   T = 2πm/(|q|·B)   ·   f = |q|·B/(2πm)\nLo que hay que retener: el radio crece con la velocidad y con la masa, y disminuye con la carga y con el campo; el periodo no depende de la velocidad ni del radio. Una partícula rápida da un círculo grande, una lenta uno pequeño, y las dos tardan lo mismo en una vuelta. Un electrón da vueltas más pequeñas y más rápidas que un protón (su masa es 1 836 veces menor). El sentido de giro lo marca la mano derecha: un protón en un campo que entra en el papel gira en sentido antihorario; un electrón, en sentido horario.\nOjo: «r = m·v/(q·B)» sirve sólo si v es perpendicular a B. Si forman un ángulo θ, en esa fórmula va la componente v·sen θ, y además la carga avanza a lo largo de B con v·cos θ: la trayectoria es una hélice. Con θ = 0° la carga sigue recta, sin desviarse.\nEjemplos de la vida real: las auroras boreales son partículas solares que el campo terrestre obliga a describir hélices alrededor de las líneas de campo hasta los polos, donde chocan con el aire; en una cámara de burbujas la curvatura de cada traza permite saber la carga (hacia dónde se curva) y el momento m·v (radio) de una partícula nueva; el tubo de rayos catódicos de las viejas televisiones desviaba el haz con bobinas.\nSelector de velocidades\nSi en una zona hay un campo eléctrico E y uno magnético B perpendiculares entre sí y a la velocidad, las dos fuerzas son opuestas: qE hacia un lado y qvB hacia el otro. Sólo las partículas con qE = qvB siguen recto:\nv = E/B\nLa carga y la masa desaparecen: el selector filtra por velocidad, no por tipo de partícula. Si v > E/B gana la fuerza magnética; si v < E/B, la eléctrica. Pruébalo, incluido el electrón.\nEspectrómetro de masas\nTras el selector, los iones, todos con la misma velocidad v, entran en una cámara con otro campo B′ y describen una semicircunferencia de radio r = mv/(qB′). Chocan con una placa a una distancia 2r de la entrada. Como v, q y B′ son iguales, r ∝ m: los isótopos pesados caen más lejos. Midiendo 2r se despeja la masa, m = q·B′·r/v, y se identifican isótopos (¹²C frente a ¹⁴C, que se usa para datar restos orgánicos).\nCiclotrón\nUn ciclotrón son dos cajas en forma de «D» dentro de un campo B uniforme, con un campo eléctrico alterno en el hueco. La partícula describe semicircunferencias y cada vez que cruza el hueco el campo eléctrico la acelera. Como el periodo no depende de la velocidad, el campo eléctrico puede oscilar con frecuencia fija f = qB/2πm y siempre llega a tiempo. A medida que gana energía, el radio crece; al llegar al radio R de las «D» sale con v = qBR/m y energía cinética E_c = q²B²R²/2m. Con B = 1,5 T y R = 0,5 m, un protón sale con unos 27 MeV (ejercicio del tema).\nCuando la velocidad se acerca a c el periodo sí empieza a depender de v (relatividad) y el ciclotrón simple deja de funcionar; por eso en los aceleradores grandes se varía la frecuencia.",
+"Las cargas en movimiento crean campo magnético\nUna corriente crea un campo B a su alrededor. Su sentido sale de la regla de la mano derecha (versión «hilo»): pulgar en el sentido de la corriente (convencional, de + a −), los demás dedos se curvan como las líneas de B. En una espira o un solenoide se usa al revés: los dedos siguen la corriente y el pulgar da el sentido de B dentro.\nTres fuentes que hay que saber\n Fuente Módulo del campo Dónde\n Hilo recto muy largo B = μ_0I/(2πr) a distancia r del hilo; líneas circulares\n Espira circular (radio R, N vueltas) B = μ_0NI/(2R) en el centro de la espira\n Solenoide largo (N espiras, longitud L) B = μ_0NI/L = μ_0n I en su interior (uniforme); fuera ≈ 0\nCompara con lo que ya sabes de los campos central: en el hilo el campo cae como 1/r (no 1/r²), porque el hilo es infinito y la «fuente» no es un punto. Un solenoide es como un imán de barra: el interior tiene un campo uniforme e intenso, el equivalente magnético de las placas de un condensador. Para la PAU basta con las tres fórmulas; la de la espira fuera de su centro (sobre el eje, B = μ_0N I R²/[2(R² + x²)^(3/2)]) sirve para entender que el campo decae rápido al alejarse.\nEl hilo, la espira y el solenoide son casos de dos leyes: la de Biot-Savart (cada trozo de corriente aporta un poco de campo) y la de Ampère, que relaciona la circulación de B a lo largo de una curva cerrada con la corriente que la atraviesa. En Bachillerato no se hace el cálculo, pero explican por qué estas fórmulas tienen esa forma.\nSuperposición\nSi hay varias corrientes, el campo en un punto es la suma vectorial de los campos de cada una. El caso típico: dos hilos paralelos y un punto P del plano que los une. Dibuja el campo de cada hilo en P con la mano derecha (perpendicular a la línea que une P con el hilo), calcula su módulo con μ_0I/2πr y suma o resta según los sentidos.\nOjo: Los campos de dos hilos con corrientes del mismo sentido se restan entre los hilos (apuntan en sentidos opuestos) y se suman fuera; con corrientes de sentidos contrarios es al revés. Hay un punto neutro (B = 0) entre los hilos si las corrientes tienen el mismo sentido, y fuera, del lado del hilo de menor corriente, si son opuestas.\nLíneas de campo magnético y diferencias con el eléctrico\nLas líneas de B son cerradas: no nacen ni mueren en ningún sitio. Un imán partido en dos da dos imanes, cada uno con su norte y su sur: no existen monopolos magnéticos aislados (nunca se han observado). Por eso el flujo de B a través de una superficie cerrada es siempre cero.\n Campo eléctrico Campo magnético\n Lo crean cargas (en reposo o no) Lo crean cargas en movimiento (corrientes) e imanes\n Líneas abiertas: salen de + y entran en − Líneas cerradas; no hay monopolos\n Actúa sobre cualquier carga, también en reposo Sólo sobre cargas en movimiento\n Fuerza paralela al campo: q·E Fuerza perpendicular a B y a v\n Conservativo: hay potencial V No conservativo: no se define potencial escalar\n Hace trabajo y acelera la carga No hace trabajo; sólo desvía\nY una advertencia: en el tema 2 (campo eléctrico) las unidades de k eran 9·10^(9) N·m²/C²; aquí aparece μ_0. No son independientes: c = 1/√(ε_0μ_0) = 3·10^(8) m/s, y eso conecta con las ondas electromagnéticas (tema 6).",
+"Fuerza sobre un conductor\nLa corriente es un conjunto de cargas en movimiento; la suma de sus fuerzas de Lorentz da, sobre un tramo recto de longitud L, F = I·L × B, con el vector L orientado en el sentido de la corriente. Su módulo es F = B·I·L·sen θ. La dirección y el sentido se obtienen con la misma regla de la mano derecha que para una carga positiva (la corriente convencional ya es la de cargas positivas). Máxima si el cable es perpendicular al campo, nula si es paralelo.\nOjo: En la fórmula F = B I L sen θ, θ es el ángulo entre el conductor y B. En la de la espira, τ = N I A B sen θ, θ es el ángulo entre la normal a la espira y B. Si el enunciado da el ángulo con el plano de la espira, hay que pasar al complementario (sen θ se convierte en cos).\nFuerza entre dos corrientes paralelas\nEl hilo 1 crea en el hilo 2 un campo B_1 = μ_0I_1/(2πd) perpendicular al hilo; ese campo ejerce sobre un tramo L del hilo 2 una fuerza B_1·I_2·L. Por unidad de longitud:\nF/L = μ_0·I_1·I_2/(2π·d)\nCorrientes en el mismo sentido ⇒ se atraen; en sentidos contrarios ⇒ se repelen (justo al revés que las cargas de igual signo, y un clásico de «razone»). Cada hilo ejerce sobre el otro una fuerza del mismo módulo y sentido contrario (tercera ley de Newton), aunque I_1 ≠ I_2. Esta fuerza sirve para definir el amperio: es la intensidad que, circulando por dos hilos paralelos infinitos separados 1 m en el vacío, produce entre ellos una fuerza de 2·10^(−7) N por metro (definición histórica; hoy el amperio se define a partir de la carga elemental, y el valor de μ_0 es aproximado).\nMomento sobre una espira: el motor eléctrico\nEn una espira rectangular dentro de un campo uniforme, las fuerzas sobre dos lados opuestos son iguales y contrarias: la fuerza total es cero, pero forman un par que la hace girar. Su momento es τ = m × B, con m = N I A·n el momento magnético (n unitario normal, sentido por la mano derecha), y en módulo τ = N I A B sen θ. Es máximo con el plano de la espira paralelo a B (θ = 90°) y nulo con la espira perpendicular a B (θ = 0° estable, θ = 180° inestable). Un motor de corriente continua invierte I cada media vuelta (conmutador) para que τ no cambie de signo; un galvanómetro es lo mismo con un muelle que frena el giro y así mide I.\nPasar de que el motor gire a que genere electricidad es el tema 4: si en vez de pasar corriente a la espira la giras tú en un campo, aparece una fem inducida.",
+"5. Problema PAU 1: protón acelerado en un campo magnético\nUn protón, un campo B y una circunferenciaUn protón, inicialmente en reposo, se acelera con una diferencia de potencial de 2 000 V y entra perpendicularmente en un campo magnético uniforme de 0,2 T. Calcula: a) su velocidad al entrar; b) el radio de la trayectoria y su periodo; c) la fuerza magnética sobre él; d) ¿cambia su energía cinética dentro del campo?\nDatos: q = 1,6·10^(−19) C; m_p = 1,67·10^(−27) kg; ΔV = 2 000 V; B = 0,2 T; v ⊥ B. Esquema: un círculo de radio r, con B perpendicular al papel, v tangente y F hacia el centro.\na) Energía: el campo eléctrico hace un trabajo qΔV que pasa a energía cinética: qΔV = ½mv². v = √(2·1,6·10^(−19)·2 000/1,67·10^(−27)) = 6,19·10^(5) m/s.\nb) Radio: r = mv/(qB) = 1,67·10^(−27)·6,19·10^(5)/(1,6·10^(−19)·0,2) = 3,23·10^(−2) m (3,2 cm). Periodo: T = 2πm/(qB) = 2π·1,67·10^(−27)/(1,6·10^(−19)·0,2) = 3,28·10^(−7) s.\nc) Fuerza: F = qvB = 1,6·10^(−19)·6,19·10^(5)·0,2 = 1,98·10^(−14) N, perpendicular a v y a B, dirigida al centro. Comprobación: mv²/r da lo mismo.\nd) No: F ⊥ v ⇒ W = 0 ⇒ E_c constante (3,2·10^(−16) J = 2 keV). Sólo cambia la dirección de v.\nInterpretación: el protón da una circunferencia de 3 cm de radio en unos 0,33 µs; un electrón con la misma energía tendría un radio √1 836 ≈ 43 veces menor (misma energía, masa menor ⇒ mv menor).",
+"6. Problema PAU 2: dos hilos paralelos\nCampo en dos puntos y fuerza entre los hilosDos hilos rectilíneos, paralelos e indefinidos, separados 0,20 m, transportan I_1 = 6 A e I_2 = 9 A en el mismo sentido. Calcula: a) el campo magnético en el punto medio entre los hilos; b) el campo en un punto situado a 0,10 m del hilo 2, fuera de la zona entre hilos (a 0,30 m del hilo 1); c) la fuerza por unidad de longitud entre los hilos y si es atractiva o repulsiva; d) ¿existe algún punto entre los hilos donde B = 0?\nDatos: μ_0 = 4π·10^(−7) T·m/A; hilos en x = −0,10 m (1) y x = +0,10 m (2); corrientes hacia ti (⊙). Esquema: mano derecha, el campo de cada hilo es antihorario (a la derecha de un hilo apunta hacia arriba; a su izquierda, hacia abajo).\na) Punto medio (a 0,10 m de cada hilo): B_1 = 4π·10^(−7)·6/(2π·0,10) = 1,2·10^(−5) T hacia arriba (está a la derecha del 1); B_2 = 4π·10^(−7)·9/(2π·0,10) = 1,8·10^(−5) T hacia abajo (a la izquierda del 2). Se restan: B = 6·10^(−6) T hacia abajo.\nb) Punto a la derecha del hilo 2 (r_1 = 0,30 m, r_2 = 0,10 m): los dos campos apuntan hacia arriba. B_1 = 2·10^(−7)·6/0,30 = 4,0·10^(−6) T; B_2 = 2·10^(−7)·9/0,10 = 1,8·10^(−5) T. Se suman: B = 2,2·10^(−5) T hacia arriba.\nc) Fuerza por metro: F/L = μ_0I_1I_2/(2πd) = 2·10^(−7)·6·9/0,20 = 5,4·10^(−5) N/m. Corrientes en el mismo sentido: atractiva. El hilo 1 tira del 2 con la misma fuerza con que el 2 tira del 1.\nd) Punto neutro: entre los hilos los campos son opuestos; I_1/x = I_2/(d − x) ⇒ x = d·I_1/(I_1 + I_2) = 0,20·6/15 = 0,080 m del hilo 1 (más cerca del que lleva menos corriente). Aquí el punto medio da 6·10^(−6) T hacia abajo, porque domina el hilo 2.\nInterpretación: los campos se suman como vectores; el resultado entre hilos es menor que fuera. Misma estructura que el problema de dos masas del tema 1, con la diferencia de que aquí el sentido (mano derecha) decide si se suma o se resta.",
+"7. Cómo se pregunta en la PAU y cómo responder\nEn Madrid, el campo magnético suele aparecer como un problema (carga en un campo, o hilos con superposición y fuerza) y como una cuestión «razone». Los patrones más repetidos:\n Pregunta típica Lo que hay que decir\n ¿Realiza trabajo la fuerza magnética? No: F ⊥ v; E_c y |v| constantes; sólo cambia la dirección.\n ¿Qué trayectoria sigue una carga que entra ⊥ a B? Circunferencia (MCU), r = mv/(qB); si θ ≠ 90°, hélice; si θ = 0°, recta.\n ¿Cómo se mueve en un E y un B cruzados sin desviarse? qE = qvB ⇒ v = E/B, sea cual sea q y m.\n ¿Se atraen o repelen dos hilos? Mismo sentido de corriente: atracción; sentido contrario: repulsión.\n ¿Es conservativo el campo magnético? No: líneas cerradas, no hay potencial; la fuerza no hace trabajo.\n ¿Qué fuerza siente una carga en reposo en un campo B? Ninguna: F = qvB sen θ con v = 0.\n ¿Por qué gira una espira con corriente? Las fuerzas en lados opuestos forman un par: τ = N I A B sen θ.\nPlantilla para responder bien\nDibujo: ejes, B con ⊙/⊗, v, signo de la carga y F con la mano derecha.\nLey: Lorentz, igualar a la centrípeta, o campo del hilo y fuerza sobre el segundo hilo.\nFórmula literal antes de sustituir; después números con unidades del SI.\nVectores: dirección y sentido, sobre todo con cargas negativas y con superposición.\nUna frase que interprete.\nComprueba lo aprendido",
+"8. Practica con actividades\nTres actividades cortas para fijar unidades, contrastar los dos campos y el método de los problemas de cargas en un campo magnético."
+],
+"otros": "La fuerza de Lorentz es F = q·v × B: perpendicular a v y a B, nula si v ∥ B o si v = 0; con carga negativa el sentido se invierte (mano derecha).\nComo F ⊥ v, la fuerza magnética no hace trabajo: |v| y la energía cinética no cambian. Con v ⊥ B la carga describe una circunferencia de r = mv/(qB) y periodo T = 2πm/(qB), independiente de v.\nAplicaciones: selector de velocidades (v = E/B), espectrómetro de masas (r ∝ m) y ciclotrón (frecuencia fija f = qB/2πm).\nUna corriente crea campo: hilo B = μ₀I/2πr, centro de espira μ₀NI/2R, solenoide μ₀NI/L; las líneas de B son cerradas (no hay monopolos) y el campo no es conservativo.\nSobre un conductor, F = I·L × B; entre dos hilos paralelos, F/L = μ₀I₁I₂/2πd: se atraen si las corrientes van en el mismo sentido. Una espira sufre un par τ = N·I·A·B·sen θ (motor).\nCampo magnético\nQué estudia\nlas fuerzas sobre cargas y corrientes en movimiento y los campos que crean las corrientes\nB (T) · F (N) · r (m) · T (s) · I (A) · τ (N·m)\nØrsted\n1820\nuna corriente desvía una brújula\nAmpère\n1820–1826\nfuerza entre corrientes paralelas\nLorentz\n≈ 1895\nfuerza sobre una carga en E y B\nThomson\n1897\nmide e/m del electrón con E y B cruzados\nμ₀ = 4π·10⁻⁷ T·m/A\ne = 1,6·10⁻¹⁹ C\nm_e = 9,1·10⁻³¹ kg\nm_p = 1,67·10⁻²⁷ kg\nFuerza de Lorentz\nF = q·v × B, |F| = |q|·v·B·sen θ.\nPerpendicular a v y B; mano derecha, invertida si q < 0.\nNula si v = 0 o v ∥ B.\nCampo eléctrico\nCampo magnético\nactúa sobre cargas en reposo\nsólo en movimiento\nF ∥ E, hace trabajo\nF ⊥ v, no hace trabajo\nconservativo (V)\nno conservativo\nMovimiento en B uniforme\nv ⊥ B: circunferencia, r = mv/(qB).\nT = 2πm/(qB): no depende de v.\nθ ≠ 90°: hélice; θ = 0°: recta.\nSelector y espectrómetro\nSelector: qE = qvB ⇒ v = E/B.\nEspectrómetro: r = mv/(qB′), r ∝ m.\nCiclotrón: f = qB/2πm, E_c = q²B²R²/2m.\nSi v > E/B\nSi v < E/B\ngana F magnética\ngana F eléctrica\nCampo creado por corrientes\nHilo: B = μ₀I/(2πr).\nCentro de espira: μ₀NI/(2R); solenoide: μ₀NI/L.\nLíneas cerradas; no hay monopolos.\nFuente\nB\nhilo\n∝ 1/r\nespira (centro)\n∝ N·I/R\nsolenoide (dentro)\nuniforme, ∝ n·I\nFuerzas sobre conductores\nF = I·L × B, F = B·I·L·sen θ.\nHilos paralelos: F/L = μ₀I₁I₂/(2πd).\nCorrientes\nFuerza entre hilos\nmismo sentido\natracción\nsentidos contrarios\nrepulsión\nEspira y motor\nτ = N·I·A·B·sen θ (θ: normal-B).\nMáximo con el plano paralelo a B.\nEl conmutador invierte I: el motor sigue girando.\nLa fuerza magnética es perpendicular a v: curva la trayectoria pero no cambia la rapidez.\nr = mv/qB depende de la partícula; T = 2πm/qB no depende de v.\nCorrientes paralelas en el mismo sentido se atraen.\nCampo magnético: líneas cerradas, sin monopolos, no conservativo.\nTema 2 (campo eléctrico):\nF = q(E + v × B); comparación de ambos campos.\nTema 4 (inducción):\nespira que gira en B genera fem (motor al revés).\nMates II (producto vectorial) y FyQ I (fuerza centrípeta, MCU):\nbase de la mano derecha y del radio r.\nTesla (T)\nunidad de B: 1 T = 1 N/(A·m)\nFuerza de Lorentz\nF = q·v × B sobre una carga en movimiento\nRegla de la mano derecha\nda el sentido de v × B (invertir si q < 0)\nSelector de velocidades\nE y B cruzados: pasan las partículas con v = E/B\nEspectrómetro de masas\nsepara iones por el radio r = mv/(qB)\nCiclotrón\nacelera partículas con frecuencia fija f = qB/2πm\nLey de Ampère\nrelaciona la circulación de B con la corriente que atraviesa la curva\nSolenoide\nbobina larga; B = μ₀NI/L uniforme en su interior\nMomento magnético\nm = N·I·A (normal por la mano derecha); τ = m × B\nAmperio\nintensidad que da 2·10⁻⁷ N/m entre dos hilos a 1 m\nEl campo magnético desvía la carga pero no la acelera: su fuerza no hace trabajo.\nDato para recordar\nF ⊥ v ⇒ W = 0 ⇒ Ec constante\nTest: campo magnético\nUna carga positiva se mueve hacia la derecha en un campo B que entra en el papel. La fuerza magnética apunta…\nhacia arriba\nhacia abajo\nhacia la derecha\nhacia ti (sale del papel)\nv × B: x × (−z) = +y. Hacia arriba (y hacia abajo si la carga fuera negativa).\nSi se duplica la velocidad de una partícula que gira en un campo B uniforme (v ⊥ B), el periodo…\nno cambia\nse duplica\nse reduce a la mitad\nse cuadruplica\nT = 2πm/(qB) no depende de v; el radio sí se duplica.\n¿Qué trabajo realiza la fuerza magnética sobre una carga en movimiento?\nNulo, porque F ⊥ v\nPositivo siempre\nq·v·B·r\nDepende del periodo\nW = F·dr = 0: la fuerza es perpendicular al desplazamiento.\nDos hilos paralelos con corrientes en sentidos contrarios…\nse repelen\nse atraen\nno interaccionan\ngiran\nMismo sentido: atracción; contrario: repulsión.\nEn un selector de velocidades pasan sin desviarse las partículas con v =\nE/B\nB/E\nE·B\n√(E/B)\nqE = qvB ⇒ v = E/B.\nEn el interior de un solenoide largo el campo magnético es…\nuniforme y de valor μ₀NI/L\nnulo\nmáximo en los extremos\nproporcional a 1/r\nB = μ₀·n·I dentro; fuera es casi cero.\nAl duplicar la distancia a un hilo recto indefinido, el campo B…\nse reduce a la mitad\nse reduce a la cuarta parte\nse duplica\nno cambia\nB = μ₀I/(2πr) ∝ 1/r.\nEl campo magnético es no conservativo porque…\nsus líneas son cerradas\nes muy débil\nes un escalar\ndepende de la carga\nLíneas cerradas: la circulación no es cero (Ampère); no hay potencial.\n¿Qué falla aquí?\n«El electrón se mueve hacia la derecha con B ⊗: F = q v × B apunta hacia arriba».\nPara q < 0 la fuerza se invierte: apunta hacia abajo\nB ⊗ da fuerza hacia la derecha\nNo hay fuerza\nEs correcto\nx × (−z) = +y, pero q < 0 invierte el sentido.\n«Radio de un protón: r = m·v/(e·B) = 1,67·10⁻²⁷·10⁶/(1,6·10⁻¹⁹·0,1) = 1,04 cm».\nEs 1,04·10⁻¹ m = 10,4 cm; mal convertido\nLa fórmula es r = qB/mv\nFalta elevar v al cuadrado\nEs correcto\nEl cálculo da 0,104 m = 10,4 cm.\n«La fuerza magnética acelera al protón y por eso aumenta su energía».\nF ⊥ v: no hace trabajo y Ec no cambia\nSí, la fuerza acelera siempre\nSólo si v es pequeña\nEs correcto\nEl campo magnético sólo cambia la dirección de v.\n«Hilo de 5 A: a 0,1 m, B = 4π·10⁻⁷·5/0,1 = 6,3·10⁻⁵ T».\nFalta el 2π del denominador: B = 10⁻⁵ T\nDebe ir r², no r\nEs correcto\nμ₀ es 4π·10⁻⁷ N\nB = μ₀I/(2πr) = 10⁻⁵ T.\n«Dos hilos con corrientes en el mismo sentido se repelen, como las cargas del mismo signo».\nSe atraen; el magnetismo es al revés que en la electrostática\nSe repelen siempre\nNo se afectan\nEs correcto\nEl campo de uno ejerce sobre el otro una fuerza hacia él cuando las corrientes son paralelas.\n«Una carga en reposo en un campo B sufre F = qB».\nSi v = 0 no hay fuerza magnética\nEs correcto\nF = qB²\nF = q/B\nF = qvB sen θ: sin velocidad, no hay fuerza.\n«El campo en el centro de una espira de N vueltas es B = μ₀I/(2R), sin N».\nFalta el factor N: B = μ₀NI/(2R)\nEs correcto\nSobra el 2\nEs μ₀I·R/2\nCada vuelta aporta lo mismo: N veces el campo de una.\nTarjetas: campo magnético\nFuerza de Lorentz\nF = q·v × B; |F| = |q|·v·B·sen θ\nRadio de la trayectoria (v ⊥ B)\nr = m·v/(|q|·B)\nPeriodo y frecuencia\nT = 2πm/(|q|B); f = |q|B/(2πm); no dependen de v\nSelector de velocidades\nqE = qvB ⇒ v = E/B\nEspectrómetro de masas\nr = mv/(qB′); impacto a 2r; r ∝ m\nEnergía de salida de un ciclotrón\nEc = q²B²R²/(2m)\nCampo de un hilo\nB = μ₀I/(2πr), líneas circulares\nCampo en el centro de una espira\nB = μ₀NI/(2R)\nCampo en un solenoide\nB = μ₀NI/L = μ₀nI (dentro)\nFuerza sobre un conductor\nF = I·L × B; F = B·I·L·sen θ\nFuerza entre dos hilos paralelos\nF/L = μ₀I₁I₂/(2πd); mismo sentido ⇒ atracción\nMomento sobre una espira\nτ = N·I·A·B·sen θ = m × B\nHélice\nv no ⊥ B: r = mv sen θ/(qB); paso = v cos θ·T\nFuerza si hay E y B\nF = q(E + v × B)\nMagnitud, unidad y carácter\nUne cada magnitud con su unidad en el SI.\nCampo magnético B\nT = N/(A·m)\nFuerza de Lorentz\nN\nConstante μ₀\nT·m/A\nMomento magnético m = N·I·A\nA·m²\nMomento de giro τ\nN·m\nFrecuencia de ciclotrón\nHz\nQué hace cada campo\nClasifica cada afirmación según el campo al que corresponde.\nCampo eléctrico\nCampo magnético\nActúa sobre una carga en reposo\nSus líneas salen de las cargas positivas\nRealiza trabajo sobre la carga\nLa fuerza es perpendicular a v\nSus líneas son cerradas\nNo existen monopolos\nCarga en un campo B: los pasos\nOrdena el método para calcular la trayectoria de una carga.\nDibuja B (⊙/⊗), v y el signo de la carga.\nObtén el sentido de F con la mano derecha (invierte si q < 0).\nIguala F = |q|vB con la fuerza centrípeta mv²/r.\nDespeja r = mv/(|q|B) y T = 2πm/(|q|B).\nSustituye en el SI y da el resultado con unidades.\nInterpreta: no hay trabajo, Ec constante.\nFuerzas y campos magnéticos\nSituación\nExpresión\nFuerza sobre una carga\nF = q·v × B\nRadio / periodo (v ⊥ B)\nr = mv/(qB) · T = 2πm/(qB)\nSelector de velocidades\nv = E/B\nHilo recto\nB = μ₀I/(2πr)\nCentro de una espira\nB = μ₀NI/(2R)\nSolenoide (interior)\nB = μ₀NI/L\nConductor\nF = I·L × B\nDos hilos paralelos\nF/L = μ₀I₁I₂/(2πd)\nEspira\nτ = N·I·A·B·sen θ\nMano derecha\nQué quieres\nCómo\nF sobre carga +\ndedos en v → hacia B; pulgar = F\nF sobre carga −\nlo mismo y se invierte\nB de un hilo\npulgar = I; dedos = líneas de B\nB en una espira\ndedos = I; pulgar = B dentro\nResolver un problema de carga en B\nDibuja B (⊙/⊗), v y el signo de q.\nSentido de F con la mano derecha.\n|q|vB = mv²/r.\nDespeja r y T.\nInterpreta: Ec constante.\nCon q negativa, invierte la fuerza.\nErrores típicos\nCarga negativa: mismo sentido de F que la positiva\nF se invierte\nF = q·v × B.\nB = μ₀I/(2π·r²)\nB = μ₀I/(2π·r)\nEl hilo da 1/r.\nLa fuerza magnética acelera la carga\nSólo la desvía\nF ⊥ v.\nHilos con I en el mismo sentido se repelen\nse atraen\nAl contrario que las cargas.\nmT sin pasar a T\n1 mT = 10⁻³ T\nUnidades del SI.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Una carga de 3 µC se mueve a 4·10⁵ m/s perpendicularmente a un campo de 0,2 T. Calcula la fuerza magnética.",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 0.24,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "a2",
+"enunciado": "Un electrón se mueve a 3·10⁶ m/s perpendicular a un campo de 0,02 T. Calcula el módulo de la fuerza magnética. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 9.6e-15,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "a3",
+"enunciado": "Un protón con v = 2·10⁶ m/s entra en un campo de 0,1 T formando 30° con él. Calcula la fuerza. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 1.6e-14,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "a4",
+"enunciado": "Calcula el radio de la trayectoria de un protón que entra perpendicularmente en un campo de 0,1 T con v = 10⁶ m/s. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "r =",
+"tipo": "num",
+"ok": 0.104375,
+"tol": 0.01,
+"unidad": "m"
+},
+{
+"id": "a5",
+"enunciado": "Un electrón con v = 4·10⁶ m/s entra perpendicularmente en un campo de 5 mT. Calcula el radio de su órbita. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "r =",
+"tipo": "num",
+"ok": 0.00455,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a6",
+"enunciado": "Calcula el periodo del movimiento circular de un electrón en un campo uniforme de 0,01 T. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 3.5736e-09,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "a7",
+"enunciado": "Calcula el campo magnético a 5 cm de un hilo rectilíneo muy largo por el que circulan 10 A. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "B =",
+"tipo": "num",
+"ok": 4e-05,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "a8",
+"enunciado": "Calcula el campo en el centro de una espira circular de 10 cm de radio por la que circulan 5 A. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "B =",
+"tipo": "num",
+"ok": 3.1416e-05,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "a9",
+"enunciado": "Un solenoide de 1 000 espiras y 0,5 m de longitud lleva 2 A. Calcula el campo en su interior. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "B =",
+"tipo": "num",
+"ok": 0.0050265,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "a10",
+"enunciado": "Un tramo de 0,3 m de conductor con 5 A es perpendicular a un campo de 0,4 T. Calcula la fuerza.",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 0.6,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "a11",
+"enunciado": "Dos hilos paralelos separados 10 cm transportan 10 A cada uno. Calcula la fuerza por unidad de longitud entre ellos. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "F/L =",
+"tipo": "num",
+"ok": 0.0002,
+"tol": null,
+"unidad": "N/m"
+},
+{
+"id": "a12",
+"enunciado": "Una bobina de 50 espiras, 200 cm² y 2 A está en un campo de 0,3 T con su plano paralelo al campo. Calcula el momento de giro.",
+"etiqueta": "τ =",
+"tipo": "num",
+"ok": 0.6,
+"tol": null,
+"unidad": "N·m"
+},
+{
+"id": "b1",
+"enunciado": "Un protón se mueve hacia la derecha en un campo magnético que sale del papel (⊙). La fuerza sobre él apunta…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"hacia abajo",
+"hacia arriba",
+"hacia la derecha",
+"hacia la izquierda"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "La fuerza magnética sobre una carga en movimiento…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"no cambia su energía cinética",
+"aumenta su energía cinética",
+"disminuye su energía cinética",
+"siempre la frena"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "Una partícula cargada entra en una zona con E y B cruzados y no se desvía. Su velocidad vale…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"E/B",
+"E·B",
+"B/E",
+"depende de su carga y su masa"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "Dos hilos paralelos con corrientes del mismo sentido…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se atraen",
+"se repelen",
+"no se afectan",
+"giran sin moverse"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "Un electrón en reposo en un campo magnético sufre una fuerza magnética.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "Un electrón en reposo en un campo magnético sufre una fuerza magnética.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"F = qvB sen θ vale 0 si v = 0",
+"F = qB siempre",
+"los electrones siempre sufren fuerza",
+"depende de la dirección de B"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "El periodo de una partícula que describe circunferencias en un campo B uniforme no depende de su velocidad.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v2.2",
+"enunciado": "El periodo de una partícula que describe circunferencias en un campo B uniforme no depende de su velocidad.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"T = 2πm/(qB) no contiene v",
+"T = 2πr/v y v es fija",
+"T depende de v al cuadrado",
+"sólo si B es débil"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "Las líneas de campo magnético son cerradas.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v3.2",
+"enunciado": "Las líneas de campo magnético son cerradas.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"no existen monopolos magnéticos",
+"salen de los polos norte y mueren en los sur sin continuar",
+"salen de las cargas positivas",
+"sólo son cerradas en los solenoides"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "La fuerza magnética sobre una carga en movimiento es paralela al campo B.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v4.2",
+"enunciado": "La fuerza magnética sobre una carga en movimiento es paralela al campo B.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"es perpendicular a B y a v",
+"es paralela a v",
+"es paralela a B si q > 0",
+"es paralela a B si v ⊥ B"
+],
+"ok": 0
+},
+{
+"id": "p1.1",
+"enunciado": "Un electrón, inicialmente en reposo, se acelera con 500 V y entra perpendicularmente en un campo de 2 mT. Calcula: a) su velocidad; b) el radio de su órbita. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "a) v =",
+"tipo": "num",
+"ok": 13259871,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p1.2",
+"enunciado": "Un electrón, inicialmente en reposo, se acelera con 500 V y entra perpendicularmente en un campo de 2 mT. Calcula: a) su velocidad; b) el radio de su órbita. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "b) r =",
+"tipo": "num",
+"ok": 0.0377078,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p2.1",
+"enunciado": "En un selector de velocidades hay E = 3·10⁴ V/m y B = 0,06 T. Los protones que lo atraviesan sin desviarse entran después en otro campo de 0,2 T perpendicular a su velocidad. Calcula: a) su velocidad; b) el radio de su órbita. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "a) v =",
+"tipo": "num",
+"ok": 500000,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p2.2",
+"enunciado": "En un selector de velocidades hay E = 3·10⁴ V/m y B = 0,06 T. Los protones que lo atraviesan sin desviarse entran después en otro campo de 0,2 T perpendicular a su velocidad. Calcula: a) su velocidad; b) el radio de su órbita. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "b) r =",
+"tipo": "num",
+"ok": 0.02609375,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p3.1",
+"enunciado": "Un ion con carga +e y velocidad 10⁵ m/s entra en un espectrómetro con B′ = 0,5 T y choca con la placa a 10 cm del punto de entrada. Calcula: a) su masa; b) su número másico (1 u = 1,66·10⁻²⁷ kg). (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "a) m =",
+"tipo": "num",
+"ok": 4e-26,
+"tol": null,
+"unidad": "kg"
+},
+{
+"id": "p3.2",
+"enunciado": "Un ion con carga +e y velocidad 10⁵ m/s entra en un espectrómetro con B′ = 0,5 T y choca con la placa a 10 cm del punto de entrada. Calcula: a) su masa; b) su número másico (1 u = 1,66·10⁻²⁷ kg). (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "b) A =",
+"tipo": "num",
+"ok": 24.096,
+"tol": 0.01,
+"unidad": "u"
+},
+{
+"id": "p4.1",
+"enunciado": "Un ciclotrón tiene B = 1,5 T y las «D» miden R = 0,5 m. Para protones, calcula: a) la frecuencia del campo eléctrico; b) la energía cinética máxima al salir. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "a) f =",
+"tipo": "num",
+"ok": 22872567,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p4.2",
+"enunciado": "Un ciclotrón tiene B = 1,5 T y las «D» miden R = 0,5 m. Para protones, calcula: a) la frecuencia del campo eléctrico; b) la energía cinética máxima al salir. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "b) E_c =",
+"tipo": "num",
+"ok": 4.3114e-12,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p5",
+"enunciado": "¿A qué distancia de un hilo recto largo que lleva 8 A el campo magnético vale 4·10⁻⁵ T? (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "r =",
+"tipo": "num",
+"ok": 0.04,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p6",
+"enunciado": "Dos hilos paralelos, separados 10 cm, llevan 4 A y 8 A en sentidos contrarios. Calcula el módulo del campo en el punto medio. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "B =",
+"tipo": "num",
+"ok": 4.8e-05,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "p7",
+"enunciado": "Dos hilos paralelos separados 0,4 m llevan 3 A y 9 A en el mismo sentido. ¿A qué distancia del hilo de 3 A, entre los dos, el campo es nulo?",
+"etiqueta": "x =",
+"tipo": "num",
+"ok": 0.1,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p8",
+"enunciado": "Un conductor de 0,25 m con 6 A forma 30° con un campo uniforme de 0,8 T. Calcula la fuerza sobre él.",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 0.6,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "p9",
+"enunciado": "Dos hilos paralelos separados 6 cm llevan 5 A y 12 A. Calcula la fuerza sobre un tramo de 2 m de cualquiera de ellos. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 0.0004,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "p10",
+"enunciado": "¿Cuántas espiras debe tener un solenoide de 40 cm de longitud, con 2 A, para crear en su interior 0,01 T? (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 1591.5,
+"tol": 0.01,
+"unidad": "espiras"
+},
+{
+"id": "p11",
+"enunciado": "Una bobina de 20 espiras de 5 cm de radio lleva 3 A. Calcula el campo en su centro. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "B =",
+"tipo": "num",
+"ok": 0.00075398,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "p12.1",
+"enunciado": "Un protón con v = 10⁶ m/s entra en un campo de 0,1 T formando 60° con él. Calcula: a) el radio de la hélice; b) su paso (avance por vuelta). (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "a) r =",
+"tipo": "num",
+"ok": 0.0903914,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p12.2",
+"enunciado": "Un protón con v = 10⁶ m/s entra en un campo de 0,1 T formando 60° con él. Calcula: a) el radio de la hélice; b) su paso (avance por vuelta). (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "b) paso =",
+"tipo": "num",
+"ok": 0.327904,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "d1",
+"enunciado": "Un protón y un electrón entran con la misma velocidad perpendicularmente en el mismo campo B. ¿Cuál describe una circunferencia mayor?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el protón: mayor masa, mayor radio",
+"el electrón: tiene más carga",
+"las dos iguales",
+"ninguna: no se desvían"
+],
+"ok": 0
+},
+{
+"id": "v5.1",
+"enunciado": "Dos hilos paralelos con corrientes de sentidos contrarios se atraen.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v5.2",
+"enunciado": "Dos hilos paralelos con corrientes de sentidos contrarios se atraen.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"se repelen: el campo de uno empuja al otro hacia fuera",
+"se atraen porque las cargas opuestas se atraen",
+"no se afectan",
+"sólo se atraen si I₁ = I₂"
+],
+"ok": 0
+},
+{
+"id": "v6.1",
+"enunciado": "Una carga que entra paralela a las líneas de campo magnético sigue una trayectoria recta.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v6.2",
+"enunciado": "Una carga que entra paralela a las líneas de campo magnético sigue una trayectoria recta.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"sen θ = 0 ⇒ F = 0",
+"el campo siempre desvía",
+"describe una espiral",
+"su velocidad se anula"
+],
+"ok": 0
+},
+{
+"id": "d2",
+"enunciado": "En una espira rectangular, el momento de giro es máximo cuando…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"su plano es paralelo a B",
+"su plano es perpendicular a B",
+"no hay corriente",
+"es cero siempre"
+],
+"ok": 0
+},
+{
+"id": "d3",
+"enunciado": "Si se duplica el campo magnético B en el que gira una partícula (misma v), su radio…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se reduce a la mitad",
+"se duplica",
+"no cambia",
+"se reduce a la cuarta parte"
+],
+"ok": 0
+},
+{
+"id": "q1",
+"enunciado": "Un haz de iones atraviesa sin desviarse una zona con E = 10⁴ V/m y B = 0,1 T. Si se quita el campo eléctrico, los iones describen una circunferencia de 5 cm de radio. Calcula su relación carga/masa.",
+"etiqueta": "q/m =",
+"tipo": "num",
+"ok": 20000000,
+"tol": null,
+"unidad": "C/kg"
+},
+{
+"id": "q2.1",
+"enunciado": "Un hilo recto con 50 A lleva la corriente hacia el norte. A 5 cm, un electrón se mueve paralelo al hilo, también hacia el norte, con v = 2·10⁶ m/s. Calcula: a) el campo en el electrón; b) la fuerza sobre él; c) razona si el electrón se acerca o se aleja del hilo. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "a) B =",
+"tipo": "num",
+"ok": 0.0002,
+"tol": null,
+"unidad": "T"
+},
+{
+"id": "q2.2",
+"enunciado": "Un hilo recto con 50 A lleva la corriente hacia el norte. A 5 cm, un electrón se mueve paralelo al hilo, también hacia el norte, con v = 2·10⁶ m/s. Calcula: a) el campo en el electrón; b) la fuerza sobre él; c) razona si el electrón se acerca o se aleja del hilo. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "b) F =",
+"tipo": "num",
+"ok": 6.4e-17,
+"tol": null,
+"unidad": "N"
+},
+{
+"id": "q2.3",
+"enunciado": "Un hilo recto con 50 A lleva la corriente hacia el norte. A 5 cm, un electrón se mueve paralelo al hilo, también hacia el norte, con v = 2·10⁶ m/s. Calcula: a) el campo en el electrón; b) la fuerza sobre él; c) razona si el electrón se acerca o se aleja del hilo. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "c) El electrón…",
+"tipo": "opcion",
+"opciones": [
+"se aleja del hilo (repulsión)",
+"se acerca al hilo (atracción)",
+"no se desvía",
+"gira alrededor del hilo sin cambiar de distancia"
+],
+"ok": 0
+},
+{
+"id": "q3",
+"enunciado": "Un hilo horizontal de 20 cm y 10 g está en un campo horizontal de 0,5 T perpendicular al hilo. ¿Qué intensidad debe circular para que el hilo quede suspendido sin caer? (g = 9,8 m/s².)",
+"etiqueta": "I =",
+"tipo": "num",
+"ok": 0.98,
+"tol": 0.01,
+"unidad": "A"
+},
+{
+"id": "q4",
+"enunciado": "Iones ²⁰Ne⁺ y ²²Ne⁺ (masa = A·u, 1 u = 1,66·10⁻²⁷ kg) entran con v = 2·10⁵ m/s en un espectrómetro con B′ = 0,2 T. Calcula la distancia entre los puntos de impacto. (e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg; μ_0 = 4π·10^(−7) T·m/A)",
+"etiqueta": "Δd =",
+"tipo": "num",
+"ok": 0.0415,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q5",
+"enunciado": "Una bobina de 200 espiras rectangulares de 5 × 8 cm lleva 1,5 A en un campo de 0,4 T. La normal al plano de la bobina forma 30° con el campo. Calcula el momento de giro.",
+"etiqueta": "τ =",
+"tipo": "num",
+"ok": 0.24,
+"tol": null,
+"unidad": "N·m"
+},
+{
+"id": "q6",
+"enunciado": "Un electrón da una vuelta completa en un campo magnético uniforme. El trabajo realizado por la fuerza magnética en esa vuelta es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"cero",
+"positivo, 2πr·F",
+"negativo",
+"igual a su energía cinética"
+],
+"ok": 0
+}
+],
+"hechos": []
+}
