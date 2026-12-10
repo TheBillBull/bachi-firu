@@ -1,0 +1,770 @@
+{
+"asig": "fisica2",
+"tema": "t8",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Constante Valor (SI)\n Velocidad de la luz en el vacío, c 3·10^(8) m/s\n Carga elemental, e (1 eV = 1,6·10^(−19) J) 1,6·10^(−19) C\n Masa del electrón, m_e 9,1·10^(−31) kg\n Masa del protón, m_p 1,67·10^(−27) kg\n Unidad de masa atómica, 1 u 1,66·10^(−27) kg\n Constante de Planck, h 6,63·10^(−34) J·s\nCon ellas, la energía en reposo del electrón sale m_ec² = 8,19·10^(−14) J = 0,512 MeV. Los libros dan 0,511 MeV (usan constantes con más cifras): la diferencia es del 0,2 %, menor que la tolerancia de la corrección.\nLa relatividad de Galileo: lo que nos dice el sentido común\nYa en el siglo XVII Galileo sabía que dentro de un barco que navega suave y recto no se puede saber, con experimentos mecánicos, si el barco se mueve: una bola cae igual que en tierra y un pez nada igual en su pecera. Es el principio de relatividad: las leyes de la física son las mismas en todos los sistemas de referencia inerciales (los que no aceleran ni giran, es decir, los que se mueven con velocidad constante unos respecto a otros).\nEn la física de Galileo y Newton, además, las velocidades se suman: si en el tren que va a 30 m/s lanzas una pelota hacia delante a 10 m/s, desde el andén se mide 40 m/s. Y el tiempo y las distancias son iguales para todos. Esto funciona perfectamente… hasta que se aplica a la luz.\nEl problema de la luz: Maxwell y el «éter»\nLas ecuaciones de Maxwell (tema 7) predicen que las ondas electromagnéticas viajan a c = 1/√(μ_0ε_0) ≈ 3·10^(8) m/s, un valor fijo. ¿Respecto a qué? Como las ondas del sonido necesitan aire y las del mar necesitan agua, se supuso que la luz necesitaba un medio, el éter luminífero, en reposo absoluto. La Tierra, al moverse por el éter a unos 30 km/s en su órbita, debería sentir un «viento de éter», y la velocidad de la luz medida debería depender de la dirección, como la del sonido depende del viento.\nMichelson y Morley (1887): el experimento que no encontró nada\nAlbert Michelson y Edward Morley construyeron un interferómetro: un rayo de luz se divide en dos que recorren dos brazos perpendiculares, se reflejan en espejos y vuelven a juntarse. Si hubiera viento de éter, el rayo que va a favor y en contra del viento tardaría un poco distinto que el que va de lado, y al girar el aparato las franjas de interferencia se habrían desplazado. No se desplazaron: la velocidad de la luz era la misma en todas las direcciones y en todas las épocas del año. Dicho con una imagen: nadaban a favor y en contra de una corriente que no existía.\nLos dos postulados de Einstein (1905)\nEn vez de salvar el éter con parches, Einstein tomó el resultado como un principio y construyó la teoría a partir de dos postulados:\nPrincipio de relatividad: las leyes de la física (también las del electromagnetismo) son las mismas en todos los sistemas de referencia inerciales.\nConstancia de c: la velocidad de la luz en el vacío vale c para todos los observadores inerciales, sea cual sea el movimiento de la fuente o del observador.\nEl segundo choca con la suma de velocidades: si una nave que va a 0,9c enciende un faro hacia delante, desde la nave y desde la Tierra se mide la luz a c, no a 1,9c. Para que esto sea posible no queda más remedio que cambiar lo que Galileo daba por obvio: el tiempo y la longitud dejan de ser iguales para todos los observadores. Las dos secciones siguientes lo cuantifican.\nOjo: El éter no se «refuta» solo con Michelson-Morley, pero sobra: el resultado nulo es lo que cuenta la PAU. Y ojo con una idea frecuente: la relatividad no dice que «todo es relativo»; dice que las leyes y la velocidad c son absolutas (iguales para todos), y que lo que depende del observador son los intervalos de tiempo y de espacio.\nLa simultaneidad deja de ser absoluta\nUna consecuencia inmediata: dos sucesos simultáneos para un observador pueden no serlo para otro en movimiento. Imagina un vagón con una lámpara en el centro que se enciende; la luz llega a la vez a las dos paredes para quien va dentro. Para quien mira desde el andén, la pared de atrás avanza hacia la luz y la de delante se aleja, pero la luz va a c en los dos sentidos: llega antes a la pared de atrás. Esta «pérdida de la simultaneidad» es la raíz de la dilatación del tiempo y de la contracción de la longitud.",
+"Un reloj de luz y la fórmula sin trucos\nConstruye un reloj con dos espejos separados una distancia d; un pulso de luz rebota entre ellos y cada «tic» es un viaje de ida y vuelta: Δt_0 = 2d/c. Si ese reloj va en una nave, para quien va en ella el pulso sube y baja en vertical. Para quien lo ve pasar con velocidad v, el pulso recorre una trayectoria oblicua, más larga, y como la luz sigue yendo a c, tarda más. Con Pitágoras: (c·Δt/2)² = d² + (v·Δt/2)². Despejando:\nΔt = γ·Δt_0   con   γ = 1√(1 − v²/c²)\n(En el texto original del tema la fracción se ve «1√1 − v²/c²»: se lee γ = 1 dividido entre la raíz de 1 − v²/c².) Como v < c, γ ≥ 1 y el tiempo medido Δt es siempre mayor o igual que el propio Δt_0.\nOjo: Tiempo propio: ¿quién lo mide? El tiempo propio Δt_0 es el que mide un solo reloj, el que está presente en los dos sucesos (los ve en el mismo lugar): el reloj que viaja con la nave, o con el muón. El otro observador necesita dos relojes sincronizados en dos lugares y mide un tiempo mayor. Antes de sustituir, pregúntate: «¿qué reloj está en reposo respecto a los dos sucesos?». Ese es Δt_0.\nEl factor γ: cuándo importa de verdad\n v / c v (m/s) γ Comentario\n 0,0000008 (avión) 250 1 + 3,5·10^(−13) Imperceptible; solo con relojes atómicos\n 0,1 3·10^(7) 1,005 Efecto del 0,5 %\n 0,5 1,5·10^(8) 1,155 Efecto del 15 %\n 0,6 1,8·10^(8) 1,25 Número «bonito»: 3-4-5\n 0,8 2,4·10^(8) 1,667 Otro número bonito: 5/3\n 0,9 2,7·10^(8) 2,294 Más del doble\n 0,99 2,97·10^(8) 7,09 Siete veces\n 0,998 (muón) 2,994·10^(8) 15,8 Cada segundo propio, 15,8 fuera\nA velocidades cotidianas, γ ≈ 1 + v²/(2c²): una cifra tan pequeña que la mecánica de Newton es una aproximación perfecta. La relatividad «se nota» cuando v se acerca a una fracción apreciable de c: electrones en un tubo de rayos X o en un acelerador, partículas de los rayos cósmicos, núcleos que se desintegran. Juega con la curva: γ casi no se mueve hasta 0,5c y luego se dispara.\nLos muones: la prueba que cae del cielo\nCuando los rayos cósmicos chocan con la alta atmósfera (a unos 10 km de altura) producen muones, partículas inestables que se desintegran en promedio a los τ_0 = 2,2 µs de su propio reloj. Aun a 0,998c, la física clásica dice que recorrerían solo 0,998·3·10^(8)·2,2·10^(−6) ≈ 660 m antes de desintegrarse, y casi ninguno llegaría al suelo. Y sin embargo se detectan muchos. La explicación: desde la Tierra su reloj va γ = 15,8 veces más lento, así que viven (visto desde aquí) Δt = 15,8·2,2 = 35 µs y recorren ≈ 10 km. Es la comprobación experimental más directa de la dilatación del tiempo; el problema 1 la desarrolla con números.\nOjo: ¿Quién tiene razón, la Tierra o el muón? Los dos, cada uno en su sistema. Desde la Tierra: el reloj del muón va lento y le da tiempo a llegar. Desde el muón: su reloj va normal, pero la atmósfera está contraída (sección 3) y solo debe recorrer unos 660 m. Distinta explicación, mismo resultado: el muón llega. Lo que no existe es una contradicción.",
+"Longitud propia y longitud medida\nLa longitud propia L_0 de un objeto es la que mide un observador en reposo respecto a él (la de la regla en tu mesa). Un observador que ve pasar el objeto con velocidad v mide, a lo largo de la dirección del movimiento:\nL = L_0γ = L_0·√(1 − v²/c²)\nSiempre L ≤ L_0: la longitud propia es la máxima. Las dimensiones perpendiculares al movimiento no cambian (una nave a 0,9c mide lo mismo de alto y de ancho, pero su largo se acorta a 0,436 de su valor).\nDe dónde sale: es el mismo efecto que la dilatación\nPara medir la longitud de algo que se mueve hay que anotar a la vez dónde están sus dos extremos. Pero «a la vez» depende del observador (sección 1). Una forma limpia de verlo es con el tiempo: un observador de la estación ve pasar una nave de longitud propia L_0 a velocidad v y cronometra cuánto tarda en pasar delante de él: Δt = L/v. El piloto, que ve la estación moverse hacia atrás a v, cronometra Δt_0 = L_0/v. Los dos sucesos (morro y cola pasan por la estación) ocurren en el mismo punto para la estación, así que el tiempo propio lo mide la estación y el del piloto es mayor: L_0/v = γ·L/v ⇒ L = L_0/γ. La contracción es la dilatación del tiempo vista de otra manera.\nUna nave de 100 m a 0,8cUna nave tiene 100 m de longitud propia y pasa ante una estación a 0,8c. ¿Cuánto mide para la estación y cuánto tarda en pasar?\nγ = 1/√(1 − 0,64) = 1/0,6 = 1,667.\nL = L_0/γ = 100/1,667 = 60 m.\nTiempo en la estación: Δt = L/v = 60/(2,4·10^(8)) = 2,5·10^(−7) s (propio, mide un solo reloj).\nTiempo en la nave: 100/(2,4·10^(8)) = 4,17·10^(−7) s = 1,667·2,5·10^(−7) ✓.\nOjo: La contracción no es «ver» más corto: es lo que miden observadores con relojes y reglas sincronizados. Lo ves en las fotos distorsionado por el tiempo que tarda la luz en llegar. Y es recíproca: desde la nave, es la estación la que se contrae. La longitud propia es la del objeto en su sistema de reposo. Distinguir cuál es esa longitud es el 90 % de estos problemas.",
+"Energía en reposo: E₀ = mc²\nLa conclusión más famosa: un cuerpo de masa m en reposo tiene una energía E_0 = m·c² sólo por existir. Masa y energía son dos caras de la misma magnitud; c² (9·10^(16) m²/s²) es el factor de cambio de unidades. De ahí que 1 g de materia equivalga a 9·10^(13) J (la energía de ≈ 20 000 toneladas de TNT) y que, en las reacciones nucleares (tema 10), una pérdida diminuta de masa —el defecto de masa— se libere como una energía enorme: E = Δm·c².\nEnergía total, cinética y momento: lo que cambia a velocidades altas\nCuando un cuerpo se mueve, su energía total es mayor que la de reposo. Con el factor γ de la sección 2:\n Magnitud Expresión relativista Límite v ≪ c\n Energía total E = γ·mc² mc² + ½mv²\n Energía en reposo E_0 = mc² —\n Energía cinética E_c = E − E_0 = (γ − 1)·mc² ½mv²\n Momento lineal p = γ·m·v mv\n Relación útil E² = (pc)² + (mc²)² —\n Partícula sin masa (fotón) E = pc —\nLa energía cinética relativista es (γ − 1)mc², y no ½mv²: a baja velocidad, desarrollando γ ≈ 1 + v²/2c², las dos coinciden. A v = 0,1c la fórmula clásica se equivoca solo en el 0,75 %; a 0,6c, en un 28 % (comprueba ambas cifras en el simulador). Como E = γmc² crece sin límite cuando v → c, acelerar un cuerpo con masa hasta c exigiría energía infinita: c es el límite de velocidad.\nCómo se resuelven los problemas de energía relativista\nCalcula E_0 = mc² (en J, y en MeV si te lo piden).\nCalcula γ a partir de v, o a partir de la energía: γ = 1 + E_c/E_0 = E/E_0.\nObtén lo que pidan: E_c = (γ − 1)E_0; E = γE_0; p = γmv; v = c·√(1 − 1/γ²).\nComprueba con E² = (pc)² + (mc²)² si tienes dudas.\nOjo: Dos errores clásicos. (1) Usar ½mv² a velocidades de 0,5c o más. (2) Decir que «la masa aumenta con la velocidad»: la masa m es una propiedad de la partícula y no cambia; lo que crece con la velocidad es la energía total (y el momento). En los libros antiguos oirás «masa relativista» = γm; el currículo actual la evita.",
+"5. Unidades: eV, MeV y MeV/c²\nLos julios son enormes para una partícula. Por eso en física atómica y nuclear se usa el electronvoltio (eV): la energía que gana un electrón (carga e) al acelerarse con una diferencia de potencial de 1 V, E = q·ΔV = 1,6·10^(−19) C · 1 V.\n1 eV = 1,6·10^(−19) J   ·   1 keV = 10³ eV   ·   1 MeV = 10⁶ eV = 1,6·10^(−13) J   ·   1 GeV = 10⁹ eV\nPaso de julios a MeV: dividir entre 1,6·10^(−13). Por ejemplo, m_ec² = 8,19·10^(−14) J ÷ 1,6·10^(−13) = 0,512 MeV; m_pc² = 1,503·10^(−10) J = 939 MeV. Un electrón acelerado desde el reposo por una diferencia de potencial de 200 kV tiene E_c = 200 keV = 0,2 MeV sin hacer más cuentas.\nMasas en MeV/c²\nComo E_0 = mc², se puede dar la masa de una partícula como m = E_0/c² y medirla en MeV/c²: electrón 0,512 MeV/c²; protón 939 MeV/c²; 1 u = 931 MeV/c² (con las constantes de Madrid: 1,66·10^(−27)·9·10^(16)/1,6·10^(−13) = 933,75; los libros dan 931,5 por usar c = 2,998·10⁸). Es la unidad natural para el defecto de masa: 1 u de masa ⇔ ≈ 931 MeV. Del mismo modo, el momento se expresa en MeV/c (pc en MeV).\n Magnitud Unidad habitual en partículas Equivalencia SI\n Energía eV, keV, MeV, GeV 1 MeV = 1,6·10^(−13) J\n Masa MeV/c² (o u) 1 MeV/c² = 1,6·10^(−13)/9·10^(16) = 1,78·10^(−30) kg\n Momento MeV/c 1 MeV/c = 5,33·10^(−22) kg·m/s\nOjo: Ojo con el paso de unidades en un examen: primero decide si el resultado se pide en J o en MeV, y no mezcles. Si m está en kg, E sale en J; para pasar a MeV divide entre 1,6·10^(−13). Un error típico es dividir entre 1,6·10^(−19) y quedarse en eV sin darse cuenta.",
+"6. Cuándo importa la relatividad (y lo que no dice)\nAplicaciones en las que no se puede ignorar\nGPS: los relojes de los satélites (a 3,9 km/s) van más lentos por su velocidad (≈ −7 µs al día) y, por la relatividad general (gravedad más débil), más rápidos (≈ +45 µs al día). Sin corregir el balance (+38 µs/día), el error de posición crecería ≈ 11 km al día, porque 1 µs de error de reloj son 300 m.\nAceleradores de partículas (LHC): un protón con energía de 7 TeV tiene γ ≈ 7500 y se mueve a 0,999999991c; solo se diseña bien con la relatividad.\nRayos cósmicos y muones: sección 2.\nPET médico: un positrón y un electrón se aniquilan y su masa se convierte en dos fotones de 0,511 MeV cada uno, que detecta el aparato.\nEl Sol: pierde ≈ 4,2·10⁹ kg de masa cada segundo, convertidos en luz (problema 3).\nQué no dice la relatividad (ideas que se confunden)\n Idea errónea Lo correcto\n «Todo es relativo» Las leyes físicas y c son iguales para todos; lo relativo son los intervalos de tiempo y de espacio\n «La masa aumenta con la velocidad» m no cambia; aumentan E = γmc² y p = γmv\n «Nada puede ir más rápido que c» Ningún cuerpo con masa puede alcanzarla ni superarla; la luz (sin masa) va siempre a c\n «El reloj en movimiento se atrasa de verdad solo para él» Es recíproco: cada observador ve el reloj del otro más lento. Ninguna asimetría hasta que uno acelera para volver\n «Un cuerpo en movimiento se encoge en las tres direcciones» Solo en la dirección del movimiento\nLa paradoja de los gemelos, sin misterio\nUna gemela viaja a 0,8c a una estrella a 4 años-luz y vuelve. Para la Tierra el viaje dura 10 años; el reloj de la viajera mide 10/γ = 6 años; al volver, ella es 4 años más joven. ¿Por qué no es simétrico? Porque ella cambia de sistema de referencia al dar la vuelta (acelera), y su sistema de reposo no es inercial en todo el viaje; el hermano de la Tierra sí lo es siempre. La asimetría es real, y está confirmada con relojes atómicos en aviones.\nFuera del temario de la PAU de Madrid queda la suma relativista de velocidades (u = (u′ + v)/(1 + u′v/c²)), pero ya habrás visto lo importante: la luz de una linterna lanzada desde una nave sigue viajando a c.",
+"7. Problema PAU 1: dilatación del tiempo y contracción (muones)\nMuones que llegan al sueloUn muón creado en la alta atmósfera viaja hacia el suelo a v = 0,98c. Su vida media propia es τ_0 = 2,2 µs. (c = 3·10^(8) m/s). a) Calcula γ. b) ¿Cuánto dura su vida medida desde la Tierra? c) ¿Qué distancia recorre vista desde la Tierra, y cuánto sería sin relatividad? d) ¿Qué espesor de atmósfera «ve» el muón?\nDatos: v/c = 0,98; τ_0 = 2,2·10^(−6) s (tiempo propio: lo mide el reloj del muón, que está en los dos sucesos).\na) γ = 1/√(1 − 0,98²) = 1/√0,0396 = 1/0,19900 = 5,03.\nb) Δt = γτ_0 = 5,03·2,2 µs = 11,1 µs (5 veces más que la vida propia).\nc) d = v·Δt = 0,98·3·10^(8)·1,106·10^(−5) = 3,25·10^(3) m ≈ 3,25 km. Sin relatividad: vτ_0 = 0,98·3·10^(8)·2,2·10^(−6) = 647 m.\nd) Desde el muón, los 3,25 km de atmósfera se contraen: L = L_0/γ = 3250/5,03 = 647 m, justo lo que recorre en su vida propia vτ_0 = 647 m. Mismo suceso, dos explicaciones coherentes.\nInterpretación: con la física clásica el muón recorrería solo 647 m y casi ninguno llegaría al suelo; con la relatividad recorre 3,25 km y los detectores confirman que llegan. Cuanto mayor es γ, más lejos llegan.",
+"8. Problema PAU 2: energía de un electrón acelerado\nElectrón acelerado por 200 kVUn electrón parte del reposo y se acelera con una diferencia de potencial de 2,0·10^(5) V. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg). a) Energía cinética en J y en MeV. b) Su energía en reposo. c) γ y velocidad. d) Qué velocidad daría la fórmula clásica.\na) E_c = e·ΔV = 1,6·10^(−19)·2·10^(5) = 3,2·10^(−14) J = 0,20 MeV.\nb) E_0 = m_ec² = 9,1·10^(−31)·9·10^(16) = 8,19·10^(−14) J = 0,512 MeV.\nc) γ = 1 + E_c/E_0 = 1 + 3,2/8,19 = 1,391. v = c·√(1 − 1/γ²) = c·√(1 − 0,517) = 0,695c = 2,08·10^(8) m/s.\nd) Clásica: v = √(2E_c/m) = √(2·3,2·10^(−14)/9,1·10^(−31)) = 2,65·10^(8) m/s = 0,88c: un 27 % de más.\nInterpretación: con solo 200 kV (un tubo de rayos X), el electrón ya va al 70 % de c y la mecánica de Newton falla de forma notable; sin relatividad se calcularían mal los microscopios electrónicos.",
+"9. Problema PAU 3: masa que se convierte en energía\nEl Sol pierde masaEl Sol radia una potencia de 3,8·10^(26) W. (c = 3·10^(8) m/s). a) ¿Cuánta masa convierte en energía cada segundo? b) ¿Y en un año (365 días)? c) Si la masa del Sol es 2·10^(30) kg, ¿qué fracción pierde en un año?\nPlanteamiento: E = Δm·c², y P = E/t.\na) Δm/t = P/c² = 3,8·10^(26)/9·10^(16) = 4,2·10^(9) kg/s.\nb) 1 año = 3,15·10^(7) s ⇒ Δm = 4,22·10^(9)·3,15·10^(7) = 1,3·10^(17) kg.\nc) 1,33·10^(17)/2·10^(30) = 6,7·10^(−14).\nInterpretación: 4 millones de toneladas por segundo suena brutal, pero es una fracción 10^(−13) de la masa al año: el Sol puede brillar miles de millones de años.",
+"10. Cómo se pregunta en la PAU y cómo responder\nEn Madrid el tema aparece sobre todo en cuestiones teóricas cortas (de 1 a 1,5 puntos) y en algún problema numérico sencillo mezclado con física cuántica o nuclear:\nPostulados y Michelson-Morley: enuncia los dos postulados y di qué resultado tuvo el experimento y por qué contradecía la suma galileana de velocidades.\nDilatación y contracción: «un astronauta viaja a 0,8c; ¿qué mide cada uno?». Pasos: identifica el tiempo o la longitud propia, calcula γ, aplica Δt = γΔt_0 o L = L_0/γ.\nE = mc²: energía liberada por una pérdida de masa; pasar de J a MeV.\nEnergía cinética relativista: (γ − 1)mc² y compararla con ½mv².\nOjo: Plantilla para «razone»: 1) el principio (postulado o fórmula con su significado); 2) la expresión con las magnitudes definidas (cuál es propia); 3) el cálculo o el límite (v ≪ c ⇒ γ ≈ 1); 4) una frase de conclusión con unidades. Un «razone» sin fórmula o sin decir quién mide el tiempo propio pierde puntos.\nPractica con las siguientes actividades: un test de diez preguntas, otro de «¿qué falla aquí?» con errores de examen, y tarjetas con las fórmulas.",
+"11. Practica con actividades\nTres actividades cortas para fijar vocabulario, distinguir física clásica y relativista y recordar el método en los problemas de energía."
+],
+"otros": "Los dos postulados (1905): las leyes de la física son iguales en todos los sistemas inerciales y la luz va a c para todos. Michelson-Morley (1887) no detectó el éter; la suma galileana de velocidades falla con la luz.\nγ = 1/√(1 − v²/c²) ≥ 1. Para v ≪ c, γ ≈ 1 y la física de Newton vale; solo se nota cerca de c.\nDilatación del tiempo: Δt = γ·Δt₀. El tiempo propio Δt₀ lo mide el reloj que está presente en los dos sucesos. Contracción: L = L₀/γ, solo a lo largo del movimiento; L₀ es la longitud medida en reposo.\nE₀ = mc²; E = γmc²; E_c = (γ − 1)mc² (≈ ½mv² si v ≪ c); p = γmv; E² = (pc)² + (mc²)². La masa m no cambia con v.\n1 eV = 1,6·10⁻¹⁹ J; 1 MeV = 1,6·10⁻¹³ J. Con c = 3·10⁸: m_ec² = 0,512 MeV; m_pc² = 939 MeV. Ningún cuerpo con masa alcanza c.\nRelatividad especial\nQué estudia\ncómo medimos tiempos, longitudes y energías cuando hay velocidades cercanas a c\nc (m/s) · γ (sin unidades) · Δt (s) · L (m) · E (J, eV) · p (kg·m/s)\nMichelson y Morley\n1887\nno detectan el «viento de éter»\nAlbert Einstein\n1905\nrelatividad especial y E = mc²\nMuones atmosféricos\n1941\nRossi y Hall miden su vida más larga: prueba directa de la dilatación\nc = 3·10⁸ m/s\n1 eV = 1,6·10⁻¹⁹ J\nm_ec² = 0,512 MeV\nPostulados\nMismas leyes físicas en todo sistema inercial.\nLa luz en el vacío va a c para todos.\nMichelson-Morley: sin éter, sin «viento».\nGalileo\nEinstein\nvelocidades se suman\nla luz va a c siempre\nt y L absolutos\nt y L dependen del observador\nFactor γ y tiempo\nγ = 1/√(1 − v²/c²) ≥ 1.\nΔt = γ·Δt₀: el reloj en movimiento va lento.\nSi v ≪ c, γ ≈ 1.\nTiempo propio Δt₀\nTiempo medido Δt\nun reloj, en los dos sucesos\ndos relojes en dos lugares\nel más corto\nmayor: γ·Δt₀\nLongitud\nL = L₀/γ solo en la dirección del movimiento.\nL₀ (propia): medida en reposo, la máxima.\nEs recíproca; los muones llegan por ella.\nMasa y energía\nE₀ = mc²: la masa en reposo es energía.\nE = γmc²; E_c = (γ − 1)mc².\nm no cambia; E y p sí.\nRelativista\nSi v ≪ c\n(γ − 1)mc²\n½mv²\nγmv\nmv\nγmc²\nmc² + ½mv²\nMomento y energía\np = γmv.\nE² = (pc)² + (mc²)².\nFotón: m = 0 ⇒ E = pc.\nFórmula\nSirve para\nγ = 1 + E_c/E₀\nhallar v desde la energía\nv = c√(1 − 1/γ²)\nhallar v desde γ\nUnidades\n1 eV = 1,6·10⁻¹⁹ J; 1 MeV = 1,6·10⁻¹³ J.\nJ → MeV: divide entre 1,6·10⁻¹³.\nMasas en MeV/c²; 1 u ≈ 931 MeV/c².\nc es igual para todos; t y L dependen del observador.\nΔt = γΔt₀ y L = L₀/γ: identifica antes qué es lo propio.\nE = γmc²; E_c = (γ − 1)mc²; la masa no crece.\nSi v ≪ c, vuelve la mecánica de Newton.\nTema 7 (inducción y ondas EM):\nlas ecuaciones de Maxwell fijan c; de ahí Einstein.\nTema 9 (física cuántica) y tema 10 (nuclear):\nE = mc² y eV/MeV; defecto de masa, fusión y fisión.\nFísica y Química I (cinemática y energía):\nlas fórmulas de Newton son el límite v ≪ c.\nMatemáticas II (límites):\nγ → ∞ cuando v → c; desarrollo γ ≈ 1 + v²/2c².\nSistema inercial\nel que no acelera ni gira: v constante respecto a otro\nPostulados de Einstein\nrelatividad de las leyes físicas y constancia de c\nFactor de Lorentz γ\nγ = 1/√(1 − v²/c²) ≥ 1\nTiempo propio\nel medido por el reloj presente en ambos sucesos\nDilatación del tiempo\nΔt = γ·Δt₀: el reloj que se mueve va más lento\nLongitud propia\nla medida en el sistema de reposo del objeto: la mayor\nContracción de la longitud\nL = L₀/γ, solo a lo largo del movimiento\nEnergía en reposo\nE₀ = mc²\nEnergía cinética relativista\nE_c = (γ − 1)mc²\nElectronvoltio\n1 eV = 1,6·10⁻¹⁹ J, energía de un electrón con 1 V\nγ casi no se mueve hasta 0,5c y luego se dispara.\nDato para recordar\nγ(0,6c) = 1,25 · γ(0,8c) = 5/3 · γ(0,99c) = 7,09\nTest: relatividad especial\nEl resultado del experimento de Michelson-Morley fue que…\nla velocidad de la luz es la misma en todas las direcciones: no hay «viento de éter»\nla luz va más rápida a favor del movimiento de la Tierra\nla luz necesita un medio para propagarse\nla velocidad de la luz depende de la época del año\nNo se desplazaron las franjas: la luz va a c en todas direcciones.\nUna nave que viaja a 0,9c enciende un faro hacia delante. Un observador en la Tierra mide la luz a…\nc\n1,9c\n0,1c\n0,9c\nSegundo postulado: c es igual para todos.\nUn reloj en movimiento respecto a ti, comparado con el tuyo…\nva más lento: Δt = γΔt₀\nva más rápido\nva igual\nse para siempre\nDilatación del tiempo, con γ ≥ 1.\nEl tiempo propio entre dos sucesos es el medido por…\nun solo reloj, presente en ambos sucesos\nel observador más rápido\ndos relojes sincronizados en lugares distintos\nel observador en la Tierra siempre\nEs el intervalo mínimo; los demás miden γ veces más.\nPara v = 0,6c, γ vale…\n1,25\n1,6\n0,8\n1,67\n1/√(1 − 0,36) = 1/0,8 = 1,25.\nUna regla se mueve a gran velocidad a lo largo de su longitud. Un observador en reposo mide…\nmenos que la longitud propia\nmás que la longitud propia\nlo mismo\ncero siempre\nL = L₀/γ ≤ L₀.\nLa energía cinética relativista de una partícula es…\n(γ − 1)mc²\n½mv²\nγmc²\nmc²\nE − E₀ = γmc² − mc².\n¿Qué ocurre con la masa m de una partícula al aumentar su velocidad?\nno cambia; aumentan su energía total y su momento\naumenta como γm\ndisminuye\nse convierte en energía\nm es una propiedad de la partícula; E = γmc² y p = γmv crecen.\nLos muones llegan al suelo aunque su vida media es de 2,2 µs porque…\nsu tiempo se dilata para el observador terrestre (o la atmósfera se contrae para ellos)\nviajan más rápido que la luz\nsu masa disminuye\nviven más en el aire que en el vacío\nDos descripciones del mismo hecho: dilatación del tiempo o contracción de la longitud.\n1 MeV equivale a…\n1,6·10⁻¹³ J\n1,6·10⁻¹⁹ J\n1,6·10⁻²⁵ J\n10⁶ J\n10⁶ eV · 1,6·10⁻¹⁹ J/eV.\n¿Qué falla aquí?\n«La luz de una nave a 0,5c, lanzada hacia delante, viaja a 1,5c para la Tierra».\nVa a c para todos los observadores\nEs correcto\nVa a 0,5c\nVa a 2c\nLa constancia de c es el segundo postulado.\n«Dos relojes en la Tierra miden el tiempo propio entre la salida y llegada de un tren».\nEl propio lo mide el reloj del tren (está presente en ambos sucesos); los de la Tierra miden más\nEs correcto\nEl propio es el mayor\nNo hay tiempo propio\nEl tiempo propio es el del reloj que viaja con los sucesos.\n«Un objeto en movimiento se hace más ancho y más largo».\nSolo se contrae, y solo a lo largo del movimiento\nEs correcto\nSe contrae en las tres direcciones\nSe dilata a lo largo\nLa contracción es L = L₀/γ en la dirección de v.\n«La masa de un electrón a 0,8c es 1,67 veces mayor que la de reposo».\nLa masa no cambia; su energía total es γmc² = 1,67·mc²\nEs correcto\nLa masa se duplica\nLa masa se anula\nm es invariante.\n«A 0,6c la energía cinética es ½mv²».\nHay que usar (γ − 1)mc²; ½mv² se queda corta (un 28 %)\nEs correcto\nEs mv²\nEs γ·½mv²\nCon γ = 1,25: (γ−1)mc² = 0,25mc², frente a 0,18mc² clásica.\n«γ = √(1 − v²/c²)».\nγ = 1/√(1 − v²/c²) ≥ 1\nEs correcto\nγ = 1 − v²/c²\nγ = √(1 + v²/c²)\nγ está en el denominador de la raíz: es ≥ 1.\n«Pasar de J a MeV: se divide entre 1,6·10⁻¹⁹».\nEntre 1,6·10⁻¹³ (eso da eV, no MeV)\nEs correcto\nSe multiplica por 1,6·10⁻¹³\nSe divide entre 10⁶ solo\n1 MeV = 10⁶·1,6·10⁻¹⁹ = 1,6·10⁻¹³ J.\n«Un cuerpo con masa puede alcanzar c con suficiente energía».\nHaría falta energía infinita: E = γmc² → ∞\nEs correcto\nSolo en el vacío\nSí, a 1,01c\nγ → ∞ cuando v → c.\nTarjetas: relatividad especial\nPostulados de Einstein\nLeyes iguales en sistemas inerciales; c igual para todos\nFactor de Lorentz\nγ = 1/√(1 − v²/c²) ≥ 1\nDilatación del tiempo\nΔt = γ·Δt₀ (Δt₀: tiempo propio)\nContracción de la longitud\nL = L₀/γ (L₀: longitud propia)\nEnergía en reposo\nE₀ = mc²\nEnergía total\nE = γmc²\nEnergía cinética relativista\nE_c = (γ − 1)mc²\nMomento relativista\np = γmv\nRelación E–p\nE² = (pc)² + (mc²)²; fotón: E = pc\nVelocidad desde γ\nv = c·√(1 − 1/γ²)\n1 eV / 1 MeV\n1,6·10⁻¹⁹ J / 1,6·10⁻¹³ J\nEnergía en reposo del electrón\nm_e c² = 8,19·10⁻¹⁴ J = 0,512 MeV\nEnergía en reposo del protón\nm_p c² = 1,50·10⁻¹⁰ J = 939 MeV\nγ para 0,6c y 0,8c\n1,25 y 5/3 ≈ 1,667\nConcepto y definición\nUne cada concepto con su significado.\nTiempo propio\nel medido por el reloj presente en los dos sucesos\nLongitud propia\nla medida en el sistema de reposo del objeto\nSistema inercial\nel que se mueve con velocidad constante\nDefecto de masa\nmasa que se convierte en energía: E = Δm·c²\nElectronvoltio\n1,6·10⁻¹⁹ J\nMeV/c²\nunidad de masa para partículas\n¿Clásica o relativista?\nClasifica cada afirmación según la física que la sostiene.\nFísica clásica (Galileo-Newton)\nRelatividad especial\nLas velocidades se suman siempre\nEl tiempo es el mismo para todos\nEc = ½mv² siempre\nLa luz va a c para todos los observadores\nEl reloj en movimiento va más lento\nE = γmc²\nProblema de energía relativista: los pasos\nOrdena el método.\nPasa los datos al SI y decide en qué unidades se piden los resultados (J o MeV).\nCalcula la energía en reposo E₀ = mc².\nCalcula γ a partir de v (o de E_c/E₀ + 1).\nObtén E = γE₀, E_c = (γ − 1)E₀ o p = γmv, según lo que pida.\nComprueba con E² = (pc)² + E₀² o con el límite v ≪ c.\nInterpreta el resultado con una frase y unidades.\nRelatividad especial: las fórmulas\nSituación\nExpresión\nFactor de Lorentz\nγ = 1/√(1 − v²/c²) ≥ 1\nDilatación del tiempo\nΔt = γ·Δt₀\nContracción de la longitud\nL = L₀/γ\nEnergía en reposo\nE₀ = mc²\nEnergía total\nE = γmc²\nEnergía cinética\nE_c = (γ − 1)mc²\nMomento\np = γmv\nRelación E–p\nE² = (pc)² + (mc²)²\nFotón\nE = pc\nVelocidad desde γ\nv = c√(1 − 1/γ²)\nValores que conviene saber\nv/c\nγ\n0,5\n1,155\n0,6\n1,25\n0,8\n1,667\n0,9\n2,294\n0,99\n7,09\nDilatación y contracción: método\nDecide qué es propio (un reloj presente en ambos sucesos; una longitud en reposo).\nCalcula γ.\nΔt = γΔt₀ ; L = L₀/γ.\nComprueba: lo propio es el menor tiempo y la mayor longitud.\nInterpreta con una frase.\nSin movimiento relativo no hay efecto: γ = 1.\nErrores típicos\nγ = √(1 − v²/c²)\nγ = 1/√(1 − v²/c²) ≥ 1\nγ nunca es menor que 1.\nLa luz va a c + v de la nave\nva a c\nSegundo postulado.\nLa masa aumenta con v\naumentan E y p; m invariante\nE = γmc².\nEc = ½mv² a 0,8c\nEc = (γ − 1)mc²\nEl error clásico es enorme.\nJ → MeV: ÷ 1,6·10⁻¹⁹\n÷ 1,6·10⁻¹³\nEso da eV, no MeV.\nContracción en las tres direcciones\nsolo a lo largo de v\nLas perpendiculares no cambian.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Calcula el factor de Lorentz γ de una nave que viaja a v = 0,6c.",
+"etiqueta": "γ =",
+"tipo": "num",
+"ok": 1.25,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a2",
+"enunciado": "Calcula γ para v = 0,8c.",
+"etiqueta": "γ =",
+"tipo": "num",
+"ok": 1.6666667,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a3",
+"enunciado": "Calcula γ para una partícula que viaja a 0,5c.",
+"etiqueta": "γ =",
+"tipo": "num",
+"ok": 1.1547005,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a4",
+"enunciado": "Un reloj viaja a 0,6c y mide un intervalo propio de 4 s. ¿Cuánto dura ese intervalo para un observador en reposo?",
+"etiqueta": "Δt =",
+"tipo": "num",
+"ok": 5,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "a5",
+"enunciado": "Un fenómeno dura 10 s medido por un observador en la Tierra; ocurre en una nave que viaja a 0,8c. ¿Cuánto dura medido en la nave (tiempo propio)?",
+"etiqueta": "Δt₀ =",
+"tipo": "num",
+"ok": 6,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "a6",
+"enunciado": "Un tren tiene una longitud propia de 50 m y viaja a 0,6c. ¿Cuánto mide para un observador en el andén?",
+"etiqueta": "L =",
+"tipo": "num",
+"ok": 40,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a7",
+"enunciado": "Calcula la energía en reposo de 1 kg de materia. (c = 3·10^(8) m/s)",
+"etiqueta": "E₀ =",
+"tipo": "num",
+"ok": 90000000000000000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a8",
+"enunciado": "Calcula la energía en reposo del electrón en julios. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "E₀ =",
+"tipo": "num",
+"ok": 8.19e-14,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a9",
+"enunciado": "Expresa en MeV la energía en reposo del electrón (8,19·10⁻¹⁴ J). (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "E₀ =",
+"tipo": "num",
+"ok": 0.511875,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "a10",
+"enunciado": "Una reacción libera 4,5·10¹⁴ J. ¿Qué masa se ha convertido en energía? (c = 3·10^(8) m/s)",
+"etiqueta": "Δm =",
+"tipo": "num",
+"ok": 0.005,
+"tol": null,
+"unidad": "kg"
+},
+{
+"id": "a11",
+"enunciado": "Expresa 2 MeV en julios. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 3.2e-13,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a12",
+"enunciado": "Calcula la energía en reposo del protón en MeV. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_p = 1,67·10^(−27) kg)",
+"etiqueta": "E₀ =",
+"tipo": "num",
+"ok": 939.375,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "b1",
+"enunciado": "El segundo postulado de Einstein dice que…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la velocidad de la luz en el vacío es la misma para todos los observadores inerciales",
+"la luz necesita éter para propagarse",
+"las velocidades siempre se suman",
+"nada se mueve en reposo absoluto"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "Para v ≪ c, γ vale aproximadamente…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"1",
+"0",
+"∞",
+"v/c"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "El tiempo propio entre dos sucesos es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el menor posible, medido por un reloj presente en ambos",
+"el mayor posible",
+"el mismo para todos",
+"el que mide el observador más lento"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "La energía en reposo de una partícula de masa m es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"mc²",
+"½mc²",
+"mv²",
+"m·c"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "La velocidad de la luz en el vacío depende de la velocidad de la fuente que la emite.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "La velocidad de la luz en el vacío depende de la velocidad de la fuente que la emite.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"es c para todos los observadores",
+"suma la velocidad de la fuente",
+"solo si la fuente se acerca",
+"depende del color"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "El factor γ puede ser menor que 1.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v2.2",
+"enunciado": "El factor γ puede ser menor que 1.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"γ = 1/√(1 − v²/c²) ≥ 1 siempre",
+"si v es muy pequeña",
+"si v > c",
+"si la masa es grande"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "Un cuerpo en movimiento se contrae en la dirección perpendicular a su velocidad.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "Un cuerpo en movimiento se contrae en la dirección perpendicular a su velocidad.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"solo se contrae a lo largo del movimiento",
+"se contrae en las tres direcciones",
+"solo se contrae si es esférico",
+"se dilata"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "La luz de una linterna lanzada desde una nave en movimiento sigue viajando a c respecto a la Tierra.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v4.2",
+"enunciado": "La luz de una linterna lanzada desde una nave en movimiento sigue viajando a c respecto a la Tierra.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"segundo postulado: c es igual para todos",
+"se suma a la velocidad de la nave",
+"la luz se frena",
+"depende de la nave"
+],
+"ok": 0
+},
+{
+"id": "p1",
+"enunciado": "¿A qué velocidad (en fracción de c) debe moverse un reloj para que γ = 2?",
+"etiqueta": "v/c =",
+"tipo": "num",
+"ok": 0.8660254,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p2.1",
+"enunciado": "Un muón (vida propia 2,2 µs) viaja a 0,98c respecto a la Tierra. (c = 3·10^(8) m/s) Calcula: a) su vida medida desde la Tierra; b) la distancia que recorre vista desde la Tierra.",
+"etiqueta": "a) Δt =",
+"tipo": "num",
+"ok": 11.055416,
+"tol": null,
+"unidad": "µs"
+},
+{
+"id": "p2.2",
+"enunciado": "Un muón (vida propia 2,2 µs) viaja a 0,98c respecto a la Tierra. (c = 3·10^(8) m/s) Calcula: a) su vida medida desde la Tierra; b) la distancia que recorre vista desde la Tierra.",
+"etiqueta": "b) d =",
+"tipo": "num",
+"ok": 3250.2923,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p3.1",
+"enunciado": "Una nave viaja a la estrella de una distancia propia de 10 años-luz (medida desde la Tierra) a 0,8c. Calcula: a) el tiempo del viaje medido en la Tierra; b) el medido por la tripulación.",
+"etiqueta": "a) t Tierra =",
+"tipo": "num",
+"ok": 12.5,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "p3.2",
+"enunciado": "Una nave viaja a la estrella de una distancia propia de 10 años-luz (medida desde la Tierra) a 0,8c. Calcula: a) el tiempo del viaje medido en la Tierra; b) el medido por la tripulación.",
+"etiqueta": "b) t nave =",
+"tipo": "num",
+"ok": 7.5,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "p4",
+"enunciado": "Una partícula inestable tiene una vida propia de 2·10⁻⁸ s. En un acelerador se observa que vive 5·10⁻⁸ s. ¿A qué velocidad (fracción de c) va?",
+"etiqueta": "v/c =",
+"tipo": "num",
+"ok": 0.9165151,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p5",
+"enunciado": "Una regla de 1 m pasa junto a ti a 0,9c, a lo largo de su longitud. ¿Cuánto mide para ti?",
+"etiqueta": "L =",
+"tipo": "num",
+"ok": 0.4358899,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p6",
+"enunciado": "Calcula la energía cinética de un electrón que viaja a 0,6c. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "E_c =",
+"tipo": "num",
+"ok": 2.0475e-14,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p7.1",
+"enunciado": "Un electrón se mueve a 0,8c. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) Calcula: a) su energía total; b) su energía cinética; c) su momento lineal.",
+"etiqueta": "a) E =",
+"tipo": "num",
+"ok": 1.365e-13,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p7.2",
+"enunciado": "Un electrón se mueve a 0,8c. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) Calcula: a) su energía total; b) su energía cinética; c) su momento lineal.",
+"etiqueta": "b) E_c =",
+"tipo": "num",
+"ok": 5.46e-14,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p7.3",
+"enunciado": "Un electrón se mueve a 0,8c. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) Calcula: a) su energía total; b) su energía cinética; c) su momento lineal.",
+"etiqueta": "c) p =",
+"tipo": "num",
+"ok": 3.64e-22,
+"tol": null,
+"unidad": "kg·m/s"
+},
+{
+"id": "p8.1",
+"enunciado": "Un electrón parte del reposo y se acelera con 2,0·10⁵ V. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) Calcula su factor γ y su velocidad en fracción de c.",
+"etiqueta": "γ =",
+"tipo": "num",
+"ok": 1.3907204,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p8.2",
+"enunciado": "Un electrón parte del reposo y se acelera con 2,0·10⁵ V. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) Calcula su factor γ y su velocidad en fracción de c.",
+"etiqueta": "v/c =",
+"tipo": "num",
+"ok": 0.694956,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p9.1",
+"enunciado": "Se convierten por completo 1,0 g de masa en energía. (c = 3·10^(8) m/s) Calcula la energía en J y en kWh (1 kWh = 3,6·10⁶ J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 90000000000000,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p9.2",
+"enunciado": "Se convierten por completo 1,0 g de masa en energía. (c = 3·10^(8) m/s) Calcula la energía en J y en kWh (1 kWh = 3,6·10⁶ J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 25000000,
+"tol": null,
+"unidad": "kWh"
+},
+{
+"id": "p10",
+"enunciado": "El Sol radia 3,8·10²⁶ W. ¿Cuánta masa pierde cada segundo? (c = 3·10^(8) m/s)",
+"etiqueta": "Δm/t =",
+"tipo": "num",
+"ok": 4222222200,
+"tol": null,
+"unidad": "kg/s"
+},
+{
+"id": "p11.1",
+"enunciado": "Un protón se mueve con una energía total igual al doble de su energía en reposo. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_p = 1,67·10^(−27) kg) Calcula su energía cinética en MeV y su velocidad en fracción de c.",
+"etiqueta": "E_c =",
+"tipo": "num",
+"ok": 939.375,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "p11.2",
+"enunciado": "Un protón se mueve con una energía total igual al doble de su energía en reposo. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_p = 1,67·10^(−27) kg) Calcula su energía cinética en MeV y su velocidad en fracción de c.",
+"etiqueta": "v/c =",
+"tipo": "num",
+"ok": 0.8660254,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p12",
+"enunciado": "Un electrón tiene una energía cinética de 1,0 MeV. Calcula su momento en forma de pc (en MeV). Usa E₀ = 0,511875 MeV.",
+"etiqueta": "pc =",
+"tipo": "num",
+"ok": 1.4225857,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "p13.1",
+"enunciado": "Una nave viaja a 0,6c hacia una estrella a 9 años-luz (distancia medida desde la Tierra). Calcula el tiempo del viaje: a) en la Tierra; b) en la nave.",
+"etiqueta": "a) t Tierra =",
+"tipo": "num",
+"ok": 15,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "p13.2",
+"enunciado": "Una nave viaja a 0,6c hacia una estrella a 9 años-luz (distancia medida desde la Tierra). Calcula el tiempo del viaje: a) en la Tierra; b) en la nave.",
+"etiqueta": "b) t nave =",
+"tipo": "num",
+"ok": 12,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "p14",
+"enunciado": "Un tubo pasa a 0,8c a lo largo de su eje y un observador mide 30 m. ¿Cuál es su longitud propia?",
+"etiqueta": "L₀ =",
+"tipo": "num",
+"ok": 50,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p15.1",
+"enunciado": "En una reacción nuclear desaparece una masa de 0,20 u. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) (1 u = 1,66·10⁻²⁷ kg). Calcula la energía liberada en J y en MeV.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 2.988e-11,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p15.2",
+"enunciado": "En una reacción nuclear desaparece una masa de 0,20 u. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) (1 u = 1,66·10⁻²⁷ kg). Calcula la energía liberada en J y en MeV.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 186.75,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "p16",
+"enunciado": "Un fotón tiene una energía de 2 MeV. Calcula su momento lineal. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "p =",
+"tipo": "num",
+"ok": 1.0666667e-21,
+"tol": null,
+"unidad": "kg·m/s"
+},
+{
+"id": "d1",
+"enunciado": "Un observador mide la duración de un viaje de una nave entre dos puntos A y B (fijos en su sistema). ¿Quién mide el tiempo propio?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la nave, que está presente en los dos sucesos",
+"el observador en reposo en A y B",
+"ambos miden lo mismo",
+"ninguno"
+],
+"ok": 0
+},
+{
+"id": "d2",
+"enunciado": "Al aumentar la velocidad de una partícula hacia c, su energía total…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"tiende a infinito",
+"tiende a mc²",
+"tiende a cero",
+"se mantiene"
+],
+"ok": 0
+},
+{
+"id": "d3.1",
+"enunciado": "Para v = 0,1c, la energía cinética clásica ½mv² difiere de la relativista en menos del 1 %.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "d3.2",
+"enunciado": "Para v = 0,1c, la energía cinética clásica ½mv² difiere de la relativista en menos del 1 %.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"γ ≈ 1,005 y (γ−1)mc² = 0,00504mc² frente a 0,005mc²",
+"difiere en un 28 %",
+"difiere en un factor 2",
+"son siempre muy distintas"
+],
+"ok": 0
+},
+{
+"id": "d4.1",
+"enunciado": "Desde la nave que viaja a 0,8c, la longitud de la estación en su sistema de reposo parece mayor que su longitud propia.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "d4.2",
+"enunciado": "Desde la nave que viaja a 0,8c, la longitud de la estación en su sistema de reposo parece mayor que su longitud propia.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"también se contrae (es recíproco): L < L₀",
+"se dilata",
+"queda igual",
+"depende del color"
+],
+"ok": 0
+},
+{
+"id": "q1.1",
+"enunciado": "Una viajera va a 0,8c a una estrella a 4 años-luz (distancia medida desde la Tierra) y vuelve de inmediato a la misma velocidad. Calcula: a) la duración del viaje medida en la Tierra; b) lo que envejece la viajera.",
+"etiqueta": "a) t Tierra =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "q1.2",
+"enunciado": "Una viajera va a 0,8c a una estrella a 4 años-luz (distancia medida desde la Tierra) y vuelve de inmediato a la misma velocidad. Calcula: a) la duración del viaje medida en la Tierra; b) lo que envejece la viajera.",
+"etiqueta": "b) t viajera =",
+"tipo": "num",
+"ok": 6,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "q2",
+"enunciado": "¿A qué velocidad (m/s) debe moverse un reloj para que su tiempo se dilate un 1 %? (c = 3·10^(8) m/s)",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 42111228,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "q3",
+"enunciado": "Un electrón viaja a 0,1c. ¿En qué porcentaje la energía cinética clásica ½mv² se queda corta respecto a la relativista? Responde (E_c rel − E_c cl)/E_c rel en %. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "error =",
+"tipo": "num",
+"ok": 0.7506281,
+"tol": 0.01,
+"unidad": "%"
+},
+{
+"id": "q4",
+"enunciado": "¿Qué energía hay que dar a un electrón para pasar de 0,6c a 0,8c? (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "ΔE =",
+"tipo": "num",
+"ok": 3.4125e-14,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "q5.1",
+"enunciado": "Muones que viajan a 0,998c se producen a 10 km de altura (vida propia 2,2 µs). Calcula qué fracción llega al suelo: a) con relatividad; b) sin relatividad (la vida media se mide igual en todos los sistemas). Se cumple N/N₀ = exp(−t/τ₀) con t el tiempo transcurrido según el reloj del muón. (c = 3·10^(8) m/s)",
+"etiqueta": "a) con relatividad N/N₀ =",
+"tipo": "num",
+"ok": 0.3830054,
+"tol": 0.02,
+"unidad": ""
+},
+{
+"id": "q5.2",
+"enunciado": "Muones que viajan a 0,998c se producen a 10 km de altura (vida propia 2,2 µs). Calcula qué fracción llega al suelo: a) con relatividad; b) sin relatividad (la vida media se mide igual en todos los sistemas). Se cumple N/N₀ = exp(−t/τ₀) con t el tiempo transcurrido según el reloj del muón. (c = 3·10^(8) m/s)",
+"etiqueta": "b) sin relatividad N/N₀ =",
+"tipo": "num",
+"ok": 2.5503146e-07,
+"tol": 0.05,
+"unidad": ""
+},
+{
+"id": "q6.1",
+"enunciado": "Un protón tiene una energía total de 3000 MeV. Con E₀ = 939,375 MeV, calcula: a) γ; b) v/c; c) pc en MeV.",
+"etiqueta": "a) γ =",
+"tipo": "num",
+"ok": 3.1936128,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "q6.2",
+"enunciado": "Un protón tiene una energía total de 3000 MeV. Con E₀ = 939,375 MeV, calcula: a) γ; b) v/c; c) pc en MeV.",
+"etiqueta": "b) v/c =",
+"tipo": "num",
+"ok": 0.9497119,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "q6.3",
+"enunciado": "Un protón tiene una energía total de 3000 MeV. Con E₀ = 939,375 MeV, calcula: a) γ; b) v/c; c) pc en MeV.",
+"etiqueta": "c) pc =",
+"tipo": "num",
+"ok": 2849.1358,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "q7.1",
+"enunciado": "En la fusión deuterio + tritio se liberan 17,6 MeV por reacción. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) (1 u = 1,66·10⁻²⁷ kg). ¿Qué defecto de masa hay, en kg y en u?",
+"etiqueta": "Δm =",
+"tipo": "num",
+"ok": 3.1288889e-29,
+"tol": null,
+"unidad": "kg"
+},
+{
+"id": "q7.2",
+"enunciado": "En la fusión deuterio + tritio se liberan 17,6 MeV por reacción. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg) (1 u = 1,66·10⁻²⁷ kg). ¿Qué defecto de masa hay, en kg y en u?",
+"etiqueta": "Δm =",
+"tipo": "num",
+"ok": 0.0188487,
+"tol": null,
+"unidad": "u"
+},
+{
+"id": "q8",
+"enunciado": "Un electrón y un positrón (misma masa) se aniquilan en reposo y producen dos fotones iguales. Calcula la longitud de onda de cada fotón (h = 6,63·10⁻³⁴ J·s). (c = 3·10^(8) m/s; e = 1,6·10^(−19) C; m_e = 9,1·10^(−31) kg)",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 2.4285714e-12,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "q9.1",
+"enunciado": "Una nave de 120 m de longitud propia pasa por delante de una estación a 0,6c. (c = 3·10^(8) m/s) ¿Cuánto tarda en pasar según un observador en la estación? ¿Y según el piloto (que ve pasar la estación)?",
+"etiqueta": "a) estación =",
+"tipo": "num",
+"ok": 5.3333333e-07,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "q9.2",
+"enunciado": "Una nave de 120 m de longitud propia pasa por delante de una estación a 0,6c. (c = 3·10^(8) m/s) ¿Cuánto tarda en pasar según un observador en la estación? ¿Y según el piloto (que ve pasar la estación)?",
+"etiqueta": "b) piloto =",
+"tipo": "num",
+"ok": 6.6666667e-07,
+"tol": null,
+"unidad": "s"
+},
+{
+"id": "q10",
+"enunciado": "Una central de 1000 MW funciona un año (365 días) con rendimiento ideal de conversión masa-energía. ¿Cuánta masa necesitaría convertir? (c = 3·10^(8) m/s)",
+"etiqueta": "Δm =",
+"tipo": "num",
+"ok": 0.3504,
+"tol": null,
+"unidad": "kg"
+},
+{
+"id": "e1",
+"enunciado": "Un electrón y un protón tienen la misma energía cinética relativista de 10 MeV. ¿Cuál tiene mayor γ?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el electrón",
+"el protón",
+"los dos igual",
+"depende del sentido"
+],
+"ok": 0
+},
+{
+"id": "e2",
+"enunciado": "Un cuerpo de masa m en reposo se acelera hasta que su energía cinética iguala a su energía en reposo. ¿Qué vale γ?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"2",
+"1",
+"1,5",
+"∞"
+],
+"ok": 0
+},
+{
+"id": "e3.1",
+"enunciado": "Si Δm es el defecto de masa de una reacción, la energía liberada es independiente del sistema de unidades usado.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "e3.2",
+"enunciado": "Si Δm es el defecto de masa de una reacción, la energía liberada es independiente del sistema de unidades usado.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"E = Δm·c² es una cantidad física; solo cambia el número en J, eV…",
+"depende de si se usa kg o u",
+"solo vale en kg",
+"solo vale en MeV"
+],
+"ok": 0
+}
+],
+"hechos": []
+}

@@ -1,0 +1,635 @@
+{
+"asig": "fisica2",
+"tema": "t9",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Magnitud Valor\n Constante de Planck, h 6,63·10^(−34) J·s\n Velocidad de la luz, c 3·10^(8) m/s\n Carga elemental, e (y 1 eV) 1,6·10^(−19) C (1 eV = 1,6·10^(−19) J)\n Masa del electrón, m_e 9,1·10^(−31) kg\n Masa del protón, m_p 1,67·10^(−27) kg\n Energía del nivel n del hidrógeno E_n = −13,6/n² eV\nTodos los ejemplos y ejercicios usan estos valores. Si tu libro da h = 6,626·10^(−34) J·s, los resultados cambian en la tercera cifra: la corrección acepta esas pequeñas diferencias.\nEl problema que nadie sabía resolver: la luz de un cuerpo caliente\nUna barra de hierro que se calienta pasa de no brillar a un rojo apagado, luego a naranja y, si pudieras seguir, a blanco azulado. Todo cuerpo emite radiación por estar a una temperatura T, y la forma en que reparte esa energía entre las distintas longitudes de onda (su espectro) depende casi solo de T. El caso ideal es el cuerpo negro: un objeto que absorbe toda la radiación que le llega y, al calentarse, emite la máxima posible (una cavidad con un agujerito pequeño se comporta así). El Sol, una estufa o el filamento de una bombilla se parecen mucho a un cuerpo negro.\nLo que se observaba era sencillo de describir: al subir T, la curva de emisión crece mucho y su máximo se desplaza hacia longitudes de onda más cortas. Esa regla tiene nombre y una fórmula que sí piden en la PAU:\nLey de Wien:   λ_máx·T = 2,898·10^(−3) m·K\nEjemplos: el Sol (T ≈ 5800 K) tiene λ_máx = 2,898·10^(−3)/5800 ≈ 500 nm, justo en el centro del visible (verde-amarillo): no es casualidad, nuestros ojos evolucionaron para ver la luz que más abunda. Una persona (310 K) tiene λ_máx ≈ 9,35 µm: infrarrojo, por eso no nos vemos brillar pero una cámara térmica sí. Una estrella azulada como Sirio (≈ 9900 K) tiene el máximo en el ultravioleta cercano (≈ 293 nm). Si T se duplica, λ_máx se reduce a la mitad.\nLa catástrofe ultravioleta y la idea de Planck (1900)\nLa física clásica (la de los temas anteriores) trataba la energía de las ondas como algo continuo, que se puede dar en cualquier cantidad. Con esa idea, la teoría predecía que un cuerpo negro emitiría una cantidad infinita de energía en el ultravioleta: la llamada catástrofe ultravioleta. Es evidente que no ocurre (si no, una tostadora nos mataría), así que algo fallaba en la base.\nMax Planck lo arregló con una hipótesis que a él mismo le parecía un truco matemático: los átomos de las paredes solo pueden emitir o absorber energía en «paquetes» llamados cuantos, y la energía de cada cuanto es proporcional a la frecuencia:\nE = h·f   =   h·c/λ   (h = 6,63·10^(−34) J·s)\nCon ella, las frecuencias altas exigen cuantos muy grandes que casi nunca se emiten, y la curva cae en el ultravioleta como en los experimentos. La constante h es diminuta; por eso en la vida cotidiana la energía parece continua: una bombilla emite ≈ 10^(19) fotones por segundo y no notas los «escalones». Piensa en comprar arena con una pala (continuo) o en comprar monedas (solo múltiplos de la moneda mínima).\nEl electronvoltio (eV): la unidad cómoda\nUn julio es enorme para un fotón (≈ 10^(−19) J). Por eso en física atómica se usa el electronvoltio: la energía que gana un electrón al acelerarse con una diferencia de potencial de 1 V, E = q·V = 1,6·10^(−19) C · 1 V:\n1 eV = 1,6·10^(−19) J    ⇒    J → eV: divide entre 1,6·10^(−19)  ·  eV → J: multiplica\nEjemplo: un fotón de luz de 600 nm tiene E = h·c/λ = 6,63·10^(−34)·3·10^(8)/(600·10^(−9)) = 3,315·10^(−19) J = 2,07 eV. Un truco útil: E(eV) ≈ 1243/λ(nm); así 600 nm → 2,07 eV y 400 nm → 3,1 eV. Los fotones visibles tienen entre ≈ 1,7 y 3,3 eV; los rayos X, miles de eV.\nOjo: Un error muy frecuente: usar eV en una fórmula con h en J·s. Elige un sistema y no lo mezcles: o todo en julios (y h = 6,63·10^(−34)) o pasa h·f a eV dividiendo entre 1,6·10^(−19). Y no confundas el voltio (potencial) con el electronvoltio (energía): E = e·V.",
+"El experimento y lo que desconcertó a los físicos\nEn 1887 Hertz y después Hallwachs vieron que una placa de metal limpia, al iluminarla con luz ultravioleta, perdía carga: la luz arrancaba electrones. Con un montaje sencillo (una célula con el metal como «cátodo», un «ánodo» enfrente y un amperímetro) se mide la corriente. Los resultados, descritos con la teoría ondulatoria clásica, no tenían sentido:\n Observación experimental Predicción de la física clásica\n Hay una frecuencia umbral f_0: por debajo de ella no sale ningún electrón, ¡aunque la luz sea muy intensa! Una luz más intensa (más energía) debería acabar arrancando electrones con cualquier frecuencia.\n La energía cinética de los electrones depende de la frecuencia y no de la intensidad. Más intensidad ⇒ electrones más rápidos.\n La emisión es instantánea (< 10^(−9) s), incluso con luz muy débil, si f > f_0. Con luz débil el electrón tardaría tiempo en acumular energía.\n Más intensidad (con f > f_0) ⇒ más electrones (más corriente). (Sí lo explica.)\nLa explicación de Einstein (1905)\nEinstein llevó la idea de Planck más lejos: la propia luz está formada por cuantos, llamados fotones, cada uno con energía E = h·f. Un fotón choca con un electrón y le cede toda su energía de golpe (o todo o nada). El electrón gasta una parte, el trabajo de extracción W (la «entrada» que hay que pagar para salir del metal, distinta en cada metal), y el resto es su energía cinética. Balance de energía:\nh·f = W + E_c máx   ⇒   E_c máx = h·f − W\nEs una energía cinética máxima porque los electrones que estaban en la superficie salen con todo ese exceso, y los de más adentro pierden algo por el camino. De esta ecuación salen las cuatro observaciones:\nFrecuencia umbral: el electrón sale si h·f ≥ W, es decir, si f ≥ f_0 = W/h. Equivale a una longitud de onda umbral λ_0 = c/f_0 = h·c/W: la luz debe tener λ ≤ λ_0 (¡mayor frecuencia = menor longitud de onda!).\nLa intensidad no cambia la E_c: una luz más intensa trae más fotones, no fotones más energéticos. Cada electrón recibe de un fotón. Con 1000 fotones de 2 eV no arrancas un electrón de W = 4 eV: no se suman entre sí (es como intentar saltar una valla de 2 m con 1000 personas que saltan 1 m cada una, por separado).\nInstantáneo: no hay que «acumular» energía: o el fotón basta o no.\nCorriente: a más fotones (más intensidad), más electrones arrancados por segundo: la corriente es proporcional a la intensidad (mientras f > f_0).\nPotencial de frenado\nPara medir E_c máx se aplica una tensión que frena los electrones (ánodo negativo respecto al cátodo). El potencial de frenado V_0 es la tensión mínima que anula la corriente: el campo eléctrico realiza un trabajo −e·V_0 que detiene hasta al electrón más rápido, así que\ne·V_0 = E_c máx = h·f − W   ⇒   V_0 = (h·f − W)/e\nSi E_c = 2,0 eV, V_0 = 2,0 V: numéricamente coinciden (eV ↔ V) porque el electrón tiene carga e. Y V_0 depende de f, no de la intensidad.\nLa gráfica Ec–f (la que más cae)\nLa ecuación E_c máx = h·f − W es una recta y = m·x + n con x = f e y = E_c. Aprende a leerla:\n Elemento de la gráfica Qué es\n Pendiente h = 6,63·10^(−34) J·s: es la misma para todos los metales (rectas paralelas)\n Corte con el eje de frecuencias (E_c = 0) frecuencia umbral f_0 = W/h\n Corte con el eje de energías (prolongando a f = 0) −W (el trabajo de extracción, con signo negativo)\n Otro metal con más W recta paralela, desplazada a la derecha (f_0 mayor)\n Más intensidad la recta no cambia; solo sube la corriente\nPara f < f_0 la recta no existe (no hay electrones): la prolongación hacia abajo se dibuja discontinua. Millikan (1916) comprobó con medidas muy cuidadas la ecuación de Einstein y obtuvo h con ese método: la pendiente de la recta. Einstein recibió el Nobel de 1921 por esta explicación, no por la relatividad.\nOjo: Tres confusiones clásicas: (1) «más intensidad ⇒ electrones más rápidos»: falso, más cantidad; (2) «con la luz roja muy intensa saldrán electrones»: si f < f_0, no, nunca; (3) usar λ donde va f: E = h·c/λ. Además, W es una propiedad del metal, no de la luz.\nAplicaciones\nLas células fotoeléctricas abren puertas automáticas y encienden farolas al anochecer (un haz de luz que se interrumpe corta la corriente); los sensores de las cámaras digitales (CCD/CMOS) y las placas solares usan una versión del mismo principio en materiales semiconductores (efecto fotovoltaico): fotón que entra, electrón que se libera y corriente. Los sensores de humo y la lectura del sonido de las películas antiguas también.",
+"Si la luz tiene cara de partícula, ¿y la materia tiene cara de onda?\nEn 1924, Louis de Broglie razonó por simetría. Un fotón tiene energía E = h·f y, además, una cantidad de movimiento p = E/c = h·f/c = h/λ. Proponer que cualquier partícula con momento lineal p = m·v lleva asociada una onda cuya longitud de onda es\nλ = h/p = h/(m·v)\nEs la hipótesis de De Broglie. Cuanto mayor es el momento, menor es λ. En 1927, Davisson y Germer (y G. P. Thomson) vieron que los electrones difractan al atravesar o rebotar en un cristal, igual que los rayos X: el comportamiento ondulatorio de la materia era real.\nÓrdenes de magnitud: ¿por qué no ves la onda de una pelota?\n Objeto Momento (kg·m/s) λ de De Broglie\n Pelota de tenis (0,057 kg, 40 m/s) 2,28 2,9·10^(−34) m\n Electrón (v = 10^(6) m/s) 9,1·10^(−25) 7,3·10^(−10) m (≈ tamaño de un átomo)\n Electrón acelerado con 150 V 6,6·10^(−24) 1,0·10^(−10) m (0,1 nm)\n Protón acelerado con 150 V 2,8·10^(−22) 2,3·10^(−12) m\nPara ver los efectos ondulatorios, la λ debe ser comparable al tamaño de los obstáculos o rendijas (tema 5 y 6: difracción). Una pelota tiene una λ unas 10^(23) veces menor que un átomo: no hay rendija en el universo tan estrecha. Un electrón sí: los espacios entre átomos de un cristal (≈ 0,1–0,3 nm) son perfectos. De ahí el microscopio electrónico: la resolución de un microscopio depende de λ, y los electrones rápidos tienen λ miles de veces menor que la luz visible (400–700 nm), así que ven detalles de átomos.\nElectrón acelerado por una diferencia de potencial\nEs el cálculo más habitual. Un electrón parte del reposo y se acelera con una tensión V: el campo eléctrico realiza un trabajo e·V que se convierte en energía cinética (si v ≪ c):\ne·V = ½mv²   ⇒   v = √(2eV/m)   ⇒   λ = h/p = h/√(2·m·e·V)\nComo p = √(2m·E_c), también vale λ = h/√(2m·E_c) para cualquier partícula. Con V = 150 V da λ ≈ 1,0·10^(−10) m; en general, para un electrón λ ≈ 1,23/√V nm (con V en voltios).\nFotón y electrón con la misma λ: ¡no tienen la misma energía!\nUn fotón de λ = 0,1 nm tiene E = h·c/λ ≈ 12 400 eV (es un rayo X). Un electrón con la misma λ tiene E_c = p²/(2m) ≈ 150 eV. El fotón tiene mucha más energía porque su E = p·c (va a la velocidad de la luz) mientras la del electrón es p²/2m. Por eso los electrones son más «suaves» que los rayos X para observar muestras delicadas.\nOjo: (1) Si usas m = 9,1·10^(−31) kg la velocidad debe ir en m/s y la masa en kg. (2) La λ de De Broglie no es el «tamaño de la partícula»; es la longitud de la onda asociada. (3) Si v se acerca a c (tensiones de más de unos 50 kV) hay que usar relatividad; en Madrid no se pide.",
+"Medir sin perturbar es imposible a escala atómica\nPara conocer a la vez posición y velocidad de un electrón habría que «verlo»: iluminarlo. Para precisar bien dónde está necesitas luz de longitud de onda muy pequeña (si no, la imagen es borrosa), pero esos fotones tienen mucha energía y momento (p = h/λ) y le dan un golpe que cambia su velocidad de forma impredecible. Cuanto mejor mides la posición, más desconoces el momento. El razonamiento de Heisenberg (1927) es más profundo que este «golpe» (viene de la propia naturaleza ondulatoria: una onda muy localizada es una suma de muchas longitudes de onda) y se enuncia así:\nPrincipio de incertidumbre:   Δx·Δp ≥ h/(4π)   (≈ 5,28·10^(−35) J·s)\nΔx es la incertidumbre en la posición y Δp en el momento (Δp = m·Δv). Hay otra forma equivalente con energía y tiempo: ΔE·Δt ≥ h/4π (un estado que dura poco tiempo tiene la energía mal definida; por eso las líneas espectrales tienen una anchura natural).\nEjemplos: un electrón en un átomo (Δx ≈ 10^(−10) m) tiene Δv ≥ 5,8·10^(5) m/s: es enorme, así que no se puede hablar de «órbita» con trayectoria exacta (más bien de orbital, una zona de probabilidad). Un electrón dentro de un núcleo (Δx ≈ 10^(−15) m) tendría Δv ≥ 5,8·10^(10) m/s, mayor que c: es imposible que haya electrones «dentro» del núcleo. Una pelota de 57 g localizada con 1 mm de precisión tiene Δv ≥ 9·10^(−31) m/s: la incertidumbre no se nota jamás.\nOjo: Lo que NO dice el principio: no es un defecto de los instrumentos (con aparatos perfectos seguiría valiendo), ni dice que no se pueda medir bien solo la posición. Dice que los dos a la vez tienen un límite conjunto. Tampoco significa «todo es incierto»: afecta a lo muy pequeño (h es diminuta).\nLa idea de fondo: de las trayectorias a las probabilidades\nLa mecánica cuántica abandona la idea de trayectoria y describe cada partícula con una función de onda Ψ: su cuadrado |Ψ|² da la probabilidad de encontrarla en cada lugar (Born). Si Ψ está concentrada en un punto (posición precisa) es una mezcla de muchas longitudes de onda (momento impreciso): de ahí sale Heisenberg. Es una consecuencia de la dualidad onda-corpúsculo, no una regla suelta. Este tema solo exige que conozcas el principio, sepas calcular Δp y Δv mínimos y expliques por qué no afecta a lo cotidiano.",
+"5. Espectros atómicos y modelo de Bohr\nEl «código de barras» de cada elemento\nSi calientas un gas (hidrógeno, neón, sodio…) y miras su luz con un prisma no ves un arcoíris continuo, sino unas líneas brillantes en colores concretos: es el espectro de emisión (las farolas amarillas de sodio, los carteles de neón). Y si haces pasar luz blanca a través del gas frío, faltan justo esas mismas líneas, que aparecen oscuras: espectro de absorción. Cada elemento tiene sus líneas, como una huella dactilar: así se sabe de qué está hecho el Sol.\nPara el hidrógeno, Balmer halló en 1885 (visible) y Rydberg generalizó una fórmula empírica: 1/λ = R(1/n_f² − 1/n_i²). Nadie sabía por qué funcionaba. Con la física clásica era además un desastre: un electrón orbitando emite radiación, perdería energía y caería en espiral al núcleo en 10^(−11) s: los átomos no serían estables.\nLos postulados de Bohr (1913)\nEl electrón gira alrededor del núcleo solo en ciertas órbitas permitidas (estados estacionarios); en ellas no radia.\nSolo son posibles las órbitas con momento angular L = m·v·r = n·h/2π (n = 1, 2, 3… cuantización).\nEl electrón puede saltar de un nivel a otro. Al bajar emite un fotón; para subir hay que absorber uno, y la energía debe ser exactamente la diferencia entre los niveles:\n|ΔE| = |E_f − E_i| = h·f = h·c/λ\nPara el hidrógeno, las energías y los radios son E_n = −13,6/n² eV y r_n = 0,053·n² nm. La energía es negativa porque el electrón está ligado al núcleo; E = 0 corresponde al electrón libre (átomo ionizado). Nivel fundamental (n = 1): −13,6 eV, por lo que la energía de ionización del hidrógeno es 13,6 eV. El nivel n = 2 es −3,4 eV, el 3 es −1,51 eV…, y los niveles se «apelmazan» al crecer n.\n Serie (nivel final) Región Línea típica\n Lyman (n_f = 1) ultravioleta 2 → 1: 10,2 eV, 121,9 nm\n Balmer (n_f = 2) visible 3 → 2 (Hα): 1,89 eV, 658 nm (roja) · 4 → 2 (Hβ): 2,55 eV, 487,5 nm (azul-verdosa)\n Paschen (n_f = 3) infrarrojo 4 → 3: 0,66 eV, 1880 nm\nUna consecuencia directa: desde n = 4 son posibles 6 saltos hacia abajo (4→3, 4→2, 4→1, 3→2, 3→1, 2→1), luego se pueden ver hasta 6 líneas distintas. Y la absorción es el camino contrario: un fotón de 10,2 eV puede ser absorbido por un átomo en n = 1 (lo sube a n = 2), pero uno de 10 eV no: no coincide con ningún salto y el átomo lo deja pasar. Un fotón con más de 13,6 eV sí ioniza el átomo (el resto se lo lleva el electrón como energía cinética, exactamente igual que en el efecto fotoeléctrico).\nOjo: (1) En un salto, λ se calcula con la diferencia de energías, no con las energías por separado. (2) Emisión = bajar de nivel (ΔE < 0 para el átomo); la energía del fotón es |ΔE| > 0. (3) Los signos: E_2 = −3,4 eV es mayor que E_1 = −13,6 eV. (4) El modelo de Bohr solo funciona bien para el hidrógeno (e iones con un electrón); la mecánica cuántica lo sustituyó por los orbitales, que son consistentes con De Broglie: el electrón en la órbita n es una onda estacionaria cuya longitud de circunferencia contiene n longitudes de onda (2πr = n·λ), y de ahí sale justamente L = n·h/2π.",
+"6. Láser, qué es un fotón y otras aplicaciones\nMuchos aparatos son «física cuántica con enchufe». Los más citados:\nLáser: los átomos excitados caen a un nivel inferior emitiendo fotones; un fotón que pasa cerca provoca otra emisión idéntica (emisión estimulada, Einstein 1917). Resultado: luz de una sola frecuencia, en fase y muy direccional. Lectores de código de barras, cirugía, fibra óptica.\nPlacas solares y cámaras: efecto fotoeléctrico interno en semiconductores (sección 2).\nMicroscopio electrónico: usa λ de De Broglie de electrones (sección 3): resolución ≈ λ ≈ 0,01 nm.\nAnálisis espectral: las líneas de absorción del Sol revelaron el helio (1868) antes de aislarlo en la Tierra (1895). Hoy se identifican elementos en estrellas lejanas.\nEfecto túnel: consecuencia ondulatoria (la onda «se filtra» en barreras): permite al Sol fusionar hidrógeno y funciona en el microscopio de efecto túnel.\n¿Un fotón es una bola o una onda?\nNinguna de las dos del todo. La luz se propaga, interfiere y difracta como una onda (tema 6: Young), pero intercambia energía con la materia en paquetes localizados (fotoeléctrico). Un solo fotón en el experimento de Young va dejando puntos sueltos en la pantalla (partícula) que, al sumarse miles, dibujan las franjas (onda). La dualidad no es «a veces una cosa, a veces otra por capricho»: según el experimento que hagas, se manifiesta un aspecto u otro. Y ocurre lo mismo con electrones, neutrones y hasta moléculas grandes.\n Magnitud del fotón Fórmula Un fotón de 500 nm\n Energía E = h·f = h·c/λ 3,98·10^(−19) J = 2,49 eV\n Momento lineal p = h/λ 1,33·10^(−27) kg·m/s\n Masa en reposo 0 0 (pero tiene p y E)\nFotones por segundo de una fuente de potencia P que emite luz de longitud de onda λ: N = P/(h·c/λ). Un puntero láser de 1 mW rojo (650 nm) emite ≈ 3,3·10^(15) fotones cada segundo. Que sea un número tan grande explica por qué la luz parece continua.",
+"7. Problema PAU 1: efecto fotoeléctrico en el cinc\nLuz ultravioleta sobre una lámina de cincSobre una lámina de cinc, cuyo trabajo de extracción es 4,3 eV, incide luz de longitud de onda 250 nm. Calcula: a) la frecuencia y la energía de los fotones; b) la energía cinética máxima de los electrones y el potencial de frenado; c) la frecuencia y la longitud de onda umbral; d) ¿qué pasaría si la longitud de onda fuese 350 nm? (h = 6,63·10⁻³⁴ J·s, c = 3·10⁸ m/s, e = 1,6·10⁻¹⁹ C)\nDatos: W = 4,3 eV = 4,3·1,6·10⁻¹⁹ = 6,88·10⁻¹⁹ J; λ = 250·10⁻⁹ m.\na) f = c/λ = 3·10⁸/(250·10⁻⁹) = 1,2·10¹⁵ Hz. E = h·f = 6,63·10⁻³⁴·1,2·10¹⁵ = 7,96·10⁻¹⁹ J = 4,97 eV.\nb) E_c máx = h·f − W = 7,956·10⁻¹⁹ − 6,88·10⁻¹⁹ = 1,08·10⁻¹⁹ J (0,67 eV). Como e·V_0 = E_c máx: V_0 = 1,076·10⁻¹⁹/1,6·10⁻¹⁹ = 0,67 V.\nc) f_0 = W/h = 6,88·10⁻¹⁹/6,63·10⁻³⁴ = 1,04·10¹⁵ Hz; λ_0 = c/f_0 = 289 nm. Comprobación: 250 nm < 289 nm ✓ (hay emisión).\nd) 350 nm > 289 nm ⇒ f = 8,57·10¹⁴ Hz < f_0: no sale ningún electrón, por intensa que sea la luz (E fotón = 3,55 eV < 4,3 eV).\nInterpretación: con luz UV de 250 nm cada fotón sobra 0,67 eV; con 350 nm cada fotón se queda corto 0,75 eV y, por mucho que se junten, un electrón no se arranca.\nSi se duplica la intensidadEn el apartado anterior, ¿qué cambia si se duplica la intensidad de la luz de 250 nm?\nLa energía de cada fotón (7,96·10⁻¹⁹ J) no cambia, así que E_c máx = 1,08·10⁻¹⁹ J y V_0 = 0,67 V siguen igual.\nLlegan el doble de fotones por segundo ⇒ se arrancan el doble de electrones ⇒ la corriente (fotocorriente) se duplica.",
+"8. Problema PAU 2: De Broglie de un electrón acelerado\nElectrones en un microscopioUn electrón parte del reposo y se acelera con una diferencia de potencial de 150 V. Calcula: a) su velocidad; b) su longitud de onda de De Broglie; c) la longitud de onda de De Broglie de un protón acelerado con la misma tensión; d) la energía de un fotón de la misma longitud de onda que el electrón. (m_e = 9,1·10⁻³¹ kg, m_p = 1,67·10⁻²⁷ kg, e = 1,6·10⁻¹⁹ C, h = 6,63·10⁻³⁴ J·s, c = 3·10⁸ m/s)\nPlanteamiento: el trabajo eléctrico se convierte en energía cinética: e·V = ½mv².\na) v = √(2·e·V/m_e) = √(2·1,6·10⁻¹⁹·150/9,1·10⁻³¹) = 7,26·10⁶ m/s (un 2,4 % de c: cálculo no relativista válido).\nb) p = m_e·v = 9,1·10⁻³¹·7,26·10⁶ = 6,61·10⁻²⁴ kg·m/s. λ = h/p = 6,63·10⁻³⁴/6,61·10⁻²⁴ = 1,00·10⁻¹⁰ m (0,1 nm, como la distancia entre átomos).\nc) Misma energía e·V, pero p = √(2m·eV): λ_p = h/√(2·1,67·10⁻²⁷·1,6·10⁻¹⁹·150) = 2,34·10⁻¹² m. Es λ_e·√(m_e/m_p) ≈ 1/43 veces menor.\nd) E = h·c/λ = 6,63·10⁻³⁴·3·10⁸/1,003·10⁻¹⁰ = 1,98·10⁻¹⁵ J ≈ 12 400 eV, unas 83 veces la del electrón (150 eV).\nInterpretación: con solo 150 V, un electrón tiene una λ del tamaño de un átomo y puede difractarse en un cristal; un protón, a la misma energía, la tiene mucho menor porque es mucho más pesado.",
+"9. Problema PAU 3: saltos en el átomo de hidrógeno\nDel nivel 4 al 2 y ionizaciónEn el átomo de hidrógeno, E_n = −13,6/n² eV. Un electrón salta del nivel n = 4 al n = 2. Calcula: a) la energía, frecuencia y longitud de onda del fotón emitido y la región del espectro; b) cuántas líneas distintas pueden emitirse desde n = 4; c) la energía mínima y la longitud de onda máxima de un fotón capaz de ionizar el átomo desde n = 2. (h = 6,63·10⁻³⁴ J·s, c = 3·10⁸ m/s, 1 eV = 1,6·10⁻¹⁹ J)\nNiveles: E_4 = −13,6/16 = −0,85 eV; E_2 = −13,6/4 = −3,4 eV.\na) |ΔE| = |−3,4 − (−0,85)| = 2,55 eV = 2,55·1,6·10⁻¹⁹ = 4,08·10⁻¹⁹ J (se emite porque el electrón baja). f = ΔE/h = 4,08·10⁻¹⁹/6,63·10⁻³⁴ = 6,15·10¹⁴ Hz. λ = c/f = 487,5 nm: visible (azul-verdosa), línea Hβ de la serie de Balmer.\nb) Desde n = 4 se puede bajar a 3, 2 o 1; desde 3 a 2 o 1; desde 2 a 1: 3 + 2 + 1 = 6 líneas posibles.\nc) Ionizar = llevar el electrón a E = 0: ΔE = 0 − (−3,4) = 3,4 eV = 5,44·10⁻¹⁹ J. Es la energía mínima; con más, el sobrante es energía cinética del electrón. λ_máx = h·c/ΔE = 6,63·10⁻³⁴·3·10⁸/5,44·10⁻¹⁹ = 366 nm (ultravioleta cercano).\nInterpretación: todo fotón de λ mayor de 366 nm no ioniza un átomo de hidrógeno que está en n = 2, por muy intensa que sea la luz: la misma lógica del umbral fotoeléctrico.",
+"10. Problema PAU 4: leer una gráfica Ec–f\nGráfica de un experimento fotoeléctricoEn un experimento con un metal se mide la energía cinética máxima de los electrones emitidos para varias frecuencias y se obtiene una recta que corta el eje de frecuencias en 5,0·10¹⁴ Hz y pasa por el punto (9,0·10¹⁴ Hz; 2,65·10⁻¹⁹ J). Calcula: a) el trabajo de extracción; b) la pendiente de la recta y su significado; c) la energía cinética máxima y el potencial de frenado para luz de 400 nm; d) la longitud de onda umbral. (c = 3·10⁸ m/s, e = 1,6·10⁻¹⁹ C)\na) La recta corta el eje de frecuencias donde E_c = 0, es decir, en f_0 = 5,0·10¹⁴ Hz. Entonces W = h·f_0 = 6,63·10⁻³⁴·5,0·10¹⁴ = 3,3·10⁻¹⁹ J (2,07 eV).\nb) Pendiente = ΔE_c/Δf = (2,65·10⁻¹⁹ − 0)/(9,0·10¹⁴ − 5,0·10¹⁴) = 2,65·10⁻¹⁹/4,0·10¹⁴ = 6,6·10⁻³⁴ J·s ≈ h (la constante de Planck, igual para cualquier metal).\nc) f = c/λ = 3·10⁸/(400·10⁻⁹) = 7,5·10¹⁴ Hz > f_0: hay emisión. E_c máx = h(f − f_0) = 6,63·10⁻³⁴·2,5·10¹⁴ = 1,66·10⁻¹⁹ J; V_0 = 1,66·10⁻¹⁹/1,6·10⁻¹⁹ = 1,04 V.\nd) λ_0 = c/f_0 = 3·10⁸/5,0·10¹⁴ = 600 nm (luz naranja): con luz más roja que ésta, nada.\nInterpretación: la recta fija el metal (f_0, W) y la pendiente es una constante universal. Con otro metal de W mayor, la recta sería paralela pero más a la derecha.",
+"11. Cómo se pregunta en la PAU y cómo responder\nEn Madrid esta parte aparece como un problema (fotoeléctrico, De Broglie, un salto de Bohr…) o como una cuestión «razone». Recomendaciones:\nEscribe la ecuación base y las unidades. «E_c máx = h·f − W». Convierte W de eV a J (×1,6·10⁻¹⁹) antes de operar.\nCuestiones tipo. «Razone por qué no se emiten electrones aunque aumentemos la intensidad»: cada fotón individual debe tener h·f ≥ W; la intensidad solo aumenta el número de fotones, no su energía. «¿Cómo cambia E_c al duplicar f?»: E_c = h·f − W no es proporcional a f; duplicar f más que duplica E_c (cuando hay emisión).\nGráficas: pendiente = h; corte en f = f_0; corte en E_c = −W; para otro metal, recta paralela.\nBohr: calcula los niveles, resta con signo y trabaja con |ΔE|. Di si es emisión o absorción.\nDe Broglie: p primero (con E_c o con V), luego λ = h/p.\nCifras: 3 cifras significativas y la unidad. Frases de interpretación al final («es visible», «la onda es indetectable»).\nLo que pide la Comunidad de Madrid (resumen)\n Tema Qué debes saber hacer\n Fotoeléctrico Explicar con fotones; E_c = h·f − W; f_0, λ_0, V_0; leer la gráfica\n Dualidad λ = h/(m·v), electrón acelerado; razonar por qué no se ve en objetos grandes\n Espectros / Bohr ΔE = h·f con E_n = −13,6/n²; emisión y absorción\n Incertidumbre Δx·Δp ≥ h/4π; interpretar\n Cuerpo negro / Planck Idea de cuanto, E = h·f, ley de Wien\nComprueba lo aprendido",
+"12. Practica con actividades\nTres actividades cortas para fijar quién propuso qué, qué depende de la frecuencia y qué de la intensidad, y el método de un problema fotoeléctrico."
+],
+"otros": "Planck: la energía se intercambia en cuantos, E = h·f = h·c/λ (h = 6,63·10⁻³⁴ J·s). 1 eV = 1,6·10⁻¹⁹ J. Cuerpo negro: al subir T el máximo se desplaza a menor λ (Wien: λmax·T = 2,898·10⁻³ m·K).\nFotoeléctrico (Einstein): un fotón arranca un electrón; Ec máx = h·f − W. Solo hay emisión si f ≥ f₀ = W/h, por intensa que sea la luz. La intensidad cambia el número de electrones (corriente), no su energía. eV₀ = Ec máx.\nGráfica Ec–f: recta de pendiente h (igual para todos los metales), corte con el eje f en f₀ y con el eje Ec en −W. Otro metal: recta paralela desplazada.\nBohr: Eₙ = −13,6/n² eV; el electrón salta entre niveles y el fotón cumple |ΔE| = h·f = h·c/λ. Emisión al bajar, absorción al subir; espectros de líneas (Lyman UV, Balmer visible, Paschen IR). Ionización desde n = 1: 13,6 eV.\nDe Broglie: λ = h/(m·v). Electrón acelerado por V: λ = h/√(2·m·e·V). Para objetos grandes λ es indetectable. Heisenberg: Δx·Δp ≥ h/4π: límite conjunto de la naturaleza, no fallo del aparato.\nFísica cuántica\nQué estudia\ncómo la energía y la materia se comportan en lo muy pequeño: cuantos, fotones, niveles de energía y dualidad onda-corpúsculo\nE (J, eV) · f (Hz) · λ (m, nm) · W (J, eV) · V₀ (V) · p (kg·m/s) · h (J·s)\nMax Planck\n1900\ncuantos de energía, E = h·f\nAlbert Einstein\n1905\nfotones y efecto fotoeléctrico (Nobel 1921)\nNiels Bohr\n1913\nátomo con niveles de energía\nLouis de Broglie\n1924\nondas de materia\nWerner Heisenberg\n1927\nprincipio de incertidumbre\nh = 6,63·10⁻³⁴ J·s\n1 eV = 1,6·10⁻¹⁹ J\nEₙ = −13,6/n² eV\nCuantos y cuerpo negro\nPlanck: la energía se emite en paquetes E = h·f.\nWien: λmax·T = 2,898·10⁻³ m·K.\nAl subir T, el máximo pasa a menor λ.\nClásica\nCuántica\nenergía continua\ncuantos E = h·f\ncatástrofe ultravioleta\ncurva que cae en el UV\nEfecto fotoeléctrico\nEc máx = h·f − W; sale si f ≥ f₀ = W/h.\nPotencial de frenado: e·V₀ = Ec máx.\nIntensidad ⇒ más electrones, no más Ec.\nSube la frecuencia\nSube la intensidad\nsube Ec y V₀\nEc y V₀ igual\nno cambia el número\nsube la corriente\nGráfica Ec–f\nPendiente = h para todos los metales.\nCorte con el eje f: f₀. Corte con Ec: −W.\nOtro metal: recta paralela.\nElemento\nSignificado\npendiente\nh\ncorte en f\nf₀ = W/h\ncorte en Ec\n−W\nÁtomo de Bohr\nEₙ = −13,6/n² eV; el electrón salta entre niveles.\nFotón: |ΔE| = h·f = h·c/λ.\nEmisión al bajar; absorción al subir.\nSerie\nRegión\nLyman (→1)\nultravioleta\nBalmer (→2)\nvisible\nPaschen (→3)\ninfrarrojo\nDe Broglie\nλ = h/(m·v): toda partícula tiene onda.\nElectrón con V: λ = h/√(2·m·e·V).\nUna pelota: λ ≈ 10⁻³⁴ m, indetectable.\nIncertidumbre\nΔx·Δp ≥ h/4π.\nEs de la naturaleza, no del aparato.\nImporta en lo atómico, no en lo cotidiano.\nLuz y materia son a la vez onda y partícula: según el experimento, se ve una u otra cara.\nEl fotoeléctrico se explica solo con fotones: o hf ≥ W, o no sale nada.\nLos niveles de energía explican los espectros de líneas.\nNo se pueden conocer a la vez posición y momento con precisión ilimitada.\nTema 6 (ondas electromagnéticas):\nel espectro, E = h·f y la difracción de Young se reinterpretan con fotones.\nTema 10 (física nuclear):\nlas energías en MeV y E = mc² usan el mismo eV.\nMatemáticas II (funciones y rectas):\nla gráfica Ec–f es una recta: pendiente y ordenada en el origen.\nFísica y Química I (átomo, estructura de la materia):\nmodelos atómicos y espectros.\nCuanto / fotón\npaquete mínimo de energía de la luz, E = h·f\nConstante de Planck\nh = 6,63·10⁻³⁴ J·s; une energía y frecuencia\nTrabajo de extracción\nW: energía mínima para arrancar un electrón del metal\nFrecuencia umbral\nf₀ = W/h: por debajo no hay emisión\nPotencial de frenado\nV₀ con e·V₀ = Ec máx\nLey de Wien\nλmax·T = constante: el máximo se desplaza al subir T\nNivel de energía\nvalor permitido de E del electrón: Eₙ = −13,6/n² eV\nEspectro de líneas\nemisión o absorción en saltos entre niveles\nLongitud de De Broglie\nλ = h/(m·v), de la onda asociada a una partícula\nPrincipio de incertidumbre\nΔx·Δp ≥ h/4π: límite conjunto de la naturaleza\nUn fotón no se divide: o le da toda su energía a un electrón o no le da nada.\nDato para recordar\npor eso la intensidad no sustituye a la frecuencia\nTest: física cuántica\nAl duplicar la intensidad de la luz que incide sobre un metal (con f > f₀), la energía cinética máxima de los electrones…\nno cambia, pero aumenta el número de electrones\nse duplica\nse reduce a la mitad\naumenta y disminuye el número de electrones\nLa energía de cada fotón h·f no depende de la intensidad; más intensidad = más fotones.\nCon luz de f < f₀ y mucha intensidad…\nno se emite ningún electrón\nse emiten electrones lentos\nse emiten tras un tiempo\nse emiten con Ec = h·f\nNingún fotón tiene energía suficiente y no se suman.\nLa pendiente de la gráfica Ec–f en el efecto fotoeléctrico es…\nla constante de Planck, igual para todos los metales\nel trabajo de extracción\nla frecuencia umbral\nla intensidad de la luz\nEc = h·f − W: pendiente h.\nLa energía de un fotón de luz verde (550 nm) es del orden de…\n2·10⁻¹⁹ J\n2·10⁻³⁴ J\n2·10⁻¹⁰ J\n2·10⁻¹ J\nh·c/λ = 3,6·10⁻¹⁹ J ≈ 2,3 eV.\nUn electrón del átomo de hidrógeno baja de n = 3 a n = 1. El átomo…\nemite un fotón de 12,1 eV\nabsorbe un fotón de 12,1 eV\nemite un fotón de 1,5 eV\nno cambia de energía\nBaja ⇒ emite; |ΔE| = 13,6(1 − 1/9) = 12,09 eV.\nLa longitud de onda de De Broglie de una partícula…\ndisminuye al aumentar su momento lineal\naumenta al aumentar su masa\nno depende de la velocidad\nes igual para todas las partículas\nλ = h/p.\n¿Por qué no observamos la onda asociada a una pelota?\nsu λ es inmensamente menor que cualquier obstáculo\nlas pelotas no tienen onda asociada\nsu λ es mayor que el estadio\nporque h es muy grande\nλ ≈ 10⁻³⁴ m; no hay rendija tan pequeña.\nEl principio de incertidumbre afirma que…\nno se pueden conocer a la vez, con precisión ilimitada, la posición y el momento\nlos aparatos de medida son defectuosos\nla energía no se conserva\nno se puede medir la posición\nΔx·Δp ≥ h/4π es un límite de la naturaleza.\nSi se calienta un cuerpo negro, el máximo de su emisión…\nse desplaza a menor longitud de onda\nse desplaza a mayor longitud de onda\nno se mueve\ndesaparece\nWien: λmax = cte/T.\nLa energía de ionización del hidrógeno (desde n = 1) es…\n13,6 eV\n3,4 eV\n−13,6 eV\n1,51 eV\nHay que llevar el electrón de −13,6 eV a 0.\n¿Qué falla aquí?\n«Luz de f = 1,0·10¹⁵ Hz sobre un metal de W = 3,0·10⁻¹⁹ J: Ec = h·f = 6,63·10⁻¹⁹ J».\nFalta restar W: Ec = 6,63·10⁻¹⁹ − 3,0·10⁻¹⁹ = 3,63·10⁻¹⁹ J\nEs correcto\nEc = h·f + W\nEc = f/h − W\nEc máx = h·f − W; h·f es la energía del fotón, no la del electrón.\n«Si duplico la intensidad, los electrones salen con el doble de energía cinética».\nNo: sale el doble de electrones, con la misma Ec\nEs correcto\nSalen con la mitad\nSalen igual y en igual número\nLa intensidad cambia el número de fotones, no su energía.\n«Fotón de 3 eV sobre un metal de W = 4 eV: Ec = −1 eV, los electrones salen frenados».\nNo sale ningún electrón: Ec no puede ser negativa\nEs correcto\nSalen con 1 eV\nSalen con 7 eV\nSi h·f < W no hay emisión.\n«De n = 3 a n = 2 el átomo absorbe un fotón».\nBaja de nivel: emite un fotón de 1,89 eV\nEs correcto\nEmite un fotón de 3,4 eV\nNo ocurre nada\nAbsorción = subir; emisión = bajar.\n«La energía del nivel n = 2 del hidrógeno es −13,6/2 = −6,8 eV».\nE₂ = −13,6/2² = −3,4 eV (hay que elevar al cuadrado)\nEs correcto\nE₂ = −13,6·4 eV\nE₂ = −27,2 eV\nEₙ = −13,6/n².\n«Convierto 2,5 eV a julios dividiendo entre 1,6·10⁻¹⁹: 1,56·10¹⁹ J».\nHay que multiplicar: 2,5·1,6·10⁻¹⁹ = 4,0·10⁻¹⁹ J\nEs correcto\n2,5·1,6·10¹⁹ J\n2,5/1,6 J\neV → J: multiplica; J → eV: divide.\n«La pendiente de la gráfica Ec–f es el trabajo de extracción».\nLa pendiente es h; W es el corte con el eje de Ec (con signo −)\nEs correcto\nLa pendiente es f₀\nLa pendiente es e\nEc = h·f − W: pendiente h, ordenada −W.\n«Un electrón y un protón con la misma velocidad tienen la misma longitud de onda de De Broglie».\nNo: λ = h/(m·v); el electrón, con menos masa, tiene mayor λ\nEs correcto\nEl protón tiene mayor λ\nNinguno tiene onda asociada\nCon igual v, λ es inversamente proporcional a la masa.\n«El principio de incertidumbre se debe a que nuestros aparatos no son lo bastante precisos».\nEs un límite fundamental de la naturaleza, no del instrumento\nEs correcto\nSe evita con aparatos mejores\nSolo vale para la energía\nΔx·Δp ≥ h/4π es una ley, no un fallo técnico.\nTarjetas: física cuántica\nEnergía de un fotón\nE = h·f = h·c/λ, con h = 6,63·10⁻³⁴ J·s\n1 electronvoltio\n1 eV = 1,6·10⁻¹⁹ J (eV → J: multiplica; J → eV: divide)\nLey de Wien\nλmax·T = 2,898·10⁻³ m·K: al subir T el máximo pasa a menor λ\nEcuación de Einstein del fotoeléctrico\nEc máx = h·f − W\nFrecuencia umbral\nf₀ = W/h; λ₀ = h·c/W; por debajo no se emite nada\nPotencial de frenado\ne·V₀ = Ec máx ⇒ V₀ = (h·f − W)/e\nGráfica Ec–f\nrecta de pendiente h, corte con f en f₀ y con Ec en −W\nEfecto de la intensidad\nmás fotones ⇒ más electrones (corriente); la Ec no cambia\nNiveles del hidrógeno (Bohr)\nEₙ = −13,6/n² eV; E₁ = −13,6, E₂ = −3,4, E₃ = −1,51\nSalto entre niveles\n|ΔE| = h·f = h·c/λ; baja = emite, sube = absorbe\nSeries del hidrógeno\nLyman (→1, UV), Balmer (→2, visible), Paschen (→3, IR)\nLongitud de onda de De Broglie\nλ = h/(m·v); electrón con V: λ = h/√(2·m·e·V)\nPrincipio de incertidumbre\nΔx·Δp ≥ h/4π ≈ 5,28·10⁻³⁵ J·s\nDualidad onda-corpúsculo\nluz y materia muestran las dos naturalezas según el experimento\nFenómeno y científico\nUne cada idea con su autor o su explicación.\nCuantos de energía, E = h·f\nPlanck (1900)\nExplicación del efecto fotoeléctrico con fotones\nEinstein (1905)\nÓrbitas estacionarias y saltos entre niveles\nBohr (1913)\nOndas asociadas a la materia\nDe Broglie (1924)\nLímite a conocer a la vez x y p\nHeisenberg (1927)\nDifracción de electrones en un cristal\nDavisson y Germer (1927)\n¿Qué cambia: la intensidad o la frecuencia?\nClasifica cada consecuencia según de qué parámetro de la luz depende (con f > f₀).\nDepende de la frecuencia\nDepende de la intensidad\nLa energía cinética máxima de los electrones\nEl potencial de frenado\nQue haya o no emisión (umbral)\nLa corriente (nº de electrones por segundo)\nEl número de fotones por segundo\nLa potencia total absorbida\nProblema fotoeléctrico: los pasos\nOrdena el método.\nPasa los datos a unidades del SI (λ → f = c/λ; W de eV a J).\nCalcula la energía del fotón E = h·f.\nCompara con W: ¿hay emisión (h·f ≥ W)?\nCalcula Ec máx = h·f − W.\nObtén V₀ = Ec/e o la velocidad con ½mv².\nInterpreta y comprueba el orden de magnitud.\nFísica cuántica: las fórmulas\nSituación\nExpresión\nEnergía del fotón\nE = h·f = h·c/λ\neV ↔ J\n1 eV = 1,6·10⁻¹⁹ J\nWien\nλmax·T = 2,898·10⁻³ m·K\nFotoeléctrico\nEc máx = h·f − W ; f₀ = W/h\nPotencial de frenado\ne·V₀ = Ec máx\nNiveles del hidrógeno\nEₙ = −13,6/n² eV\nSalto entre niveles\n|ΔE| = h·f = h·c/λ\nDe Broglie\nλ = h/(m·v) ; electrón con V: λ = h/√(2·m·e·V)\nIncertidumbre\nΔx·Δp ≥ h/4π\nLa gráfica Ec–f\nElemento\nSignificado\nPendiente\nh (igual para todos los metales)\nCorte con el eje f\nf₀ = W/h\nCorte con el eje Ec\n−W\nOtro metal\nrecta paralela desplazada\nMás intensidad\nno cambia la recta\nResolver un problema fotoeléctrico\nPasa a SI: f = c/λ; W de eV a J.\nEnergía del fotón h·f.\n¿Hay emisión? h·f ≥ W.\nEc máx = h·f − W.\nV₀ = Ec/e; v con ½mv².\nInterpreta y revisa el orden de magnitud.\nLa intensidad solo cambia el número de electrones.\nErrores típicos\nEc = h·f (olvidar W)\nEc = h·f − W\nW se gasta al salir.\nMás intensidad ⇒ más Ec\nMás electrones, misma Ec\nLa Ec depende de f.\neV → J dividiendo\nMultiplicar por 1,6·10⁻¹⁹\nEl julio es mucho menor.\nE₂ = −13,6/2\n−13,6/2² = −3,4 eV\nHay que elevar n al cuadrado.\nPendiente Ec–f = W\nPendiente = h\n−W es la ordenada.\nSubir de nivel emite un fotón\nSubir = absorber; bajar = emitir\nLa energía crece al subir.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Calcula la energía de un fotón de frecuencia 6·10¹⁴ Hz (h = 6,63·10^(−34) J·s).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 3.978e-19,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a2",
+"enunciado": "Calcula en eV la energía de un fotón de luz de 500 nm. (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 2.48625,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "a3",
+"enunciado": "Expresa 3,2·10^(−19) J en electronvoltios (e = 1,6·10^(−19) C).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "a4",
+"enunciado": "Expresa 2,5 eV en julios (1 eV = 1,6·10^(−19) J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 4e-19,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a5",
+"enunciado": "El trabajo de extracción de un metal es 3,315·10^(−19) J. Calcula su frecuencia umbral (h = 6,63·10^(−34) J·s).",
+"etiqueta": "f₀ =",
+"tipo": "num",
+"ok": 500000000000000,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "a6",
+"enunciado": "El trabajo de extracción del sodio es 2,3 eV. Exprésalo en julios (1 eV = 1,6·10^(−19) J).",
+"etiqueta": "W =",
+"tipo": "num",
+"ok": 3.6799999999999994e-19,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a7",
+"enunciado": "Sobre un metal de W = 3,68·10^(−19) J incide luz de frecuencia 10¹⁵ Hz. Calcula la energía cinética máxima de los electrones emitidos (h = 6,63·10^(−34) J·s).",
+"etiqueta": "Ec máx =",
+"tipo": "num",
+"ok": 2.9499999999999997e-19,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a8",
+"enunciado": "Los electrones de un fotocátodo salen con una energía cinética máxima de 3,2·10^(−19) J. Calcula el potencial de frenado (e = 1,6·10^(−19) C).",
+"etiqueta": "V₀ =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "a9",
+"enunciado": "Calcula la longitud de onda de De Broglie de un electrón que se mueve a 10^(6) m/s (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C).",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 7.285714285714285e-10,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "a10",
+"enunciado": "La posición de un electrón se conoce con una incertidumbre Δx = 10^(−9) m. Calcula la incertidumbre mínima en su momento (h = 6,63·10^(−34) J·s).",
+"etiqueta": "Δp ≥",
+"tipo": "num",
+"ok": 5.27598636349633e-26,
+"tol": null,
+"unidad": "kg·m/s"
+},
+{
+"id": "a11",
+"enunciado": "Un horno a 3000 K se comporta como un cuerpo negro. Calcula la longitud de onda del máximo de emisión (ley de Wien: λmax·T = 2,898·10^(−3) m·K).",
+"etiqueta": "λmax =",
+"tipo": "num",
+"ok": 965.9999999999999,
+"tol": null,
+"unidad": "nm"
+},
+{
+"id": "a12",
+"enunciado": "Calcula la energía del electrón del hidrógeno en el nivel n = 3 (Eₙ = −13,6/n² eV).",
+"etiqueta": "E₃ =",
+"tipo": "num",
+"ok": -1.511111111111111,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "a13",
+"enunciado": "Calcula la energía del fotón emitido en el salto n = 2 → n = 1 del hidrógeno.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 10.2,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "b1",
+"enunciado": "Al aumentar la intensidad de la luz incidente (con f > f₀), en el efecto fotoeléctrico aumenta…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el número de electrones emitidos",
+"la energía cinética de cada electrón",
+"el trabajo de extracción",
+"la frecuencia umbral"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "La longitud de onda umbral de un metal es 300 nm. Una luz de 400 nm…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"no arranca electrones",
+"sí arranca electrones",
+"arranca electrones si es muy intensa",
+"arranca electrones con Ec = 0"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "La difracción de electrones por un cristal demuestra que…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"los electrones tienen comportamiento ondulatorio",
+"los electrones son más pequeños que el átomo",
+"la luz es una partícula",
+"el electrón no tiene masa"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "Si se calienta un cuerpo negro, el máximo de su emisión se desplaza hacia…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"longitudes de onda más cortas",
+"longitudes de onda más largas",
+"ninguna: no depende de T",
+"frecuencias más bajas"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "Con luz roja (f < f₀) bastante intensa acabarán saliendo electrones de un metal.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "Con luz roja (f < f₀) bastante intensa acabarán saliendo electrones de un metal.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"no: cada fotón individual debe superar W",
+"sí, la energía se acumula",
+"sí, tras un tiempo suficiente",
+"depende del tamaño del metal"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "La energía del nivel n = 2 del hidrógeno (−3,4 eV) es mayor que la del nivel n = 1 (−13,6 eV).",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v2.2",
+"enunciado": "La energía del nivel n = 2 del hidrógeno (−3,4 eV) es mayor que la del nivel n = 1 (−13,6 eV).",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"−3,4 > −13,6: el electrón está menos ligado",
+"es menor porque 3,4 < 13,6",
+"son iguales",
+"depende del signo del campo"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "Un electrón y un protón con la misma velocidad tienen la misma longitud de onda de De Broglie.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "Un electrón y un protón con la misma velocidad tienen la misma longitud de onda de De Broglie.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"λ = h/(m·v): con m menor, el electrón tiene mayor λ",
+"sí, porque tienen igual carga",
+"sí, porque tienen igual v",
+"el protón tiene mayor λ"
+],
+"ok": 0
+},
+{
+"id": "p1",
+"enunciado": "Calcula la longitud de onda umbral del cinc, de trabajo de extracción 4,3 eV (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C).",
+"etiqueta": "λ₀ =",
+"tipo": "num",
+"ok": 289.09883720930236,
+"tol": null,
+"unidad": "nm"
+},
+{
+"id": "p2.1",
+"enunciado": "Sobre sodio (W = 2,3 eV) incide luz de 400 nm. Calcula la energía cinética máxima de los electrones (en julios) y el potencial de frenado. (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "Ec máx =",
+"tipo": "num",
+"ok": 1.2925000000000005e-19,
+"tol": 0.01,
+"unidad": "J"
+},
+{
+"id": "p2.2",
+"enunciado": "Sobre sodio (W = 2,3 eV) incide luz de 400 nm. Calcula la energía cinética máxima de los electrones (en julios) y el potencial de frenado. (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "V₀ =",
+"tipo": "num",
+"ok": 0.8078125000000004,
+"tol": 0.01,
+"unidad": "V"
+},
+{
+"id": "p3.1",
+"enunciado": "Al iluminar un metal con luz de frecuencia 10¹⁵ Hz, los electrones salen con una energía cinética máxima de 3·10^(−19) J. Calcula el trabajo de extracción y la frecuencia umbral (h = 6,63·10^(−34) J·s).",
+"etiqueta": "W =",
+"tipo": "num",
+"ok": 3.6299999999999997e-19,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p3.2",
+"enunciado": "Al iluminar un metal con luz de frecuencia 10¹⁵ Hz, los electrones salen con una energía cinética máxima de 3·10^(−19) J. Calcula el trabajo de extracción y la frecuencia umbral (h = 6,63·10^(−34) J·s).",
+"etiqueta": "f₀ =",
+"tipo": "num",
+"ok": 547511312217194.5,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "p4",
+"enunciado": "Al iluminar un metal con luz de 300 nm hay que aplicar un potencial de frenado de 1,2 V para anular la corriente. Calcula el trabajo de extracción en eV (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C).",
+"etiqueta": "W =",
+"tipo": "num",
+"ok": 2.9437499999999996,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "p5.1",
+"enunciado": "Un experimento da estos puntos Ec máx–f: (8·10¹⁴ Hz; 1,989·10^(−19) J) y (1,2·10¹⁵ Hz; 4,641·10^(−19) J). Calcula la pendiente de la recta (la constante de Planck) y el trabajo de extracción.",
+"etiqueta": "h =",
+"tipo": "num",
+"ok": 6.63e-34,
+"tol": null,
+"unidad": "J·s"
+},
+{
+"id": "p5.2",
+"enunciado": "Un experimento da estos puntos Ec máx–f: (8·10¹⁴ Hz; 1,989·10^(−19) J) y (1,2·10¹⁵ Hz; 4,641·10^(−19) J). Calcula la pendiente de la recta (la constante de Planck) y el trabajo de extracción.",
+"etiqueta": "W =",
+"tipo": "num",
+"ok": 3.315e-19,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "p6.1",
+"enunciado": "Un electrón parte del reposo y se acelera con una diferencia de potencial de 200 V. Calcula su velocidad y su longitud de onda de De Broglie (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C).",
+"etiqueta": "v =",
+"tipo": "num",
+"ok": 8386278.693775346,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p6.2",
+"enunciado": "Un electrón parte del reposo y se acelera con una diferencia de potencial de 200 V. Calcula su velocidad y su longitud de onda de De Broglie (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C).",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 8.687660584332899e-11,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p7",
+"enunciado": "¿Qué diferencia de potencial acelera un electrón (desde el reposo) hasta que su longitud de onda de De Broglie es 0,1 nm? (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C).",
+"etiqueta": "V =",
+"tipo": "num",
+"ok": 150.95089285714286,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "p8",
+"enunciado": "Un electrón y un protón se mueven con la misma velocidad. Calcula el cociente λ(electrón)/λ(protón) (m_e = 9,1·10^(−31) kg; m_p = 1,67·10^(−27) kg).",
+"etiqueta": "λₑ/λₚ =",
+"tipo": "num",
+"ok": 1835.1648351648353,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "p9",
+"enunciado": "Calcula la longitud de onda de De Broglie de una pelota de tenis de 57 g que viaja a 40 m/s (h = 6,63·10^(−34) J·s).",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 2.907894736842105e-34,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "p10.1",
+"enunciado": "Un electrón está confinado en una región de 0,05 nm. Calcula la incertidumbre mínima en su momento y en su velocidad (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg).",
+"etiqueta": "Δp ≥",
+"tipo": "num",
+"ok": 1.055197272699266e-24,
+"tol": null,
+"unidad": "kg·m/s"
+},
+{
+"id": "p10.2",
+"enunciado": "Un electrón está confinado en una región de 0,05 nm. Calcula la incertidumbre mínima en su momento y en su velocidad (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg).",
+"etiqueta": "Δv ≥",
+"tipo": "num",
+"ok": 1159557.442526666,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "p11",
+"enunciado": "Calcula la longitud de onda del fotón emitido en la transición n = 5 → n = 2 del hidrógeno (Eₙ = −13,6/n² eV) (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C).",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 435.2678571428572,
+"tol": 0.01,
+"unidad": "nm"
+},
+{
+"id": "p12.1",
+"enunciado": "Calcula la energía mínima (en eV) y la longitud de onda máxima de un fotón capaz de ionizar un átomo de hidrógeno que está en el nivel n = 2. (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 3.4,
+"tol": null,
+"unidad": "eV"
+},
+{
+"id": "p12.2",
+"enunciado": "Calcula la energía mínima (en eV) y la longitud de onda máxima de un fotón capaz de ionizar un átomo de hidrógeno que está en el nivel n = 2. (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "λmáx =",
+"tipo": "num",
+"ok": 365.625,
+"tol": 0.01,
+"unidad": "nm"
+},
+{
+"id": "p13",
+"enunciado": "El máximo de emisión de una estrella está en 500 nm. Calcula su temperatura superficial (Wien: λmax·T = 2,898·10^(−3) m·K).",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 5796,
+"tol": null,
+"unidad": "K"
+},
+{
+"id": "p14",
+"enunciado": "La temperatura de la piel humana es unos 310 K. Calcula la longitud de onda del máximo de su emisión térmica, en micrómetros (Wien: λmax·T = 2,898·10^(−3) m·K).",
+"etiqueta": "λmax =",
+"tipo": "num",
+"ok": 9.348387096774193,
+"tol": null,
+"unidad": "µm"
+},
+{
+"id": "p15",
+"enunciado": "Un puntero láser de 5 mW emite luz de 633 nm. Calcula cuántos fotones emite por segundo (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C).",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 15912518853695326,
+"tol": null,
+"unidad": "fotones/s"
+},
+{
+"id": "o1",
+"enunciado": "En la gráfica Ec máx–f de un metal, si se sustituye por otro de mayor trabajo de extracción, la recta…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"es paralela y se desplaza a la derecha",
+"tiene mayor pendiente",
+"tiene menor pendiente",
+"no cambia"
+],
+"ok": 0
+},
+{
+"id": "o2",
+"enunciado": "Un fotón de 10 eV incide sobre un átomo de hidrógeno en el nivel n = 1. ¿Qué ocurre?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"no lo absorbe: 10 eV no coincide con ningún salto y es menor que 13,6 eV",
+"lo absorbe y pasa a n = 2",
+"lo absorbe y se ioniza",
+"lo absorbe y pasa a n = 3"
+],
+"ok": 0
+},
+{
+"id": "o3",
+"enunciado": "Si se reduce a la mitad la incertidumbre en la posición de una partícula, la incertidumbre mínima en su momento…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"se duplica",
+"se reduce a la mitad",
+"no cambia",
+"se cuadruplica"
+],
+"ok": 0
+},
+{
+"id": "r1",
+"enunciado": "Un electrón parte del reposo y se acelera hasta que su longitud de onda de De Broglie es 0,05 nm. Calcula la tensión que lo ha acelerado y su energía cinética en eV (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C).",
+"etiqueta": "V =",
+"tipo": "num",
+"ok": 603.8035714285714,
+"tol": null,
+"unidad": "V"
+},
+{
+"id": "r2.1",
+"enunciado": "Sobre una lámina de cinc (W = 4,3 eV) incide luz de 200 nm. Calcula el potencial de frenado y la velocidad máxima de los electrones emitidos (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C); c = 3·10^(8) m/s.",
+"etiqueta": "V₀ =",
+"tipo": "num",
+"ok": 1.9156250000000006,
+"tol": 0.01,
+"unidad": "V"
+},
+{
+"id": "r2.2",
+"enunciado": "Sobre una lámina de cinc (W = 4,3 eV) incide luz de 200 nm. Calcula el potencial de frenado y la velocidad máxima de los electrones emitidos (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C); c = 3·10^(8) m/s.",
+"etiqueta": "v máx =",
+"tipo": "num",
+"ok": 820747.4481388131,
+"tol": 0.01,
+"unidad": "m/s"
+},
+{
+"id": "r3.1",
+"enunciado": "Calcula la longitud de onda de las dos primeras líneas de la serie de Balmer del hidrógeno (3 → 2 y 4 → 2). (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "λ(3→2) =",
+"tipo": "num",
+"ok": 658.125,
+"tol": 0.01,
+"unidad": "nm"
+},
+{
+"id": "r3.2",
+"enunciado": "Calcula la longitud de onda de las dos primeras líneas de la serie de Balmer del hidrógeno (3 → 2 y 4 → 2). (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "λ(4→2) =",
+"tipo": "num",
+"ok": 487.5,
+"tol": 0.01,
+"unidad": "nm"
+},
+{
+"id": "r4",
+"enunciado": "Un átomo de hidrógeno en el estado fundamental absorbe un fotón de 12,75 eV. ¿A qué nivel n pasa el electrón?",
+"etiqueta": "n =",
+"tipo": "num",
+"ok": 4,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "r5",
+"enunciado": "Una bombilla de 60 W emite como luz visible el 2 % de su potencia, supuesta de 550 nm. Calcula cuántos fotones visibles emite por segundo (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C).",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 3318250377073906700,
+"tol": null,
+"unidad": "fotones/s"
+},
+{
+"id": "r6.1",
+"enunciado": "Un electrón y un fotón tienen la misma longitud de onda, 0,12 nm. Calcula la energía cinética del electrón y la energía del fotón, ambas en eV (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C); m_e = 9,1·10^(−31) kg.",
+"etiqueta": "Ec electrón =",
+"tipo": "num",
+"ok": 104.82700892857143,
+"tol": 0.01,
+"unidad": "eV"
+},
+{
+"id": "r6.2",
+"enunciado": "Un electrón y un fotón tienen la misma longitud de onda, 0,12 nm. Calcula la energía cinética del electrón y la energía del fotón, ambas en eV (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C); m_e = 9,1·10^(−31) kg.",
+"etiqueta": "E fotón =",
+"tipo": "num",
+"ok": 10359.375,
+"tol": 0.01,
+"unidad": "eV"
+},
+{
+"id": "r7",
+"enunciado": "Estima la incertidumbre mínima en la velocidad de un electrón en un átomo, de 10^(−10) m de tamaño (Δx = 10^(−10) m). ¿Es pequeña frente a una velocidad típica de 2·10⁶ m/s?",
+"etiqueta": "Δv ≥",
+"tipo": "num",
+"ok": 579778.721263333,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "r8.1",
+"enunciado": "Estima la incertidumbre mínima en la velocidad de un protón y de un electrón confinados en un núcleo (Δx = 10^(−15) m). ¿Qué concluyes? (h = 6,63·10⁻³⁴ J·s; m_p = 1,67·10⁻²⁷ kg; m_e = 9,1·10⁻³¹ kg)",
+"etiqueta": "Δv protón =",
+"tipo": "num",
+"ok": 31592732.715546884,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "r8.2",
+"enunciado": "Estima la incertidumbre mínima en la velocidad de un protón y de un electrón confinados en un núcleo (Δx = 10^(−15) m). ¿Qué concluyes? (h = 6,63·10⁻³⁴ J·s; m_p = 1,67·10⁻²⁷ kg; m_e = 9,1·10⁻³¹ kg)",
+"etiqueta": "Δv electrón =",
+"tipo": "num",
+"ok": 57977872126.3333,
+"tol": null,
+"unidad": "m/s"
+},
+{
+"id": "r9.1",
+"enunciado": "Sobre cesio (W = 2,1 eV) incide luz de 500 nm. Calcula la energía cinética máxima en eV y la velocidad máxima de los electrones (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C); c = 3·10^(8) m/s.",
+"etiqueta": "Ec máx =",
+"tipo": "num",
+"ok": 0.38625,
+"tol": 0.01,
+"unidad": "eV"
+},
+{
+"id": "r9.2",
+"enunciado": "Sobre cesio (W = 2,1 eV) incide luz de 500 nm. Calcula la energía cinética máxima en eV y la velocidad máxima de los electrones (h = 6,63·10^(−34) J·s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C); c = 3·10^(8) m/s.",
+"etiqueta": "v máx =",
+"tipo": "num",
+"ok": 368543.31607583916,
+"tol": 0.01,
+"unidad": "m/s"
+},
+{
+"id": "r10.1",
+"enunciado": "Una estrella tiene su máximo de emisión en 290 nm. Calcula su temperatura superficial y la energía, en eV, de un fotón de esa longitud de onda (Wien: λmax·T = 2,898·10^(−3) m·K) (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C).",
+"etiqueta": "T =",
+"tipo": "num",
+"ok": 9993.103448275862,
+"tol": null,
+"unidad": "K"
+},
+{
+"id": "r10.2",
+"enunciado": "Una estrella tiene su máximo de emisión en 290 nm. Calcula su temperatura superficial y la energía, en eV, de un fotón de esa longitud de onda (Wien: λmax·T = 2,898·10^(−3) m·K) (h = 6,63·10^(−34) J·s; c = 3·10^(8) m/s; e = 1,6·10^(−19) C).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 4.286637931034483,
+"tol": 0.01,
+"unidad": "eV"
+}
+],
+"hechos": []
+}
