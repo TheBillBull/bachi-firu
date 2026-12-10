@@ -35,7 +35,11 @@ for t in sys.argv[2:]:
     hechos = []
     if os.path.exists(v):
         r = subprocess.run([sys.executable, v, '--hechos'], capture_output=True, text=True, cwd=RAIZ)
-        try: hechos = json.loads(r.stdout)
+        try:
+            hechos = json.loads(r.stdout)
+            if isinstance(hechos, dict):
+                extra = {k: v for k, v in hechos.items() if k != 'hechos'}
+                hechos = hechos.get('hechos', []) + ([{'fecha': 'cifras', 'hecho': json.dumps(extra, ensure_ascii=False)}] if extra else [])
         except Exception: hechos = []
     sal = {'asig': 'historia_esp', 'tema': t, 'secciones': sec, 'otros': '\n'.join(x for x in otros if x),
            'ejercicios': ej, 'hechos': hechos}
