@@ -11456,6 +11456,180 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 1: campo gravitatorio (widgets nuevos)
+   f2_energia   → Ec, Ep y Em de un satélite según el radio y coste energético de cambiar de órbita
+   f2_superpos  → principio de superposición: g de dos masas en un punto P (vectores) y potencial (suma de escalares)
+   f2_lineas    → líneas de campo y superficies equipotenciales de una o dos masas
+   Reutiliza f11_* de lab_gravitacion.js (órbitas, Kepler, escape, punto neutro). Constantes de Madrid:
+   G = 6,67·10⁻¹¹, M_T = 5,97·10²⁴ kg, R_T = 6,37·10⁶ m. Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var G = 6.67e-11, MT = 5.97e24, RT = 6.37e6, PI = Math.PI;
+  function cient(x, d) { return U.cient(x, d == null ? 3 : d); }
+  function lec(r, v, c) { return U.lec(r, v, c); }
+
+  // ============================================================
+  // F2_ENERGIA: Ec, Ep, Em frente a r y cambio de órbita
+  // ============================================================
+  B.w.f2_energia = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Energía de un satélite y cambio de órbita");
+    cuerpo.innerHTML = '<div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { r1: 1.1, r2: 4, m: 1000 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function rr(v) { return fmt(v, 2) + " R_T"; }
+    U.slider(ctl, { et: "Órbita r₁", min: 1, max: 8, step: 0.05, val: st.r1, on: function (v) { st.r1 = v; pinta(); }, fmt: rr });
+    U.slider(ctl, { et: "Órbita r₂", min: 1, max: 8, step: 0.05, val: st.r2, on: function (v) { st.r2 = v; pinta(); }, fmt: rr });
+    U.slider(ctl, { et: "Masa m", min: 100, max: 5000, step: 100, val: st.m, on: function (v) { st.m = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " kg"; } });
+    function E(r) { var k = G * MT * st.m / (r * RT); return { c: k / 2, p: -k, m: -k / 2 }; }
+    function pinta() {
+      var a = E(st.r1), b = E(st.r2), u = 1e9, v1 = Math.sqrt(G * MT / (st.r1 * RT)), v2 = Math.sqrt(G * MT / (st.r2 * RT));
+      var top = G * MT * st.m / RT / 2 / u * 1.15;
+      g.rango(1, 8, -top * 2, top * 1.1); g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      g.curva(function (x) { return G * MT * st.m / (x * RT) / 2 / u; }, { clase: "c-ok", n: 200 }).setAttribute("stroke-width", 3);
+      g.curva(function (x) { return -G * MT * st.m / (x * RT) / u; }, { clase: "c-red", n: 200 }).setAttribute("stroke-width", 3);
+      g.curva(function (x) { return -G * MT * st.m / (x * RT) / 2 / u; }, { clase: "c-pen", n: 200 }).setAttribute("stroke-width", 3);
+      g.texto(7.8, G * MT * st.m / (7.8 * RT) / 2 / u, "Ec", { dy: -8, ancla: "end", clase: "ok" });
+      g.texto(7.8, -G * MT * st.m / (7.8 * RT) / u, "Ep", { dy: -8, ancla: "end", clase: "red" });
+      g.texto(7.8, -G * MT * st.m / (7.8 * RT) / 2 / u, "Em", { dy: 16, ancla: "end", clase: "pen" });
+      g.segmento(st.r1, -top * 2, st.r1, top * 1.1, { clase: "c-faint", dash: "3 4" });
+      g.segmento(st.r2, -top * 2, st.r2, top * 1.1, { clase: "c-faint", dash: "3 4" });
+      [[st.r1, a, "c-faint"], [st.r2, b, "c-faint"]].forEach(function (o) {
+        g.punto(o[0], o[1].c / u, { r: 5, clase: "c-ok" }); g.punto(o[0], o[1].p / u, { r: 5, clase: "c-red" }); g.punto(o[0], o[1].m / u, { r: 5, clase: "c-pen" });
+      });
+      var dEm = b.m - a.m, dEc = b.c - a.c, dEp = b.p - a.p, T1 = 2 * PI * st.r1 * RT / v1, T2 = 2 * PI * st.r2 * RT / v2;
+      var txt = Math.abs(dEm) < 1e3 ? "las dos órbitas son la misma" : dEm > 0 ? "hay que <b>aportar</b> " + cient(dEm, 3) + " J (el satélite sube: Em aumenta, se hace menos negativa)" : "el satélite <b>cede</b> " + cient(-dEm, 3) + " J (baja de órbita: Em disminuye)";
+      lectura.innerHTML =
+        lec("Órbita 1: r₁ = " + fmt(st.r1, 2) + " R_T", "v = " + fmt(v1 / 1000, 2) + " km/s · T = " + fmt(T1 / 3600, 2) + " h", "pen") +
+        lec("Órbita 2: r₂ = " + fmt(st.r2, 2) + " R_T", "v = " + fmt(v2 / 1000, 2) + " km/s · T = " + fmt(T2 / 3600, 2) + " h", "red") +
+        lec("Em₁ = −GMm/2r₁", cient(a.m, 3) + " J", "pen") + lec("Em₂ = −GMm/2r₂", cient(b.m, 3) + " J", "pen") +
+        lec("ΔEc (órbita 1 → 2)", cient(dEc, 3) + " J", "ok") + lec("ΔEp (órbita 1 → 2)", cient(dEp, 3) + " J", "red") +
+        lec("ΔEm = Em₂ − Em₁", cient(dEm, 3) + " J", "ancho") + lec("Interpretación", txt, "ancho");
+      pie.innerHTML = "Verde: Ec = GMm/2r (siempre positiva). Rojo: Ep = −GMm/r (negativa). Azul: Em = −GMm/2r = Ec + Ep = −Ec = Ep/2. Al subir de órbita la <b>Ec baja</b> (va más lento), la <b>Ep sube</b> y la <b>Em sube</b>: ΔEp = −2ΔEm y ΔEc = −ΔEm. Eje horizontal: r en radios terrestres (desde el centro). G = 6,67·10⁻¹¹, M<sub>T</sub> = 5,97·10²⁴ kg, R<sub>T</sub> = 6,37·10⁶ m.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 1, xmax: 8, ymin: -100, ymax: 40, w: 600, h: 320, etx: "r / R_T", ety: "E (GJ)", etiqueta: "Ec, Ep y Em según el radio de la órbita" });
+    pinta();
+  };
+
+  // ============================================================
+  // F2_SUPERPOS: g de dos masas en P, suma vectorial; V suma escalar
+  // ============================================================
+  var PRE = [
+    { t: "Iguales", M1: 5, M2: 5 }, { t: "M₂ = 4 M₁", M1: 2, M2: 8 }, { t: "Una pequeña", M1: 9, M2: 1 }
+  ];
+  B.w.f2_superpos = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Superposición: el campo de dos masas en un punto");
+    cuerpo.innerHTML = '<div data-pre class="chips"></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { M1: 5, M2: 5, x: 0, y: 5 }, g, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sl = {};
+    var A = [-5, 0], Bp = [5, 0];   // en unidades de 10⁷ m
+    sl.M1 = U.slider(ctl, { et: "M₁ (azul)", min: 1, max: 10, step: 1, val: st.M1, on: function (v) { st.M1 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "·10²⁴ kg"; } });
+    sl.M2 = U.slider(ctl, { et: "M₂ (roja)", min: 1, max: 10, step: 1, val: st.M2, on: function (v) { st.M2 = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "·10²⁴ kg"; } });
+    sl.x = U.slider(ctl, { et: "P: x", min: -10, max: 10, step: 0.5, val: st.x, on: function (v) { st.x = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + "·10⁷ m"; } });
+    sl.y = U.slider(ctl, { et: "P: y", min: -8, max: 8, step: 0.5, val: st.y, on: function (v) { st.y = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + "·10⁷ m"; } });
+    function campo(M, C) {   // campo en P creado por la masa M (·10²⁴ kg) en C: vector hacia C, m/s²
+      var dx = C[0] - st.x, dy = C[1] - st.y, r = Math.max(Math.hypot(dx, dy), 0.3), m = G * M * 1e24 / Math.pow(r * 1e7, 2);
+      return { v: [m * dx / r, m * dy / r], m: m, r: r * 1e7 };
+    }
+    function pinta() {
+      var c1 = campo(st.M1, A), c2 = campo(st.M2, Bp), gx = c1.v[0] + c2.v[0], gy = c1.v[1] + c2.v[1], gm = Math.hypot(gx, gy);
+      var V1 = -G * st.M1 * 1e24 / c1.r, V2 = -G * st.M2 * 1e24 / c2.r, mx = Math.max(c1.m, c2.m, gm, 1e-12), L = 5 / mx;
+      g.limpiar();
+      g.punto(A[0], A[1], { r: 6 + st.M1, clase: "c-pen" }); g.texto(A[0], A[1], "M₁", { dy: 22, ancla: "middle", clase: "pen" });
+      g.punto(Bp[0], Bp[1], { r: 6 + st.M2, clase: "c-red" }); g.texto(Bp[0], Bp[1], "M₂", { dy: 22, ancla: "middle", clase: "red" });
+      g.segmento(st.x, st.y, A[0], A[1], { clase: "c-faint", dash: "2 4" }); g.segmento(st.x, st.y, Bp[0], Bp[1], { clase: "c-faint", dash: "2 4" });
+      var t1 = [st.x + L * c1.v[0], st.y + L * c1.v[1]], t2 = [st.x + L * c2.v[0], st.y + L * c2.v[1]], tg = [st.x + L * gx, st.y + L * gy];
+      g.segmento(t1[0], t1[1], tg[0], tg[1], { clase: "c-faint", dash: "4 3" }); g.segmento(t2[0], t2[1], tg[0], tg[1], { clase: "c-faint", dash: "4 3" });
+      U.flecha(g, st.x, st.y, t1[0], t1[1], { clase: "c-pen", grosor: 3 });
+      U.flecha(g, st.x, st.y, t2[0], t2[1], { clase: "c-red", grosor: 3 });
+      if (gm > 1e-12 * mx) U.flecha(g, st.x, st.y, tg[0], tg[1], { clase: "c-ok", grosor: 4 });
+      g.punto(st.x, st.y, { r: 6, clase: "c-ok" }); g.texto(st.x, st.y, "P", { dx: 8, dy: -8, clase: "ok" });
+      var nulo = gm < 1e-3 * mx;
+      lectura.innerHTML =
+        lec("g₁ = GM₁/r₁² (hacia M₁)", cient(c1.m, 3) + " m/s²  (r₁ = " + cient(c1.r, 3) + " m)", "pen") +
+        lec("g₂ = GM₂/r₂² (hacia M₂)", cient(c2.m, 3) + " m/s²  (r₂ = " + cient(c2.r, 3) + " m)", "red") +
+        lec("g = g₁ + g₂ (vectorial)", "(" + cient(gx, 3) + " , " + cient(gy, 3) + ") m/s²", "ok") +
+        lec("|g|", cient(gm, 3) + " m/s²" + (gm > 1e-30 ? " · ángulo " + fmt(Math.atan2(gy, gx) * 180 / PI, 0) + "° con el eje x" : ""), "ok") +
+        lec("|g₁| + |g₂| (¡no es |g|!)", cient(c1.m + c2.m, 3) + " m/s²") +
+        lec("V = V₁ + V₂ = −G(M₁/r₁ + M₂/r₂)", cient(V1 + V2, 3) + " J/kg", "pen") +
+        lec("Punto neutro", nulo ? "aquí g ≈ 0 (los dos campos se anulan)" : "no es un punto neutro", "ancho");
+      pie.innerHTML = "Cada masa crea su campo en P <b>como si la otra no estuviera</b>; el resultado es la suma de <b>vectores</b> (regla del paralelogramo, líneas discontinuas). El potencial, en cambio, es un <b>escalar</b>: se suman números negativos, sin direcciones. La escala de las flechas se ajusta al mayor de los tres módulos. Mueve P al eje x, entre las masas, para buscar el punto neutro.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -12, xmax: 12, ymin: -9, ymax: 9, w: 600, h: 320, etx: "x (10⁷ m)", ety: "y (10⁷ m)", etiqueta: "Campo de dos masas en el punto P" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), PRE.map(function (p, i) { return { k: String(i), t: p.t }; }), "0", function (k) {
+      var p = PRE[+k]; st.M1 = p.M1; st.M2 = p.M2; sl.M1.set(p.M1); sl.M2.set(p.M2); pinta();
+    });
+    pinta();
+  };
+
+  // ============================================================
+  // F2_LINEAS: líneas de campo y superficies equipotenciales
+  // ============================================================
+  var CASOS = [
+    { t: "Una masa", ms: [[0, 0, 1]] },
+    { t: "Dos masas iguales", ms: [[-1.2, 0, 1], [1.2, 0, 1]] },
+    { t: "M₂ = 3 M₁", ms: [[-1.4, 0, 1], [1.4, 0, 3]] }
+  ];
+  B.w.f2_lineas = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Líneas de campo y superficies equipotenciales");
+    cuerpo.innerHTML = '<div data-pre class="chips"></div><div class="w-plot"></div><div data-ctl class="chips"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { i: 0, lin: true, equi: true }, g, lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function Vf(ms, x, y) { var s = 0; ms.forEach(function (m) { s -= m[2] / Math.max(Math.hypot(x - m[0], y - m[1]), 0.05); }); return s; }
+    function Gf(ms, x, y) { var gx = 0, gy = 0; ms.forEach(function (m) { var dx = m[0] - x, dy = m[1] - y, r = Math.max(Math.hypot(dx, dy), 0.05); gx += m[2] * dx / (r * r * r); gy += m[2] * dy / (r * r * r); }); return [gx, gy]; }
+    function trazar(ms, x0, y0, sg) {   // línea de campo (sg = -1 para ir «contra» g, no se usa si todas entran)
+      var pts = [[x0, y0]], x = x0, y = y0, k, f, h = 0.06;
+      for (k = 0; k < 500; k++) {
+        f = Gf(ms, x, y); var n = Math.hypot(f[0], f[1]); if (n < 1e-9) break;
+        x += sg * h * f[0] / n; y += sg * h * f[1] / n; pts.push([x, y]);
+        if (Math.abs(x) > 4.2 || Math.abs(y) > 3.1) break;
+        if (ms.some(function (m) { return Math.hypot(x - m[0], y - m[1]) < 0.13; })) break;
+      }
+      return pts;
+    }
+    function pinta() {
+      var C = CASOS[st.i], ms = C.ms, tot = ms.reduce(function (s, m) { return s + m[2]; }, 0);
+      g.limpiar();
+      if (st.equi) {
+        var nx = 70, ny = 52, x0 = -4, y0 = -3, dx = 8 / nx, dy = 6 / ny, F = [], i, j, lv, niveles = [-4, -3, -2.2, -1.6, -1.2, -0.9, -0.7, -0.55, -0.42];
+        for (i = 0; i <= nx; i++) { F[i] = []; for (j = 0; j <= ny; j++) F[i][j] = Vf(ms, x0 + i * dx, y0 + j * dy); }
+        niveles.forEach(function (L) {
+          lv = L * tot / (ms.length > 1 ? 1.0 : 1);
+          for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) {
+            var v = [F[i][j] - lv, F[i + 1][j] - lv, F[i + 1][j + 1] - lv, F[i][j + 1] - lv], P = [], q = [[x0 + i * dx, y0 + j * dy], [x0 + (i + 1) * dx, y0 + j * dy], [x0 + (i + 1) * dx, y0 + (j + 1) * dy], [x0 + i * dx, y0 + (j + 1) * dy]], e;
+            for (e = 0; e < 4; e++) { var a = v[e], b = v[(e + 1) % 4]; if ((a < 0) !== (b < 0)) { var t = a / (a - b); P.push([q[e][0] + t * (q[(e + 1) % 4][0] - q[e][0]), q[e][1] + t * (q[(e + 1) % 4][1] - q[e][1])]); } }
+            if (P.length === 2) g.segmento(P[0][0], P[0][1], P[1][0], P[1][1], { clase: "c-red" });
+          }
+        });
+      }
+      if (st.lin) {
+        ms.forEach(function (m) {
+          var n = Math.round(14 * m[2] / (ms.length > 1 ? 1 : 1)) + (m[2] === 1 ? 0 : 0), k;
+          n = ms.length === 1 ? 12 : Math.round(12 * m[2] / Math.max.apply(null, ms.map(function (z) { return z[2]; })));
+          for (k = 0; k < n; k++) {
+            var a = 2 * PI * (k + 0.5) / n, p = trazar(ms.map(function (z) { return z; }), m[0] + 0.16 * Math.cos(a), m[1] + 0.16 * Math.sin(a), -1);
+            // línea saliendo de la masa m: se traza contra g y se dibuja con la flecha hacia la masa (g entra)
+            if (p.length > 3) {
+              g.polilinea(p, { clase: "c-pen" });
+              var h = p[Math.floor(p.length / 2)], h2 = p[Math.floor(p.length / 2) - 1];
+              U.flecha(g, h2[0], h2[1], h[0], h[1], { clase: "c-pen", grosor: 1.5, punta: 7 });
+            }
+          }
+        });
+      }
+      ms.forEach(function (m, i) { g.punto(m[0], m[1], { r: 6 + 3 * m[2], clase: "c-ok" }); g.texto(m[0], m[1], ms.length > 1 ? "M" + (i + 1) : "M", { dy: 22, ancla: "middle" }); });
+      lectura.innerHTML = lec("Líneas de campo (azul)", "empiezan en el infinito y <b>terminan en las masas</b>: el campo gravitatorio siempre es atractivo", "ancho") +
+        lec("Equipotenciales (rojo)", "V = cte; <b>perpendiculares a las líneas de campo</b>; trabajo nulo al moverse por ellas", "ancho") +
+        lec("Densidad de líneas", ms.length > 1 && ms[1][2] > ms[0][2] ? "más líneas llegan a la masa mayor (M₂ = 3M₁)" : "más juntas = campo más intenso", "ancho");
+      pie.innerHTML = "Las flechas azules indican el sentido de g. Cerca de una masa las equipotenciales son circunferencias (esferas en 3D); entre dos masas iguales aparece un punto neutro (g = 0) donde las líneas «se repelen». Las líneas de campo nunca se cortan.";
+    }
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -4, xmax: 4, ymin: -3, ymax: 3, w: 600, h: 320, limpio: true, etiqueta: "Líneas de campo y equipotenciales" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), CASOS.map(function (c, i) { return { k: String(i), t: c.t }; }), "0", function (k) { st.i = +k; pinta(); });
+    U.fichas(cuerpo.querySelector("[data-ctl]"), [{ k: "ambas", t: "Líneas y equipotenciales" }, { k: "lin", t: "Solo líneas de campo" }, { k: "equi", t: "Solo equipotenciales" }], "ambas", function (k) { st.lin = k !== "equi"; st.equi = k !== "lin"; pinta(); });
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -42971,6 +43145,485 @@
       ] }
   ]);
 })(typeof window !== "undefined" ? window : globalThis);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 1: Campo gravitatorio
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t01b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t1.js (f2_energia, f2_superpos, f2_lineas); se reutilizan f11_* de lab_gravitacion.js.
+
+   ESTILO DE FÍSICA II (lo copiarán los demás temas):
+     · secciones originales ampliadas con «<h5>»; secciones nuevas numeradas a continuación;
+     · constantes declaradas en una tabla al principio y usadas igual en toda la teoría y los ejercicios;
+     · signos y criterios en recuadros «ojo(...)»; un problema PAU resuelto con datos, esquema, planteamiento,
+       cálculo con unidades, resultado e interpretación; cierre con «Cómo se pregunta en la PAU», test y «encuentra el error».
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Signo de Ep, V y Em (negativas) y qué significan → sección 3 y 5, ojo, rúbricas, test.
+   2. Trabajo del campo frente a trabajo de una fuerza externa; W = −ΔEp = m(V_A − V_B) → sección 3 + ejemplo.
+   3. Superposición vectorial del campo de dos masas y potencial como suma de escalares → sección 2 + widget f2_superpos + ejemplo.
+   4. Punto neutro (g = 0) y que no implica V = 0 → sección 2 + f11_neutro + cuestión «razone».
+   5. Líneas de campo y superficies equipotenciales: cómo se dibujan y qué relación tienen → sección 2 + widget f2_lineas.
+   6. Órbita circular: v, T, Ec, Ep, Em; cómo cambian al subir de órbita → sección 5 + widget f2_energia + ejemplo PAU.
+   7. Velocidad de escape, energía de lanzamiento y altura máxima por conservación de la energía → sección 5 + f11_escape.
+   8. Conservación del momento angular y 2.ª ley de Kepler (perihelio/afelio) → sección 4 + f11_orbita.
+   9. 3.ª ley de Kepler: masa de un astro a partir de un satélite → sección 4 + f11_kepler3.
+   10. Confundir r con h (distancia al centro, no a la superficie) y mg·h con −GMm/r → ojos y «encuentra el error».
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t1/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Repaso
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Constante", "Valor (SI)"], [
+      ["Constante de gravitación universal, <i>G</i>", "6,67·10<sup>−11</sup> N·m²/kg²"],
+      ["Masa de la Tierra, <i>M</i><sub>T</sub>", "5,97·10<sup>24</sup> kg"],
+      ["Radio de la Tierra, <i>R</i><sub>T</sub>", "6,37·10<sup>6</sup> m"],
+      ["Masa y radio de la Luna", "7,35·10<sup>22</sup> kg · 1,74·10<sup>6</sup> m"],
+      ["Distancia Tierra–Luna", "3,84·10<sup>8</sup> m"],
+      ["Masa del Sol", "1,99·10<sup>30</sup> kg"],
+      ["Gravedad en la superficie, <i>g</i><sub>0</sub>", "9,8 m/s² (el cálculo GM/R² da 9,81)"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. Si en tu libro aparece <i>G</i> = 6,674·10<sup>−11</sup> o <i>g</i> = 9,81, el resultado cambia en la tercera cifra: no pasa nada, pero <b>usa siempre los datos que da el enunciado</b>. En los ejercicios de este tema la tolerancia de corrección tiene en cuenta ese redondeo.</p>" +
+    "<h5>La ley de gravitación en forma vectorial</h5>" +
+    "<p>En 1.º viste el módulo, <i>F</i> = <i>G</i>·<i>m</i><sub>1</sub><i>m</i><sub>2</sub>/<i>r</i>². En 2.º hay que escribirla como un <b>vector</b>: si la masa <i>M</i> está en el origen y la masa <i>m</i> a una distancia <i>r</i>, con <b>u</b><sub>r</sub> el vector unitario que va de <i>M</i> hacia <i>m</i>,</p>" +
+    "<div class='formula-wrap'><div class='formula'><b>F</b> = −<i>G</i>·<i>M</i>·<i>m</i>/<i>r</i>² · <b>u</b><sub>r</sub></div></div>" +
+    "<p>El signo menos no significa que la fuerza sea «negativa»: significa que <b>apunta hacia <i>M</i></b>, en sentido contrario a <b>u</b><sub>r</sub>. La gravedad siempre atrae. Además cumple la <b>tercera ley de Newton</b>: la Tierra atrae a la Luna con la misma fuerza (1,98·10<sup>20</sup> N) con que la Luna atrae a la Tierra, aunque sus aceleraciones sean muy distintas porque sus masas lo son.</p>" +
+    ojo("<i>r</i> es la distancia entre los <b>centros</b> de las masas, no la altura sobre la superficie. Un satélite a <i>h</i> = 400 km de altura está a <i>r</i> = <i>R</i><sub>T</sub> + <i>h</i> = 6,77·10<sup>6</sup> m. Olvidar sumar el radio terrestre es el error más repetido del tema.") +
+    "<h5>Cuándo vale «g = 9,8» y cuándo no</h5>" +
+    "<p>El valor 9,8 m/s² solo es válido en la superficie. A una altura <i>h</i> el campo es <i>g</i> = <i>GM</i>/(<i>R</i> + <i>h</i>)² = <i>g</i><sub>0</sub>·(<i>R</i>/(<i>R</i> + <i>h</i>))². A 400 km (donde orbita la Estación Espacial) vale 8,69 m/s²: casi el 89 % del valor de la superficie. Los astronautas flotan no porque allí «no haya gravedad», sino porque la estación y ellos <b>caen juntos</b> alrededor de la Tierra.</p>" +
+    w("f11_campo"));
+
+  // ---------------------------------------------------------------- 2. Campo vectorial
+  secciones[1] = env(
+    "<h5>Campo: una propiedad del espacio</h5>" +
+    "<p>Una masa <i>M</i> modifica el espacio que la rodea: en cada punto, cualquier masa de prueba <i>m</i> sentiría una fuerza. El campo <b>g</b> es esa fuerza por unidad de masa, <b>g</b> = <b>F</b>/<i>m</i> = −<i>GM</i>/<i>r</i>²·<b>u</b><sub>r</sub>. Se mide en N/kg o, lo que es lo mismo, en m/s². Es un campo <b>central</b> (apunta siempre al centro de <i>M</i>), <b>atractivo</b> y <b>conservativo</b>.</p>" +
+    "<p>Una esfera (o un planeta) de masa <i>M</i> crea <b>fuera</b> de ella el mismo campo que una masa puntual de valor <i>M</i> situada en su centro. Por eso se puede hablar de «la distancia a la Tierra» como la distancia a su centro.</p>" +
+    "<h5>Principio de superposición</h5>" +
+    "<p>Si hay varias masas, el campo total en un punto es la <b>suma vectorial</b> de los campos que crearía cada una por separado: <b>g</b> = <b>g</b><sub>1</sub> + <b>g</b><sub>2</sub> + … Cada masa actúa como si las demás no existieran. En un examen suele haber dos masas y un punto <i>P</i>. El método seguro:</p>" +
+    "<ol><li>Dibuja las masas, el punto <i>P</i> y las distancias <i>r</i><sub>1</sub> y <i>r</i><sub>2</sub>.</li><li>Dibuja <b>g</b><sub>1</sub> y <b>g</b><sub>2</sub> en <i>P</i>, <b>cada uno apuntando hacia su masa</b>.</li><li>Calcula los módulos <i>GM</i><sub>i</sub>/<i>r</i><sub>i</sub>².</li><li>Escribe cada uno en componentes (<b>i</b>, <b>j</b>) y suma componente a componente.</li><li>Da el módulo, √(<i>g</i><sub>x</sub>² + <i>g</i><sub>y</sub>²), y la dirección.</li></ol>" +
+    ojo("|<b>g</b>| <b>no</b> es |<b>g</b><sub>1</sub>| + |<b>g</b><sub>2</sub>| salvo que los dos vectores tengan la misma dirección y sentido. Los campos se suman como vectores, no como números.") +
+    w("f2_superpos") +
+    "<h5>Punto neutro</h5>" +
+    "<p>Entre dos masas hay un punto, sobre la recta que las une, donde los dos campos tienen el mismo módulo y sentidos opuestos: <b>g</b> = 0. Si <i>x</i> es su distancia a <i>M</i><sub>1</sub> y <i>d</i> la distancia entre las masas, <i>GM</i><sub>1</sub>/<i>x</i>² = <i>GM</i><sub>2</sub>/(<i>d</i> − <i>x</i>)², de donde <i>x</i> = <i>d</i>/(1 + √(<i>M</i><sub>2</sub>/<i>M</i><sub>1</sub>)). El punto neutro queda <b>más cerca de la masa pequeña</b>. En el punto neutro el campo vale cero, pero el potencial <b>no</b>: es la suma de dos números negativos.</p>" +
+    w("f11_neutro") +
+    "<h5>Líneas de campo</h5>" +
+    "<p>Las <b>líneas de campo</b> son curvas tangentes en cada punto a <b>g</b>. Reglas para dibujarlas: <b>entran</b> en las masas (el campo es atractivo; no hay «cargas negativas» gravitatorias de donde salgan); no se cortan nunca; cuanto más juntas, más intenso es el campo. Alrededor de una masa puntual son radiales hacia ella; cerca de la superficie de un planeta, vistas en un trozo pequeño, son <b>paralelas y equiespaciadas</b>: un campo uniforme de 9,8 N/kg hacia abajo.</p>" +
+    w("f2_lineas") +
+    "<h5>Ficha de contraste: campo gravitatorio y campo eléctrico (para el Tema 2)</h5>" +
+    tabla(["Gravitatorio", "Eléctrico"], [
+      ["Fuente: la masa (siempre positiva)", "Fuente: la carga (positiva o negativa)"],
+      ["Solo atractivo", "Atractivo o repulsivo"],
+      ["<i>g</i> = <i>GM</i>/<i>r</i>²", "<i>E</i> = <i>kQ</i>/<i>r</i>²"],
+      ["Las líneas entran en las masas", "Salen de + y entran en −"],
+      ["Muy débil (<i>G</i> = 6,67·10<sup>−11</sup>)", "Muy intenso (<i>k</i> = 9·10<sup>9</sup>)"]
+    ], "q3t"));
+
+  // ---------------------------------------------------------------- 3. Potencial y energía
+  secciones[2] = env(
+    "<h5>De dónde sale el signo menos</h5>" +
+    "<p>Una fuerza conservativa permite definir una energía potencial con <b>W</b><sub>campo</sub> = −Δ<i>E</i><sub>p</sub>. Elegimos el origen de energías en el infinito (<i>E</i><sub>p</sub>(∞) = 0). Para traer una masa <i>m</i> desde el infinito hasta <i>r</i>, <b>el campo realiza trabajo positivo</b> (fuerza y desplazamiento van en el mismo sentido), así que Δ<i>E</i><sub>p</sub> = <i>E</i><sub>p</sub>(<i>r</i>) − 0 tiene que ser <b>negativa</b>: <i>E</i><sub>p</sub> = −<i>GMm</i>/<i>r</i>. Al acercarse a <i>M</i>, la energía potencial disminuye (se hace más negativa): la masa «cae» en un pozo.</p>" +
+    "<p>El potencial es lo mismo pero por unidad de masa: <i>V</i> = <i>E</i><sub>p</sub>/<i>m</i> = −<i>GM</i>/<i>r</i> (J/kg). Fíjate en la diferencia: <b>g es un vector, V es un escalar</b>. Con varias masas, el potencial total es la <b>suma de números</b>: <i>V</i> = −<i>G</i>(<i>M</i><sub>1</sub>/<i>r</i><sub>1</sub> + <i>M</i><sub>2</sub>/<i>r</i><sub>2</sub>), sin descomponer en ejes.</p>" +
+    "<h5>Trabajo del campo y trabajo de una fuerza externa</h5>" +
+    tabla(["Quién trabaja", "Expresión", "Signo típico al alejarse de M"], [
+      ["El campo gravitatorio", "<i>W</i><sub>campo</sub> = −Δ<i>E</i><sub>p</sub> = <i>m</i>(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>)", "negativo (el campo frena)"],
+      ["Una fuerza externa (a velocidad constante)", "<i>W</i><sub>ext</sub> = +Δ<i>E</i><sub>p</sub>", "positivo (tú empujas)"]
+    ], "q3t") +
+    "<p>El trabajo del campo <b>no depende de la trayectoria</b>, solo de los puntos inicial y final (por eso es conservativo). Y a lo largo de una <b>superficie equipotencial</b> (<i>V</i> constante) el trabajo del campo es <b>cero</b>, porque Δ<i>V</i> = 0: las superficies equipotenciales son esferas concéntricas, siempre <b>perpendiculares a las líneas de campo</b>.</p>" +
+    ojo("«La energía potencial es negativa» no significa que la masa tenga «energía menos que nada». Significa que está <b>ligada</b>: hay que aportar energía para sacarla hasta el infinito, donde <i>E</i><sub>p</sub> = 0. Y el campo siempre desplaza a las masas hacia donde <i>E</i><sub>p</sub> es menor (hacia <i>M</i>).") +
+    "<h5>Por qué <i>mgh</i> es una aproximación</h5>" +
+    "<p>Subir una masa desde <i>R</i> hasta <i>R</i> + <i>h</i> aumenta la energía potencial en Δ<i>E</i><sub>p</sub> = <i>GMm</i>(1/<i>R</i> − 1/(<i>R</i> + <i>h</i>)) = <i>GMm</i>·<i>h</i>/(<i>R</i>(<i>R</i> + <i>h</i>)). Si <i>h</i> ≪ <i>R</i>, el denominador es ≈ <i>R</i>² y, con <i>g</i><sub>0</sub> = <i>GM</i>/<i>R</i>², queda Δ<i>E</i><sub>p</sub> ≈ <i>m</i>·<i>g</i><sub>0</sub>·<i>h</i>. A 100 km de altura el error de usar <i>mgh</i> ya es de ≈ 1,5 %; a 6 000 km es enorme. Regla: <b>si el enunciado habla de satélites o de alturas comparables a R, usa −GMm/r</b>.</p>" +
+    ejemplo("Trabajo al subir un satélite",
+      "¿Qué trabajo hace el campo gravitatorio terrestre cuando un satélite de 500 kg pasa de la superficie a una altura <i>h</i> = <i>R</i><sub>T</sub>? ¿Qué trabajo debe hacer una fuerza externa para subirlo sin variar su energía cinética?",
+      ["<b>Datos:</b> <i>m</i> = 500 kg; <i>r</i><sub>1</sub> = <i>R</i><sub>T</sub> = 6,37·10<sup>6</sup> m; <i>r</i><sub>2</sub> = <i>R</i><sub>T</sub> + <i>h</i> = 2<i>R</i><sub>T</sub>. Aquí <i>r</i><sub>2</sub> es la distancia al <b>centro</b>.",
+       "<b>Planteamiento:</b> <i>W</i><sub>campo</sub> = −Δ<i>E</i><sub>p</sub> = −[<i>E</i><sub>p</sub>(<i>r</i><sub>2</sub>) − <i>E</i><sub>p</sub>(<i>r</i><sub>1</sub>)].",
+       "<i>E</i><sub>p</sub>(<i>r</i><sub>1</sub>) = −<i>GM</i><sub>T</sub><i>m</i>/<i>R</i><sub>T</sub> = −6,67·10<sup>−11</sup>·5,97·10<sup>24</sup>·500/6,37·10<sup>6</sup> = −3,13·10<sup>10</sup> J; <i>E</i><sub>p</sub>(<i>r</i><sub>2</sub>) = la mitad en valor absoluto = −1,56·10<sup>10</sup> J.",
+       "Δ<i>E</i><sub>p</sub> = −1,56·10<sup>10</sup> − (−3,13·10<sup>10</sup>) = +1,56·10<sup>10</sup> J. Por tanto <i>W</i><sub>campo</sub> = <b>−1,56·10<sup>10</sup> J</b> y <i>W</i><sub>ext</sub> = <b>+1,56·10<sup>10</sup> J</b>.",
+       "<b>Interpretación:</b> el campo frena al satélite al subir (trabajo negativo) y nosotros ponemos la energía. Con <i>mgh</i> saldría 500·9,8·6,37·10<sup>6</sup> = 3,12·10<sup>10</sup> J: el doble, porque <i>g</i> disminuye con la altura y <i>mgh</i> no lo tiene en cuenta."]));
+
+  // ---------------------------------------------------------------- 4. Kepler
+  secciones[3] = env(
+    "<h5>Las tres leyes de Kepler, con su porqué</h5>" +
+    tabla(["Ley", "Enunciado", "Se explica por…"], [
+      ["1.ª", "Los planetas describen <b>elipses</b> con el Sol en uno de los focos", "fuerza que decrece como 1/<i>r</i>²"],
+      ["2.ª", "El radio vector barre <b>áreas iguales en tiempos iguales</b>", "conservación del <b>momento angular</b> (fuerza central)"],
+      ["3.ª", "<i>T</i>² es proporcional a <i>a</i>³ (<i>a</i>: semieje mayor)", "gravitación + dinámica del movimiento circular"]
+    ], "q3t") +
+    "<h5>Momento angular: la clave para perihelio y afelio</h5>" +
+    "<p><b>L</b> = <b>r</b> × <i>m</i><b>v</b>. Como la fuerza gravitatoria es central (<b>F</b> ∥ <b>r</b>), su momento respecto al Sol es <b>r</b> × <b>F</b> = 0, y entonces d<b>L</b>/d<i>t</i> = 0: <b>L es constante</b> (módulo, dirección y sentido). Dos consecuencias: la órbita es <b>plana</b> y la velocidad areolar, d<i>A</i>/d<i>t</i> = <i>L</i>/(2<i>m</i>), es constante (2.ª ley). En el perihelio y el afelio la velocidad es perpendicular al radio, así que |<b>L</b>| = <i>m</i>·<i>r</i>·<i>v</i> y</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>r</i><sub>p</sub>·<i>v</i><sub>p</sub> = <i>r</i><sub>a</sub>·<i>v</i><sub>a</sub></div></div>" +
+    "<p>(la masa <i>m</i> se cancela). Cuanto más lejos, más lenta. Fíjate en lo que cambia y lo que no: en una órbita elíptica <b>no se conserva la velocidad</b> ni la energía cinética ni la potencial por separado; se conservan el <b>momento angular</b> y la <b>energía mecánica</b>.</p>" +
+    w("f11_orbita") +
+    "<h5>Tercera ley: de dónde sale y para qué sirve</h5>" +
+    "<p>Para una órbita circular, la gravedad hace de fuerza centrípeta: <i>GMm</i>/<i>r</i>² = <i>m</i>·<i>v</i>²/<i>r</i> con <i>v</i> = 2π<i>r</i>/<i>T</i>. Despejando, <i>T</i>² = 4π²<i>r</i>³/(<i>GM</i>). La constante depende solo de la masa <b>central</b> <i>M</i>, no de la del satélite. Dos usos clásicos: (1) comparar dos satélites de un mismo astro, <i>T</i><sub>1</sub>²/<i>r</i><sub>1</sub>³ = <i>T</i><sub>2</sub>²/<i>r</i><sub>2</sub>³ (sin necesidad de <i>G</i> ni de <i>M</i>); (2) <b>pesar un astro</b> a partir del periodo y el radio de un satélite: <i>M</i> = 4π²<i>r</i>³/(<i>G</i>·<i>T</i>²). Para una elipse se sustituye <i>r</i> por el semieje mayor <i>a</i>.</p>" +
+    w("f11_kepler3") +
+    ejemplo("Pesar la Tierra con la Luna",
+      "La Luna orbita la Tierra a 3,84·10<sup>8</sup> m con un periodo de 27,3 días. Calcula la masa de la Tierra.",
+      ["<b>Datos:</b> <i>r</i> = 3,84·10<sup>8</sup> m; <i>T</i> = 27,3 d·86 400 s/d = 2,36·10<sup>6</sup> s.",
+       "<b>Planteamiento:</b> fuerza gravitatoria = fuerza centrípeta ⇒ <i>M</i> = 4π²<i>r</i>³/(<i>G T</i>²).",
+       "<b>Cálculo:</b> <i>r</i>³ = 5,66·10<sup>25</sup> m³; 4π²·5,66·10<sup>25</sup> = 2,23·10<sup>27</sup>; <i>G T</i>² = 6,67·10<sup>−11</sup>·5,57·10<sup>12</sup> = 3,72·10<sup>2</sup>; <i>M</i> = 2,23·10<sup>27</sup>/3,72·10<sup>2</sup> ≈ <b>6,0·10<sup>24</sup> kg</b>.",
+       "<b>Interpretación:</b> coincide con la masa conocida de la Tierra (5,97·10<sup>24</sup> kg) con un 1 % de diferencia: la Luna «pesa» a la Tierra sin necesidad de balanza."]));
+
+  // ---------------------------------------------------------------- 5. Energía orbital y escape
+  secciones[4] = env(
+    "<h5>Órbita circular: todo en función de <i>r</i></h5>" +
+    "<p>De <i>GMm</i>/<i>r</i>² = <i>mv</i>²/<i>r</i> salen la velocidad orbital y la energía cinética; con <i>E</i><sub>p</sub> = −<i>GMm</i>/<i>r</i> sale la mecánica:</p>" +
+    tabla(["Magnitud", "Expresión", "Al aumentar r…"], [
+      ["Velocidad orbital", "<i>v</i> = √(<i>GM</i>/<i>r</i>)", "disminuye"],
+      ["Periodo", "<i>T</i> = 2π√(<i>r</i>³/<i>GM</i>)", "aumenta"],
+      ["Energía cinética", "<i>E</i><sub>c</sub> = <i>GMm</i>/2<i>r</i>", "disminuye"],
+      ["Energía potencial", "<i>E</i><sub>p</sub> = −<i>GMm</i>/<i>r</i>", "aumenta (menos negativa)"],
+      ["Energía mecánica", "<i>E</i><sub>m</sub> = −<i>GMm</i>/2<i>r</i>", "aumenta (menos negativa)"]
+    ], "q3t") +
+    "<p>Relaciones que te ahorran cuentas: <i>E</i><sub>m</sub> = −<i>E</i><sub>c</sub> = <i>E</i><sub>p</sub>/2. Ninguna depende de otra cosa que de <i>M</i>, <i>m</i> y <i>r</i>. Y la velocidad orbital no depende de la masa del satélite: un tornillo y la estación espacial a la misma altura van igual de rápido.</p>" +
+    ojo("Un satélite que <b>sube</b> de órbita va <b>más despacio</b>, no más deprisa, aunque haya ganado energía mecánica. La energía que se le da se convierte en energía potencial (que aumenta el doble de lo que baja la cinética). Es la paradoja típica de «razone».") +
+    w("f11_satelite") +
+    "<h5>Cambio de órbita</h5>" +
+    "<p>Para pasar de una órbita circular de radio <i>r</i><sub>1</sub> a otra de radio <i>r</i><sub>2</sub> &gt; <i>r</i><sub>1</sub> hay que aportar Δ<i>E</i><sub>m</sub> = <i>E</i><sub>m2</sub> − <i>E</i><sub>m1</sub> = (<i>GMm</i>/2)(1/<i>r</i><sub>1</sub> − 1/<i>r</i><sub>2</sub>) &gt; 0. Y para subir un satélite <b>desde el suelo</b> a una órbita hay que tener en cuenta que en el suelo (en reposo respecto al centro) la energía mecánica es −<i>GMm</i>/<i>R</i>, mientras que en órbita es −<i>GMm</i>/2<i>r</i>: la energía necesaria es la diferencia (se desprecia el giro de la Tierra, salvo que el enunciado lo pida). Juega con las dos órbitas:</p>" +
+    w("f2_energia") +
+    "<h5>Satélite geoestacionario</h5>" +
+    "<p>Es el que tiene periodo <i>T</i> = 24 h y órbita ecuatorial, así que está siempre sobre el mismo punto de la Tierra (televisión, comunicaciones). De <i>T</i>² = 4π²<i>r</i>³/<i>GM</i> con <i>T</i> = 86 400 s: <i>r</i> = 4,22·10<sup>7</sup> m, es decir, <i>h</i> = <i>r</i> − <i>R</i><sub>T</sub> = 3,59·10<sup>7</sup> m ≈ 36 000 km sobre la superficie, con <i>v</i> = 3,07 km/s. Solo hay <b>un</b> radio posible: no se puede «colocar a otra altura» un satélite geoestacionario.</p>" +
+    "<h5>Energía mecánica y tipo de trayectoria</h5>" +
+    tabla(["Energía mecánica", "Tipo de movimiento", "Ejemplo"], [
+      ["<i>E</i><sub>m</sub> &lt; 0", "ligado: órbita cerrada (circular o elíptica) o vuelve a caer", "planetas, satélites, la piedra que lanzas"],
+      ["<i>E</i><sub>m</sub> = 0", "justo escapa: llega al infinito con <i>v</i> = 0 (parábola)", "lanzar con la velocidad de escape"],
+      ["<i>E</i><sub>m</sub> &gt; 0", "escapa y llega al infinito con velocidad (hipérbola)", "sondas interplanetarias"]
+    ], "q3t") +
+    "<h5>Velocidad de escape y alturas máximas</h5>" +
+    "<p>Es la velocidad mínima para que una masa lanzada desde la superficie llegue al infinito con velocidad cero: <i>E</i><sub>m</sub> = ½<i>mv</i><sub>e</sub>² − <i>GMm</i>/<i>R</i> = 0 ⇒ <i>v</i><sub>e</sub> = √(2<i>GM</i>/<i>R</i>) = √2·<i>v</i><sub>orbital rasante</sub>. Para la Tierra, 1,12·10<sup>4</sup> m/s; para la Luna, 2,37·10<sup>3</sup> m/s (por eso la Luna no retiene atmósfera). Y si se lanza con una velocidad <i>menor</i>, la <b>altura máxima</b> sale de conservar la energía mecánica: ½<i>v</i><sub>0</sub>² − <i>GM</i>/<i>R</i> = −<i>GM</i>/<i>r</i><sub>máx</sub>.</p>" +
+    w("f11_escape") +
+    ojo("La velocidad de escape es el doble de energía que la órbita rasante, no el doble de velocidad: <i>v</i><sub>e</sub> = √2·<i>v</i><sub>orb</sub> ≈ 1,41·<i>v</i><sub>orb</sub>. Tampoco depende de la masa del objeto que escapa ni de la dirección del lanzamiento (si se desprecia la atmósfera).") +
+    "<h5>Agujeros negros</h5>" +
+    "<p>Si la velocidad de escape desde una superficie llegara a ser <i>c</i> = 3·10<sup>8</sup> m/s, ni la luz escaparía. Igualando √(2<i>GM</i>/<i>R</i>) = <i>c</i> aparece el radio de Schwarzschild, <i>R</i><sub>s</sub> = 2<i>GM</i>/<i>c</i>²: para el Sol, 2,95 km; para la Tierra, unos 9 mm. (Es un cálculo ilustrativo: la descripción rigurosa es de la relatividad general.)</p>");
+
+  // ---------------------------------------------------------------- 6. Cosmología
+  secciones[5] = env(
+    "<h5>Corrimiento al rojo y ley de Hubble, con cifras</h5>" +
+    "<p>El corrimiento al rojo se mide con <i>z</i> = (λ<sub>obs</sub> − λ<sub>0</sub>)/λ<sub>0</sub>; para velocidades pequeñas frente a <i>c</i>, <i>z</i> ≈ <i>v</i>/<i>c</i>. En 1929 Edwin Hubble (con datos de Slipher y la interpretación previa de Lemaître, 1927) halló que <i>v</i> = <i>H</i><sub>0</sub>·<i>d</i>, con <i>H</i><sub>0</sub> ≈ 70 km/s por megaparsec (1 Mpc ≈ 3,1·10<sup>22</sup> m). Una galaxia a 100 Mpc se aleja a unos 7 000 km/s. Como 1/<i>H</i><sub>0</sub> ≈ 1,4·10<sup>10</sup> años, da un orden de magnitud de la edad del universo, coherente con los 13 800 millones de años.</p>" +
+    "<h5>Tres pruebas del Big Bang</h5>" +
+    tabla(["Evidencia", "Qué se observa"], [
+      ["Expansión", "las galaxias se alejan más rápido cuanto más lejos (Hubble)"],
+      ["Fondo cósmico de microondas", "radiación a 2,7 K llegando de todas partes (Penzias y Wilson, 1965): la luz «enfriada» del universo joven"],
+      ["Abundancia de elementos ligeros", "≈ 75 % de H y ≈ 25 % de He en masa, como predice la nucleosíntesis primordial"]
+    ], "q3t") +
+    "<p>Otra pista de la gravitación a gran escala: las estrellas del borde de las galaxias giran más rápido de lo que la materia visible permite. Se explica con <b>materia oscura</b>, que solo notamos por su gravedad. Para la PAU basta con saber que es una hipótesis, de qué observación nace y que no es lo mismo que la energía oscura (que se asocia a la aceleración de la expansión).</p>");
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "7. Problema PAU 1: campo y potencial de dos masas", html: env(
+    "<p>Es el problema más repetido del tema. Fíjate en el orden: dibujo, módulos, vectores, suma, potencial.</p>" +
+    ejemplo("Dos masas iguales y un punto fuera de la recta",
+      "Dos masas iguales de 3·10<sup>24</sup> kg están en los puntos A(−4·10<sup>7</sup>, 0) m y B(4·10<sup>7</sup>, 0) m. Calcula en P(0, 3·10<sup>7</sup>) m: a) el campo gravitatorio, b) el potencial, c) el trabajo del campo para llevar 10 kg desde P hasta el origen.",
+      ["<b>Esquema:</b> P está en el eje y; las distancias a A y B son iguales: <i>r</i> = √((4·10<sup>7</sup>)² + (3·10<sup>7</sup>)²) = 5·10<sup>7</sup> m. Los dos campos apuntan hacia sus masas (abajo y hacia cada lado).",
+       "<b>a) Módulos:</b> <i>g</i><sub>1</sub> = <i>g</i><sub>2</sub> = <i>GM</i>/<i>r</i>² = 6,67·10<sup>−11</sup>·3·10<sup>24</sup>/(5·10<sup>7</sup>)² = 8,00·10<sup>−2</sup> m/s².",
+       "<b>Componentes:</b> el ángulo con la vertical cumple cos α = 3/5 y sen α = 4/5. <b>g</b><sub>1</sub> = 0,08·(4/5, −3/5) = (0,064, −0,048); <b>g</b><sub>2</sub> = (−0,064, −0,048) m/s².",
+       "<b>Suma:</b> las componentes horizontales se anulan por simetría: <b>g</b> = (0, −0,096) m/s², es decir, |<b>g</b>| = 9,6·10<sup>−2</sup> m/s² hacia el origen (nota: 0,096 ≠ 0,16 = <i>g</i><sub>1</sub> + <i>g</i><sub>2</sub>).",
+       "<b>b) Potencial (suma de escalares):</b> <i>V</i> = 2·(−<i>GM</i>/<i>r</i>) = −2·6,67·10<sup>−11</sup>·3·10<sup>24</sup>/5·10<sup>7</sup> = <b>−8,0·10<sup>6</sup> J/kg</b>.",
+       "<b>c)</b> En el origen <i>r</i> = 4·10<sup>7</sup> m para cada masa: <i>V</i><sub>0</sub> = −2·6,67·10<sup>−11</sup>·3·10<sup>24</sup>/4·10<sup>7</sup> = −1,0·10<sup>7</sup> J/kg. <i>W</i> = <i>m</i>(<i>V</i><sub>P</sub> − <i>V</i><sub>0</sub>) = 10·(−8,0·10<sup>6</sup> + 1,0·10<sup>7</sup>) = <b>+2,0·10<sup>7</sup> J</b>.",
+       "<b>Interpretación:</b> el trabajo es positivo: el campo «tira» de la masa hacia el origen, donde el potencial es menor (más negativo)."])) });
+
+  nuevas.push({ h: "8. Problema PAU 2: satélite, energía y cambio de órbita", html: env(
+    ejemplo("Un satélite de 500 kg alrededor de la Tierra",
+      "Un satélite de 500 kg describe una órbita circular de radio 2<i>R</i><sub>T</sub> alrededor de la Tierra. Calcula: a) su velocidad y su periodo, b) su energía mecánica, c) la energía que hay que comunicarle para pasarlo a una órbita de radio 4<i>R</i><sub>T</sub>, d) razona cómo cambian <i>E</i><sub>c</sub> y <i>E</i><sub>p</sub>.",
+      ["<b>Datos:</b> <i>r</i><sub>1</sub> = 2<i>R</i><sub>T</sub> = 1,274·10<sup>7</sup> m; <i>r</i><sub>2</sub> = 4<i>R</i><sub>T</sub> = 2,548·10<sup>7</sup> m; <i>GM</i><sub>T</sub> = 6,67·10<sup>−11</sup>·5,97·10<sup>24</sup> = 3,982·10<sup>14</sup> m³/s². (¡Radio de la órbita, <b>no</b> altura!)",
+       "<b>a)</b> <i>v</i> = √(<i>GM</i>/<i>r</i><sub>1</sub>) = √(3,982·10<sup>14</sup>/1,274·10<sup>7</sup>) = <b>5,59·10<sup>3</sup> m/s</b>. <i>T</i> = 2π<i>r</i><sub>1</sub>/<i>v</i> = 2π·1,274·10<sup>7</sup>/5,59·10<sup>3</sup> = 1,43·10<sup>4</sup> s ≈ <b>3,98 h</b>.",
+       "<b>b)</b> <i>E</i><sub>m1</sub> = −<i>GMm</i>/2<i>r</i><sub>1</sub> = −3,982·10<sup>14</sup>·500/(2·1,274·10<sup>7</sup>) = <b>−7,81·10<sup>9</sup> J</b>.",
+       "<b>c)</b> <i>E</i><sub>m2</sub> = −<i>GMm</i>/2<i>r</i><sub>2</sub> = −3,91·10<sup>9</sup> J. Δ<i>E</i><sub>m</sub> = <i>E</i><sub>m2</sub> − <i>E</i><sub>m1</sub> = <b>+3,91·10<sup>9</sup> J</b> (la mitad en valor absoluto de <i>E</i><sub>m1</sub>, porque <i>r</i> se duplica).",
+       "<b>d)</b> <i>E</i><sub>c</sub> = −<i>E</i><sub>m</sub> pasa de +7,81·10<sup>9</sup> a +3,91·10<sup>9</sup> J (<b>disminuye</b>, va más lento); <i>E</i><sub>p</sub> = 2<i>E</i><sub>m</sub> pasa de −1,56·10<sup>10</sup> a −7,81·10<sup>9</sup> J (<b>aumenta</b>). Aumenta más la <i>E</i><sub>p</sub> (7,81·10<sup>9</sup>) de lo que disminuye la <i>E</i><sub>c</sub> (3,91·10<sup>9</sup>): la diferencia es la energía aportada.",
+       "<b>Interpretación:</b> subir de órbita cuesta energía, y el satélite acaba <b>más lento</b>. Comprobación: Δ<i>E</i><sub>p</sub> + Δ<i>E</i><sub>c</sub> = 7,81·10<sup>9</sup> − 3,91·10<sup>9</sup> = 3,91·10<sup>9</sup> J ✓."]) +
+    ejemplo("Altura máxima y velocidad de escape",
+      "Se lanza verticalmente desde la superficie terrestre una sonda con <i>v</i><sub>0</sub> = 5 000 m/s. Calcula la altura máxima (sin rozamiento) y compárala con la que daría <i>h</i> = <i>v</i><sub>0</sub>²/2<i>g</i>. ¿Y con qué velocidad se escaparía?",
+      ["<b>Planteamiento:</b> la energía mecánica se conserva: ½<i>v</i><sub>0</sub>² − <i>GM</i>/<i>R</i><sub>T</sub> = −<i>GM</i>/<i>r</i><sub>máx</sub>.",
+       "½<i>v</i><sub>0</sub>² = 1,25·10<sup>7</sup> J/kg; <i>GM</i>/<i>R</i><sub>T</sub> = 6,25·10<sup>7</sup> J/kg. Luego <i>E</i><sub>m</sub>/<i>m</i> = −5,00·10<sup>7</sup> J/kg &lt; 0: <b>ligada</b>, volverá a caer.",
+       "<i>r</i><sub>máx</sub> = <i>GM</i>/(5,00·10<sup>7</sup>) = 7,96·10<sup>6</sup> m ⇒ <i>h</i> = <i>r</i><sub>máx</sub> − <i>R</i><sub>T</sub> = <b>1,59·10<sup>6</sup> m</b>.",
+       "Con <i>g</i> constante: <i>h</i> = 5000²/(2·9,8) = 1,28·10<sup>6</sup> m: un 20 % menos, porque <i>g</i> decrece al subir.",
+       "<b>Escape:</b> <i>v</i><sub>e</sub> = √(2<i>GM</i>/<i>R</i>) = <b>1,12·10<sup>4</sup> m/s</b> (11,2 km/s): hacen falta más del doble de velocidad que los 5 km/s del lanzamiento."]) +
+    ojo("La altura no es proporcional a <i>v</i><sub>0</sub>, porque <i>g</i> cambia con la altura. Con <i>v</i><sub>0</sub> = 10 km/s la sonda alcanza ≈ 2,5·10<sup>7</sup> m, unas 16 veces más que con 5 km/s, y muy cerca ya de la velocidad de escape el resultado se dispara.")) });
+
+  nuevas.push({ h: "9. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<h5>Cuestiones teóricas de «razone»</h5>" +
+    tabla(["Pregunta típica", "Respuesta en una línea (argumento clave)"], [
+      ["¿Por qué la energía mecánica de un satélite es negativa?", "Porque está ligado: <i>E</i><sub>m</sub> = −<i>GMm</i>/2<i>r</i> = −<i>E</i><sub>c</sub>; hay que aportar |<i>E</i><sub>m</sub>| para llevarlo al infinito (<i>E</i><sub>m</sub> = 0)."],
+      ["¿Puede haber un punto donde g = 0 y V ≠ 0?", "Sí: el punto neutro entre dos masas; <i>V</i> es suma de números negativos y nunca se anula."],
+      ["¿Qué trabajo se realiza al mover una masa sobre una equipotencial?", "Cero: <i>W</i> = <i>m</i>(<i>V</i><sub>A</sub> − <i>V</i><sub>B</sub>) = 0; la fuerza es perpendicular al desplazamiento."],
+      ["¿Un satélite que sube de órbita va más rápido?", "No: <i>v</i> = √(<i>GM</i>/<i>r</i>) disminuye; gana <i>E</i><sub>p</sub> y pierde <i>E</i><sub>c</sub>."],
+      ["¿Depende la velocidad de escape de la masa del cuerpo?", "No: <i>m</i> se cancela al igualar <i>E</i><sub>m</sub> = 0; depende de <i>M</i> y <i>R</i> del astro."],
+      ["¿Por qué un planeta va más rápido en el perihelio?", "Se conserva <i>L</i> = <i>m r v</i>: si <i>r</i> baja, <i>v</i> sube."]
+    ], "q3t") +
+    "<h5>Plantilla para responder bien</h5>" +
+    "<ol><li><b>Dibujo</b> con ejes, masas y vectores.</li><li><b>Principio o ley</b> que usas (gravitación, conservación de la energía o de <i>L</i>, 3.ª ley).</li><li><b>Fórmula literal</b> antes de sustituir; después números con unidades del SI.</li><li><b>Signo</b> y sentido del resultado.</li><li><b>Una frase</b> que diga qué significa.</li></ol>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis1a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 1 (parte B): Campo gravitatorio
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (las de los exámenes de Madrid): G = 6,67·10⁻¹¹; M_T = 5,97·10²⁴ kg; R_T = 6,37·10⁶ m;
+   M_L = 7,35·10²² kg; R_L = 1,74·10⁶ m; d_TL = 3,84·10⁸ m; g0 = 9,8 m/s².
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t1.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t1/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "El campo gravitatorio <b>g = GM/r²</b> es un vector que apunta a la masa; con varias masas se <b>suman vectores</b> (superposición). El punto neutro tiene g = 0 pero V ≠ 0.",
+    "El potencial <b>V = −GM/r</b> y la energía potencial <b>Ep = −GMm/r</b> son negativos (ligado); el campo hace trabajo <b>W = −ΔEp = m(V<sub>A</sub> − V<sub>B</sub>)</b>, nulo sobre una equipotencial.",
+    "La fuerza es central: se conserva el <b>momento angular</b> L = m·r·v (2.ª ley de Kepler: más rápido en el perihelio) y la 3.ª ley da T² = 4π²r³/GM.",
+    "En órbita circular: <b>v = √(GM/r)</b>, <b>Ec = GMm/2r</b>, <b>Em = −GMm/2r</b>; al subir de órbita v baja y Em sube. La <b>velocidad de escape √(2GM/R)</b> no depende de la masa que escapa."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "Campo gravitatorio",
+    autores: [
+      { n: "Qué estudia", f: "la interacción entre masas: campo, energía y órbitas", l: "g (m/s²) · V (J/kg) · Ep, Em (J) · L (kg·m²/s)" },
+      { n: "Kepler", f: "1609–1619", l: "tres leyes del movimiento planetario" },
+      { n: "Newton", f: "1687", l: "ley de gravitación universal (<i>Principia</i>)" },
+      { n: "Cavendish", f: "1798", l: "mide G con una balanza de torsión" },
+      { n: "Hubble", f: "1929", l: "v = H₀·d: el universo se expande" }
+    ],
+    obras: ["G = 6,67·10⁻¹¹", "M_T = 5,97·10²⁴ kg", "R_T = 6,37·10⁶ m", "g₀ = 9,8 m/s²"],
+    bloques: [
+      { t: "Campo y superposición", frases: ["<b>g</b> = −GM/r²·<b>u</b>ᵣ: vector hacia la masa; siempre atractivo.", "Varias masas: se suman <b>vectores</b> (¡no módulos!).", "r es la distancia al <b>centro</b> (r = R + h)."],
+        tabla: { cab: ["Gravitatorio", "Eléctrico (T2)"], filas: [["fuente: masa (+)", "carga (+ o −)"], ["solo atractivo", "atractivo o repulsivo"], ["G = 6,67·10⁻¹¹", "k = 9·10⁹"]] } },
+      { t: "Potencial y energía potencial", frases: ["<b>V = −GM/r</b> (escalar); <b>Ep = −GMm/r</b>, con Ep(∞) = 0.", "<b>W</b><sub>campo</sub> = −ΔEp = m(V<sub>A</sub> − V<sub>B</sub>); sobre equipotencial, 0.", "mgh solo vale si h ≪ R."] },
+      { t: "Momento angular y Kepler", frases: ["Fuerza central ⇒ <b>L = m·r·v</b> constante.", "2.ª ley: r<sub>p</sub>v<sub>p</sub> = r<sub>a</sub>v<sub>a</sub> (más veloz en el perihelio).", "3.ª ley: <b>T² = 4π²r³/GM</b>; sirve para pesar astros."] },
+      { t: "Órbita circular", frases: ["<b>v = √(GM/r)</b>; Ec = GMm/2r; Ep = −GMm/r.", "<b>Em = −GMm/2r</b> = −Ec = Ep/2 &lt; 0 (ligado).", "Subir de órbita: v ↓, T ↑, Ep ↑, Em ↑."],
+        tabla: { cab: ["Al aumentar r", "Efecto"], filas: [["v", "disminuye"], ["T", "aumenta"], ["Em", "aumenta (menos negativa)"]] } },
+      { t: "Escape y energía mecánica", frases: ["<b>v</b><sub>e</sub> = √(2GM/R) = √2·v<sub>orb</sub>; no depende de m.", "Em &lt; 0 ligado · Em = 0 escape justo · Em &gt; 0 escapa.", "Altura máxima: ½v₀² − GM/R = −GM/r<sub>máx</sub>."],
+        tabla: { cab: ["Cuerpo", "v escape"], filas: [["Tierra", "11,2 km/s"], ["Luna", "2,37 km/s"]] } },
+      { t: "Cosmología", frases: ["Hubble: <b>v = H₀·d</b>, H₀ ≈ 70 km/s/Mpc.", "Pruebas del Big Bang: expansión, fondo de microondas (2,7 K), H y He.", "Corrimiento al rojo: z = Δλ/λ₀ ≈ v/c."] }
+    ],
+    resumen: [
+      "La gravedad es atractiva: g y fuerza <b>hacia</b> la masa; V, Ep y Em ligada son <b>negativos</b>.",
+      "g es un <b>vector</b> (se suma por componentes); V y Ep son <b>escalares</b> (se suman con su signo).",
+      "Fuerza central ⇒ se conserva <b>L</b>; fuerza conservativa ⇒ se conserva <b>Em</b>.",
+      "Un satélite que sube de órbita va <b>más lento</b> pero tiene <b>más energía</b>."
+    ],
+    conecta: [
+      { con: "Tema 2 (campo eléctrico):", rel: "misma estructura con k y Q; allí hay repulsión." },
+      { con: "Mates II (vectores, producto vectorial):", rel: "L = r × p y superposición por componentes." },
+      { con: "FyQ I (T11, trabajo y energía):", rel: "ley de gravitación, mgh como aproximación." }
+    ],
+    claves: [
+      ["Campo gravitatorio", "fuerza por unidad de masa: g = F/m (N/kg)"],
+      ["Potencial", "energía potencial por unidad de masa: V = −GM/r"],
+      ["Superficie equipotencial", "puntos con igual V; perpendicular a las líneas de campo"],
+      ["Fuerza central", "su dirección pasa siempre por el mismo punto"],
+      ["Momento angular", "L = r × m·v; constante bajo una fuerza central"],
+      ["Perihelio / afelio", "punto de la órbita más cercano / más lejano al Sol"],
+      ["Velocidad de escape", "mínima para llegar al infinito con v = 0 (Em = 0)"],
+      ["Energía de ligadura", "|Em| de un satélite: lo que hay que aportar para escapar"],
+      ["Punto neutro", "donde g = 0 por compensarse dos campos"],
+      ["Ley de Hubble", "v = H₀·d: las galaxias se alejan más rápido cuanto más lejos"]
+    ],
+    cita: { txt: "Un satélite que sube de órbita va más lento, no más rápido.", autor: "Dato para recordar", obra: "v = √(GM/r): a mayor r, menor v" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    quiz1: { titulo: "Test: campo gravitatorio", preguntas: [
+      { q: "¿Cómo cambia g si la distancia al centro de la Tierra se duplica?", op: ["Se reduce a la cuarta parte", "Se reduce a la mitad", "No cambia", "Se duplica"], ok: 0, porque: "g = GM/r²: al duplicar r, g se divide por 2² = 4." },
+      { q: "La energía potencial gravitatoria de una masa m a distancia r de M es…", op: ["−GMm/r", "+GMm/r", "−GMm/r²", "mgh siempre"], ok: 0, porque: "Con Ep(∞) = 0 es negativa. mgh solo vale cerca de la superficie." },
+      { q: "Un satélite en órbita circular tiene energía mecánica…", op: ["negativa e igual a −Ec", "positiva e igual a Ec", "nula", "negativa e igual a −2Ec"], ok: 0, porque: "Em = Ec + Ep = GMm/2r − GMm/r = −GMm/2r = −Ec." },
+      { q: "Entre dos masas distintas, el punto neutro está…", op: ["más cerca de la masa menor", "más cerca de la masa mayor", "siempre en el punto medio", "fuera de la recta que las une"], ok: 0, porque: "x = d/(1 + √(M₂/M₁)): la masa pequeña necesita estar más cerca para igualar el campo de la grande." },
+      { q: "En el afelio, un planeta tiene…", op: ["velocidad mínima", "velocidad máxima", "momento angular nulo", "energía mecánica mayor que en el perihelio"], ok: 0, porque: "r·v se conserva: r máximo ⇒ v mínima. Em también es constante." },
+      { q: "La velocidad de escape de la Tierra para un cohete de 5 000 kg frente a un guijarro es…", op: ["la misma", "5 000 veces mayor", "5 000 veces menor", "depende del combustible"], ok: 0, porque: "m se cancela: v_e = √(2GM/R)." },
+      { q: "El trabajo del campo gravitatorio al mover una masa sobre una superficie equipotencial es…", op: ["cero", "positivo", "negativo", "depende del camino"], ok: 0, porque: "W = m(V_A − V_B) = 0 porque V es constante." },
+      { q: "Si un satélite pasa a una órbita de mayor radio, su energía mecánica…", op: ["aumenta (se hace menos negativa)", "disminuye", "se mantiene", "se hace positiva"], ok: 0, porque: "Em = −GMm/2r crece hacia 0 al aumentar r." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«Satélite a 400 km de altura: g = 6,67·10⁻¹¹·5,97·10²⁴/(4·10⁵)²».", op: ["Usa la altura como r; debe ser R_T + h", "Falta multiplicar por m", "G está mal", "No hay error"], ok: 0, porque: "r es la distancia al centro: r = 6,37·10⁶ + 4·10⁵ = 6,77·10⁶ m." },
+      { q: "«Para subir el satélite 1 000 km: Ep = mgh = m·9,8·10⁶».", op: ["g no es constante a esa altura; hay que usar −GMm/r", "Falta pasar km a m", "Ep debe ser negativa", "No hay error"], ok: 0, porque: "A 1 000 km g ya es ≈ 7,3 m/s², y mgh no sirve para alturas comparables a R." },
+      { q: "«|g| = |g₁| + |g₂| = 0,08 + 0,08 = 0,16 m/s²» (campos con ángulo entre sí).", op: ["Los campos son vectores: hay que sumar componentes", "Falta elevar al cuadrado", "Debe restarse", "No hay error"], ok: 0, porque: "Solo se suman módulos si los vectores tienen la misma dirección y sentido." },
+      { q: "«Energía mecánica del satélite: Em = Ec + Ep = GMm/2r + GMm/r = +3GMm/2r».", op: ["Ep es negativa: Em = −GMm/2r", "Ec es negativa", "Falta dividir por m", "No hay error"], ok: 0, porque: "Ep = −GMm/r. Em = GMm/2r − GMm/r = −GMm/2r." },
+      { q: "«Al subir de órbita el satélite gana energía, así que va más rápido».", op: ["Va más lento: v = √(GM/r) disminuye", "Es correcto", "Va igual", "Solo vale en órbitas elípticas"], ok: 0, porque: "La energía ganada se invierte en Ep (que sube el doble de lo que baja Ec)." },
+      { q: "«Velocidad de escape: v = √(GM/R)».", op: ["Falta el factor 2: √(2GM/R)", "Sobra la raíz", "Es la velocidad de escape de la Luna", "No hay error"], ok: 0, porque: "√(GM/R) es la velocidad orbital rasante; la de escape es √2 veces mayor." },
+      { q: "«El potencial en el punto neutro es 0 porque g = 0».", op: ["g = 0 no implica V = 0: V es suma de términos negativos", "Es correcto", "V vale infinito", "V vale GM/r"], ok: 0, porque: "g es la derivada (gradiente) de V, no V." }
+    ] },
+    tj1: { titulo: "Tarjetas: campo gravitatorio", cartas: [
+      { a: "Campo gravitatorio de una masa M", b: "g = GM/r² hacia M (N/kg = m/s²)" },
+      { a: "Potencial y energía potencial", b: "V = −GM/r; Ep = −GMm/r (Ep(∞) = 0)" },
+      { a: "Trabajo del campo entre A y B", b: "W = −ΔEp = m(V_A − V_B)" },
+      { a: "Velocidad orbital", b: "v = √(GM/r), independiente de m" },
+      { a: "Energías en órbita circular", b: "Ec = GMm/2r · Ep = −GMm/r · Em = −GMm/2r" },
+      { a: "Tercera ley de Kepler", b: "T² = 4π²r³/(GM)" },
+      { a: "Segunda ley y momento angular", b: "L = m·r·v constante: r_p v_p = r_a v_a" },
+      { a: "Velocidad de escape", b: "v_e = √(2GM/R) (Em = 0)" },
+      { a: "Punto neutro entre M₁ y M₂", b: "x = d/(1 + √(M₂/M₁)) desde M₁" },
+      { a: "Energía para cambiar de órbita (r₁ → r₂)", b: "ΔEm = (GMm/2)(1/r₁ − 1/r₂)" },
+      { a: "Ley de Hubble", b: "v = H₀·d, H₀ ≈ 70 km/s/Mpc" },
+      { a: "Radio de Schwarzschild", b: "R_s = 2GM/c²" }
+    ] },
+    emp1: { titulo: "Magnitud, unidad y carácter", consigna: "Une cada magnitud con su unidad en el SI.", pares: [
+      ["Intensidad de campo g", "N/kg = m/s²"],
+      ["Potencial V", "J/kg"],
+      ["Energía potencial Ep", "J"],
+      ["Momento angular L", "kg·m²/s"],
+      ["Constante G", "N·m²/kg²"],
+      ["Constante de Hubble H₀", "km/s por Mpc"]
+    ] },
+    cla1: { titulo: "Escalar o vectorial", consigna: "Clasifica cada magnitud.", categorias: ["Vectorial", "Escalar"], items: [
+      { t: "Intensidad de campo g", c: 0 }, { t: "Fuerza gravitatoria", c: 0 }, { t: "Momento angular L", c: 0 },
+      { t: "Potencial V", c: 1 }, { t: "Energía potencial", c: 1 }, { t: "Energía mecánica", c: 1 }
+    ] },
+    orden1: { titulo: "Problema de satélite: los pasos", consigna: "Ordena el método para calcular la energía de un satélite.", items: [
+      { t: "Dibuja la órbita y marca r = R + h (al centro)." },
+      { t: "Iguala fuerza gravitatoria y fuerza centrípeta." },
+      { t: "Despeja v = √(GM/r)." },
+      { t: "Calcula Ec = GMm/2r y Ep = −GMm/r." },
+      { t: "Suma: Em = −GMm/2r y comprueba que es negativa." },
+      { t: "Da el resultado con unidades e interprétalo." }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTE = " (G = 6,67·10<sup>−11</sup> N·m²/kg²; M<sub>T</sub> = 5,97·10<sup>24</sup> kg; R<sub>T</sub> = 6,37·10<sup>6</sup> m)";
+
+  // ---- nivel 1
+  X("a1", 1, "Calcula la intensidad del campo gravitatorio en la superficie de la Tierra." + CTE, "g =", 9.813, "m/s²", ["g = GM/R².", "= 6,67·10⁻¹¹·5,97·10²⁴/(6,37·10⁶)² = 3,982·10¹⁴/4,058·10¹³."], "g ≈ 9,81 m/s² (en los exámenes se usa también 9,8)", { ph: "9,81", tol: 0.01 });
+  X("a2", 1, "¿Cuánto vale g a 400 km de altura sobre la superficie terrestre (órbita de la Estación Espacial)?" + CTE, "g =", 8.688, "m/s²", ["r = R_T + h = 6,37·10⁶ + 4·10⁵ = 6,77·10⁶ m (¡al centro!).", "g = GM/r² = 3,982·10¹⁴/(6,77·10⁶)²."], "g ≈ 8,69 m/s²", { ph: "8,69" });
+  X("a3", 1, "Calcula la fuerza con que la Tierra atrae a la Luna (M<sub>L</sub> = 7,35·10²² kg; distancia 3,84·10⁸ m)." + CTE, "F =", 1.9848e20, "N", ["F = G M_T M_L / d².", "= 6,67·10⁻¹¹·5,97·10²⁴·7,35·10²²/(3,84·10⁸)²."], "F ≈ 1,98·10²⁰ N", { ph: "1,98*10^20", tol: 0.01 });
+  X("a4", 1, "Calcula g en la superficie de la Luna (M<sub>L</sub> = 7,35·10²² kg; R<sub>L</sub> = 1,74·10⁶ m; G = 6,67·10⁻¹¹).", "g<sub>L</sub> =", 1.6193, "m/s²", ["g = G M_L / R_L².", "= 6,67·10⁻¹¹·7,35·10²²/(1,74·10⁶)²."], "g_L ≈ 1,62 m/s², unas 6 veces menos que en la Tierra", { ph: "1,62" });
+  X("a5", 1, "Calcula la energía potencial gravitatoria de una masa de 100 kg en la superficie terrestre (origen de energías en el infinito)." + CTE, "E<sub>p</sub> =", -6.2512e9, "J", ["Ep = −GMm/R.", "= −3,982·10¹⁴·100/6,37·10⁶. Sale negativa."], "Ep ≈ −6,25·10⁹ J", { ph: "-6,25*10^9" });
+  X("a6", 1, "Calcula el potencial gravitatorio terrestre a una altura sobre la superficie igual al radio de la Tierra." + CTE, "V =", -3.1256e7, "J/kg", ["r = R_T + R_T = 2R_T (¡no R_T!).", "V = −GM/(2R_T) = −3,982·10¹⁴/1,274·10⁷."], "V ≈ −3,13·10⁷ J/kg", { ph: "-3,13*10^7" });
+  X("a7", 1, "Calcula la velocidad orbital de un satélite que describe una órbita circular a 600 km de altura sobre la Tierra." + CTE, "v =", 7558.5, "m/s", ["r = 6,37·10⁶ + 6·10⁵ = 6,97·10⁶ m.", "v = √(GM/r) = √(3,982·10¹⁴/6,97·10⁶)."], "v ≈ 7,56·10³ m/s (7,56 km/s)", { ph: "7,56*10^3" });
+  X("a8", 1, "Calcula la velocidad de escape desde la superficie de la Tierra." + CTE, "v<sub>e</sub> =", 11181, "m/s", ["v_e = √(2GM/R).", "= √(2·3,982·10¹⁴/6,37·10⁶) = √(1,250·10⁸)."], "v_e ≈ 1,12·10⁴ m/s (11,2 km/s)", { ph: "1,12*10^4", tol: 0.01 });
+  X("a9", 1, "Calcula el radio de la órbita de un satélite geoestacionario (periodo 24 h = 86 400 s)." + CTE, "r =", 4.2227e7, "m", ["GMm/r² = m(2π/T)²r ⇒ r³ = GM T²/4π².", "r³ = 3,982·10¹⁴·86400²/(4π²) = 7,53·10²² ⇒ r = 4,22·10⁷ m."], "r ≈ 4,22·10⁷ m (h ≈ 3,59·10⁷ m sobre la superficie)", { ph: "4,22*10^7", tol: 0.01 });
+  X("a10", 1, "Calcula la energía mecánica de un satélite de 200 kg en una órbita circular de radio 2R<sub>T</sub>." + CTE, "E<sub>m</sub> =", -3.1256e9, "J", ["Em = −GMm/2r con r = 2R_T = 1,274·10⁷ m.", "= −3,982·10¹⁴·200/(2·1,274·10⁷) ... recuerda el 2 del denominador."], "Em ≈ −3,13·10⁹ J", { ph: "-3,13*10^9" });
+  X("a11", 1, "Un planeta tarda 8 años terrestres en dar una vuelta al Sol. ¿Cuál es el semieje mayor de su órbita en unidades astronómicas (UA)?", "a =", 4, "UA", ["Tercera ley con la Tierra (T = 1 año, a = 1 UA): T²/a³ = 1.", "a³ = 8² = 64 ⇒ a = 4 UA."], "a = 4 UA", { tol: 0.005 });
+  X("a12", 1, "La Tierra (5,97·10²⁴ kg) orbita el Sol a 1,496·10¹¹ m con v = 2,98·10⁴ m/s (perpendicular al radio). Calcula el módulo de su momento angular.", "L =", 2.6615e40, "kg·m²/s", ["L = m·r·v (v ⊥ r).", "= 5,97·10²⁴·1,496·10¹¹·2,98·10⁴."], "L ≈ 2,66·10⁴⁰ kg·m²/s", { ph: "2,66*10^40" });
+  O("b1", 1, "Si la distancia al centro de un planeta se triplica, el campo gravitatorio…", ["se reduce a la novena parte", "se reduce a la tercera parte", "se triplica", "no cambia"], 0, ["g ∝ 1/r²: 1/3² = 1/9."]);
+  O("b2", 1, "El signo de la energía potencial gravitatoria Ep = −GMm/r indica que…", ["la masa está ligada: hay que aportar energía para llevarla al infinito", "la fuerza es repulsiva", "la masa no tiene energía", "m es negativa"], 0, ["Ep(∞) = 0 y Ep disminuye al acercarse: es un pozo de energía."]);
+  O("b3", 1, "En una órbita elíptica alrededor del Sol se conserva…", ["el momento angular y la energía mecánica", "la velocidad", "la energía cinética", "la energía potencial"], 0, ["Fuerza central ⇒ L constante; fuerza conservativa ⇒ Em constante."]);
+  O("b4", 1, "Las líneas de campo gravitatorio de una masa puntual son…", ["radiales y entrantes", "radiales y salientes", "circunferencias", "paralelas"], 0, ["El campo apunta hacia la masa."]);
+  V("v1", 1, "La velocidad de escape de un planeta depende de la masa del objeto que se lanza.", false, ["m se cancela al imponer Em = 0", "a mayor masa, más energía hace falta, luego más velocidad", "depende solo de la dirección", "se lanza siempre a 11,2 km/s"], 0, ["½mv² = GMm/R ⇒ v = √(2GM/R)."]);
+  V("v2", 1, "Las líneas de campo gravitatorio de dos masas pueden cortarse en el punto neutro.", false, ["en cada punto g tiene una sola dirección; en el punto neutro simplemente no hay línea (g = 0)", "se cortan en ángulo recto", "se cortan siempre", "el punto neutro es una masa"], 0, ["Dos líneas que se cortasen darían dos direcciones de g en un mismo punto."]);
+  V("v3", 1, "El trabajo del campo gravitatorio al llevar una masa por una superficie equipotencial es nulo.", true, ["W = m(V_A − V_B) = 0 porque V es constante", "la fuerza es nula", "no hay desplazamiento", "siempre es positivo"], 0, ["Equipotencial: mismo V en todos sus puntos."]);
+  V("v4", 1, "Si g = 0 en un punto entre dos masas, entonces el potencial en ese punto también es 0.", false, ["V = −G(M₁/r₁ + M₂/r₂) es suma de términos negativos y no se anula", "V siempre vale 0 si g = 0", "V es infinito", "g y V son proporcionales"], 0, ["Potencial y campo son magnitudes distintas."]);
+
+  // ---- nivel 2
+  X("m1", 2, "Calcula el trabajo que realiza el campo gravitatorio terrestre cuando un satélite de 500 kg pasa de la superficie a una altura igual a R<sub>T</sub>." + CTE, "W<sub>campo</sub> =", -1.5628e10, "J", ["W_campo = −ΔEp = −(Ep₂ − Ep₁).", "Ep₁ = −GMm/R_T; Ep₂ = −GMm/2R_T; ΔEp = GMm/2R_T = +1,56·10¹⁰ J.", "El campo frena al satélite: trabajo negativo."], "W ≈ −1,56·10¹⁰ J", { ph: "-1,56*10^10" });
+  X("m2", 2, "Se lanza verticalmente una sonda desde la superficie de la Tierra con 5 000 m/s. Calcula la altura máxima sobre la superficie (sin rozamiento)." + CTE, "h<sub>máx</sub> =", 1.5921e6, "m", ["Em/m = ½·5000² − GM/R = 1,25·10⁷ − 6,25·10⁷ = −5,0·10⁷ J/kg.", "−GM/r_máx = −5,0·10⁷ ⇒ r_máx = 7,96·10⁶ m.", "h = r_máx − R_T."], "h ≈ 1,59·10⁶ m", { ph: "1,59*10^6", tol: 0.01 });
+  X("m3", 2, "Calcula a qué distancia del centro de la Tierra el campo gravitatorio terrestre-lunar es nulo (sobre la recta que las une). M<sub>L</sub> = 7,35·10²² kg; d = 3,84·10⁸ m; M<sub>T</sub> = 5,97·10²⁴ kg.", "x =", 3.4565e8, "m", ["GM_T/x² = GM_L/(d − x)² ⇒ x/(d − x) = √(M_T/M_L) = 9,01.", "x = d/(1 + √(M_L/M_T)) = 3,84·10⁸/1,111."], "x ≈ 3,46·10⁸ m (el 90 % de la distancia, más cerca de la Luna)", { ph: "3,46*10^8" });
+  X("m4", 2, "Dos masas de 3·10²⁴ kg están en A(−4·10⁷, 0) m y B(4·10⁷, 0) m. Calcula el módulo del campo gravitatorio en P(0, 3·10⁷) m (G = 6,67·10⁻¹¹).", "|g| =", 0.096048, "m/s²", ["r = 5·10⁷ m; g₁ = g₂ = GM/r² = 0,0800 m/s².", "Las componentes x se anulan; cada componente y vale 0,0800·(3/5).", "|g| = 2·0,0800·0,6 (¡no 0,16!)."], "|g| ≈ 9,6·10⁻² m/s², dirigido hacia el eje x (−y)", { ph: "9,6*10^-2" });
+  X("m5", 2, "Con las mismas masas del ejercicio anterior (3·10²⁴ kg en A y B), calcula el potencial gravitatorio en P(0, 3·10⁷) m (G = 6,67·10⁻¹¹).", "V =", -8.004e6, "J/kg", ["V = V₁ + V₂ = −2GM/r, con r = 5·10⁷ m.", "Se suman escalares: no hay que descomponer."], "V ≈ −8,0·10⁶ J/kg", { ph: "-8,0*10^6" });
+  X("m6", 2, "Un meteorito se deja caer desde el reposo a una altura igual a R<sub>T</sub> sobre la superficie. Calcula con qué velocidad llega al suelo, sin atmósfera." + CTE, "v =", 7906.4, "m/s", ["Em conservada: −GM/2R = ½v² − GM/R.", "v² = GM/R ⇒ v = √(GM/R)."], "v ≈ 7,91·10³ m/s", { ph: "7,91*10^3" });
+  X("m7", 2, "¿Qué energía hay que comunicar a un satélite de 1 000 kg, inicialmente en reposo en el suelo, para ponerlo en órbita circular a 400 km de altura? (desprecia el giro de la Tierra)." + CTE, "ΔE =", 3.3103e10, "J", ["Em₁ = −GMm/R = −6,25·10¹⁰ J.", "Em₂ = −GMm/(2(R + h)) = −2,94·10¹⁰ J con r = 6,77·10⁶ m.", "ΔE = Em₂ − Em₁."], "ΔE ≈ 3,31·10¹⁰ J", { ph: "3,31*10^10" });
+  X("m8", 2, "¿Qué energía hay que aportar a un satélite de 500 kg para pasarlo de una órbita circular de radio 1,5R<sub>T</sub> a otra de radio 3R<sub>T</sub>?" + CTE, "ΔE<sub>m</sub> =", 5.2093e9, "J", ["ΔEm = (GMm/2)(1/r₁ − 1/r₂).", "1/r₁ − 1/r₂ = 1/(9,555·10⁶) − 1/(1,911·10⁷) = 5,23·10⁻⁸."], "ΔEm ≈ 5,21·10⁹ J", { ph: "5,21*10^9" });
+  X("m9", 2, "Un cometa pasa por el perihelio a 8,8·10¹⁰ m del Sol con v = 5,4·10⁴ m/s. En el afelio está a 5,25·10¹² m. Calcula su velocidad en el afelio.", "v<sub>a</sub> =", 905.14, "m/s", ["Se conserva L: r_p·v_p = r_a·v_a (v ⊥ r en ambos puntos).", "v_a = 8,8·10¹⁰·5,4·10⁴/5,25·10¹²."], "v_a ≈ 905 m/s (casi 60 veces menos)", { ph: "9,05*10^2" });
+  X("m10", 2, "La Luna tarda 27,3 días (2,36·10⁶ s) en dar una vuelta a la Tierra, a 3,84·10⁸ m. Calcula la masa de la Tierra. (G = 6,67·10⁻¹¹)", "M<sub>T</sub> =", 6.0173e24, "kg", ["M = 4π²r³/(G T²).", "r³ = 5,66·10²⁵; T² = 5,57·10¹²."], "M ≈ 6,0·10²⁴ kg", { ph: "6,0*10^24", tol: 0.02 });
+  X("m11", 2, "¿A qué altura sobre la superficie de la Tierra el campo gravitatorio vale la mitad que en la superficie? (R<sub>T</sub> = 6,37·10⁶ m)", "h =", 2.6385e6, "m", ["GM/r² = ½·GM/R² ⇒ r² = 2R² ⇒ r = √2·R.", "h = r − R = (√2 − 1)R."], "h ≈ 2,64·10⁶ m", { ph: "2,64*10^6" });
+  X("m12", 2, "Calcula la velocidad de escape de la Luna (M<sub>L</sub> = 7,35·10²² kg; R<sub>L</sub> = 1,74·10⁶ m; G = 6,67·10⁻¹¹).", "v<sub>e</sub> =", 2373.8, "m/s", ["v_e = √(2GM_L/R_L) = √(5,63·10⁶)."], "v_e ≈ 2,37·10³ m/s", { ph: "2,37*10^3" });
+  X("m13", 2, "Calcula el periodo, en minutos, de la Estación Espacial en órbita circular a 400 km de altura." + CTE, "T =", 92.440, "min", ["r = 6,77·10⁶ m; v = √(GM/r) = 7,67·10³ m/s.", "T = 2πr/v = 5546 s ÷ 60."], "T ≈ 92,4 min (unas 15,6 vueltas al día)", { ph: "92,4" });
+  X("m14", 2, "Calcula la densidad media de la Tierra (suponla esférica)." + CTE, "ρ =", 5514.0, "kg/m³", ["ρ = M/(4/3·π·R³).", "R³ = 2,585·10²⁰ m³."], "ρ ≈ 5,5·10³ kg/m³", { ph: "5,5*10^3" });
+  X("m15", 2, "Si a 100 km de altura se calcula el aumento de energía potencial con mgh (g₀ = GM/R²) en lugar de la fórmula exacta, ¿qué error relativo (en %) se comete?", "error =", 1.5456, "%", ["Exacta: ΔEp = GMm h/(R(R + h)). Aproximada: GMm h/R².", "Cociente = R/(R + h) = 6,37/6,47 ⇒ error = h/(R + h)."], "≈ 1,5 % por exceso", { ph: "1,5", tol: 0.01 });
+  O("b5", 2, "Un satélite pasa a una órbita de mayor radio. Entonces…", ["Ec disminuye, Ep aumenta y Em aumenta", "Ec aumenta, Ep disminuye y Em disminuye", "las tres aumentan", "Em no cambia"], 0, ["v = √(GM/r) baja; Ep = −GMm/r sube; Em = −GMm/2r sube."]);
+  O("b6", 2, "Un cuerpo se lanza con Em &gt; 0 desde la superficie de un planeta. Su trayectoria es…", ["abierta: llega al infinito con velocidad no nula", "una elipse", "una circunferencia", "cae al planeta"], 0, ["Em &gt; 0 ⇒ no está ligado: escapa."]);
+  O("b7", 2, "Dos satélites A y B de masas m y 4m orbitan a la misma altura. Entonces…", ["tienen la misma velocidad y B tiene 4 veces más energía cinética", "B va 4 veces más rápido", "B va 2 veces más rápido", "A tiene más energía cinética"], 0, ["v no depende de m; Ec = GMm/2r sí."]);
+  V("v5", 2, "Un satélite en órbita circular tiene energía mecánica negativa.", true, ["Em = −GMm/2r &lt; 0: está ligado", "Em = +GMm/2r", "Em = 0 en toda órbita", "Em es positiva si v es grande"], 0, ["Em = Ec + Ep = GMm/2r − GMm/r."]);
+  V("v6", 2, "Al subir un satélite de órbita, el trabajo del campo es positivo.", false, ["el campo atrae y el desplazamiento es hacia fuera: W = −ΔEp &lt; 0", "el campo empuja hacia fuera", "el campo no hace trabajo", "W = ΔEp"], 0, ["Ep aumenta ⇒ W_campo = −ΔEp negativo."]);
+
+  // ---- nivel 3
+  M("p1", 3, "Un satélite de 500 kg describe una órbita circular de radio 2R<sub>T</sub> alrededor de la Tierra." + CTE + " Calcula: a) su velocidad; b) su energía mecánica; c) la energía que hay que aportarle para pasar a una órbita de radio 4R<sub>T</sub>.",
+    [Nn("a) v =", 5590.7, "m/s", { ph: "5,59*10^3" }), Nn("b) E<sub>m</sub> =", -7.814e9, "J", { ph: "-7,81*10^9" }), Nn("c) ΔE =", 3.907e9, "J", { ph: "3,91*10^9" })],
+    ["r = 1,274·10⁷ m. a) v = √(GM/r) = 5,59·10³ m/s.", "b) Em = −GMm/2r = −7,81·10⁹ J.", "c) Em₂ = −GMm/(2·4R_T) = Em₁/2 ⇒ ΔE = +3,91·10⁹ J."], "v = 5,59·10³ m/s · Em = −7,81·10⁹ J · ΔE = 3,91·10⁹ J");
+  M("p2", 3, "Calcula en el punto medio entre la Tierra y la Luna: a) el módulo del campo gravitatorio total; b) el potencial gravitatorio. (M<sub>T</sub> = 5,97·10²⁴ kg; M<sub>L</sub> = 7,35·10²² kg; d = 3,84·10⁸ m; G = 6,67·10⁻¹¹)",
+    [Nn("a) |g| =", 0.010669, "m/s²", { ph: "1,07*10^-2" }), Nn("b) V =", -2.0995e6, "J/kg", { ph: "-2,10*10^6" })],
+    ["r = 1,92·10⁸ m para las dos. Los campos son opuestos: g = G(M_T − M_L)/r² (hacia la Tierra).", "V = −G(M_T + M_L)/r (los potenciales se suman)."], "|g| = 1,07·10⁻² m/s² hacia la Tierra · V = −2,10·10⁶ J/kg");
+  X("p3", 3, "Un satélite artificial de la Tierra con órbita de radio 7,0·10⁶ m tiene un periodo de 5 830 s. Otro satélite orbita a 2,8·10⁷ m del centro. Sin usar G ni M, calcula su periodo.", "T<sub>2</sub> =", 46640, "s", ["T₂²/T₁² = (r₂/r₁)³ = 4³ = 64.", "T₂ = 8·T₁."], "T₂ ≈ 4,66·10⁴ s (≈ 13 h)", { ph: "4,66*10^4" });
+  M("p4", 3, "Un planeta tiene M = 6,42·10²³ kg y R = 3,39·10⁶ m (G = 6,67·10⁻¹¹). Calcula: a) la velocidad de escape; b) la energía mínima necesaria para que una sonda de 2 000 kg en su superficie escape.",
+    [Nn("a) v<sub>e</sub> =", 5026.3, "m/s", { ph: "5,03*10^3" }), Nn("b) E<sub>mín</sub> =", 2.5263e10, "J", { ph: "2,53*10^10" })],
+    ["a) v_e = √(2GM/R) = 5,03·10³ m/s.", "b) Em debe pasar de −GMm/R a 0: E = GMm/R = ½ m v_e² = 2,53·10¹⁰ J."], "v_e = 5,03·10³ m/s · E = 2,53·10¹⁰ J");
+  X("p5", 3, "Una sonda se lanza desde la superficie terrestre con 12 000 m/s. Calcula su velocidad cuando esté muy lejos de la Tierra (en el infinito), sin rozamiento." + CTE, "v<sub>∞</sub> =", 4356.2, "m/s", ["Em/m = ½·12000² − GM/R = 7,2·10⁷ − 6,25·10⁷ = 9,5·10⁶ J/kg &gt; 0.", "En el infinito Ep = 0: ½v∞² = 9,5·10⁶."], "v∞ ≈ 4,36·10³ m/s", { ph: "4,36*10^3" });
+  M("p6", 3, "Un satélite geoestacionario de 1 000 kg órbita la Tierra con periodo 24 h." + CTE + " Calcula: a) su altura sobre la superficie; b) su energía mecánica; c) su velocidad.",
+    [Nn("a) h =", 3.5857e7, "m", { ph: "3,59*10^7", tol: 0.01 }), Nn("b) E<sub>m</sub> =", -4.715e9, "J", { ph: "-4,71*10^9", tol: 0.01 }), Nn("c) v =", 3070.8, "m/s", { ph: "3,07*10^3", tol: 0.01 })],
+    ["r³ = GM·T²/4π² ⇒ r = 4,22·10⁷ m; h = r − R_T.", "Em = −GMm/2r.", "v = √(GM/r) = 2πr/T."], "h = 3,59·10⁷ m · Em = −4,71·10⁹ J · v = 3,07·10³ m/s");
+  R("c1", "Razone por qué la energía mecánica de un satélite en órbita circular es negativa y qué significa ese signo.",
+    [{ t: "Escribe Ec = GMm/2r y Ep = −GMm/r (o equivalentes)", p: 0.25 }, { t: "Concluye Em = Ec + Ep = −GMm/2r &lt; 0", p: 0.25 }, { t: "Interpreta: satélite ligado; Ep(∞) = 0", p: 0.25 }, { t: "Indica que |Em| es la energía que hay que aportar para escapar", p: 0.25 }],
+    ["Fuerza gravitatoria = fuerza centrípeta ⇒ mv² = GMm/r.", "Sustituye en Em = ½mv² − GMm/r."], "Em = Ec + Ep = GMm/2r − GMm/r = −GMm/2r &lt; 0: el satélite está ligado. Hay que aportarle |Em| para llevarlo al infinito, donde Em = 0.");
+  R("c2", "Enuncia la segunda ley de Kepler y explica, usando el momento angular, por qué un planeta se mueve más deprisa en el perihelio que en el afelio.",
+    [{ t: "Enuncia: áreas iguales en tiempos iguales", p: 0.25 }, { t: "Fuerza central ⇒ momento de la fuerza nulo ⇒ L constante", p: 0.25 }, { t: "Usa L = m·r·v (v perpendicular a r en los extremos)", p: 0.25 }, { t: "Concluye: r menor ⇒ v mayor", p: 0.25 }],
+    ["τ = r × F = 0 ⇒ dL/dt = 0."], "La gravedad es central, luego L = m r v es constante. En el perihelio r es mínimo, así que v es máxima; en el afelio r es máximo y v mínima.");
+  R("c3", "Deduzca la expresión de la velocidad de escape desde la superficie de un planeta y razone si depende de la masa del cuerpo lanzado.",
+    [{ t: "Plantea Em = 0 (energía en el infinito con v = 0)", p: 0.25 }, { t: "½mv² − GMm/R = 0", p: 0.25 }, { t: "Obtiene v = √(2GM/R)", p: 0.25 }, { t: "Dice que m se cancela: no depende", p: 0.25 }],
+    ["Conservación de la energía mecánica."], "½ m v_e² − GMm/R = 0 ⇒ v_e = √(2GM/R). La masa m se cancela, luego no depende de ella.");
+  R("c4", "¿Puede ser nulo el campo gravitatorio en un punto en el que el potencial no lo es? Razónelo con dos masas iguales y pon un ejemplo.",
+    [{ t: "Dice que sí (punto neutro)", p: 0.25 }, { t: "En el punto medio los campos son iguales y opuestos: g = 0", p: 0.25 }, { t: "V = −G(M/r + M/r) ≠ 0", p: 0.25 }, { t: "Explica: g es vector (se anula), V es escalar con suma de negativos", p: 0.25 }],
+    ["Superposición del campo y del potencial."], "Sí: en el punto medio de dos masas iguales los campos se anulan (g = 0), pero V = −2GM/r ≠ 0 porque se suman potenciales negativos.");
+  R("c5", "Dibuja y describe las líneas de campo y las superficies equipotenciales de una masa puntual. ¿Qué relación guardan y qué trabajo realiza el campo sobre una equipotencial?",
+    [{ t: "Líneas radiales, entrantes en la masa", p: 0.25 }, { t: "Equipotenciales: esferas concéntricas", p: 0.25 }, { t: "Son perpendiculares entre sí", p: 0.25 }, { t: "Trabajo nulo sobre una equipotencial", p: 0.25 }],
+    ["W = m(V_A − V_B)."], "Líneas radiales hacia la masa; equipotenciales, esferas concéntricas perpendiculares a ellas. Sobre una equipotencial V no cambia y el trabajo del campo es nulo.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Fórmulas del campo gravitatorio", ancha: true,
+      tabla: { cab: ["Magnitud", "Expresión"], filas: [
+        ["Campo", "g = GM/r² (hacia M)"], ["Potencial", "V = −GM/r"], ["Energía potencial", "Ep = −GMm/r"],
+        ["Trabajo del campo", "W = −ΔEp = m(V_A − V_B)"], ["Velocidad de escape", "v_e = √(2GM/R)"]
+      ] } },
+    { titulo: "Órbita circular (radio r)", ancha: true,
+      tabla: { cab: ["Magnitud", "Expresión"], filas: [
+        ["v", "√(GM/r)"], ["T", "2π√(r³/GM)"], ["Ec", "GMm/2r"], ["Ep", "−GMm/r"], ["Em", "−GMm/2r = −Ec"]
+      ] } },
+    { titulo: "Resolver un problema de satélite",
+      pasos: ["Dibuja y marca r = R + h.", "Fuerza gravitatoria = centrípeta.", "Despeja v (y T).", "Calcula Ec, Ep y Em con signo.", "Interpreta el signo."],
+      nota: "r siempre al centro del astro." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "r = h", bien: "r = R + h", por: "La distancia es al centro." },
+        { mal: "|g| = |g₁| + |g₂|", bien: "suma vectorial", por: "Los campos son vectores." },
+        { mal: "Em = +GMm/2r", bien: "Em = −GMm/2r", por: "Ep es negativa." },
+        { mal: "Al subir de órbita va más rápido", bien: "va más lento", por: "v = √(GM/r)." },
+        { mal: "v_e = √(GM/R)", bien: "v_e = √(2GM/R)", por: "Es √2 veces la orbital." }
+      ] }
+  ];
+
+  // ---------------------------------------------------------------- sección final de práctica (se añade a las nuevas de la parte A)
+  var nuevas = B.parte.fis1a.nuevas;
+  nuevas.push({ h: "10. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para fijar unidades, el carácter escalar o vectorial y el método de los problemas de satélite.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t1", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis1a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
    Física y Química I · ampliaciones · Tema 1: Estructura atómica y sistema periódico
