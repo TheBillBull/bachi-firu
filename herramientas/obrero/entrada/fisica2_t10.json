@@ -1,0 +1,626 @@
+{
+"asig": "fisica2",
+"tema": "t10",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Magnitud Valor\n Velocidad de la luz, c 3·10^(8) m/s\n Unidad de masa atómica, 1 u 1,66·10^(−27) kg, equivalente a 931,5 MeV/c²\n Masa del protón, m_p 1,00728 u\n Masa del neutrón, m_n 1,00867 u\n Electronvoltio y megaelectronvoltio 1 eV = 1,6·10^(−19) J; 1 MeV = 1,6·10^(−13) J\n Número de Avogadro, N_A 6,02·10^(23) mol^(−1)\n Un año 3,15·10^(7) s\nTodos los ejemplos y ejercicios usan estos valores. Ojo con un detalle: si conviertes 1 u a MeV con c = 3·10^(8) y 1 u = 1,66·10^(−27) kg te sale 933,8 MeV, y con los valores exactos, 931,5 MeV. La diferencia es de un 0,25 %: está dentro de la tolerancia de la corrección y de lo que admiten los exámenes. En este tema usa 931,5 MeV por u siempre que puedas, que es más corto y más exacto.\nCómo se escribe un núcleo: A, Z, N e isótopos\nUn núcleo se describe con tres números. Z, el número atómico, es el número de protones (y decide qué elemento es). N es el número de neutrones. A = Z + N, el número másico, cuenta todos los nucleones (protones más neutrones). Se escribe así:\nᴬ_ZX    por ejemplo    ¹⁴₆C:   Z = 6, A = 14, N = 14 − 6 = 8\nEl símbolo y el Z dicen lo mismo (si es C, Z = 6), así que a veces se escribe solo «carbono-14» o «C-14». Los isótopos son núcleos del mismo elemento (mismo Z) con distinto número de neutrones, y por tanto distinto A. El carbono-12 (6 protones y 6 neutrones) y el carbono-14 (6 y 8) son isótopos: químicamente se comportan igual, porque tienen los mismos electrones, pero el núcleo del C-14 es inestable. El hidrógeno tiene tres: protio (¹₁H, 1 protón), deuterio (²₁H, con 1 neutrón) y tritio (³₁H, con 2 neutrones), este último radiactivo.\nOjo: La masa que sale en la tabla periódica es una media de los isótopos naturales, ponderada por su abundancia (por eso el cloro pesa 35,45 u, y no 35 o 37). La masa de un núcleo concreto se mide en u y casi coincide con su número másico A, pero no es exactamente A: esa diferencia es el tema de más abajo.\nTamaño y densidad: un núcleo es diminuto y densísimo\nEl radio de un núcleo crece con la raíz cúbica del número de nucleones: R ≈ 1,2·10^(−15)·A^(1/3) m (el femtómetro, 1 fm = 10^(−15) m, se llama también «fermi»). El núcleo de uranio-235 mide unos 7,4 fm de radio, unas 10^(4) veces menos que el átomo. Como el volumen es proporcional a A y la masa también, todos los núcleos tienen casi la misma densidad: ≈ 2·10^(17) kg/m³. Una cucharadita de materia nuclear pesaría unos mil millones de toneladas.\nPor qué el núcleo no estalla: la fuerza nuclear fuerte\nDos protones a 1 fm de distancia se repelen con una fuerza eléctrica F = k·e²/r² = 9·10^(9)·(1,6·10^(−19))²/(10^(−15))² ≈ 230 N: ¡la fuerza de levantar un saco de 23 kg, aplicada a una partícula de 10^(−27) kg! Si solo existiera la fuerza eléctrica, los núcleos se desharían al instante. Los mantiene unidos la interacción nuclear fuerte, que:\nes atractiva y mucho más intensa que la eléctrica a distancias de 1–2 fm;\ntiene corto alcance (unos 2–3 fm): casi no se nota más allá, así que cada nucleón solo «agarra» a sus vecinos más cercanos;\nactúa igual entre dos protones, dos neutrones o un protón y un neutrón (no depende de la carga);\nno se nota en la vida diaria precisamente porque no sale del núcleo.\nLa repulsión eléctrica, en cambio, es de largo alcance: cada protón repele a todos los demás. Por eso, al crecer el núcleo, la repulsión se acumula más deprisa que la atracción y hacen falta más neutrones que protones para diluirla (los neutrones atraen sin repeler). En los núcleos ligeros N ≈ Z (el ¹²₆C, el ¹⁶₈O); en los pesados N es bastante mayor (el ²⁰⁸₈₂Pb tiene 126 neutrones y 82 protones). Por encima de Z = 83 (bismuto) ningún núcleo es estable: todos los elementos más pesados son radiactivos.\nDefecto de masa: el núcleo pesa menos que sus piezas\nSi pesas por separado los protones y neutrones de un núcleo y los sumas, sale más que la masa del núcleo ya formado. Esa diferencia es el defecto de masa:\nΔm = Z·m_p + N·m_n − m_núcleo\nLa masa «desaparecida» se fue en forma de energía al formarse el núcleo (como la energía que se desprende al unirse dos imanes), de acuerdo con la equivalencia masa-energía de Einstein (Tema 8): E = Δm·c². Esa energía es la energía de enlace B: la que habría que aportar para separar el núcleo en todos sus nucleones sueltos. Con la equivalencia 1 u = 931,5 MeV/c²:\nB (MeV) = Δm (u) · 931,5      B/A = energía de enlace por nucleón\nOjo: Cuidado con el tipo de masa que te dan. Si te dan la masa del núcleo, usa m_p y m_n. Si te dan la masa del átomo neutro, usa la masa del átomo de hidrógeno (1,007825 u, que ya incluye su electrón) en lugar de m_p, para que los electrones se compensen. En los problemas de Madrid el enunciado casi siempre dice cuál es.\nHelio-4El núcleo de ⁴₂He tiene una masa de 4,0015 u. Calcula su defecto de masa, su energía de enlace y la energía de enlace por nucleón.\nPiezas: 2 protones y 2 neutrones. Z·m_p + N·m_n = 2·1,00728 + 2·1,00867 = 4,0319 u.\nDefecto de masa: Δm = 4,0319 − 4,0015 = 0,0304 u.\nEnergía: B = 0,0304·931,5 = 28,3 MeV.\nPor nucleón: B/A = 28,3/4 = 7,08 MeV/nucleón.\nInterpretación: para arrancar los cuatro nucleones del helio hay que dar 28,3 MeV; es muchísimo más que los eV de un enlace químico (un millón de veces mayor).\nLa energía por nucleón decide la estabilidad: la curva B/A\nLa energía de enlace total no sirve para comparar núcleos de distinto tamaño (el uranio tiene más nucleones y, por tanto, más B total que el hierro). Lo que mide lo «apretado» que está un núcleo es la energía de enlace por nucleón, B/A: cuanto mayor, más energía hay que dar por cada nucleón para arrancarlo y más estable es el núcleo. Dibujada frente a A, tiene una forma que lo explica casi todo:\n Núcleo B/A (MeV/nucleón) Comentario\n ²₁H (deuterio) 1,11 apenas ligado\n ⁴₂He 7,07 muy ligado para su tamaño (por eso la partícula α es tan estable)\n ¹²₆C 7,68 \n ⁵⁶₂₆Fe 8,79 en la cima: de los más estables (el ⁶²Ni llega a 8,795)\n ²³⁸₉₂U 7,57 menos ligado que el hierro\nSube deprisa hasta A ≈ 56 (hierro y níquel): al añadir nucleones cada uno tiene más vecinos que lo sujeten.\nDespués baja despacio: la repulsión eléctrica de tantos protones empieza a ganar, y el uranio está menos ligado que el hierro.\nEl máximo (≈ 8,8 MeV por nucleón) está en la zona del hierro: ningún núcleo puede ganar más ligándose.\nLa idea clave: la naturaleza «tiende» hacia mayor B/A, y la diferencia se libera como energía. A la izquierda de la cima, unir núcleos ligeros (fusión) sube B/A; a la derecha, partir núcleos pesados (fisión) también la sube. En ambos casos el producto está más ligado que el material de partida y se libera la diferencia. Lo ves en el simulador: elige el helio, el hierro y el uranio.\nOjo: «Energía de enlace» no es energía almacenada que se pueda sacar rompiendo el núcleo en nucleones: romperlo cuesta energía (la B). Lo que se libera en la fisión es la diferencia de B entre los productos y el núcleo de partida. Y no confundas B/A (por nucleón, mide estabilidad) con B (total).",
+"Por qué se desintegra un núcleo\nUn núcleo es inestable cuando puede pasar a otro con menos energía (más ligado), ya sea porque es demasiado grande (los pesados, Z > 83), porque tiene demasiados neutrones o demasiados protones para su tamaño, o porque está en un estado excitado. El proceso es espontáneo: no depende de la temperatura, de la presión ni de si el átomo está en una molécula. Lo descubrió Becquerel en 1896 con sales de uranio, y lo estudiaron Marie y Pierre Curie (polonio y radio, 1898); Rutherford distinguió después la radiación α y la β por su comportamiento en un campo magnético.\nLo que siempre se conserva\nEn cualquier reacción o desintegración nuclear se conservan: (1) el número másico A (el total de nucleones), (2) la carga eléctrica (el total de Z, contando el electrón como −1 y el positrón como +1), (3) la energía total (incluida la masa, E = mc²) y (4) el momento lineal. Las dos primeras son las que usas para ajustar una ecuación: lo que hay a la izquierda arriba (A) y abajo (Z) debe sumar lo mismo a la derecha.\nLos tipos de desintegración con su ecuación\n Tipo Qué se emite Cambio en el núcleo Ecuación general\n α núcleo de helio ⁴₂He A baja 4, Z baja 2 ᴬ_ZX → ᴬ⁻⁴_Z−2Y + ⁴₂He\n β⁻ electrón e⁻ y antineutrino ν̄ A igual, Z sube 1 ᴬ_ZX → ᴬ_Z+1Y + ⁰₋₁e + ν̄\n β⁺ positrón e⁺ y neutrino ν A igual, Z baja 1 ᴬ_ZX → ᴬ_Z−1Y + ⁰₊₁e + ν\n γ fotón de muy alta energía A y Z iguales; baja la energía ᴬ_ZX* → ᴬ_ZX + γ\nα: sobre todo en núcleos muy pesados (uranio, radio, radón). Sale el paquete más estable posible, el helio-4. Ej.: ²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He.\nβ⁻: núcleos con exceso de neutrones. Dentro del núcleo un neutrón se transforma en protón: n → p + e⁻ + ν̄. El electrón no estaba antes dentro: se crea en el momento de la desintegración. Ej.: ¹⁴₆C → ¹⁴₇N + ⁰₋₁e + ν̄.\nβ⁺: núcleos con exceso de protones: p → n + e⁺ + ν. El positrón es la antipartícula del electrón (misma masa, carga +). Ej.: ²²₁₁Na → ²²₁₀Ne + ⁰₊₁e + ν. Al encontrar un electrón, el positrón se aniquila y emite dos fotones γ de 0,511 MeV: es lo que detecta una PET en un hospital.\nγ: casi siempre acompaña a una α o una β, porque el núcleo hijo queda excitado (se escribe con asterisco, ᴬ_ZX*) y se relaja emitiendo un fotón. Es radiación electromagnética (Tema 7), de frecuencia altísima (E = h·f, Tema 9).\n¿Por qué el antineutrino? En la β⁻ el electrón sale con energías distintas en cada desintegración, aunque el núcleo sea siempre el mismo. Para que se conservaran la energía y el momento, Pauli propuso en 1930 una tercera partícula neutra y casi sin masa, el neutrino (detectado en 1956). En los problemas de Madrid basta escribir ν̄ o ν en la ecuación sin más, y se ignoran para ajustar A y Z (tienen A = 0 y carga 0).\nAjustar una desintegración αEl uranio-238 se desintegra emitiendo una partícula α. Escribe la ecuación y di cuál es el núcleo hijo.\nPadre: ²³⁸₉₂U. Partícula α: ⁴₂He. Hijo: ᴬ_ZY.\nConserva A: 238 = A + 4 ⇒ A = 234. Conserva Z: 92 = Z + 2 ⇒ Z = 90.\nEl elemento con Z = 90 es el torio (Th): ²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He.\nAjustar una β⁻ y una β⁺a) El carbono-14 emite una partícula β⁻. b) El sodio-22 emite una β⁺. Escribe ambas ecuaciones.\na) ¹⁴₆C → ᴬ_ZY + ⁰₋₁e + ν̄. A: 14 = A + 0 ⇒ A = 14. Carga: 6 = Z + (−1) ⇒ Z = 7 (nitrógeno): ¹⁴₆C → ¹⁴₇N + ⁰₋₁e + ν̄.\nb) ²²₁₁Na → ᴬ_ZY + ⁰₊₁e + ν. A = 22; carga: 11 = Z + 1 ⇒ Z = 10 (neón): ²²₁₁Na → ²²₁₀Ne + ⁰₊₁e + ν.\nTruco: en la β⁻ el electrón «tiene carga −1», así que el hijo tiene un protón más; en la β⁺ tiene uno menos.\nPenetración y peligro de cada radiación\n Radiación Qué es La detiene Peligro principal\n α núcleos de He (+2e, pesados) una hoja de papel o la piel muy ionizante pero poco penetrante: peligrosa si se inhala o ingiere\n β⁻, β⁺ electrones o positrones unos milímetros de aluminio quemaduras en la piel; penetra algo en el cuerpo\n γ fotones (sin masa ni carga) varios centímetros de plomo o metros de hormigón muy penetrante: atraviesa el cuerpo\nCuanto más carga y masa tiene una radiación, más ioniza (arranca electrones a los átomos que atraviesa) pero antes se frena. Una α no atraviesa la piel; un γ casi todo. Son radiaciones ionizantes: pueden dañar las moléculas de las células (el ADN), lo que explica tanto su uso contra tumores como su riesgo.\nSeries radiactivas\nEl núcleo hijo a veces también es inestable y se desintegra de nuevo, y así sucesivamente hasta llegar a uno estable. El uranio-238 acaba en plomo-206 tras 8 desintegraciones α y 6 β⁻ (comprobación: 238 − 8·4 = 206; carga: 92 − 8·2 + 6 = 82, que es el plomo). Esa cadena incluye el radio y el radón, y es la razón de que el radón (un gas) salga del suelo de zonas graníticas y haya que ventilar los sótanos.",
+"Cada núcleo es una lotería, y la muestra es una ley\nImagina un dado con una cara pintada de rojo que lanzas a cada segundo: no puedes saber cuándo saldrá el rojo, pero sí cuántos dados de un millón lo habrán sacado al cabo de un minuto. Un núcleo inestable es parecido: tiene una probabilidad λ por unidad de tiempo de desintegrarse, no importa lo viejo que sea (no «envejece»: un núcleo que lleva mil años sin desintegrarse tiene la misma probabilidad de hacerlo mañana que uno recién formado). Con 10^(20) núcleos, el azar se promedia y la evolución de la muestra es exacta.\nEn un instante dt se desintegra una fracción λ·dt de los núcleos que quedan: dN = −λ·N·dt. La solución de esta ecuación (Matemáticas II, ecuaciones diferenciales de variables separadas) es la ley exponencial:\nN(t) = N_0·e^(−λt)\nλ es la constante de desintegración (unidad: s⁻¹, año⁻¹…). Cuanto mayor es, más deprisa se desintegra el isótopo. Su inversa es la vida media, τ = 1/λ: el tiempo para que quede 1/e ≈ 37 % de la muestra (y también la media de lo que vive cada núcleo).\nActividad: cuántas desintegraciones por segundo\nLa actividad de una muestra es el número de desintegraciones por segundo: A = −dN/dt = λ·N. Como N baja exponencialmente, la actividad también:\nA = λ·N = A_0·e^(−λt)\nSe mide en becquerelios (Bq): 1 Bq = 1 desintegración por segundo. Una unidad antigua pero que aún sale es el curio: 1 Ci = 3,7·10^(10) Bq (la actividad aproximada de 1 g de radio-226). Con un contador Geiger no se mide N, sino la actividad; de ella se deduce N si se conoce λ.\nPasar de N a la actividadUna muestra de yodo-131 tiene λ = 1,0·10⁻⁶ s⁻¹ y contiene 3·10¹⁵ núcleos. ¿Qué actividad tiene y cuántos núcleos quedan al cabo de 5 días?\nActividad: A = λ·N = 1,0·10⁻⁶·3·10¹⁵ = 3·10⁹ Bq.\n5 días en segundos: t = 5·86 400 = 4,32·10⁵ s. λ·t = 0,432.\nN = 3·10¹⁵·e^(−0,432) = 3·10¹⁵·0,649 = 1,95·10¹⁵ núcleos (queda un 65 %).\nInterpretación: el yodo-131 pierde un tercio de sus núcleos en 5 días: por eso en medicina nuclear se usa y deja de ser radiactivo en semanas.\nOjo: La unidad del tiempo en λ·t debe ser la misma que la de λ: si λ está en s⁻¹, t en segundos; si está en año⁻¹, t en años. El exponente λ·t no tiene unidades. Y la actividad en Bq exige λ en s⁻¹ (por eso 1 año = 3,15·10⁷ s).",
+"Periodo de semidesintegración, vida media y la ley en forma «de mitades»\nSi llamamos T_½ al tiempo que tarda en quedar la mitad, cuando t = T_½ se cumple N = N_0/2 = N_0e^(−λT½). Tomando logaritmos neperianos: ln 2 = λ·T_½. Las relaciones que hay que saber de memoria son:\nT_½ = ln 2/λ = 0,693/λ     τ = 1/λ = T_½/ln 2 = 1,44·T_½     N = N_0·(½)^(t/T½)\nLa última forma es la más cómoda cuando el tiempo es un número entero de periodos: tras 1 periodo queda ½, tras 2 queda ¼, tras 3 queda ⅛, tras 10 queda 1/1024 ≈ 0,1 %. Cuando no lo es, usa la exponencial o despeja con logaritmos: t = (T_½/ln 2)·ln(N_0/N) = T_½·log_2(N_0/N). Lo mismo vale para la actividad: A = A_0·(½)^(t/T½).\nEl periodo es una característica del isótopo, independiente de la cantidad de muestra (con 10^(10) núcleos o con 10^(20), la mitad desaparece en el mismo tiempo), de la temperatura y de la química. Y es muy variable:\n Isótopo Periodo T_½ Dónde sale\n Polonio-214 164 µs serie del uranio, casi instantáneo\n Yodo-131 8,02 días tiroides, medicina nuclear; accidentes\n Cobalto-60 5,27 años radioterapia, esterilización\n Carbono-14 5730 años datación de restos orgánicos\n Radio-226 1600 años pinturas luminosas antiguas, serie del uranio\n Plutonio-239 24 000 años residuos de centrales\n Uranio-238 4,47·10⁹ años similar a la edad de la Tierra (4,5·10⁹ años)\nDel periodo a la constante y a la vida mediaEl cobalto-60 tiene un periodo de semidesintegración de 5,27 años. Calcula λ en s⁻¹, la vida media y el tiempo para que su actividad baje a la décima parte.\nPeriodo en segundos: T_½ = 5,27·3,15·10⁷ = 1,66·10⁸ s.\nλ = ln 2/T_½ = 0,693/1,66·10⁸ = 4,18·10⁻⁹ s⁻¹.\nVida media: τ = 5,27/0,693 = 7,60 años.\nA/A₀ = 1/10: 2^(−t/T) = 0,1 ⇒ t = T·log₂10 = 5,27·3,32 = 17,5 años.\nDatación por carbono-14\nLa radiación cósmica produce continuamente C-14 en la atmósfera (a partir del nitrógeno). Ese C-14 se oxida a CO₂ y entra en las plantas (por fotosíntesis) y en los animales que se las comen. Mientras un ser vive, la proporción de C-14 respecto al carbono total se mantiene (≈ 1,2·10^(−12) átomos de C-14 por cada átomo de C, unos 0,23 Bq por gramo de carbono). Al morir deja de incorporarlo, y el que tiene empieza a decaer con T_½ = 5730 años. Midiendo qué fracción queda se calcula el tiempo transcurrido:\nt = (T_½/ln 2)·ln(N_0/N) = (T_½/ln 2)·ln(A_0/A)\nFunciona para restos orgánicos (madera, hueso, tela, carbón de una hoguera) de hasta unos 50 000 años; más allá queda tan poco C-14 que no se puede medir. Se supone que la proporción en la atmósfera era la misma en la época (se corrige con anillos de árboles). Para rocas muy antiguas se usan isótopos con periodos largos: uranio-238 → plomo-206, potasio-40 → argón-40.\nOjo: Si te dan «el 25 % de la actividad» (o de los núcleos), son 2 periodos exactos: 2^(2) = 4. Con un 30 % no sale un número entero y hay que usar logaritmos: t = T_½·log₂(1/0,3) = 1,74·T_½. Siempre debe cumplirse: menos fracción ⇒ más tiempo, y fracción entre 0 y 1.",
+"5. Fisión y fusión: el balance de energía\nReacciones nucleares y cómo se ajustan\nUna reacción nuclear es un proceso en el que los núcleos cambian por choque con otra partícula (en vez de desintegrarse solos). Se ajusta igual: conserva A y la carga Z a ambos lados. Ejemplo: ¹⁴₇N + ⁴₂He → ¹⁷₈O + ¹₁H (Rutherford, 1919, la primera transmutación artificial: 14 + 4 = 17 + 1 y 7 + 2 = 8 + 1).\nEl balance de masa y energía (la parte que siempre se pregunta)\nSumas las masas de los reactivos, sumas las de los productos y restas: Δm = m(reactivos) − m(productos). Si Δm > 0 se libera energía (la reacción es exotérmica): Q = Δm·931,5 MeV (con Δm en u). Si Δm < 0 hay que aportarla. Si te dan masas de átomos neutros, el número de electrones se compensa solo; si te dan masas de núcleos, ajusta también la carga.\nFisión: partir un núcleo pesado\nUn neutrón lento (térmico) es capturado por el uranio-235, que se vuelve inestable y se rompe en dos núcleos medianos más 2 o 3 neutrones libres: ²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n + energía. Los productos están más cerca de la cima de la curva B/A (≈ 8,5 MeV por nucleón frente a 7,6 del uranio); la diferencia, ≈ 0,9 MeV por cada uno de los 235 nucleones, suma unos 170–200 MeV por fisión. (El valor de 200 MeV es el que suele dar Madrid como dato.) La mayor parte sale como energía cinética de los fragmentos, que se calienta y a partir de ahí se produce vapor.\nReacción en cadena. Cada fisión libera 2 o 3 neutrones que pueden provocar otras fisiones. Si en promedio más de un neutrón de cada fisión produce otra, la cadena crece exponencialmente (bomba); si se mantiene exactamente en 1, es estable (reactor). En una central: combustible (uranio enriquecido), moderador (agua; frena los neutrones para que el uranio-235 los capture), barras de control (cadmio o boro, que absorben neutrones y regulan la potencia), refrigerante (extrae el calor para mover turbinas) y un blindaje con contención.\nFusión: unir núcleos ligeros\nDos núcleos ligeros se unen en uno mayor, p. ej. ²₁H + ³₁H → ⁴₂He + ¹₀n (deuterio + tritio) con unos 17,5 MeV. En las estrellas, el Sol funde hidrógeno en helio (4 ¹₁H → ⁴₂He + 2 e⁺ + 2 ν, unos 26,7 MeV por helio formado) y convierte unos 4·10^(9) kg de masa en energía cada segundo (P = Δm·c²/t ⇒ 3,8·10^(26) W/9·10^(16) = 4,2·10^(9) kg/s). El problema es la barrera de Coulomb: los dos núcleos son positivos y se repelen; para acercarse a 1 fm hace falta una energía cinética enorme, o sea, temperaturas de decenas o cientos de millones de kelvin, donde la materia es un plasma. En la Tierra se investiga confinarlo con campos magnéticos (tokamak, como ITER) o con láser (confinamiento inercial).\n Fisión Fusión\n Qué ocurre un núcleo pesado se parte en dos medianos dos ligeros se unen en uno mayor\n Material U-235, Pu-239 deuterio, tritio (hidrógeno)\n Energía por reacción ≈ 170–200 MeV ≈ 17,5 MeV (D+T)\n Energía por kg de combustible ≈ 7·10¹³ J/kg ≈ 3,4·10¹⁴ J/kg (D+T)\n Dificultad controlar la cadena y los residuos alcanzar y mantener 10⁸ K\n Residuos radiactivos, de vida larga pocos y de vida corta (el reactor se activa)\n Dónde existe centrales y bombas atómicas estrellas; en la Tierra, solo experimental y bomba H\nOjo: Por reacción, la fisión da mucha más energía que la fusión (≈ 200 contra 17,5 MeV), pero por kilogramo la fusión gana, porque sus núcleos pesan mucho menos y hay muchos más por kilo. Si en un problema te piden «energía por gramo», cuenta los núcleos con N_A: N = (masa/masa molar)·6,02·10²³.",
+"6. Aplicaciones y riesgos\nPara qué sirve la radiactividad\nDatación: carbono-14 en restos orgánicos de hasta ≈ 50 000 años; uranio-plomo y potasio-argón en rocas y en la edad de la Tierra (≈ 4,5·10^(9) años).\nMedicina: el yodo-131 se acumula en la tiroides (diagnóstico y tratamiento); el tecnecio-99m (T_½ = 6 h, γ) es el trazador más usado en gammagrafía; el cobalto-60 (γ) y los aceleradores se usan en radioterapia; la PET usa un emisor β⁺ (flúor-18 en una molécula de glucosa) y detecta los dos fotones γ de 0,511 MeV de la aniquilación positrón-electrón (m_e·c² = 0,511 MeV).\nIndustria y alimentación: radiografía de soldaduras y tuberías con γ, trazadores para localizar fugas, esterilización de material médico y alimentos, detectores de humo (americio-241, un emisor α).\nEnergía: las centrales de fisión producen una fracción importante de la electricidad sin emitir CO₂ en funcionamiento; las naves y satélites lejanos usan baterías de plutonio-238 que dan calor por su desintegración α.\nRiesgos y protección\nLa radiación ionizante puede dañar el ADN. El efecto depende de la dosis absorbida (J/kg = gray, Gy) y del tipo de radiación; la dosis equivalente (en sievert, Sv) tiene en cuenta que la α daña más que la γ para la misma energía absorbida. El fondo natural (radón, suelo, rayos cósmicos, alimentos) supone del orden de 2–3 mSv al año por persona; una radiografía de tórax, una fracción de mSv; dosis de varios sievert de golpe son mortales. Las tres reglas de protección son: poco tiempo, distancia (la intensidad de una fuente puntual baja con 1/r²) y blindaje (plomo, hormigón, agua).\nResiduos. Los de baja actividad se almacenan hasta que decaen (decenas de años). Los de alta actividad contienen isótopos de vida larga (plutonio-239, 24 000 años) y necesitan almacenamiento geológico durante miles de años: es el gran problema social de la fisión. Accidentes graves como Chernóbil (1986) y Fukushima (2011) marcan el debate. La energía de fusión, de funcionar, tendría residuos de vida mucho más corta, pero aún no se ha conseguido un reactor que genere más energía eléctrica de la que consume.\nOjo: Radiactividad no es lo mismo que contaminación radiactiva: una persona irradiada con rayos γ no se vuelve radiactiva; sí lo es quien ingiere o se pega a la piel un material radiactivo y lo lleva consigo.",
+"7. Problema PAU 1: energía de enlace del hierro y del uranio\nEnergía de enlace por nucleónLas masas de los núcleos ⁵⁶₂₆Fe y ²³⁵₉₂U son 55,9207 u y 234,9934 u. Calcula: a) el defecto de masa y la energía de enlace de cada uno; b) la energía de enlace por nucleón y cuál es más estable; c) la energía que se libera, aproximadamente, al partir un núcleo de uranio-235 en dos núcleos medianos de B/A = 8,5 MeV/nucleón. (m_p = 1,00728 u, m_n = 1,00867 u, 1 u = 931,5 MeV)\na) Hierro (Z = 26, N = 30): 26·1,00728 + 30·1,00867 = 26,18928 + 30,2601 = 56,44938 u. Δm = 56,44938 − 55,9207 = 0,52868 u; B = 0,52868·931,5 = 492,5 MeV.\nUranio (Z = 92, N = 143): 92·1,00728 + 143·1,00867 = 92,66976 + 144,23981 = 236,90957 u. Δm = 236,90957 − 234,9934 = 1,91617 u; B = 1,91617·931,5 = 1785 MeV.\nb) Hierro: 492,5/56 = 8,79 MeV/nucleón. Uranio: 1785/235 = 7,60 MeV/nucleón. El uranio tiene más energía de enlace total, pero el hierro más por nucleón: el hierro es más estable (está más cerca de la cima de la curva).\nc) Si los dos fragmentos (A total = 235) tienen B/A = 8,5, su energía de enlace suma 235·8,5 = 1997,5 MeV. Se libera la diferencia: 1997,5 − 1785 ≈ 212 MeV (del orden de 200 MeV por fisión, como suele darse en los enunciados; el valor depende de qué fragmentos se formen).\nInterpretación: en la fisión no se «rompe» energía: los productos están más ligados que el uranio y esa ganancia se libera.",
+"8. Problema PAU 2: desintegración α del radio\nRadio-226El ²²⁶₈₈Ra se desintegra emitiendo una partícula α. a) Escribe la ecuación y calcula la energía liberada. b) Reparte esa energía entre la partícula α y el núcleo hijo, y calcula la velocidad de la α. (Masas atómicas: Ra-226, 226,0254 u; Rn-222, 222,0176 u; He-4, 4,0026 u; 1 u = 1,66·10⁻²⁷ kg = 931,5 MeV; 1 MeV = 1,6·10⁻¹³ J)\na) Ecuación: ²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He (226 = 222 + 4; 88 = 86 + 2).\nDefecto de masa: Δm = 226,0254 − (222,0176 + 4,0026) = 226,0254 − 226,0202 = 0,0052 u. Q = 0,0052·931,5 = 4,84 MeV (en forma de energía cinética de los productos).\nb) Reparto: el radio estaba en reposo, así que el momento total es cero y p_α = p_Rn (iguales y opuestos). Como E_c = p²/(2m), la energía se reparte en proporción inversa a las masas: E_α/E_Rn = m_Rn/m_α = 222/4. Así E_α = Q·222/226 = 4,76 MeV y E_Rn = 0,09 MeV.\nVelocidad de la α: E_α = 4,76·1,6·10⁻¹³ = 7,6·10⁻¹³ J; m_α ≈ 4·1,66·10⁻²⁷ = 6,64·10⁻²⁷ kg ⇒ v = √(2·7,6·10⁻¹³/6,64·10⁻²⁷) = 1,5·10⁷ m/s (5 % de c: se puede tratar sin relatividad).\nInterpretación: casi toda la energía se la lleva la α, la partícula ligera; el núcleo de radón, pesado, retrocede despacio.",
+"9. Problema PAU 3: datación por carbono-14\nUn hueso antiguoEn un ser vivo, la actividad del carbono-14 es de 0,23 Bq por gramo de carbono. Un hueso hallado en un yacimiento contiene 5 g de carbono y presenta una actividad de 0,35 Bq. El periodo de semidesintegración del C-14 es 5730 años. Calcula: a) la constante de desintegración (en s⁻¹ y en año⁻¹) y la vida media; b) la antigüedad del hueso; c) la actividad que tendría esa muestra dentro de 5730 años; d) el número de núcleos de C-14 que tiene hoy.\na) λ = ln 2/T_½ = 0,693/5730 = 1,21·10⁻⁴ año⁻¹ = 0,693/(5730·3,15·10⁷) = 3,84·10⁻¹² s⁻¹. Vida media τ = 1/λ = 8270 años.\nb) Actividad inicial de los 5 g: A_0 = 5·0,23 = 1,15 Bq. De A = A_0·e^(−λt): t = (1/λ)·ln(A_0/A) = 8270·ln(1,15/0,35) = 8270·ln 3,286 = 8270·1,190 = 9,8·10³ años (≈ 9,8·10³ años).\nComprobación: A/A₀ = 0,30 ≈ entre ½ (5730 años) y ¼ (11 460 años): 9800 años queda entre ambos ✓.\nc) Un periodo después la actividad se divide por 2: A = 0,35/2 = 0,175 Bq.\nd) N = A/λ = 0,35/3,84·10⁻¹² = 9,1·10¹⁰ núcleos (diminuta cantidad: unos 2·10⁻¹² g de C-14).\nInterpretación: el hueso murió hace unos 9800 años (Mesolítico/Neolítico temprano). Un error del 5 % en la medición de la actividad mueve la edad solo unos 400 años.",
+"10. Problema PAU 4: fisión del uranio-235 en una central\nEnergía de un gramo de uranioEn una fisión ²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n, las masas atómicas son: U-235, 235,0439 u; Ba-141, 140,9144 u; Kr-92, 91,9262 u; neutrón, 1,0087 u. a) Calcula la energía liberada por fisión. b) La energía de la fisión completa de 1 g de uranio-235. c) Cuántos kilogramos de gasolina (4,6·10⁷ J/kg) equivalen. d) Cuántos gramos de uranio-235 consume al día una central de 1000 MW de potencia térmica si cada fisión libera 200 MeV. (N_A = 6,02·10²³, 1 MeV = 1,6·10⁻¹³ J)\na) Masas: reactivos 235,0439 + 1,0087 = 236,0526 u. Productos 140,9144 + 91,9262 + 3·1,0087 = 235,8667 u. Δm = 0,1859 u; Q = 0,1859·931,5 = 173 MeV.\nb) Núcleos en 1 g: N = (1/235)·6,02·10²³ = 2,56·10²¹. Energía: 2,56·10²¹·173·1,6·10⁻¹³ = 7,1·10¹⁰ J.\nc) 7,1·10¹⁰/4,6·10⁷ = 1,5·10³ kg: un gramo de uranio rinde lo que 1,5 toneladas de gasolina.\nd) Fisiones por segundo: 10⁹ W/(200·1,6·10⁻¹³ J) = 3,1·10¹⁹ s⁻¹. Al día (86 400 s): 2,7·10²⁴ fisiones = 4,5 mol ⇒ 4,5·235 = 1,05·10³ g ≈ 1 kg al día.\nInterpretación: una central de ese tamaño quema un kilo de uranio-235 al día; una de carbón de igual potencia necesita unos 3·10⁶ kg de carbón (≈ 3000 toneladas, a 2,9·10⁷ J/kg).",
+"11. Cómo se pregunta en la PAU y cómo responder\nEn Madrid este tema suele aparecer como un problema (energía de enlace, desintegración y actividad, datación, balance de una reacción) o como una cuestión «razone». Recomendaciones:\nEscribe primero la ecuación nuclear ajustada (A y Z a ambos lados) y di cuál es la partícula. Es lo que más puntos asegura.\nDefecto de masa: declara si usas masa del núcleo o del átomo, suma las masas de las piezas y resta. Convierte con 931,5 MeV/u; pasa a julios con 1,6·10⁻¹³ J/MeV.\nTiempos: pasa todo a la misma unidad antes de operar. Con un número entero de periodos usa N = N₀/2ⁿ; si no, N₀e^(−λt) y logaritmos. Comprueba que el resultado es razonable (queda menos de la mitad ⇒ más de un periodo).\nCuestiones tipo. «¿Por qué el núcleo pesa menos que sus nucleones?» (defecto de masa = energía de enlace, E = Δm·c²). «¿Por qué fisión y fusión liberan energía?» (curva B/A: los productos están más ligados). «¿Depende T½ de la cantidad de muestra?» (no: es una probabilidad por núcleo). «¿Qué ocurre con Z y A en una β⁻?» (Z sube 1, A igual).\nCifras: 3 cifras significativas y la unidad. Termina con una frase de interpretación.\nLo que pide la Comunidad de Madrid (resumen)\n Tema Qué debes saber hacer\n Núcleo y enlace ᴬ_ZX, isótopos; Δm, B = Δm·c², B/A; interpretar la curva\n Radiactividad ajustar α, β⁻, β⁺, γ; conocer su poder de penetración\n Ley de desintegración N = N_0e^(−λt), T_½ = ln 2/λ, τ, A = λ·N (Bq)\n Datación tiempo a partir de la fracción que queda o de la actividad\n Fisión y fusión balance Q = Δm·931,5 MeV; energía por gramo; ventajas y riesgos\nComprueba lo aprendido",
+"12. Practica con actividades\nTres actividades cortas para fijar quién descubrió qué, qué distingue la fisión de la fusión y el método de una datación con carbono-14."
+],
+"otros": "Núcleo: ᴬ_ZX con Z protones, N = A − Z neutrones; isótopos = mismo Z, distinto A. La fuerza nuclear fuerte (corto alcance, atractiva) vence a la repulsión eléctrica entre protones.\nEnergía de enlace: Δm = Z·mₚ + N·mₙ − m_núcleo; B = Δm·c² (1 u = 931,5 MeV). Lo que mide la estabilidad es B/A: máximo (≈ 8,8 MeV) en la zona del hierro.\nCurva B/A: unir ligeros (fusión) o partir pesados (fisión) acerca a la cima y libera la diferencia: Q = Δm·931,5 MeV. Fisión ≈ 200 MeV por núcleo; fusión D+T ≈ 17,5 MeV, pero más por kg.\nDesintegraciones: α (A−4, Z−2), β⁻ (Z+1), β⁺ (Z−1), γ (nada cambia). Se conservan A y Z. Penetración: α < β < γ.\nLey: N = N₀e^(−λt), T½ = ln2/λ, τ = 1/λ, A = λN (Bq). N = N₀/2^(t/T½). T½ no depende de la cantidad. Datación: t = (T½/ln2)·ln(N₀/N).\nFísica nuclear\nQué estudia\nel núcleo atómico: su estabilidad, sus desintegraciones y la energía de las reacciones nucleares\nB (MeV) · A (Bq) · T½ (s, años) · u\nHenri Becquerel\n1896\ndescubre la radiactividad\nMarie y Pierre Curie\n1898\npolonio y radio\nErnest Rutherford\n1911–1919\nnúcleo atómico; primera transmutación\nAlbert Einstein\n1905\nE = m·c²\nOtto Hahn y Lise Meitner\n1938–39\ndescubren y explican la fisión\n1 u = 931,5 MeV\n1 MeV = 1,6·10⁻¹³ J\nT½ = ln2/λ\nEl núcleo\nᴬ_ZX: A = Z + N; isótopos: igual Z, distinto A.\nFuerza fuerte: atractiva, de corto alcance (≈ 2–3 fm).\nPor encima de Z = 83 no hay núcleos estables.\nFuerza nuclear fuerte\nFuerza eléctrica\natrae (p-p, n-n, p-n)\nrepele (p-p)\nalcance ≈ 2–3 fm\nalcance largo\nEnergía de enlace\nΔm = Z·mₚ + N·mₙ − m_núcleo.\nB = Δm·c²; con Δm en u: B = Δm·931,5 MeV.\nEstabilidad: B/A, no B.\nNúcleo\nB/A (MeV)\n⁴₂He\n7,07\n⁵⁶₂₆Fe\n8,79\n²³⁸₉₂U\n7,57\nDesintegraciones\nSe conservan A y Z (carga).\nγ acompaña a α o β: el hijo queda excitado.\nPenetración: α < β < γ.\nTipo\nCambio\nα\nA − 4, Z − 2\nβ⁻\nZ + 1\nβ⁺\nZ − 1\nγ\nninguno\nLey de desintegración\nN = N₀e^(−λt); A = λ·N en Bq.\nT½ = ln2/λ; τ = 1/λ = 1,44·T½.\nTras n periodos: N = N₀/2^(n).\nPeriodos\nQueda\n1\n50 %\n2\n25 %\n3\n12,5 %\n10\n≈ 0,1 %\nFisión y fusión\nFisión: núcleo pesado se parte; ≈ 200 MeV; cadena.\nFusión: ligeros se unen; D+T ≈ 17,5 MeV; ≈ 10⁸ K.\nQ = Δm·931,5 MeV; por kg, gana la fusión.\nAplicaciones y riesgos\nDatación (C-14, T½ = 5730 años), medicina, centrales.\nProtección: tiempo, distancia, blindaje.\nResiduos de vida larga: el gran problema.\nEl núcleo pesa menos que sus partes: esa masa es la energía de enlace (E = Δm·c²).\nFisión y fusión liberan energía porque suben B/A hacia el hierro.\nLa desintegración es aleatoria para un núcleo y exponencial para una muestra.\nT½ es una propiedad del isótopo: no depende de la cantidad ni de T.\nTema 8 (relatividad):\nE = m·c² da sentido al defecto de masa.\nTema 9 (física cuántica):\nel fotón γ y los niveles de energía del núcleo; eV y MeV.\nTema 2 (campo eléctrico):\nla repulsión entre protones y la barrera de Coulomb en la fusión.\nMatemáticas II (exponenciales y logaritmos):\nN = N₀e^(−λt) y despejar t con ln.\nFísica y Química I (átomo, isótopos):\nZ, A, isótopos y masas atómicas.\nNúmero másico A\nprotones + neutrones del núcleo\nIsótopos\nmismo Z, distinto número de neutrones\nDefecto de masa\ndiferencia entre la masa de las piezas y la del núcleo\nEnergía de enlace\nB = Δm·c²: la necesaria para separar el núcleo\nB/A\nenergía de enlace por nucleón: mide la estabilidad\nDesintegración α, β, γ\nemisión de He, de e⁻/e⁺ o de un fotón\nConstante λ\nprobabilidad de desintegración por unidad de tiempo\nPeriodo de semidesintegración\nT½ = ln2/λ: tiempo para quedar la mitad\nActividad\nA = λ·N; desintegraciones por segundo (Bq)\nFisión y fusión\npartir pesados / unir ligeros, liberando energía\nEn una fisión la masa no se pierde: se transforma en energía, E = Δm·c².\nDato para recordar\n1 g de uranio-235 rinde como ≈ 1,5 t de gasolina\nTest: física nuclear\nLa masa de un núcleo estable es…\nmenor que la suma de las masas de sus nucleones\nigual a la suma\nmayor que la suma\nindependiente de la suma\nEl defecto de masa se libera como energía de enlace al formarse el núcleo.\nEl máximo de la curva B/A está en…\nla zona del hierro (A ≈ 56–62)\nel hidrógeno\nel uranio\nel helio\nEs la zona de los núcleos más ligados por nucleón.\nLa fusión de núcleos ligeros libera energía porque…\nel producto tiene mayor B/A\nel producto tiene menor B/A\nlos núcleos se repelen\naumenta Z\nA la izquierda del hierro, unir sube B/A.\nEn una desintegración β⁻ el núcleo hijo tiene…\nel mismo A y un protón más\nA − 4 y Z − 2\nel mismo A y un protón menos\nel mismo A y Z\nn → p + e⁻ + ν̄.\nLa radiación más penetrante es…\nla γ\nla α\nla β\nlas tres igual\nLa α la frena una hoja; la β, unos mm de aluminio; la γ, plomo o hormigón.\nUn isótopo tiene T½ = 4 días. Tras 12 días queda…\n1/8 de la muestra\n1/3 de la muestra\n1/4 de la muestra\nnada\n12 días = 3 periodos: (½)³ = 1/8.\nSi se duplica la cantidad de muestra, su periodo de semidesintegración…\nno cambia\nse duplica\nse reduce a la mitad\nse cuadruplica\nT½ = ln2/λ depende solo del isótopo.\nLa actividad de una muestra se mide en…\nbecquerelios (Bq)\ngray por segundo\njulios\nunidades de masa atómica\n1 Bq = 1 desintegración por segundo.\nLa vida media τ y el periodo T½ se relacionan así…\nτ = T½/ln2 ≈ 1,44·T½\nτ = T½·ln2\nτ = T½\nτ = 2·T½\nT½ = ln2/λ y τ = 1/λ.\n¿Por qué la fusión exige temperaturas altísimas?\npara vencer la repulsión eléctrica entre núcleos\nporque la fuerza fuerte es repulsiva\npara romper neutrones\npara que el combustible sea radiactivo\nHay que acercar núcleos positivos hasta ≈ 1 fm.\n¿Qué falla aquí?\n«En la desintegración α del ²²⁶₈₈Ra el hijo es ²²²₉₀Th».\nZ baja 2: el hijo es ²²²₈₆Rn\nEs correcto\nA no cambia\nZ sube 2\nα: A − 4 y Z − 2, de 88 a 86 (radón).\n«La energía de enlace del ⁴He es Δm·c² con Δm = 4,0015 − 4,0319 = −0,0304 u, así que es negativa y se libera».\nΔm se toma como (piezas − núcleo) = +0,0304 u; B = 28,3 MeV\nEs correcto\nHay que usar 4 u\nB no se calcula así\nEl defecto de masa es positivo por definición.\n«El uranio-235 tiene más energía de enlace por nucleón que el hierro-56 porque su B total es mucho mayor».\nSe compara B/A: el hierro tiene 8,79 y el uranio 7,60\nEs correcto\nSe compara B total\nSon iguales\nLa estabilidad la mide B/A.\n«Si el periodo es 8 días, tras 16 días ya no queda nada».\nQuedan ¼ de los núcleos\nEs correcto\nQueda la mitad\nQuedan ⅛\n16 días = 2 periodos: (½)² = ¼.\n«En una β⁻ el hijo tiene un neutrón más».\nUn neutrón se convierte en protón: Z + 1, N − 1\nEs correcto\nZ baja 1\nA baja 1\nn → p + e⁻ + ν̄.\n«Con λ en s⁻¹ y t = 3 años, calculo λ·t = λ·3».\nHay que pasar t a segundos (3·3,15·10⁷ s) o λ a año⁻¹\nEs correcto\nHay que dividir por 3\nNo importan las unidades\nEl exponente debe ser adimensional.\n«La vida media y el periodo son el mismo tiempo».\nτ = 1,44·T½: en τ queda 37 %, en T½ el 50 %\nEs correcto\nτ = T½/2\nτ es menor que T½\nτ = 1/λ y T½ = ln2/λ.\n«Más muestra ⇒ mayor periodo, porque hay más núcleos que desintegrar».\nT½ no depende de la cantidad (aumenta la actividad, no T½)\nEs correcto\nDisminuye\nSe duplica\nCada núcleo tiene la misma probabilidad.\n«La fisión libera 200 MeV por cada gramo de uranio».\n200 MeV por núcleo; un gramo (2,6·10²¹ núcleos) libera ≈ 8·10¹⁰ J\nEs correcto\n200 MeV por kilogramo\n200 J por átomo\nMeV es por reacción; hay que contar núcleos con N_A.\nTarjetas: física nuclear\nNotación ᴬ_Z X\nA = protones + neutrones; Z = protones; N = A − Z\nIsótopos\nmismo Z, distinto A (p. ej. C-12 y C-14)\nDefecto de masa\nΔm = Z·mₚ + N·mₙ − m(núcleo) > 0\nEnergía de enlace\nB = Δm·c²; con Δm en u, B = Δm·931,5 MeV\nB/A\nenergía de enlace por nucleón; máx. ≈ 8,8 MeV en Fe–Ni\nDesintegración α\nemite ⁴₂He: A − 4, Z − 2\nDesintegración β⁻\nemite e⁻ + ν̄: n → p; Z + 1, A igual\nDesintegración β⁺\nemite e⁺ + ν: p → n; Z − 1, A igual\nDesintegración γ\nfotón que baja la energía del núcleo; A y Z iguales\nLey de desintegración\nN = N₀e^(−λt); A = λN = A₀e^(−λt)\nPeriodo y vida media\nT½ = ln2/λ; τ = 1/λ = 1,44·T½\nN tras n periodos\nN = N₀/2ⁿ = N₀·(½)^(t/T½)\nDatación por C-14\nt = (T½/ln2)·ln(N₀/N), con T½ = 5730 años\nFisión\nnúcleo pesado → dos medianos + neutrones, ≈ 200 MeV\nFusión\nligeros → uno mayor; D+T → He + n, 17,5 MeV; ≈ 10⁸ K\nBecquerelio\n1 Bq = 1 desintegración por segundo; 1 Ci = 3,7·10¹⁰ Bq\nDescubrimiento y científico\nUne cada hallazgo con su autor.\nDescubre la radiactividad con sales de uranio (1896)\nBecquerel\nAísla polonio y radio (1898)\nMarie y Pierre Curie\nPropone el modelo nuclear del átomo (1911)\nRutherford\nEquivalencia masa-energía E = mc² (1905)\nEinstein\nExplica la fisión del uranio (1939)\nMeitner y Frisch\nPropone el neutrino para salvar la conservación de la energía (1930)\nPauli\n¿Fisión o fusión?\nClasifica cada característica.\nFisión\nFusión\nParte un núcleo de uranio-235\nFunciona en las centrales nucleares actuales\nProduce residuos de vida muy larga\nUsa moderador y barras de control\nOcurre en el interior del Sol\nNecesita ≈ 10⁸ K para vencer la repulsión\nUne deuterio y tritio\nMás energía por kilogramo de combustible\nDatación con carbono-14: los pasos\nOrdena el método.\nAnota T½ = 5730 años y la fracción N/N₀ (o A/A₀) que se mide.\nComprueba qué es razonable: menos de la mitad ⇒ más de un periodo.\nCon un número entero de periodos, N = N₀/2ⁿ; si no, usa logaritmos.\nDespeja t = (T½/ln2)·ln(N₀/N).\nSustituye con las unidades (años) y calcula.\nInterpreta: ¿concuerda con el yacimiento y sigue dentro de ≈ 50 000 años?\nFísica nuclear: las fórmulas\nSituación\nExpresión\nNúmero de neutrones\nN = A − Z\nDefecto de masa\nΔm = Z·mₚ + N·mₙ − m(núcleo)\nEnergía de enlace\nB = Δm·c² ; B (MeV) = Δm (u)·931,5\nEstabilidad\nB/A (máximo ≈ 8,8 MeV, hierro)\nLey de desintegración\nN = N₀e^(−λt) = N₀/2^(t/T½)\nPeriodo y vida media\nT½ = ln2/λ ; τ = 1/λ = 1,44·T½\nActividad\nA = λ·N = A₀e^(−λt) (Bq)\nDatación\nt = (T½/ln2)·ln(N₀/N)\nReacción nuclear\nQ = Δm·931,5 MeV (Δm = reactivos − productos)\nDesintegraciones\nTipo\nEmite\nCambio\nα\n⁴₂He\nA − 4, Z − 2\nβ⁻\ne⁻ + ν̄\nZ + 1\nβ⁺\ne⁺ + ν\nZ − 1\nγ\nfotón\nninguno\nAjustar una ecuación nuclear\nEscribe padre, partícula emitida y hijo (ᴬ_Z X).\nSuma A arriba: debe valer lo mismo a ambos lados.\nSuma Z abajo (carga): igual a ambos lados.\nDespeja A y Z del hijo.\nIdentifica el elemento por su Z.\nComprueba que has respetado la partícula.\nβ⁻: e⁻ tiene Z = −1; β⁺: e⁺ tiene Z = +1.\nErrores típicos\nΔm = núcleo − piezas\nΔm = piezas − núcleo (positivo)\nEl defecto es positivo.\nEstabilidad por B total\nEstabilidad por B/A\nHay que comparar por nucleón.\nEn β⁻, Z baja\nEn β⁻, Z sube 1\nn → p + e⁻.\nλ en s⁻¹ y t en años\nMisma unidad de tiempo\nλ·t sin unidades.\nMás muestra, más T½\nT½ no depende de la cantidad\nSolo cambia la actividad.\nτ = T½\nτ = 1,44·T½\nEn τ queda el 37 %, no el 50 %.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "¿Cuántos neutrones tiene el núcleo de ²³⁵₉₂U?",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 143,
+"tol": null,
+"unidad": "neutrones"
+},
+{
+"id": "a2",
+"enunciado": "El ²⁰⁸₈₂Pb tiene más neutrones que protones. ¿Cuántos más?",
+"etiqueta": "N − Z =",
+"tipo": "num",
+"ok": 44,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a3",
+"enunciado": "¿Cuál de estas parejas son isótopos?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"¹²₆C y ¹⁴₆C",
+"¹⁴₆C y ¹⁴₇N",
+"¹²₆C y ¹²₅B",
+"¹⁶₈O y ¹⁶₇N"
+],
+"ok": 0
+},
+{
+"id": "a4",
+"enunciado": "El núcleo de ⁴₂He tiene una masa de 4,0015 u. Calcula su defecto de masa (m_p = 1,00728 u, m_n = 1,00867 u, 1 u = 931,5 MeV).",
+"etiqueta": "Δm =",
+"tipo": "num",
+"ok": 0.030400000000000205,
+"tol": null,
+"unidad": "u"
+},
+{
+"id": "a5",
+"enunciado": "Calcula en MeV la energía equivalente a un defecto de masa de 0,0304 u (1 u = 931,5 MeV).",
+"etiqueta": "B =",
+"tipo": "num",
+"ok": 28.3176,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "a6",
+"enunciado": "La energía de enlace del ⁴₂He es 28,3 MeV. Calcula la energía de enlace por nucleón.",
+"etiqueta": "B/A =",
+"tipo": "num",
+"ok": 7.075,
+"tol": null,
+"unidad": "MeV/nucleón"
+},
+{
+"id": "a7",
+"enunciado": "Expresa 8 MeV en julios (1 MeV = 1,6·10^(−13) J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1.28e-12,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a8",
+"enunciado": "El ²²⁶₈₈Ra emite una partícula α. ¿Cuál es el número másico del núcleo hijo?",
+"etiqueta": "A =",
+"tipo": "num",
+"ok": 222,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a9",
+"enunciado": "El ¹⁴₆C se desintegra por β⁻. ¿Cuál es el número atómico Z del núcleo hijo?",
+"etiqueta": "Z =",
+"tipo": "num",
+"ok": 7,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "a10",
+"enunciado": "El periodo de semidesintegración del yodo-131 es 8,02 días. Calcula su constante de desintegración en días⁻¹.",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 0.08642732924687598,
+"tol": null,
+"unidad": "d⁻¹"
+},
+{
+"id": "a11",
+"enunciado": "Una muestra tiene 8·10^(12) núcleos radiactivos. ¿Cuántos quedan tras 3 periodos de semidesintegración?",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 1000000000000,
+"tol": null,
+"unidad": "núcleos"
+},
+{
+"id": "a12",
+"enunciado": "Una muestra tiene λ = 2·10^(−5) s⁻¹ y 5·10^(9) núcleos. Calcula su actividad.",
+"etiqueta": "A =",
+"tipo": "num",
+"ok": 100000.00000000001,
+"tol": null,
+"unidad": "Bq"
+},
+{
+"id": "a13",
+"enunciado": "Un isótopo tiene λ = 0,0231 min⁻¹. Calcula su periodo de semidesintegración.",
+"etiqueta": "T½ =",
+"tipo": "num",
+"ok": 30.006371452811486,
+"tol": null,
+"unidad": "min"
+},
+{
+"id": "a14",
+"enunciado": "¿Cuál de estas radiaciones es la más penetrante?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"rayos γ",
+"partículas α",
+"partículas β",
+"las tres igual"
+],
+"ok": 0
+},
+{
+"id": "a15",
+"enunciado": "Una reacción de fusión tiene un defecto de masa de 0,0188 u. Calcula la energía liberada en MeV.",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 17.5122,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "v1.1",
+"enunciado": "La masa de un núcleo estable es mayor que la suma de las masas de sus protones y neutrones por separado.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "La masa de un núcleo estable es mayor que la suma de las masas de sus protones y neutrones por separado.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"falso: es menor; el defecto de masa se libera como energía de enlace",
+"verdadero: se añade la energía de enlace",
+"verdadero: los nucleones se comprimen",
+"depende de los electrones"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "En una desintegración β⁻ el número másico del núcleo no cambia.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v2.2",
+"enunciado": "En una desintegración β⁻ el número másico del núcleo no cambia.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"A se conserva: un neutrón se convierte en protón y el total de nucleones es el mismo",
+"A sube 1",
+"A baja 4",
+"A no se conserva en las desintegraciones"
+],
+"ok": 0
+},
+{
+"id": "b1",
+"enunciado": "El deuterón (²₁H) tiene una masa de 2,01355 u. Calcula su energía de enlace por nucleón (m_p = 1,00728 u, m_n = 1,00867 u, 1 u = 931,5 MeV).",
+"etiqueta": "B/A =",
+"tipo": "num",
+"ok": 1.1178000000000838,
+"tol": 0.01,
+"unidad": "MeV/nucleón"
+},
+{
+"id": "b2",
+"enunciado": "Calcula en julios la energía equivalente a 0,0304 u (1 u = 1,66·10^(−27) kg, c = 3·10^(8) m/s).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 4.5417599999999994e-12,
+"tol": 0.01,
+"unidad": "J"
+},
+{
+"id": "b3.1",
+"enunciado": "El ²²⁶₈₈Ra se desintegra por α. Escribe el núcleo hijo: indica su número másico y su número atómico.",
+"etiqueta": "Número másico A =",
+"tipo": "num",
+"ok": 222,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b3.2",
+"enunciado": "El ²²⁶₈₈Ra se desintegra por α. Escribe el núcleo hijo: indica su número másico y su número atómico.",
+"etiqueta": "Número atómico Z =",
+"tipo": "num",
+"ok": 86,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b4.1",
+"enunciado": "El ²²₁₁Na se desintegra por β⁺. Indica el número másico y atómico del núcleo hijo.",
+"etiqueta": "Número másico A =",
+"tipo": "num",
+"ok": 22,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b4.2",
+"enunciado": "El ²²₁₁Na se desintegra por β⁺. Indica el número másico y atómico del núcleo hijo.",
+"etiqueta": "Número atómico Z =",
+"tipo": "num",
+"ok": 10,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b5",
+"enunciado": "El ²³⁸₉₂U se transforma en ²⁰⁶₈₂Pb emitiendo 8 partículas α y varias β⁻. ¿Cuántas β⁻?",
+"etiqueta": "n.º de β⁻ =",
+"tipo": "num",
+"ok": 6,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "b6",
+"enunciado": "El yodo-131 (T½ = 8,02 días) se usa en medicina. ¿Qué porcentaje de una dosis queda sin desintegrar a los 24 días?",
+"etiqueta": "N/N₀ =",
+"tipo": "num",
+"ok": 12.564988855698237,
+"tol": null,
+"unidad": "%"
+},
+{
+"id": "b7",
+"enunciado": "El cobalto-60 tiene T½ = 5,27 años. ¿Cuánto tarda su actividad en reducirse a la décima parte?",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 17.5065610600564,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "b8",
+"enunciado": "Un trozo de madera conserva el 25 % del carbono-14 de un árbol vivo (T½ = 5730 años). ¿Qué antigüedad tiene?",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 11460,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "b9",
+"enunciado": "Una muestra conserva el 40 % del C-14 original (T½ = 5730 años). Calcula su antigüedad.",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 7574.647983704587,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "b10",
+"enunciado": "Calcula la actividad de 1 g de radio-226 (T½ = 1600 años, masa molar 226 g/mol; N_A = 6,02·10^(23)) (1 año = 3,15·10^(7) s).",
+"etiqueta": "A =",
+"tipo": "num",
+"ok": 36633884911.59986,
+"tol": null,
+"unidad": "Bq"
+},
+{
+"id": "b11",
+"enunciado": "Calcula la vida media del cobalto-60 (T½ = 5,27 años).",
+"etiqueta": "τ =",
+"tipo": "num",
+"ok": 7.603002865484837,
+"tol": null,
+"unidad": "años"
+},
+{
+"id": "b12",
+"enunciado": "Calcula la energía liberada en ²₁H + ³₁H → ⁴₂He + ¹₀n con masas atómicas 2,0141 u; 3,0160 u; 4,0026 u; 1,0087 u (1 u = 931,5 MeV).",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 17.512199999999932,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "b13",
+"enunciado": "Si cada fisión libera 200 MeV, calcula la energía liberada al fisionarse 1 kg de ²³⁵U (N_A = 6,02·10^(23), 1 MeV = 1,6·10^(−13) J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 81974468085106.38,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "b14",
+"enunciado": "Comparando ⁵⁶₂₆Fe (B/A = 8,79 MeV) y ²³⁵₉₂U (B/A = 7,60 MeV), ¿cuál es más estable y por qué?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el hierro, porque tiene mayor energía de enlace por nucleón",
+"el uranio, porque tiene mayor energía de enlace total",
+"el uranio, porque tiene más nucleones",
+"ambos igual"
+],
+"ok": 0
+},
+{
+"id": "b15",
+"enunciado": "Un isótopo tiene T½ = 10 años. Tras 20 años, ¿qué fracción queda?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"25 %",
+"50 %",
+"0 %",
+"75 %"
+],
+"ok": 0
+},
+{
+"id": "b16",
+"enunciado": "La actividad de una muestra baja de 4000 Bq a 500 Bq en 9 días. Calcula su periodo de semidesintegración.",
+"etiqueta": "T½ =",
+"tipo": "num",
+"ok": 3,
+"tol": null,
+"unidad": "días"
+},
+{
+"id": "b17",
+"enunciado": "Calcula el radio aproximado del núcleo de ²⁷₁₃Al con R = 1,2·A^(1/3) fm.",
+"etiqueta": "R =",
+"tipo": "num",
+"ok": 3.5999999999999996,
+"tol": null,
+"unidad": "fm"
+},
+{
+"id": "v3.1",
+"enunciado": "Si se duplica la cantidad de una muestra radiactiva, se duplica su periodo de semidesintegración.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "Si se duplica la cantidad de una muestra radiactiva, se duplica su periodo de semidesintegración.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"falso: T½ solo depende del isótopo; se duplica la actividad",
+"verdadero: hay el doble de núcleos que desintegrar",
+"verdadero: la masa crítica lo exige",
+"falso: se reduce a la mitad"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "En una emisión γ el núcleo cambia de elemento químico.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v4.2",
+"enunciado": "En una emisión γ el núcleo cambia de elemento químico.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"falso: A y Z no cambian; solo baja la energía",
+"verdadero: Z baja 2",
+"verdadero: A baja 1",
+"falso: el núcleo desaparece"
+],
+"ok": 0
+},
+{
+"id": "v5.1",
+"enunciado": "La fusión nuclear requiere temperaturas muy elevadas porque los núcleos, con carga positiva, se repelen.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v5.2",
+"enunciado": "La fusión nuclear requiere temperaturas muy elevadas porque los núcleos, con carga positiva, se repelen.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"para acercarlos a ≈ 1 fm hay que vencer la repulsión eléctrica",
+"porque la fuerza fuerte es repulsiva",
+"para que el deuterio sea radiactivo",
+"falso: ocurre a temperatura ambiente"
+],
+"ok": 0
+},
+{
+"id": "c1",
+"enunciado": "El núcleo de ²³⁵₉₂U tiene una masa de 234,9934 u. Calcula su energía de enlace por nucleón (m_p = 1,00728 u, m_n = 1,00867 u, 1 u = 931,5 MeV).",
+"etiqueta": "B/A =",
+"tipo": "num",
+"ok": 7.595371723404231,
+"tol": null,
+"unidad": "MeV/nucleón"
+},
+{
+"id": "c2.1",
+"enunciado": "El ²²⁶Ra (en reposo) se desintegra por α liberando Q = 4,84 MeV. Calcula la energía cinética de la α (reparto por conservación del momento, masas proporcionales a A) y su velocidad (1 u = 1,66·10^(−27) kg, 1 MeV = 1,6·10^(−13) J).",
+"etiqueta": "Energía de la α =",
+"tipo": "num",
+"ok": 4.7543362831858405,
+"tol": 0.01,
+"unidad": "MeV"
+},
+{
+"id": "c2.2",
+"enunciado": "El ²²⁶Ra (en reposo) se desintegra por α liberando Q = 4,84 MeV. Calcula la energía cinética de la α (reparto por conservación del momento, masas proporcionales a A) y su velocidad (1 u = 1,66·10^(−27) kg, 1 MeV = 1,6·10^(−13) J).",
+"etiqueta": "Velocidad de la α =",
+"tipo": "num",
+"ok": 15136863.61679772,
+"tol": 0.01,
+"unidad": "m/s"
+},
+{
+"id": "c3",
+"enunciado": "En un ser vivo la actividad del C-14 es 0,23 Bq por gramo de carbono. Un hueso con 5 g de carbono tiene una actividad de 0,35 Bq (T½ = 5730 años). Calcula su antigüedad.",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 9833.866304816615,
+"tol": 0.01,
+"unidad": "años"
+},
+{
+"id": "c4",
+"enunciado": "Una muestra de carbono-14 tiene una actividad de 3·10^(3) Bq. ¿Cuántos núcleos de C-14 contiene? (T½ = 5730 años; 1 año = 3,15·10^(7) s)",
+"etiqueta": "N =",
+"tipo": "num",
+"ok": 781197724215760.4,
+"tol": null,
+"unidad": "núcleos"
+},
+{
+"id": "c5",
+"enunciado": "En el Sol, 4 ¹₁H → ⁴₂He + 2 e⁺ + 2 ν. Con masas atómicas (H: 1,0078 u; He: 4,0026 u) calcula la energía liberada por cada núcleo de helio formado (1 u = 931,5 MeV).",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 26.640899999999963,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "c6",
+"enunciado": "El Sol radia una potencia de 3,8·10^(26) W. ¿Cuánta masa convierte en energía cada segundo? (c = 3·10^(8) m/s)",
+"etiqueta": "Δm/t =",
+"tipo": "num",
+"ok": 4222222222.2222223,
+"tol": null,
+"unidad": "kg/s"
+},
+{
+"id": "c7",
+"enunciado": "Una central de 1000 MW de potencia térmica obtiene su energía de fisiones de 200 MeV cada una. ¿Cuántos gramos de ²³⁵U fisiona al día? (N_A = 6,02·10^(23), 1 MeV = 1,6·10^(−13) J)",
+"etiqueta": "m =",
+"tipo": "num",
+"ok": 1053.9867109634552,
+"tol": null,
+"unidad": "g"
+},
+{
+"id": "c8.1",
+"enunciado": "El ²³²₉₀Th se transforma en ²⁰⁸₈₂Pb mediante partículas α y β⁻. ¿Cuántas de cada tipo?",
+"etiqueta": "Partículas α =",
+"tipo": "num",
+"ok": 6,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "c8.2",
+"enunciado": "El ²³²₉₀Th se transforma en ²⁰⁸₈₂Pb mediante partículas α y β⁻. ¿Cuántas de cada tipo?",
+"etiqueta": "Partículas β⁻ =",
+"tipo": "num",
+"ok": 4,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "c9",
+"enunciado": "¿Qué porcentaje de núcleos queda cuando ha transcurrido exactamente una vida media (t = τ)?",
+"etiqueta": "N/N₀ =",
+"tipo": "num",
+"ok": 36.787944117144235,
+"tol": null,
+"unidad": "%"
+},
+{
+"id": "c10",
+"enunciado": "El yodo-131 (T½ = 8,02 días) se desea reducir a una milésima de su actividad inicial. ¿Cuántos días hay que esperar?",
+"etiqueta": "t =",
+"tipo": "num",
+"ok": 79.92558996298993,
+"tol": null,
+"unidad": "días"
+},
+{
+"id": "c11",
+"enunciado": "Calcula la energía liberada en la desintegración β⁻ del ¹⁴₆C con masas atómicas: C-14 = 14,003242 u; N-14 = 14,003074 u (1 u = 931,5 MeV).",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 0.15649200000036334,
+"tol": 0.01,
+"unidad": "MeV"
+},
+{
+"id": "c12",
+"enunciado": "En ²³⁵U + n → ¹⁴¹Ba + ⁹²Kr + 3n las masas atómicas son: 235,0439; 1,0087; 140,9144; 91,9262 (u). Calcula la energía liberada por fisión (1 u = 931,5 MeV).",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 173.16585000001672,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "c13",
+"enunciado": "Con Q = 173 MeV por fisión, calcula la energía de la fisión de 1 g de ²³⁵U (N_A = 6,02·10^(23), 1 MeV = 1,6·10^(−13) J).",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 70977593191.48936,
+"tol": 0.01,
+"unidad": "J"
+},
+{
+"id": "c14",
+"enunciado": "Calcula en MeV la energía en reposo del electrón (m_e = 9,1·10^(−31) kg; c = 3·10^(8) m/s; 1 MeV = 1,6·10^(−13) J): es la de cada fotón γ de la aniquilación electrón-positrón.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 0.5118750000000001,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "c15",
+"enunciado": "El plutonio-239 (T½ = 24 000 años) de un residuo se almacena durante 100 000 años. ¿Qué porcentaje queda?",
+"etiqueta": "N/N₀ =",
+"tipo": "num",
+"ok": 5.5681169883771195,
+"tol": null,
+"unidad": "%"
+},
+{
+"id": "c16",
+"enunciado": "Calcula la fuerza eléctrica de repulsión entre dos protones separados 1 fm (k = 9·10^(9) N·m²/C²; e = 1,6·10^(−19) C).",
+"etiqueta": "F =",
+"tipo": "num",
+"ok": 230.39999999999995,
+"tol": null,
+"unidad": "N"
+}
+],
+"hechos": []
+}

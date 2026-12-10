@@ -1,0 +1,650 @@
+{
+"asig": "fisica2",
+"tema": "t11",
+"secciones": [
+"Las constantes de este tema (las que dan los exámenes de Madrid)\n Constante Valor (SI)\n Velocidad de la luz, c 3·10^(8) m/s\n Carga elemental, e 1,6·10^(−19) C\n Constante de Planck, h 6,63·10^(−34) J·s\n Masa del electrón, m_e · del protón, m_p 9,1·10^(−31) kg · 1,67·10^(−27) kg\n Constante de gravitación, G · de Coulomb, k 6,67·10^(−11) N·m²/kg² · 9·10^(9) N·m²/C²\n Electronvoltio y sus múltiplos 1 eV = 1,6·10^(−19) J; 1 MeV = 1,6·10^(−13) J; 1 GeV = 1,6·10^(−10) J; 1 TeV = 1,6·10^(−7) J\nLa masa en reposo de una partícula se da casi siempre en MeV/c² o GeV/c² (es la energía mc² dividida entre c², tema 8). Con estas constantes, m_ec² = 0,512 MeV y m_pc² = 939 MeV (los libros dan 0,511 y 938,3 por usar constantes con más cifras).\nQué es «elemental»\nUna partícula es elemental si, hasta donde sabemos, no está hecha de otras más pequeñas. Del átomo se pasó al núcleo, del núcleo a protones y neutrones, y de estos a los quarks. El modelo estándar dice que la materia ordinaria se construye con solo dos familias de partículas elementales con espín ½ (los fermiones): los quarks, que sienten la interacción fuerte, y los leptones, que no. Hay seis de cada tipo, ordenados en tres generaciones: cada una repite la anterior, pero con partículas más pesadas.\n 1.ª generación 2.ª generación 3.ª generación Carga (en e)\n Quarks up (u) charm (c) top (t) +2/3\n down (d) strange (s) bottom (b) −1/3\n Leptones electrón (e⁻) muón (μ⁻) tau (τ⁻) −1\n neutrino electrónico (ν_e) neutrino muónico (ν_μ) neutrino tauónico (ν_τ) 0\nTrucos para no perderse: en cada generación hay un quark de carga +2/3 y otro de −1/3; en cada generación hay un leptón con carga −1 y su neutrino sin carga. Por eso la carga de los quarks sale en tercios y la de los leptones en enteros. Las masas crecen de generación en generación (u ≈ 2 MeV/c², d ≈ 5; c ≈ 1,3 GeV/c², s ≈ 0,1; t ≈ 173 GeV/c², b ≈ 4,2; e = 0,511 MeV/c², μ = 105,7 MeV/c², τ = 1777 MeV/c²).\n¿Por qué solo vemos la primera generación? Porque las partículas de la 2.ª y 3.ª son pesadas e inestables: se desintegran en una fracción de segundo hasta acabar en las más ligeras. El muón, por ejemplo, vive 2,2 µs y se convierte en electrón y dos neutrinos. Toda la materia estable que nos rodea —tú, el aire, las estrellas— está hecha de quarks u y d y de electrones (más neutrinos, que apenas interaccionan).\nHadrones: bariones y mesones\nLos quarks no existen sueltos: se agrupan en partículas compuestas llamadas hadrones, que son las que sienten la interacción fuerte. Hay dos familias:\n Bariones Mesones\n Composición tres quarks (qqq) un quark y un antiquark (q q̄)\n Número bariónico B +1 (tres quarks de 1/3 cada uno) 0 (1/3 − 1/3)\n Ejemplos protón (uud), neutrón (udd), Λ (uds), Σ⁺ (uus) pión π⁺ (u d̄), pión π⁻ (d ū), kaón K⁺ (u s̄)\nCómo se comprueba la carga (lo que más se pregunta): se suman las cargas de los quarks, y la de un antiquark es la contraria.\nprotón (uud):   +^(2)⁄_3 + ^(2)⁄_3 − ^(1)⁄_3 = +1   |   neutrón (udd):   +^(2)⁄_3 − ^(1)⁄_3 − ^(1)⁄_3 = 0   |   π⁺ (u d̄):   +^(2)⁄_3 + ^(1)⁄_3 = +1\nFíjate: los quarks tienen carga fraccionaria, pero todo hadrón tiene carga entera. Es un buen filtro: una combinación como u u d̄ daría 2/3 + 2/3 + 1/3 = 5/3, que no corresponde a ninguna partícula observada.\nPara jugar con esto, usa el constructor: elige quarks o antiquarks y comprueba carga, número bariónico y el nombre de la partícula.\n¿Por qué no se ve un quark suelto? Confinamiento y color\nCada quark lleva una «carga» de la interacción fuerte llamada color (rojo, verde o azul; nada que ver con los colores de la luz). Los hadrones son siempre «blancos»: tres colores distintos (barión) o un color y su anticolor (mesón). La interacción fuerte crece con la distancia, como una goma elástica: si intentas separar dos quarks, la energía almacenada aumenta hasta que sale más barata la creación de un par quark-antiquark que seguir estirando. El resultado no es un quark libre, sino dos hadrones. Es el confinamiento, y en el LHC se ve como chorros («jets») de hadrones.\nOjo: Dato que sorprende: los tres quarks de un protón suman unos 9 MeV/c², pero el protón pesa 938 MeV/c². Casi toda la masa del protón es la energía de los gluones y del movimiento de los quarks (E = mc²). Tu masa viene sobre todo de la interacción fuerte, no del bosón de Higgs.",
+"Cómo «transmite» una partícula una fuerza\nEn el modelo estándar, dos partículas interaccionan intercambiando una tercera: el bosón mediador (partícula de espín entero). Imagina dos patinadores sobre hielo que se lanzan una pelota: cada lanzamiento los empuja. Cuanto más masivo es el mediador, menos lejos puede viajar (necesita «pedir prestada» más energía y la devuelve enseguida), así que la fuerza tiene menos alcance. Por eso, con mediadores sin masa (fotón, gluón) esperaríamos alcance infinito; la fuerte se «corta» a 10⁻¹⁵ m por el confinamiento, no por la masa del gluón.\n Interacción Mediador Alcance Intensidad relativa* Actúa sobre Ejemplo\n Fuerte gluón (8 tipos, masa 0) ≈ 10⁻¹⁵ m 1 quarks (carga de color) une los quarks en el protón; el residuo une los nucleones en el núcleo\n Electromagnética fotón (masa 0) infinito ≈ 10⁻² partículas con carga eléctrica átomos, moléculas, luz, electricidad\n Débil W⁺, W⁻ (80,4 GeV/c²) y Z⁰ (91,2 GeV/c²) ≈ 10⁻¹⁸ m ≈ 10⁻⁶ todos los quarks y leptones, incluidos los neutrinos desintegración β, fusión en el Sol\n Gravitatoria gravitón (hipotético, no detectado) infinito ≈ 10⁻³⁸ todo lo que tiene masa o energía órbitas, mareas, galaxias\n*Entre dos protones muy próximos, tomando la fuerte como 1. Son órdenes de magnitud: según el libro verás 10⁻³⁶, 10⁻³⁸ o 10⁻³⁹ para la gravedad; lo que se pide es la jerarquía fuerte > electromagnética > débil > gravitatoria.\nExplora la tabla: elige una interacción y una partícula y comprueba si esa partícula la siente (y por qué).\nCosas que conviene tener claras\nLa gravedad parece la más importante porque a gran escala la carga eléctrica se compensa (los cuerpos son neutros) y la masa siempre suma. Entre dos protones, en cambio, la repulsión eléctrica es ke²/(Gm_p²) = 1,2·10³⁶ veces mayor que la atracción gravitatoria: en física de partículas la gravedad se ignora. Se calcula en el problema 3 del final.\nLos neutrinos solo sienten la interacción débil (y la gravedad): no tienen carga eléctrica ni color. Por eso son tan escurridizos: cada segundo, unos 6·10¹⁰ neutrinos del Sol atraviesan cada centímetro cuadrado de tu piel y casi ninguno interacciona.\nEl fotón no tiene carga eléctrica: es mediador, pero él mismo no siente la fuerza electromagnética (dos rayos de luz se cruzan sin desviarse). El gluón sí lleva color, y por eso los gluones interaccionan entre sí.\nLa interacción débil es la única que cambia el «sabor» de un quark (u ⇄ d, c ⇄ s…). Los bosones W± tienen carga eléctrica; el Z⁰ no. Es la responsable de la desintegración β (sección 6) y de que el Sol brille.\nUnificación: a energías altísimas, la electromagnética y la débil son la misma interacción electrodébil (Glashow, Salam y Weinberg, Nobel 1979). Unificar también la fuerte y la gravedad es un problema abierto.\nOjo: Error típico: «la fuerza nuclear fuerte actúa sobre los electrones». No: los leptones no tienen color y no la sienten. Y cuidado con el matiz de la teoría original: los gluones actúan entre los quarks; entre un protón y un neutrón del núcleo actúa un residuo de esa fuerza (por eso la fuerza nuclear de los núcleos, tema 10, tiene un alcance tan corto).",
+"El «inventario» del modelo estándar\n Tipo Partículas Espín\n Materia (fermiones) 6 quarks + 6 leptones (y sus antipartículas) ½\n Mediadores (bosones de gauge) fotón, 8 gluones, W⁺, W⁻, Z⁰ 1\n Bosón de Higgs H⁰ (m ≈ 125 GeV/c²) 0\nCon esas 17 «piezas» distintas (sin contar antipartículas ni los tres colores) el modelo explica prácticamente todo lo que se ha medido en laboratorios y aceleradores, con una precisión de muchas cifras decimales.\nEl bosón de Higgs: de dónde viene la masa de las partículas elementales\nSi las teorías de las interacciones débil y electromagnética se escriben con partículas sin masa, todo cuadra… pero los W y Z sí tienen masa, y mucha (casi 100 veces la del protón). En 1964 Peter Higgs, François Englert, Robert Brout y otros propusieron que todo el espacio está lleno de un campo de Higgs: las partículas que «sienten» ese campo ganan masa, como si se movieran en una especie de melaza; cuanto más intensa es la interacción con el campo, más masa. El fotón y el gluón no lo sienten y no tienen masa. Si el campo existe, tiene que tener su propia partícula, el bosón de Higgs: una vibración del campo, como el fotón es una vibración del campo electromagnético.\nSe buscó durante casi 50 años. El 4 de julio de 2012, los experimentos ATLAS y CMS del LHC anunciaron una partícula nueva de unos 125 GeV/c² (unas 133 veces la masa del protón) con las propiedades esperadas. Englert y Higgs recibieron el Nobel en 2013.\nOjo: Qué hace y qué no hace el Higgs: da masa a las partículas elementales (W, Z, quarks, electrón…). No explica la mayor parte de la masa de la materia ordinaria, que viene de la energía de la interacción fuerte dentro de protones y neutrones. Y no es «la partícula de Dios»: es un nombre periodístico.\nLo que el modelo estándar no explica\nLa gravedad no está incluida (no hay una teoría cuántica de la gravedad confirmada).\nLa materia oscura y la energía oscura: la materia que describe el modelo estándar es solo un ≈ 5 % del contenido del universo (≈ 27 % materia oscura y ≈ 68 % energía oscura).\nLas masas de los neutrinos: son minúsculas (menos de 1 eV/c²) pero no nulas, y los neutrinos «oscilan» de un tipo a otro, lo que el modelo original no preveía.\nMateria y antimateria: se crearon en cantidades iguales y hoy casi todo es materia. ¿Qué rompió la simetría?",
+"4. Antipartículas y antimateria\nEn 1928, Paul Dirac unió la mecánica cuántica con la relatividad y su ecuación daba una solución de más: para cada partícula tenía que existir otra con la misma masa pero la carga contraria. En 1932, Carl Anderson fotografió en la radiación cósmica el positrón (e⁺), la antipartícula del electrón. Después llegaron el antiprotón (1955) y el antineutrón (1956); en 1995 el CERN fabricó los primeros átomos de antihidrógeno.\n Partícula Antipartícula Qué cambia Qué no cambia\n electrón e⁻ positrón e⁺ carga (−1 → +1) y número leptónico (+1 → −1) masa 0,511 MeV/c², espín, vida media\n protón p (uud) antiprotón p̄ (ū ū d̄) carga (+1 → −1) y número bariónico (+1 → −1) masa, espín\n neutrón n (udd) antineutrón n̄ (ū d̄ d̄) número bariónico (+1 → −1) y los quarks por sus antiquarks (¡aunque sea neutro, no es el mismo!) masa, carga 0\n neutrino ν_e antineutrino ν̄_e número leptónico (+1 → −1) carga 0, masa casi nula\n fotón γ el propio fotón — no tiene carga ni números cuánticos que cambiar\nAniquilación. Cuando una partícula se encuentra con su antipartícula, desaparecen y toda su masa se transforma en energía: e⁻ + e⁺ → γ + γ. Si parten casi en reposo, la energía total es 2m_ec² = 1,64·10⁻¹³ J = 1,02 MeV, y se reparte en dos fotones de 0,511 MeV que salen en sentidos opuestos (si salieran en un solo sentido no se conservaría el momento lineal; y uno solo no puede llevarse el momento cero). Es la base de la tomografía PET: se inyecta un trazador que emite positrones, cada uno se aniquila con un electrón del cuerpo y los dos fotones opuestos de 0,511 MeV delatan el punto exacto donde ocurrió.\nCreación de pares. El proceso inverso también ocurre: un fotón con energía de al menos 2m_ec² = 1,02 MeV, al pasar cerca de un núcleo (que absorbe parte del momento), puede convertirse en un par e⁻ + e⁺. En los aceleradores, la energía cinética de dos protones que chocan se convierte, también por E = mc², en partículas nuevas.\nOjo: Antimateria no es «materia con energía negativa» ni una fuente de energía: es materia ordinaria con signos opuestos en sus números cuánticos. Costó muchísima energía fabricarla, y la que se recupera al aniquilarla es, como mucho, la misma. No se usa como combustible; sí en medicina (PET).",
+"5. Leyes de conservación: ¿es posible esta reacción?\nEn una reacción o desintegración entre partículas hay cantidades que valen lo mismo antes que después. Con las del temario de bachillerato se decide si una reacción puede ocurrir:\nCarga eléctrica Q (en unidades de e). Siempre se conserva.\nNúmero bariónico B: +1 para bariones (protón, neutrón…), −1 para antibariones, 0 para mesones, leptones y fotones. Equivale a contar los quarks con 1/3 y los antiquarks con −1/3.\nNúmero leptónico L: +1 para el electrón, el muón y sus neutrinos; −1 para sus antipartículas; 0 para el resto. En el modelo estándar se conserva por familias: L_e (electrón y su neutrino) y L_μ (muón y su neutrino) por separado.\nAdemás, claro, la energía total y el momento lineal: la masa en reposo de lo que se crea no puede ser mayor que la energía de que se dispone (E = mc²).\n Partícula Q B L_e L_μ\n e⁻ · e⁺ −1 · +1 0 +1 · −1 0\n ν_e · ν̄_e 0 0 +1 · −1 0\n μ⁻ · μ⁺ −1 · +1 0 0 +1 · −1\n ν_μ · ν̄_μ 0 0 0 +1 · −1\n p · p̄ +1 · −1 +1 · −1 0 0\n n · n̄ 0 +1 · −1 0 0\n γ · π⁰ 0 0 0 0\n π⁺ · π⁻ +1 · −1 0 0 0\nMétodo (cuatro pasos). 1) Escribe la tabla de Q, B y L de cada partícula. 2) Suma cada magnitud en el miembro de la izquierda. 3) Suma cada magnitud en el miembro de la derecha. 4) Si las cuatro coinciden, permitida; si una falla, prohibida, y di cuál. Para hallar una partícula que falta, resta: lo que falta a la derecha es lo que el primer miembro tiene de más.\nPrueba con las reacciones de ejemplo y con las tuyas propias.\nOjo: Tres fallos típicos. 1) Olvidar el signo del antineutrino (L = −1): n → p + e⁻ + ν̄ₑ cuadra porque 0 = 0 + 1 − 1. 2) Decir que «se conserva B» solo porque hay el mismo número de partículas: B depende de qué partículas son, y un antiprotón cuenta −1. 3) Creer que cumplir Q, B y L garantiza que ocurra: p → n + e⁺ + ν_e cuadra en las tres, pero un protón libre no puede desintegrarse porque el neutrón pesa más que él (no hay energía).\nNota sobre L. Algunos libros usan un solo número leptónico total. Los ejercicios de este tema están escogidos para que ambas convenciones den la misma respuesta; la reacción μ⁻ → e⁻ + γ es la excepción que se discute en el simulador (cumple L total pero rompe cada familia, y nunca se ha observado). En 1998 se descubrió que los neutrinos oscilan entre familias, así que las L por familias no son exactas, pero el total sí parece conservarse.",
+"6. La desintegración β explicada con quarks\nEn el tema 10 viste que, en la desintegración β⁻, un neutrón del núcleo se convierte en un protón y emite un electrón y un antineutrino: n → p + e⁻ + ν̄_e. Con quarks, la explicación es una sola frase: un quark d del neutrón se transforma en un quark u, y el neutrón (udd) pasa a protón (uud). El «motor» es la interacción débil, y el mediador es el bosón W:\nd (−^(1)⁄_3)  ⟶  u (+^(2)⁄_3) + W⁻ (−1)   y luego   W⁻ ⟶ e⁻ + ν̄_e\nCarga: −1/3 = +2/3 + (−1). El W⁻ «se lleva» la carga que sobra. Después se desintegra en e⁻ (−1) y ν̄ₑ (0).\nNúmero bariónico: los otros dos quarks no se tocan; B = 1 antes y después.\nNúmero leptónico: antes no hay leptones (L = 0); después, e⁻ (+1) y ν̄ₑ (−1): total 0. El antineutrino «paga» el electrón: por eso tiene que aparecer.\nLa β⁺ es la inversa: u → d + W⁺, con W⁺ → e⁺ + ν_e. Un protón (uud) se convierte en neutrón (udd). Esto solo ocurre dentro de núcleos, que aportan la energía que falta: un protón libre pesa menos que un neutrón y no puede desintegrarse.\nRecorre el esquema paso a paso en el simulador y mira cómo cuadran carga, B y L en cada etapa.\nOjo: Por qué se postuló el neutrino: en 1930 Pauli vio que, si en la β solo salía un electrón, la energía y el momento no cuadraban (el electrón salía con energías distintas cada vez). Propuso una partícula neutra y casi indetectable que se lleva lo que falta. Se detectó en 1956. Es un buen ejemplo de cómo una ley de conservación predice una partícula.",
+"7. Aceleradores de partículas y E = mc²\nPara estudiar lo muy pequeño hace falta mucha energía, por dos razones: (1) para «ver» distancias diminutas se necesitan partículas de longitud de onda corta (λ = h/p, tema 9: cuanto más momento, menor λ); (2) para crear partículas pesadas hay que aportar al menos su energía en reposo, E = mc². El LHC (Gran Colisionador de Hadrones, CERN, cerca de Ginebra) es el mayor acelerador del mundo.\nEs un anillo de 27 km a unos 100 m bajo tierra, con dos tubos por los que circulan paquetes de protones en sentidos opuestos.\nCampos eléctricos aceleran, campos magnéticos curvan. En cada vuelta, cavidades de radiofrecuencia dan energía a los protones (fuerza qE); electroimanes superconductores (a 1,9 K, unos −271 °C, con campos de más de 8 T) los obligan a seguir el anillo (fuerza qvB, tema 5).\nCada haz llegó a 6,5 TeV en 2015–2018; al chocar frontalmente, la energía de colisión es de 13 TeV (13·10¹² eV = 2,1·10⁻⁶ J). Cada protón tiene γ ≈ 6900 y va a 0,99999999 c: solo 3 m/s por debajo de la luz.\nDetectores (ATLAS, CMS, ALICE, LHCb) rodean los puntos de choque y registran las trazas de lo que sale: la curvatura de cada traza en un campo magnético da el momento y el signo de la carga (p = qBr).\nEl radio y el campo. Un protón de carga e y momento p en un campo B perpendicular describe una circunferencia de radio r = p/(eB). Si E ≫ mc², entonces p ≈ E/c, y queda r ≈ E/(ecB). Con E = 6,5 TeV y r = 2804 m (radio de curvatura de los imanes) sale B ≈ 7,7 T: por eso hacen falta imanes tan potentes.\nQué se puede crear. Si dos haces de energía E chocan de frente, la energía disponible es √s = 2E y la masa máxima que cabe es √s/c². Para el Higgs (125 GeV/c² = 2,2·10⁻²⁵ kg) sobra: con 13 TeV caben unas 100 masas de Higgs. Pero la mayor parte se pierde porque un protón es un puñado de quarks y gluones que se reparten la energía: hacen falta miles de millones de choques para ver unos pocos Higgs.\nOtros aceleradores: el ciclotrón (hospitales, para fabricar isótopos para PET), los sincrotrones de electrones para producir luz de rayos X, y el acelerador lineal para radioterapia. Todos usan el mismo principio: campo eléctrico que acelera + campo magnético que curva o enfoca.",
+"8. Problema PAU 1: hadrones y carga\nProblema 1 · el pión π⁺El pión positivo (π⁺) es un mesón formado por un quark up y un antiquark down (u d̄). Datos: carga del quark u = +2/3 e; carga del quark d = −1/3 e. a) Calcula la carga del π⁺ y su número bariónico. b) ¿Qué composición tiene su antipartícula, el π⁻? c) Un compañero propone un «barión» uud̄: ¿puede existir?\na) Carga. El antiquark tiene la carga contraria al quark: d̄ → +1/3. Q(π⁺) = +2/3 + 1/3 = +1 e = +1,6·10⁻¹⁹ C.\nNúmero bariónico. Cada quark vale +1/3 y cada antiquark −1/3: B = 1/3 − 1/3 = 0 (como todo mesón).\nb) Antipartícula. Se sustituye cada quark por su antiquark: π⁻ = ū d (antiquark up + quark down). Q = −2/3 − 1/3 = −1 e, B = 0. Misma masa que el π⁺, carga contraria.\nc) uud̄. Tres constituyentes no forman un barión (un barión necesita tres quarks, qqq) ni un mesón (q q̄). Además, Q = 2/3 + 2/3 + 1/3 = 5/3 e, no entero: ninguna partícula observada tiene esa carga. No puede existir como hadrón.\nInterpretación: con quarks de carga fraccionaria, solo las combinaciones qqq, q̄q̄q̄ y q q̄ dan carga entera.\nTruco para la PAU: escribe las cargas en tercios (u = +2, d = −1) y suma enteros; al final divides entre 3. Se evitan los errores con fracciones.",
+"9. Problema PAU 2: ¿posible o prohibida? La partícula que falta\nProblema 2 · conservación en reaccionesConsidera las reacciones: (A) p + p̄ → γ + γ; (B) n → p + e⁻; (C) p + e⁻ → n + X. a) Razona si (A) y (B) son posibles. b) En (C), identifica X. Datos: Q, B y L de cada partícula de la tabla de la sección 5.\n(A) p + p̄ → γ + γ. Izquierda: Q = +1 − 1 = 0; B = +1 − 1 = 0; L = 0. Derecha: Q = 0; B = 0; L = 0. Se conserva todo: posible (aniquilación).\n(B) n → p + e⁻. Izquierda: Q = 0; B = 1; L_e = 0. Derecha: Q = +1 − 1 = 0 ✔; B = 1 ✔; L_e = 0 + 1 = +1 ✘. Prohibida: no se conserva el número leptónico. Falta una partícula con L_e = −1, sin carga y sin B: el antineutrino electrónico ν̄_e (la reacción buena es n → p + e⁻ + ν̄_e).\n(C) p + e⁻ → n + X. Izquierda: Q = +1 − 1 = 0; B = 1; L_e = 0 + 1 = 1. Derecha: n tiene Q = 0, B = 1, L_e = 0. Por tanto X debe tener Q = 0 − 0 = 0, B = 1 − 1 = 0 y L_e = 1 − 0 = +1.\nNeutra, sin número bariónico y con L_e = +1: X = neutrino electrónico ν_e. Es la captura electrónica.\nInterpretación: las leyes de conservación no solo prohíben; también predicen la partícula que falta.",
+"10. Problema PAU 3: energía en reposo, aniquilación y radio del LHC\nProblema 3 · e⁻ + e⁺ y el LHCa) Un electrón y un positrón, prácticamente en reposo, se aniquilan en dos fotones. Calcula la energía de cada fotón en MeV y su longitud de onda. b) Un protón del LHC tiene una energía de 6,5 TeV. Calcula su factor γ y el campo magnético necesario para que describa una circunferencia de radio 2804 m. c) Compara la fuerza eléctrica y la gravitatoria entre dos protones. Datos: m_e = 9,1·10⁻³¹ kg; m_p = 1,67·10⁻²⁷ kg; c = 3·10⁸ m/s; e = 1,6·10⁻¹⁹ C; h = 6,63·10⁻³⁴ J·s; k = 9·10⁹ N·m²/C²; G = 6,67·10⁻¹¹ N·m²/kg².\na) Energía total antes: 2m_ec² = 2·9,1·10⁻³¹·(3·10⁸)² = 1,638·10⁻¹³ J. Con dos fotones iguales (momento total cero): E_γ = 8,19·10⁻¹⁴ J = 8,19·10⁻¹⁴ / 1,6·10⁻¹³ = 0,512 MeV.\nLongitud de onda: λ = hc/E = 6,63·10⁻³⁴·3·10⁸ / 8,19·10⁻¹⁴ = 2,43·10⁻¹² m (rayos γ).\nb) m_pc² = 1,67·10⁻²⁷·9·10¹⁶ = 1,503·10⁻¹⁰ J. E = 6,5·10¹²·1,6·10⁻¹⁹ = 1,04·10⁻⁶ J. γ = E/(mpc²) = 1,04·10⁻⁶ / 1,503·10⁻¹⁰ = 6,9·10³.\nComo γ ≫ 1, p ≈ E/c = 1,04·10⁻⁶ / 3·10⁸ = 3,47·10⁻¹⁵ kg·m/s. Fuerza magnética = fuerza centrípeta: evB = pv/r ⇒ B = p/(er) = 3,47·10⁻¹⁵ / (1,6·10⁻¹⁹·2804) = 7,7 T.\nc) F_e/F_g = ke² / (Gm_p²) = 9·10⁹·(1,6·10⁻¹⁹)² / (6,67·10⁻¹¹·(1,67·10⁻²⁷)²) = 2,304·10⁻²⁸ / 1,860·10⁻⁶⁴ = 1,24·10³⁶ (la distancia se cancela).\nInterpretación: la masa del electrón se convierte en dos fotones de rayos γ; los protones del LHC van tan cerca de c que su γ es enorme; y entre partículas la gravedad es despreciable frente a la eléctrica.",
+"11. Cómo se pregunta en la PAU y cómo responder\nEn Madrid el tema suele aparecer como cuestión teórica corta (de 1 a 1,5 puntos) y, a veces, con un cálculo sencillo de energía E = mc² o de carga:\nComposición de partículas: «el protón está formado por quarks uud; calcula su carga» o «¿qué quarks forman el π⁻?».\nInteracciones: «cita las cuatro interacciones, sus mediadores y ordénalas por intensidad»; «¿cuál actúa sobre los neutrinos?»; «¿por qué la gravedad no se tiene en cuenta en física de partículas?».\nReacciones: «razona si es posible la reacción… ¿qué magnitud no se conserva?» o «identifica la partícula X».\nDesintegración β con quarks y el papel del antineutrino.\nHiggs y LHC: «¿qué papel tiene el bosón de Higgs?», «¿para qué se aceleran las partículas hasta tan alta energía?».\nOjo: Plantilla para «razone»: 1) enuncia la ley o la fórmula (carga = suma de las cargas de los quarks; conservación de Q, B, L; E = mc²); 2) aplícala con los números (la tabla de balance si es una reacción); 3) concluye con una frase y, si procede, con las unidades. Tres líneas bien dichas valen más que una página.\nPractica con las siguientes actividades: un test de diez preguntas, otro de «¿qué falla aquí?» con errores de examen y tarjetas con lo esencial.",
+"12. Practica con actividades\nTres actividades cortas: une partículas con su composición, clasifica por tipos y recuerda el método para decidir si una reacción es posible."
+],
+"otros": "Quarks y leptones: 6 + 6 partículas elementales en 3 generaciones. Quarks: u, c, t (+2/3) y d, s, b (−1/3). Leptones: e, μ, τ (−1) y sus neutrinos (0). La materia estable usa solo u, d y e⁻.\nHadrones: bariones (qqq, B = 1: p = uud, n = udd) y mesones (q q̄, B = 0: π⁺ = u d̄). Carga = suma de las de los quarks (el antiquark, la contraria): siempre un número entero. Los quarks no se ven libres (confinamiento).\nCuatro interacciones: fuerte (gluón, 10⁻¹⁵ m), electromagnética (fotón, alcance infinito), débil (W⁺, W⁻, Z⁰; 10⁻¹⁸ m) y gravitatoria (gravitón hipotético, alcance infinito). Intensidad: fuerte > electromagnética > débil > gravitatoria.\nReacciones: se conservan Q, B y L (y la energía). Cada partícula tiene su antipartícula (misma masa, Q, B y L opuestos); e⁻ + e⁺ → γ + γ. β⁻: d → u + W⁻, W⁻ → e⁻ + ν̄ₑ.\nHiggs (125 GeV/c², 2012): da masa a las partículas elementales. LHC: 27 km, protones a 6,5 TeV por haz; crear una partícula exige E ≥ mc².\nFísica de partículas\nQué estudia\nde qué está hecha la materia y cómo interaccionan sus constituyentes elementales\nQ (e) · B · L · m (MeV/c², GeV/c²) · E (eV, MeV, GeV, TeV)\nDirac / Anderson\n1928 / 1932\npredicción y hallazgo del positrón (la antimateria)\nGell-Mann y Zweig\n1964\nmodelo de quarks\nATLAS y CMS (LHC, CERN)\n2012\ndescubren el bosón de Higgs (≈ 125 GeV/c²)\n1 eV = 1,6·10⁻¹⁹ J\n1 GeV = 1,6·10⁻¹⁰ J\nm_ec² = 0,512 MeV\nm_pc² = 939 MeV\nQuarks y leptones\nSeis quarks y seis leptones, en tres generaciones.\nQuarks: +2/3 (u, c, t) y −1/3 (d, s, b).\nLeptones: carga −1 (e, μ, τ) o 0 (neutrinos).\nQuarks\nLeptones\nsienten la fuerte\nno la sienten\ncarga ±1/3, ±2/3\ncarga −1 o 0\nconfinados en hadrones\nlibres\nHadrones\nBarión = qqq (B = 1): p = uud, n = udd.\nMesón = q q̄ (B = 0): π⁺ = u d̄.\nQ = suma de cargas; siempre entera.\nHadrón\nCarga\nprotón uud\n+2/3 + 2/3 − 1/3 = +1\nneutrón udd\n+2/3 − 1/3 − 1/3 = 0\npión π⁺ (u d̄)\n+2/3 + 1/3 = +1\nCuatro interacciones\nCada una se transmite con un bosón mediador.\nMás masa del mediador: menos alcance.\nNeutrinos: solo débil (y gravedad).\nInteracción\nMediador · alcance\nfuerte\ngluón · 10⁻¹⁵ m\nelectromagnética\nfotón · infinito\ndébil\nW⁺, W⁻, Z⁰ · 10⁻¹⁸ m\ngravitatoria\ngravitón (hipot.) · infinito\nConservación y antimateria\nSe conservan Q, B y L (y E, p).\nAntipartícula: misma masa, Q, B y L opuestos.\ne⁻ + e⁺ → γ + γ (0,511 MeV cada uno).\nPartícula\nQ · B · L\ne⁻ · e⁺\n−1 · 0 · +1 | +1 · 0 · −1\nν̄ₑ\n0 · 0 · −1\np̄ · n̄\n−1 · −1 · 0 | 0 · −1 · 0\nDesintegración β\nβ⁻: d → u + W⁻; W⁻ → e⁻ + ν̄ₑ.\nn (udd) → p (uud) + e⁻ + ν̄ₑ.\nEl antineutrino compensa el número leptónico.\nHiggs y LHC\nEl campo de Higgs da masa a las partículas elementales.\nLHC: 27 km, protones a 6,5 TeV (γ ≈ 6900).\nCrear una partícula de masa m exige E ≥ mc².\nCarga de un hadrón: suma de las de sus quarks (el antiquark, con signo contrario).\nReacción posible ⇔ se conservan Q, B y L; hay que mirar los tres.\nInteracciones: fuerte > electromagnética > débil > gravitatoria.\nβ⁻: d → u + W⁻, y el W⁻ da e⁻ + ν̄ₑ.\nTema 10 (física nuclear):\nla desintegración β y la fuerza nuclear son las interacciones débil y fuerte residual.\nTema 8 (relatividad) y tema 9 (cuántica):\nE = mc², γ de los haces y λ = h/p.\nTemas 1, 3 y 5 (campos):\nley de Coulomb frente a gravitación; trayectoria circular en un campo B.\nFísica y Química I (átomo):\nprotón, neutrón y electrón ya no son «lo último».\nQuark\npartícula elemental que siente la fuerza fuerte; carga ±1/3 o ±2/3\nLeptón\npartícula elemental sin color: electrón, muón, tau y sus neutrinos\nHadrón\npartícula compuesta de quarks: barión (qqq) o mesón (q q̄)\nAntipartícula\nmisma masa, carga y números B y L opuestos\nBosón mediador\npartícula que transmite una interacción (fotón, gluón, W, Z)\nNúmero bariónico\nB = +1 bariones, −1 antibariones, 0 el resto\nNúmero leptónico\nL = +1 leptones, −1 antileptones, 0 el resto\nDesintegración β⁻\nn → p + e⁻ + ν̄ₑ, por la interacción débil\nBosón de Higgs\nexcitación del campo que da masa; ≈ 125 GeV/c²\nAniquilación\npartícula + antipartícula → fotones\nEl protón pesa 938 MeV/c² pero sus tres quarks suman solo unos 9: el resto es energía de la fuerte.\nDato para recordar\nE = mc² dentro del protón\nTest: física de partículas\nEl protón está formado por los quarks…\nu u d\nu d d\nu d s\nd d s\nuud: +2/3 + 2/3 − 1/3 = +1.\n¿Cuál de estas partículas es un leptón?\nel muón\nel pión\nel neutrón\nel quark up\nLos leptones son e, μ, τ y sus neutrinos; el pión y el neutrón son hadrones.\nUn mesón está formado por…\nun quark y un antiquark\ntres quarks\ntres leptones\nun quark y un leptón\nMesón = q q̄ (B = 0); barión = qqq (B = 1).\nLa interacción que actúa sobre los neutrinos (además de la gravedad) es…\nla débil\nla fuerte\nla electromagnética\nninguna\nNo tienen carga eléctrica ni color; solo sienten la débil.\nEl mediador de la interacción electromagnética es…\nel fotón\nel gluón\nel bosón W\nel gravitón\nFotón: electromagnética; gluón: fuerte; W y Z: débil.\n¿Qué distingue a un positrón de un electrón?\nsu carga (+1 frente a −1); misma masa\nsu masa\nsu espín\nnada\nAntipartícula: misma masa y espín, carga y L opuestos.\nLa reacción n → p + e⁻ no es posible porque no se conserva…\nel número leptónico\nla carga\nel número bariónico\nla masa\nQ = 0 → 0 y B = 1 → 1, pero L pasa de 0 a +1; falta ν̄ₑ.\nEn la desintegración β⁻, a nivel de quarks, ocurre…\nd → u + W⁻\nu → d + W⁺\nd → s\nu → u + g\nEl neutrón (udd) pasa a protón (uud).\nEl descubrimiento del bosón de Higgs (2012) se hizo en…\nel LHC del CERN\nel telescopio Hubble\nun reactor nuclear\nel ciclotrón de un hospital\nExperimentos ATLAS y CMS, con colisiones protón-protón.\nOrdena las interacciones de más a menos intensa:\nfuerte, electromagnética, débil, gravitatoria\ngravitatoria, débil, electromagnética, fuerte\nelectromagnética, fuerte, gravitatoria, débil\nfuerte, débil, electromagnética, gravitatoria\n≈ 1 · 10⁻² · 10⁻⁶ · 10⁻³⁸.\n¿Qué falla aquí?\n«El protón tiene carga +1, así que sus quarks tienen cargas +1, 0 y 0».\nLos quarks tienen carga ±1/3 o ±2/3: uud da +2/3 + 2/3 − 1/3 = +1\nEs correcto\nLos quarks no tienen carga\nEl protón está formado por tres electrones\nLos quarks tienen cargas fraccionarias; solo la suma es entera.\n«El antineutrón es igual que el neutrón porque no tiene carga».\nTiene número bariónico −1 y quarks ū d̄ d̄: no es la misma partícula\nEs correcto\nEl antineutrón tiene carga +1\nNo existe el antineutrón\nSer neutro no basta: B y la composición cambian.\n«p + p → p + n cumple la conservación porque hay dos partículas a cada lado».\nHay que comparar cargas: +2 antes y +1 después; no se conserva Q\nEs correcto\nNo se conserva B\nNo se conserva L\nContar partículas no sirve; hay que sumar Q, B y L.\n«n → p + e⁻ + νₑ conserva el número leptónico».\nDebe ser el antineutrino ν̄ₑ: L = +1 − 1 = 0 (con νₑ sería +2)\nEs correcto\nSe viola la carga\nSe viola B\nEl e⁻ tiene L = +1 y ν̄ₑ L = −1.\n«La interacción fuerte actúa sobre electrones y neutrinos».\nNo: solo sobre quarks (los leptones no tienen color)\nEs correcto\nSolo sobre electrones\nSolo sobre neutrinos\nLeptones: sin color, sin fuerza fuerte.\n«La gravedad entre dos protones es mayor que la repulsión eléctrica porque la masa es muy grande».\nLa eléctrica es ≈ 10³⁶ veces mayor: la gravedad se ignora\nEs correcto\nSon iguales\nLa eléctrica es 10⁻³⁶ veces la gravitatoria\nkₑ²/(Gm²) = 1,2·10³⁶.\n«El bosón de Higgs da su masa a la materia: el 99 % de la masa del protón viene de él».\nLa masa del protón viene sobre todo de la energía de la fuerte; el Higgs da masa a las partículas elementales\nEs correcto\nEl Higgs no da masa a nada\nEl protón no tiene masa\nu + u + d ≈ 9 MeV de 938 MeV.\nTarjetas: física de partículas\nCarga de u, c, t · d, s, b\n+2/3 e · −1/3 e\nProtón · neutrón\nuud (+1) · udd (0)\nBarión · mesón\nqqq (B = 1) · q q̄ (B = 0)\nAntipartícula\nmisma masa; Q, B y L opuestos\nMediadores\nfuerte: gluón; EM: fotón; débil: W⁺ W⁻ Z⁰; gravedad: gravitón (hipotético)\nIntensidad relativa\n1 · 10⁻² · 10⁻⁶ · 10⁻³⁸ (fuerte, EM, débil, gravitatoria)\nConservación en reacciones\nQ, B y L (y energía y momento)\nDesintegración β⁻\nn → p + e⁻ + ν̄ₑ ; d → u + W⁻\nAniquilación e⁻ + e⁺\n→ γ + γ de 0,511 MeV cada uno\nBosón de Higgs\n≈ 125 GeV/c² (2012), da masa a partículas elementales\nLHC\n27 km; protones a 6,5 TeV por haz; γ ≈ 6900\nEléctrica / gravitatoria entre dos protones\nke²/(Gm²) ≈ 1,2·10³⁶\nPartícula y composición\nUne cada partícula con su composición.\nProtón\nuud\nNeutrón\nudd\nPión positivo π⁺\nu d̄\nPión negativo π⁻\nū d\nAntiprotón\nū ū d̄\nKaón positivo K⁺\nu s̄\n¿Quark, leptón, hadrón o mediador?\nClasifica cada partícula.\nQuark\nLeptón\nHadrón\nBosón mediador\nquark strange\nquark top\nelectrón\nneutrino muónico\ntau\nprotón\npión\nneutrón\nfotón\ngluón\nbosón Z⁰\nOrdena el método para decidir si una reacción es posible\nOrdena los pasos.\nEscribe la tabla de Q, B y L de cada partícula, sin olvidar los signos de las antipartículas.\nSuma Q, B y L del miembro de la izquierda.\nSuma Q, B y L del miembro de la derecha.\nCompara cada magnitud: si las tres coinciden, está permitida; si una falla, prohibida.\nDi cuál no se conserva y, si hace falta, qué partícula falta.\nPartículas elementales: las tres generaciones\n1.ª\n2.ª\n3.ª\nCarga\nQuarks\nu\nc\nt\n+2/3\nd\ns\nb\n−1/3\nLeptones\ne⁻\nμ⁻\nτ⁻\n−1\nνₑ\nν_μ\nν_τ\n0\nLas cuatro interacciones\nInteracción\nMediador\nAlcance\nIntensidad\nFuerte\ngluón\n10⁻¹⁵ m\n1\nElectromagnética\nfotón\n∞\n10⁻²\nDébil\nW⁺, W⁻, Z⁰\n10⁻¹⁸ m\n10⁻⁶\nGravitatoria\ngravitón (hip.)\n∞\n10⁻³⁸\n¿Es posible la reacción? Método\nTabla de Q, B y L de cada partícula (antipartículas: signos contrarios).\nSuma izquierda y suma derecha.\nCompara Q, B y L por separado.\nSi todo coincide, permitida; si no, di qué no se conserva.\nPara una partícula X que falta: resta.\nCumplir Q, B y L no basta: también debe haber energía.\nCarga de hadrones\nHadrón\nQuarks\nQ\nprotón\nuud\n+1\nneutrón\nudd\n0\nπ⁺\nu d̄\n+1\nπ⁻\nū d\n−1\nK⁺\nu s̄\n+1\nantiprotón\nū ū d̄\n−1\nErrores típicos\nCarga del antiquark igual a la del quark\ncarga contraria (d̄ = +1/3)\nAntipartícula: Q, B y L opuestos.\nn → p + e⁻\nn → p + e⁻ + ν̄ₑ\nFalta el número leptónico.\nContar partículas en lugar de sumar Q, B y L\nsumar cada magnitud\np + p → p + n falla la carga.\nLos neutrinos sienten la fuerte\nsolo la débil (y la gravedad)\nSin carga eléctrica ni color.\nEl Higgs da la masa del protón\nda la de las partículas elementales\nLa del protón es sobre todo energía de la fuerte.\nLa gravedad domina en partículas\nes 10³⁶ veces menor que la eléctrica\nSe desprecia.",
+"ejercicios": [
+{
+"id": "a1",
+"enunciado": "Calcula la carga del protón (quarks u u d). (carga del quark u = +2/3 e; del quark d y del s = −1/3 e)",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 1,
+"tol": null,
+"unidad": "e"
+},
+{
+"id": "a2",
+"enunciado": "Calcula la carga de la partícula Δ⁺⁺, formada por tres quarks up (u u u). (carga del quark u = +2/3 e; del quark d y del s = −1/3 e)",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "e"
+},
+{
+"id": "a3",
+"enunciado": "Calcula la carga del barión Σ⁻, formado por d d s. (carga del quark u = +2/3 e; del quark d y del s = −1/3 e)",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": -1,
+"tol": null,
+"unidad": "e"
+},
+{
+"id": "a4",
+"enunciado": "Calcula la carga del antiquark d̄ (antipartícula del quark d). (carga del quark u = +2/3 e; del quark d y del s = −1/3 e)",
+"etiqueta": "Q =",
+"tipo": "num",
+"ok": 0.333333,
+"tol": null,
+"unidad": "e"
+},
+{
+"id": "a5",
+"enunciado": "La carga del neutrón (u d d) es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"0",
+"+1/3 e",
+"−1/3 e",
+"+1 e"
+],
+"ok": 0
+},
+{
+"id": "a6",
+"enunciado": "El bosón de Higgs tiene una energía en reposo de 125 GeV. Exprésala en julios. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C) (1 GeV = 10⁹ eV)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 2e-08,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a7",
+"enunciado": "Calcula la masa del bosón de Higgs en kg a partir de su energía en reposo, 2,0·10⁻⁸ J. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "m =",
+"tipo": "num",
+"ok": 2.2222e-25,
+"tol": null,
+"unidad": "kg"
+},
+{
+"id": "a8",
+"enunciado": "Un TeV equivale a 10¹² eV. Exprésalo en julios. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1.6e-07,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a9",
+"enunciado": "Un electrón y un positrón en reposo se aniquilan. Calcula la energía total en reposo de ambos, 2m_ec², en julios. (c = 3·10^(8) m/s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1.638e-13,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "a10",
+"enunciado": "Expresa en MeV la energía anterior, 1,638·10⁻¹³ J (1 MeV = 1,6·10⁻¹³ J). (c = 3·10^(8) m/s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 1.02375,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "a11",
+"enunciado": "En esa aniquilación se emiten dos fotones iguales. ¿Qué energía lleva cada uno, en MeV? (c = 3·10^(8) m/s; m_e = 9,1·10^(−31) kg; e = 1,6·10^(−19) C)",
+"etiqueta": "E_γ =",
+"tipo": "num",
+"ok": 0.511875,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "a12",
+"enunciado": "Calcula la energía en reposo del protón en GeV. (c = 3·10^(8) m/s; m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C) (1 GeV = 1,6·10⁻¹⁰ J)",
+"etiqueta": "E_0 =",
+"tipo": "num",
+"ok": 0.939375,
+"tol": null,
+"unidad": "GeV"
+},
+{
+"id": "b1",
+"enunciado": "El mediador de la interacción nuclear fuerte entre quarks es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el gluón",
+"el fotón",
+"el bosón W",
+"el gravitón"
+],
+"ok": 0
+},
+{
+"id": "b2",
+"enunciado": "Además de la gravitatoria, la única interacción que sienten los neutrinos es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la débil",
+"la fuerte",
+"la electromagnética",
+"ninguna otra"
+],
+"ok": 0
+},
+{
+"id": "b3",
+"enunciado": "¿Cuál es una partícula elemental?",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el quark up",
+"el protón",
+"el neutrón",
+"el pión"
+],
+"ok": 0
+},
+{
+"id": "b4",
+"enunciado": "El positrón es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la antipartícula del electrón: misma masa y carga +1",
+"un electrón con más energía",
+"un protón sin masa",
+"un neutrino cargado"
+],
+"ok": 0
+},
+{
+"id": "v1.1",
+"enunciado": "El quark up tiene carga −1/3 e.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v1.2",
+"enunciado": "El quark up tiene carga −1/3 e.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"su carga es +2/3 e (el down es −1/3 e)",
+"es la carga del electrón",
+"solo en un neutrón",
+"depende del hadrón"
+],
+"ok": 0
+},
+{
+"id": "v2.1",
+"enunciado": "Un mesón está formado por un quark y un antiquark.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v2.2",
+"enunciado": "Un mesón está formado por un quark y un antiquark.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"mesón = q q̄, con número bariónico 0",
+"un mesón son tres quarks",
+"un mesón es un leptón",
+"son dos quarks iguales"
+],
+"ok": 0
+},
+{
+"id": "v3.1",
+"enunciado": "Los neutrinos sienten la interacción electromagnética.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "v3.2",
+"enunciado": "Los neutrinos sienten la interacción electromagnética.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"no tienen carga eléctrica: solo la débil y la gravedad",
+"sienten todas las interacciones",
+"sienten la fuerte",
+"solo si van rápido"
+],
+"ok": 0
+},
+{
+"id": "v4.1",
+"enunciado": "El fotón es su propia antipartícula.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "v4.2",
+"enunciado": "El fotón es su propia antipartícula.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"no tiene carga ni números B o L que cambiar",
+"el antifotón tiene carga negativa",
+"no existe el antifotón porque no tiene masa",
+"tiene B = −1"
+],
+"ok": 0
+},
+{
+"id": "c1",
+"enunciado": "En n → p + e⁻ + ν̄ₑ, el antineutrino aparece para que se conserve…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el número leptónico",
+"la carga",
+"el número bariónico",
+"la masa en reposo"
+],
+"ok": 0
+},
+{
+"id": "c2.1",
+"enunciado": "Considera p + p → p + n. Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Carga total antes",
+"tipo": "num",
+"ok": 2,
+"tol": null,
+"unidad": "e"
+},
+{
+"id": "c2.2",
+"enunciado": "Considera p + p → p + n. Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Carga total después",
+"tipo": "num",
+"ok": 1,
+"tol": null,
+"unidad": "e"
+},
+{
+"id": "c2.3",
+"enunciado": "Considera p + p → p + n. Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "¿Es posible?",
+"tipo": "opcion",
+"opciones": [
+"No: no se conserva la carga",
+"Sí, se conserva todo",
+"No: no se conserva B",
+"No: no se conserva L"
+],
+"ok": 0
+},
+{
+"id": "c3",
+"enunciado": "La desintegración π⁻ → μ⁻ + ν̄_μ… Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"es posible: se conservan Q, B y L_μ",
+"es imposible por la carga",
+"es imposible por el número bariónico",
+"es imposible por L_μ"
+],
+"ok": 0
+},
+{
+"id": "c4",
+"enunciado": "¿Qué se viola en p → e⁺ + γ? Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el número bariónico y el leptónico (no la carga)",
+"solo la carga",
+"solo el número leptónico",
+"nada: es posible"
+],
+"ok": 0
+},
+{
+"id": "c5",
+"enunciado": "En π⁺ → μ⁺ + X, la partícula X es… Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el neutrino muónico ν_μ",
+"el antineutrino muónico ν̄_μ",
+"el neutrino electrónico νₑ",
+"el fotón"
+],
+"ok": 0
+},
+{
+"id": "c6",
+"enunciado": "En μ⁻ → e⁻ + ν̄ₑ + X, la partícula X es… Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"el neutrino muónico ν_μ",
+"el antineutrino muónico ν̄_μ",
+"un positrón",
+"un fotón"
+],
+"ok": 0
+},
+{
+"id": "c7",
+"enunciado": "El π⁻ está formado por…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"ū d",
+"u d̄",
+"u d",
+"ū d̄"
+],
+"ok": 0
+},
+{
+"id": "c8",
+"enunciado": "En la aniquilación p + p̄ → γ + γ (en reposo), ¿qué energía lleva cada fotón? Da el resultado en MeV. (c = 3·10^(8) m/s; m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C)",
+"etiqueta": "E_γ =",
+"tipo": "num",
+"ok": 939.375,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "c9",
+"enunciado": "Calcula la frecuencia de un fotón de 0,512 MeV (8,19·10⁻¹⁴ J), como los que emite la aniquilación e⁻e⁺. (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; e = 1,6·10^(−19) C)",
+"etiqueta": "f =",
+"tipo": "num",
+"ok": 123530000000000000000,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "c10",
+"enunciado": "Un fotón de energía suficiente puede convertirse en un par protón-antiprotón. ¿Cuál es la energía mínima en julios? (c = 3·10^(8) m/s; m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C)",
+"etiqueta": "E_mín =",
+"tipo": "num",
+"ok": 3.006e-10,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "c11",
+"enunciado": "En el LHC, dos haces de 6,5 TeV chocan de frente. Calcula la energía de colisión en julios. (c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 2.08e-06,
+"tol": null,
+"unidad": "J"
+},
+{
+"id": "c12",
+"enunciado": "¿Cuántas veces es mayor la energía en reposo del Higgs (125 GeV) que la del protón? (c = 3·10^(8) m/s; m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C)",
+"etiqueta": "Cociente =",
+"tipo": "num",
+"ok": 133.07,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "c13.1",
+"enunciado": "Un protón libre puede desintegrarse en n + e⁺ + νₑ porque cumple la conservación de Q, B y L.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "c13.2",
+"enunciado": "Un protón libre puede desintegrarse en n + e⁺ + νₑ porque cumple la conservación de Q, B y L.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"cumple Q, B y L, pero el neutrón pesa más que el protón: no hay energía",
+"viola la carga",
+"viola el número bariónico",
+"viola el número leptónico"
+],
+"ok": 0
+},
+{
+"id": "c14.1",
+"enunciado": "En la desintegración β⁻ un quark d del neutrón se transforma en un quark u.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 0
+},
+{
+"id": "c14.2",
+"enunciado": "En la desintegración β⁻ un quark d del neutrón se transforma en un quark u.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"la carga pasa de −1/3 a +2/3 y el W⁻ se lleva −1",
+"se transforma un quark u en un d",
+"se transforma el quark s en un u",
+"no cambia ningún quark"
+],
+"ok": 0
+},
+{
+"id": "c15",
+"enunciado": "El orden correcto de intensidad (mayor a menor) es…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"fuerte, electromagnética, débil, gravitatoria",
+"electromagnética, fuerte, débil, gravitatoria",
+"fuerte, débil, electromagnética, gravitatoria",
+"gravitatoria, débil, electromagnética, fuerte"
+],
+"ok": 0
+},
+{
+"id": "c16",
+"enunciado": "Los bosones W⁺, W⁻ y Z⁰ son los mediadores de…",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"la interacción débil",
+"la interacción fuerte",
+"la electromagnética",
+"la gravitatoria"
+],
+"ok": 0
+},
+{
+"id": "d1",
+"enunciado": "Un protón del LHC tiene una energía total de 6,5 TeV. Calcula su factor γ = E/(m_pc²). (c = 3·10^(8) m/s; m_p = 1,67·10^(−27) kg; e = 1,6·10^(−19) C)",
+"etiqueta": "γ =",
+"tipo": "num",
+"ok": 6919.49,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "d2",
+"enunciado": "¿Cuánto le falta a ese protón (γ = 6919,5) para alcanzar la velocidad de la luz? Calcula c − v. Usa 1 − β ≈ 1/(2γ²). (c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "c − v =",
+"tipo": "num",
+"ok": 3.1329,
+"tol": 0.01,
+"unidad": "m/s"
+},
+{
+"id": "d3",
+"enunciado": "Un protón de 6,5 TeV se mueve en un campo magnético perpendicular describiendo una circunferencia de radio 2804 m. Calcula B con p ≈ E/c (E ≫ mc²). (c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "B =",
+"tipo": "num",
+"ok": 7.7272,
+"tol": 0.01,
+"unidad": "T"
+},
+{
+"id": "d4",
+"enunciado": "Calcula cuántas veces es mayor la repulsión eléctrica que la atracción gravitatoria entre dos protones (k = 9·10⁹ N·m²/C²; G = 6,67·10⁻¹¹ N·m²/kg²; e = 1,6·10⁻¹⁹ C; m_p = 1,67·10⁻²⁷ kg).",
+"etiqueta": "F_e/F_g =",
+"tipo": "num",
+"ok": 1.2386e+36,
+"tol": null,
+"unidad": ""
+},
+{
+"id": "d5",
+"enunciado": "El Higgs puede desintegrarse en dos fotones iguales (H → γγ). Si estaba en reposo con 125 GeV, calcula la longitud de onda de cada fotón. (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; e = 1,6·10^(−19) C)",
+"etiqueta": "λ =",
+"tipo": "num",
+"ok": 1.989e-17,
+"tol": null,
+"unidad": "m"
+},
+{
+"id": "d6",
+"enunciado": "El muón se desintegra μ⁻ → e⁻ + ν̄ₑ + ν_μ. Con m_μ = 105,7 MeV/c² y m_e = 0,511 MeV/c² (neutrinos de masa casi nula), calcula la energía liberada.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 105.189,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "d7",
+"enunciado": "En la desintegración β⁻ del neutrón, con m_n = 939,565 MeV/c², m_p = 938,272 MeV/c² y m_e = 0,511 MeV/c² (despreciando la masa del neutrino), calcula la energía liberada en MeV.",
+"etiqueta": "E =",
+"tipo": "num",
+"ok": 0.782,
+"tol": null,
+"unidad": "MeV"
+},
+{
+"id": "d8",
+"enunciado": "Un pión neutro en reposo (m = 135 MeV/c²) se desintegra π⁰ → γ + γ. Calcula la frecuencia de cada fotón. (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; e = 1,6·10^(−19) C)",
+"etiqueta": "f =",
+"tipo": "num",
+"ok": 1.62896e+22,
+"tol": null,
+"unidad": "Hz"
+},
+{
+"id": "d9",
+"enunciado": "Ampliación. Estima el alcance de la interacción débil: R ≈ ħc/(Mc²), con ħ = h/2π y M = 80,4 GeV/c² (el bosón W). (c = 3·10^(8) m/s; h = 6,63·10^(−34) J·s; e = 1,6·10^(−19) C)",
+"etiqueta": "R =",
+"tipo": "num",
+"ok": 2.4608e-18,
+"tol": 0.02,
+"unidad": "m"
+},
+{
+"id": "d10",
+"enunciado": "Con una energía de colisión de 13 TeV, ¿cuál es la masa máxima, en kg, que podría crearse (m = E/c²)? (c = 3·10^(8) m/s; e = 1,6·10^(−19) C)",
+"etiqueta": "m =",
+"tipo": "num",
+"ok": 2.3111e-23,
+"tol": null,
+"unidad": "kg"
+},
+{
+"id": "d11",
+"enunciado": "¿Es posible p + p → p + n + π⁺? Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"sí: se conservan Q, B y L",
+"no: falla la carga",
+"no: falla B",
+"no: falla L"
+],
+"ok": 0
+},
+{
+"id": "d12.1",
+"enunciado": "Un hadrón formado por u u d̄ puede existir.",
+"etiqueta": "¿Verdadero o falso?",
+"tipo": "opcion",
+"opciones": [
+"Verdadero",
+"Falso"
+],
+"ok": 1
+},
+{
+"id": "d12.2",
+"enunciado": "Un hadrón formado por u u d̄ puede existir.",
+"etiqueta": "Justificación",
+"tipo": "opcion",
+"opciones": [
+"su carga sería 5/3 e (no entera) y no es qqq ni q q̄",
+"su carga es +1",
+"su carga es 0",
+"es un mesón normal"
+],
+"ok": 0
+},
+{
+"id": "d13",
+"enunciado": "¿Es posible e⁻ + e⁺ → μ⁻ + μ⁺ (con energía suficiente)? Usa la tabla de Q, B y L de la sección 5.",
+"etiqueta": "Tu respuesta",
+"tipo": "opcion",
+"opciones": [
+"sí: se conservan Q, B, L_e y L_μ",
+"no: falla la carga",
+"no: falla L_e",
+"no: falla B"
+],
+"ok": 0
+}
+],
+"hechos": []
+}
