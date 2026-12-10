@@ -10532,6 +10532,328 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 4: inducción electromagnética (widgets nuevos)
+   f2_flujo        → flujo magnético Φ = B·S·cos θ: la espira vista de canto y la curva Φ(θ)
+   f2_lenz         → ley de Lenz: B externo (o imán) que crece/decrece y sentido de la corriente inducida
+   f2_faraday      → de la gráfica Φ(t) a la gráfica ε(t): ε = −N·ΔΦ/Δt tramo a tramo
+   f2_varilla      → varilla en carriles: ε = B·L·v, I, fuerza que frena y potencia
+   f2_alternador   → espira girando: Φ(t) y ε(t), ε₀ = N·B·S·ω y valor eficaz
+   f2_transformador→ V₂ = V₁·N₂/N₁, corrientes y potencia en un transformador ideal
+   f2_linea        → transporte de energía: pérdidas P = I²·R según la tensión
+   f2_autoind      → autoinducción: I(t) en un circuito RL y fem autoinducida
+   Constantes de Madrid: μ₀ = 4π·10⁻⁷ T·m/A (sólo en el cálculo de L de un solenoide). Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var PI = Math.PI;
+  function cient(x, d) { return U.cient(x, d == null ? 3 : d); }
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function rad(g) { return g * PI / 180; }
+  function lim(x, ref) { return Math.abs(x) < 1e-9 * Math.abs(ref) ? 0 : x; }
+  function sg(x, d) { return (x >= 0 ? "+" : "−") + cient(Math.abs(x), d); }
+  function nula(x, ref) { return Math.abs(x) < 1e-9 * Math.max(Math.abs(ref || 1), 1e-30); }
+  // dibuja la espira vista de canto (segmento) con su normal y el campo B horizontal (→)
+  function canto(g, th, nUp, etB) {
+    var nx = Math.cos(th), ny = Math.sin(th), i;
+    for (i = -2; i <= 2; i++) { U.flecha(g, -3.2, i * 0.7, -1.9, i * 0.7, { clase: "c-red", grosor: 2, punta: 7 }); }
+    g.texto(-3.0, 1.78, etB || "B", { clase: "red", ancla: "middle" });
+    g.segmento(-ny * 1.3, nx * 1.3, ny * 1.3, -nx * 1.3, { clase: "c-ok" }).setAttribute("stroke-width", 6);
+    U.flecha(g, 0, 0, nx * 1.6, ny * 1.6, { clase: "c-pen", grosor: 3 });
+    g.texto(nx * 1.8, ny * 1.8, "n", { clase: "pen", dx: 6, dy: -4 });
+    g.arco(0, 0, 0.6, 0, th * 180 / PI, { clase: "c-faint" });
+  }
+
+  // ============================================================
+  // F2_FLUJO
+  // ============================================================
+  B.w.f2_flujo = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Flujo magnético: Φ = B·S·cos θ");
+    cuerpo.innerHTML = '<div class="w-plot" data-a></div><div data-ctl></div><div class="w-plot" data-b></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { B: 0.5, S: 200, th: 0 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Campo B", "B", 0.1, 1, 0.05, function (v) { return fmt(v, 2) + " T"; });
+    S("Superficie S", "S", 50, 500, 10, function (v) { return fmt(v, 0) + " cm²"; });
+    S("Ángulo θ", "th", 0, 360, 5, function (v) { return fmt(v, 0) + "°"; });
+    var ga = new B.Plot(cuerpo.querySelector("[data-a]"), { xmin: -3.5, xmax: 3.5, ymin: -2.1, ymax: 2.1, w: 600, h: 230, sinEjes: true, sinY: true, sinGrid: true, etiqueta: "Espira vista de canto, con su normal y el campo B" });
+    var gb = new B.Plot(cuerpo.querySelector("[data-b]"), { xmin: 0, xmax: 360, ymin: -1, ymax: 1, w: 600, h: 220, etx: "θ (°)", ety: "Φ (Wb)", etiqueta: "Flujo según el ángulo" });
+    function pinta() {
+      var s = st.S * 1e-4, th = rad(st.th), phi0 = st.B * s, phi = lim(phi0 * Math.cos(th), phi0), c = lim(Math.cos(th), 1);
+      ga.limpiar(); canto(ga, th, true);
+      gb.rango(0, 360, -phi0 * 1.25, phi0 * 1.25); gb.limpiar();
+      gb.horizontal(0, { clase: "c-faint" });
+      gb.curva(function (x) { return phi0 * Math.cos(rad(x)); }, { clase: "c-ok", n: 240 }).setAttribute("stroke-width", 3);
+      gb.punto(st.th, phi, { r: 7, clase: "c-red" });
+      var nul = Math.abs(c) < 1e-9;
+      lectura.innerHTML =
+        lec("Φ = B·S·cos θ", cient(phi, 3) + " Wb", "red") +
+        lec("Φ máximo (θ = 0°)", cient(phi0, 3) + " Wb", "ok") +
+        lec("cos θ", fmt(c, 3), "pen") +
+        lec("Interpretación", nul ? "Φ = 0: B «roza» la espira (B ⊥ n)" : phi > 0 ? "Φ > 0: B atraviesa la espira en el sentido de n" : "Φ < 0: B atraviesa la espira en sentido contrario a n", "ancho");
+      pie.innerHTML = "θ es el ángulo entre <b>B</b> y la <b>normal</b> <b>n</b> (no con el plano). Con θ = 0° el campo es perpendicular a la espira y atraviesa el máximo de «líneas». Con θ = 90° la espira está de canto y no pasa ninguna. El signo de Φ depende de qué sentido elijas para <b>n</b>: si lo inviertes, Φ cambia de signo.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_LENZ
+  // ============================================================
+  B.w.f2_lenz = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Ley de Lenz: ¿en qué sentido circula la corriente inducida?");
+    cuerpo.innerHTML = '<p class="w-pie" style="margin-top:0">Antes de mirar, decide tú el sentido. Vemos la espira de frente.</p><div data-m></div><div data-s></div><div data-t></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie" data-pie></p>';
+    var st = { m: "campo", s: -1, t: 1 }, g, lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector("[data-pie]");
+    var elS = cuerpo.querySelector("[data-s]"), elT = cuerpo.querySelector("[data-t]");
+    function opciones() {
+      if (st.m === "campo") {
+        U.fichas(elS, [{ k: "-1", t: "B externo entra ⊗" }, { k: "1", t: "B externo sale ⊙" }], String(st.s), function (k) { st.s = +k; pinta(); });
+        U.fichas(elT, [{ k: "1", t: "B aumenta" }, { k: "-1", t: "B disminuye" }], String(st.t), function (k) { st.t = +k; pinta(); });
+      } else {
+        U.fichas(elS, [{ k: "-1", t: "Imán: polo N hacia la espira" }, { k: "1", t: "Imán: polo S hacia la espira" }], String(st.s), function (k) { st.s = +k; pinta(); });
+        U.fichas(elT, [{ k: "1", t: "Se acerca" }, { k: "-1", t: "Se aleja" }], String(st.t), function (k) { st.t = +k; pinta(); });
+      }
+    }
+    U.fichas(cuerpo.querySelector("[data-m]"), [{ k: "campo", t: "Campo uniforme" }, { k: "iman", t: "Imán" }], "campo", function (k) { st.m = k; opciones(); pinta(); });
+    opciones();
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -3, xmax: 3, ymin: -2, ymax: 2, w: 600, h: 300, sinEjes: true, sinY: true, sinGrid: true, etiqueta: "Espira con campo externo e inducido" });
+    function sim(z) { return z > 0 ? "⊙" : "⊗"; }
+    function pinta() {
+      // s = componente z del B externo (−1 entra, +1 sale); t = +1 si el flujo aumenta en módulo
+      var bi = -st.s * st.t, ccw = bi > 0, i, j;
+      g.limpiar();
+      for (i = -2; i <= 2; i++) for (j = -1; j <= 1; j++) if (Math.hypot(i * 1.2, j * 1.2) > 1.5 || true) g.texto(i * 1.25 - (i === 0 ? 0 : 0), j * 1.3, sim(st.s), { ancla: "middle", dy: 5, clase: "faint" });
+      g.arco(0, 0, 1.0, 0, 360, { clase: "c-ok" }).setAttribute("stroke-width", 4);
+      [60, 240].forEach(function (a) {
+        var d = ccw ? 1 : -1, a0 = rad(a), a1 = rad(a + d * 14);
+        U.flecha(g, Math.cos(a0), Math.sin(a0), Math.cos(a1), Math.sin(a1), { clase: "c-ok", grosor: 4, punta: 14 });
+      });
+      g.texto(0, 0.02, sim(bi), { ancla: "middle", dy: 9, clase: "ok" });
+      g.texto(2.2, 1.65, "B ext " + sim(st.s), { ancla: "middle", clase: "faint" });
+      g.texto(0, -0.55, "B ind", { ancla: "middle", clase: "ok" });
+      var nombreS = st.s < 0 ? "entra (⊗)" : "sale (⊙)", bindT = bi > 0 ? "sale (⊙)" : "entra (⊗)";
+      var causa = st.t > 0 ? "aumenta" : "disminuye";
+      var cara = bi > 0 ? "N" : "S";
+      lectura.innerHTML =
+        lec("Flujo exterior", st.m === "campo" ? "B " + nombreS + ", " + causa : "polo " + (st.s < 0 ? "N" : "S") + " " + (st.t > 0 ? "acercándose" : "alejándose") + " (flujo " + causa + ")", "ancho") +
+        lec("B inducido (se opone al cambio)", bindT, "ok") +
+        lec("Corriente inducida", ccw ? "antihoraria ↺" : "horaria ↻", "red") +
+        lec("Cara de la espira que ve al observador", "se comporta como polo " + cara, "");
+      pie.innerHTML = (st.t > 0 ? "El flujo <b>aumenta</b>: la corriente crea un campo <b>contrario</b> al externo para frenar el aumento." : "El flujo <b>disminuye</b>: la corriente crea un campo <b>del mismo sentido</b> que el externo para frenar la caída.") +
+        " Luego mano derecha: pulgar en el sentido de B inducido, los demás dedos giran como la corriente. <b>Lenz no dice que B inducido sea opuesto a B: dice que se opone a la variación del flujo.</b>";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_FARADAY: de Φ(t) a ε(t)
+  // ============================================================
+  B.w.f2_faraday = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "De la gráfica Φ(t) a la gráfica ε(t)");
+    cuerpo.innerHTML = '<div class="w-plot" data-a></div><div class="w-plot" data-b></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { N: 1, S: 200, Bm: 0.5, B3: 0 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Espiras N", "N", 1, 100, 1, function (v) { return fmt(v, 0); });
+    S("Superficie S", "S", 50, 500, 10, function (v) { return fmt(v, 0) + " cm²"; });
+    S("B a los 2 s", "Bm", 0, 1, 0.05, function (v) { return fmt(v, 2) + " T"; });
+    S("B a los 6 s", "B3", -1, 1, 0.05, function (v) { return fmt(v, 2) + " T"; });
+    var ga = new B.Plot(cuerpo.querySelector("[data-a]"), { xmin: 0, xmax: 6, ymin: -1, ymax: 1, w: 600, h: 200, etx: "", ety: "Φ (Wb)", etiqueta: "Flujo en función del tiempo" });
+    var gb = new B.Plot(cuerpo.querySelector("[data-b]"), { xmin: 0, xmax: 6, ymin: -1, ymax: 1, w: 600, h: 200, etx: "t (s)", ety: "ε (V)", etiqueta: "Fem inducida en función del tiempo" });
+    function pinta() {
+      var s = st.S * 1e-4, f0 = 0, f1 = st.Bm * s * st.N, f3 = st.B3 * s * st.N;   // flujo total N·Φ
+      var pts = [[0, f0], [2, f1], [4, f1], [6, f3]];
+      var e = [-(f1 - f0) / 2, 0, -(f3 - f1) / 2];
+      var fm = Math.max(Math.abs(f1), Math.abs(f3), 1e-6), em = Math.max(Math.abs(e[0]), Math.abs(e[2]), 1e-6);
+      ga.rango(0, 6, -fm * 1.3, fm * 1.3); ga.limpiar(); ga.horizontal(0, { clase: "c-faint" });
+      ga.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      gb.rango(0, 6, -em * 1.3, em * 1.3); gb.limpiar(); gb.horizontal(0, { clase: "c-faint" });
+      [[0, 2, e[0]], [2, 4, e[1]], [4, 6, e[2]]].forEach(function (s_, i) {
+        gb.segmento(s_[0], s_[2], s_[1], s_[2], { clase: "c-red" }).setAttribute("stroke-width", 4);
+      });
+      function txt(v) { return nula(v, em) ? "0 (Φ constante)" : sg(v, 3) + " V"; }
+      lectura.innerHTML =
+        lec("Tramo 0–2 s: ΔΦ", sg(f1 - f0, 3) + " Wb", "pen") + lec("Tramo 0–2 s: ε", txt(e[0]), "red") +
+        lec("Tramo 2–4 s: ε", txt(e[1]), "red") +
+        lec("Tramo 4–6 s: ΔΦ", sg(f3 - f1, 3) + " Wb", "pen") + lec("Tramo 4–6 s: ε", txt(e[2]), "red");
+      pie.innerHTML = "<b>La fem es menos la pendiente de la gráfica Φ(t)</b> (multiplicada por N si hay N espiras; aquí se dibuja el flujo total N·Φ): pendiente positiva ⇒ ε &lt; 0; Φ constante, aunque sea grande ⇒ ε = 0; pendiente negativa ⇒ ε &gt; 0. El signo sólo indica el sentido (Lenz) respecto del convenio elegido para la normal.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_VARILLA
+  // ============================================================
+  B.w.f2_varilla = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Varilla móvil en un campo: ε = B·L·v");
+    cuerpo.innerHTML = '<div data-s></div><div data-d></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { B: 0.5, L: 0.4, v: 3, R: 2, bz: -1, sv: 1 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), g;
+    U.fichas(cuerpo.querySelector("[data-s]"), [{ k: "-1", t: "B entra ⊗" }, { k: "1", t: "B sale ⊙" }], "-1", function (k) { st.bz = +k; pinta(); });
+    U.fichas(cuerpo.querySelector("[data-d]"), [{ k: "1", t: "Varilla → derecha" }, { k: "-1", t: "Varilla ← izquierda" }], "1", function (k) { st.sv = +k; pinta(); });
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Campo B", "B", 0.1, 1, 0.05, function (v) { return fmt(v, 2) + " T"; });
+    S("Longitud L", "L", 0.1, 1, 0.05, function (v) { return fmt(v, 2) + " m"; });
+    S("Velocidad v", "v", 0.5, 10, 0.5, function (v) { return fmt(v, 1) + " m/s"; });
+    S("Resistencia R", "R", 0.5, 10, 0.5, function (v) { return fmt(v, 1) + " Ω"; });
+    g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 8, ymin: -2, ymax: 2, w: 600, h: 260, sinEjes: true, sinY: true, sinGrid: true, etiqueta: "Varilla que se desliza sobre dos carriles en un campo B" });
+    function pinta() {
+      var e = st.B * st.L * st.v, I = e / st.R, F = st.B * I * st.L, P = e * I;
+      var up = -st.sv * st.bz > 0, x = 4.6, i, j;   // sentido de la corriente en la varilla: v × B
+      g.limpiar();
+      for (i = 0; i < 8; i++) for (j = -1; j <= 1; j++) g.texto(0.6 + i, j * 1.2 + (j === 0 ? 0 : 0), st.bz < 0 ? "⊗" : "⊙", { ancla: "middle", dy: 5, clase: "faint" });
+      g.segmento(0.4, 1.4, 7.6, 1.4, { clase: "c-faint" }).setAttribute("stroke-width", 4);
+      g.segmento(0.4, -1.4, 7.6, -1.4, { clase: "c-faint" }).setAttribute("stroke-width", 4);
+      g.segmento(0.4, -1.4, 0.4, 1.4, { clase: "c-faint" }).setAttribute("stroke-width", 4);
+      g.texto(0.4, 0, "R", { dx: -4, ancla: "middle", clase: "faint" });
+      g.segmento(x, -1.4, x, 1.4, { clase: "c-ok" }).setAttribute("stroke-width", 7);
+      U.flecha(g, x, up ? -0.5 : 0.5, x, up ? 0.5 : -0.5, { clase: "c-red", grosor: 4 });
+      g.texto(x + 0.15, up ? 0.5 : -0.5, "I", { clase: "red", dx: 6 });
+      U.flecha(g, x, 1.65, x + 1.2 * st.sv, 1.65, { clase: "c-pen", grosor: 4 });
+      g.texto(x + 1.3 * st.sv, 1.65, "v", { clase: "pen", dy: 5, dx: st.sv > 0 ? 6 : -10 });
+      U.flecha(g, x, -1.65, x - 1.2 * st.sv, -1.65, { clase: "c-ok", grosor: 4 });
+      g.texto(x - 1.3 * st.sv, -1.65, "F", { clase: "ok", dy: 5, dx: st.sv > 0 ? -12 : 6 });
+      var lazo = st.sv > 0 ? "aumenta" : "disminuye";
+      lectura.innerHTML =
+        lec("ε = B·L·v", cient(e, 3) + " V", "red") +
+        lec("I = ε/R", cient(I, 3) + " A", "pen") +
+        lec("Corriente en la varilla", up ? "hacia arriba ↑ (v × B)" : "hacia abajo ↓ (v × B)", "") +
+        lec("Fuerza magnética F = B·I·L", cient(F, 3) + " N, opuesta a v", "ok") +
+        lec("Potencia P = ε·I = F·v", cient(P, 3) + " W", "ok") +
+        lec("Área del circuito", lazo + " ⇒ el flujo que atraviesa el circuito " + lazo, "ancho");
+      pie.innerHTML = "Para que la varilla siga a velocidad constante, <b>tú tienes que empujar con F = B·I·L</b>: ese trabajo mecánico (F·v) es exactamente la potencia eléctrica ε·I que se disipa en R. Es la ley de Lenz como conservación de la energía. Con v = 0 no hay fem; con la varilla parada y B constante no hay corriente.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_ALTERNADOR
+  // ============================================================
+  B.w.f2_alternador = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Espira girando: Φ(t) y ε(t)");
+    cuerpo.innerHTML = '<div class="w-plot" data-a></div><div class="w-plot" data-b></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { N: 100, B: 0.2, S: 100, f: 50, t: 0.25 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Espiras N", "N", 1, 500, 1, function (v) { return fmt(v, 0); });
+    S("Campo B", "B", 0.05, 1, 0.05, function (v) { return fmt(v, 2) + " T"; });
+    S("Superficie S", "S", 20, 400, 10, function (v) { return fmt(v, 0) + " cm²"; });
+    S("Frecuencia f", "f", 10, 100, 5, function (v) { return fmt(v, 0) + " Hz"; });
+    S("Instante t", "t", 0, 2, 0.05, function (v) { return fmt(v, 2) + " T"; });
+    var ga = new B.Plot(cuerpo.querySelector("[data-a]"), { xmin: -3.5, xmax: 3.5, ymin: -2.1, ymax: 2.1, w: 600, h: 190, sinEjes: true, sinY: true, sinGrid: true, etiqueta: "Espira girando en el campo B" });
+    var gb = new B.Plot(cuerpo.querySelector("[data-b]"), { xmin: 0, xmax: 2, ymin: -1.2, ymax: 1.2, w: 600, h: 250, etx: "t (en periodos)", ety: "relativo", etiqueta: "Flujo y fem en función del tiempo, relativos a sus máximos" });
+    function pinta() {
+      var s = st.S * 1e-4, w = 2 * PI * st.f, e0 = st.N * st.B * s * w, ph0 = st.N * st.B * s, th = 2 * PI * st.t;
+      var ph = lim(ph0 * Math.cos(th), ph0), e = lim(e0 * Math.sin(th), e0);
+      ga.limpiar(); canto(ga, th);
+      gb.limpiar(); gb.horizontal(0, { clase: "c-faint" });
+      gb.horizontal(0.7071, { clase: "c-faint" }); gb.texto(1.99, 0.7071, "ε₀/√2", { ancla: "end", dy: -4, clase: "faint" });
+      gb.curva(function (x) { return Math.cos(2 * PI * x); }, { clase: "c-pen", n: 240 }).setAttribute("stroke-width", 3);
+      gb.curva(function (x) { return Math.sin(2 * PI * x); }, { clase: "c-red", n: 240 }).setAttribute("stroke-width", 3);
+      gb.punto(st.t, Math.cos(th), { r: 6, clase: "c-pen" }); gb.punto(st.t, Math.sin(th), { r: 6, clase: "c-red" });
+      gb.texto(0.02, 1.08, "Φ/Φ₀", { clase: "pen" }); gb.texto(0.27, -1.08, "ε/ε₀", { clase: "red" });
+      lectura.innerHTML =
+        lec("ω = 2πf", cient(w, 4) + " rad/s", "") +
+        lec("Periodo T = 1/f", cient(1 / st.f * 1e3, 3) + " ms", "") +
+        lec("ε₀ = N·B·S·ω", cient(e0, 3) + " V", "red") +
+        lec("Valor eficaz ε₀/√2", cient(e0 / Math.SQRT2, 3) + " V", "ok") +
+        lec("Φ(t) = N·B·S·cos ωt", cient(ph, 3) + " Wb", "pen") +
+        lec("ε(t) = ε₀·sen ωt", cient(e, 3) + " V", "red");
+      pie.innerHTML = "El flujo es <b>máximo cuando la fem es nula</b> (espira perpendicular a B) y la fem es máxima cuando el flujo es nulo y cambia más deprisa (espira paralela a B): están <b>desfasados 90°</b>. Doblar la frecuencia dobla ε₀ (ω aparece en la fórmula), pero Φ₀ no cambia. El valor eficaz es el que da el voltímetro y el que se indica en el enchufe (220 V eficaces ⇒ ε₀ ≈ 311 V).";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_TRANSFORMADOR
+  // ============================================================
+  B.w.f2_transformador = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Transformador ideal: V₂/V₁ = N₂/N₁");
+    cuerpo.innerHTML = '<div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { N1: 1000, N2: 100, V1: 220, R: 10 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Espiras N₁", "N1", 100, 2000, 50, function (v) { return fmt(v, 0); });
+    S("Espiras N₂", "N2", 50, 2000, 50, function (v) { return fmt(v, 0); });
+    S("V₁ eficaz", "V1", 12, 400, 2, function (v) { return fmt(v, 0) + " V"; });
+    S("Carga R", "R", 1, 100, 1, function (v) { return fmt(v, 0) + " Ω"; });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 2, ymin: -1, ymax: 1, w: 600, h: 230, etx: "t (en periodos)", ety: "V (V)", etiqueta: "Tensión en el primario y en el secundario" });
+    function pinta() {
+      var r = st.N2 / st.N1, V2 = st.V1 * r, I2 = V2 / st.R, I1 = I2 * r, P = V2 * I2, vm = Math.max(st.V1, V2) * Math.SQRT2 * 1.15;
+      g.rango(0, 2, -vm, vm); g.limpiar(); g.horizontal(0, { clase: "c-faint" });
+      g.curva(function (x) { return st.V1 * Math.SQRT2 * Math.sin(2 * PI * x); }, { clase: "c-pen", n: 240 }).setAttribute("stroke-width", 3);
+      g.curva(function (x) { return V2 * Math.SQRT2 * Math.sin(2 * PI * x); }, { clase: "c-red", n: 240 }).setAttribute("stroke-width", 3);
+      g.texto(0.03, vm * 0.9, "primario V₁", { clase: "pen" }); g.texto(0.03, -vm * 0.9, "secundario V₂", { clase: "red" });
+      lectura.innerHTML =
+        lec("N₂/N₁", fmt(r, 3), "") +
+        lec("Tipo", Math.abs(r - 1) < 1e-9 ? "de aislamiento (V₂ = V₁)" : r > 1 ? "elevador (V₂ > V₁, I₂ < I₁)" : "reductor (V₂ < V₁, I₂ > I₁)", "") +
+        lec("V₂ = V₁·N₂/N₁", cient(V2, 3) + " V", "red") +
+        lec("I₂ = V₂/R", cient(I2, 3) + " A", "red") +
+        lec("I₁ = I₂·N₂/N₁", cient(I1, 3) + " A", "pen") +
+        lec("P₁ = P₂ (ideal)", cient(P, 3) + " W", "ok");
+      pie.innerHTML = "En un transformador ideal <b>no se crea energía</b>: V₁·I₁ = V₂·I₂. Lo que se gana en tensión se pierde en intensidad y al revés. Sólo funciona con corriente <b>alterna</b>: con continua el flujo es constante, dΦ/dt = 0 y no se induce nada en el secundario.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_LINEA
+  // ============================================================
+  B.w.f2_linea = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Transporte de energía: ¿por qué alta tensión?");
+    cuerpo.innerHTML = '<div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { P: 10, V: 100, R: 5 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Potencia P", "P", 1, 50, 1, function (v) { return fmt(v, 0) + " MW"; });
+    S("Tensión V", "V", 10, 400, 5, function (v) { return fmt(v, 0) + " kV"; });
+    S("Línea R", "R", 1, 20, 1, function (v) { return fmt(v, 0) + " Ω"; });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 10, xmax: 400, ymin: 0, ymax: 100, w: 600, h: 230, etx: "V (kV)", ety: "pérdida (%)", etiqueta: "Porcentaje de potencia perdida según la tensión" });
+    function pinta() {
+      var P = st.P * 1e6, V = st.V * 1e3, I = P / V, pl = I * I * st.R, pc = pl / P * 100, caida = I * st.R;
+      g.limpiar();
+      g.curva(function (x) { return Math.min(100, P * st.R / (x * 1e3 * x * 1e3) * 100); }, { clase: "c-pen", n: 300 }).setAttribute("stroke-width", 3);
+      g.punto(st.V, Math.min(100, pc), { r: 7, clase: "c-red" });
+      lectura.innerHTML =
+        lec("Intensidad I = P/V", cient(I, 3) + " A", "pen") +
+        lec("Pérdida P = I²·R", cient(pl, 3) + " W (" + cient(pl / 1e3, 3) + " kW)", "red") +
+        lec("Porcentaje perdido", pc >= 100 ? "≥ 100 % (imposible: la línea no aguanta)" : fmt(pc, 3) + " %", "red") +
+        lec("Caída de tensión I·R", cient(caida, 3) + " V", "");
+      pie.innerHTML = "La pérdida es <b>I²·R</b> (efecto Joule), y con la potencia fija I = P/V. Al multiplicar V por 10, I se divide por 10 y la pérdida <b>por 100</b>: por eso la energía se transporta a cientos de kV con transformadores elevadores y se reduce cerca de las casas.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_AUTOIND
+  // ============================================================
+  B.w.f2_autoind = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Autoinducción: circuito con bobina (R y L)");
+    cuerpo.innerHTML = '<div data-m></div><div class="w-plot" data-a></div><div class="w-plot" data-b></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { L: 2, R: 10, V: 12, m: "c" }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    U.fichas(cuerpo.querySelector("[data-m]"), [{ k: "c", t: "Cerrar el interruptor" }, { k: "a", t: "Quitar la pila" }], "c", function (k) { st.m = k; pinta(); });
+    function S(et, k, mn, mx, stp, f) { U.slider(ctl, { et: et, min: mn, max: mx, step: stp, val: st[k], on: function (v) { st[k] = v; pinta(); }, fmt: f }); }
+    S("Autoinducción L", "L", 0.1, 5, 0.1, function (v) { return fmt(v, 1) + " H"; });
+    S("Resistencia R", "R", 1, 50, 1, function (v) { return fmt(v, 0) + " Ω"; });
+    S("Fem de la pila V", "V", 1, 24, 1, function (v) { return fmt(v, 0) + " V"; });
+    var ga = new B.Plot(cuerpo.querySelector("[data-a]"), { xmin: 0, xmax: 5, ymin: 0, ymax: 1, w: 600, h: 200, etx: "", ety: "I (A)", etiqueta: "Intensidad en función del tiempo" });
+    var gb = new B.Plot(cuerpo.querySelector("[data-b]"), { xmin: 0, xmax: 5, ymin: -1, ymax: 1, w: 600, h: 200, etx: "t (en constantes τ = L/R)", ety: "ε_L (V)", etiqueta: "Fem autoinducida en función del tiempo" });
+    function pinta() {
+      var tau = st.L / st.R, I0 = st.V / st.R, cierra = st.m === "c";
+      var I = function (x) { return cierra ? I0 * (1 - Math.exp(-x)) : I0 * Math.exp(-x); };           // x = t/τ
+      var eL = function (x) { return cierra ? -st.V * Math.exp(-x) : st.V * Math.exp(-x); };            // ε_L = −L dI/dt
+      ga.rango(0, 5, 0, I0 * 1.15); ga.limpiar(); ga.horizontal(I0, { clase: "c-faint" });
+      ga.curva(I, { clase: "c-pen", n: 200 }).setAttribute("stroke-width", 3); ga.punto(1, I(1), { r: 6, clase: "c-red" });
+      ga.texto(1.05, I(1), "t = τ", { dx: 6, dy: cierra ? 16 : -8, clase: "red" });
+      gb.rango(0, 5, -st.V * 1.15, st.V * 1.15); gb.limpiar(); gb.horizontal(0, { clase: "c-faint" });
+      gb.curva(eL, { clase: "c-red", n: 200 }).setAttribute("stroke-width", 3);
+      lectura.innerHTML =
+        lec("Constante de tiempo τ = L/R", cient(tau, 3) + " s", "") +
+        lec("Intensidad final V/R" + (cierra ? "" : " (inicial)"), cient(I0, 3) + " A", "pen") +
+        lec("ε_L en t = 0", sg(eL(0), 3) + " V", "red") +
+        lec("Energía en la bobina ½·L·I²", cient(0.5 * st.L * I0 * I0, 3) + " J", "ok") +
+        lec("Sentido de ε_L", cierra ? "se opone a que I crezca" : "mantiene I (se opone a que caiga)", "ancho");
+      pie.innerHTML = (cierra ? "Al cerrar, I crece de 0 a V/R, y la bobina se resiste: <b>ε<sub>L</sub> = −L·ΔI/Δt</b> es contraria a la pila; al principio compensa toda la fem de la pila (I = 0) y luego decae. " : "Al quitar la pila, I decae, pero la bobina intenta <b>mantenerla</b>: ε<sub>L</sub> tiene el mismo sentido que I. Por eso saltan chispas al abrir un circuito con bobina. ") +
+        "La forma exponencial es de ampliación; lo que se pregunta en la PAU es el signo (Lenz), ε = −L·ΔI/Δt y la energía ½LI².";
+    }
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -43470,6 +43792,515 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis3a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 4: Inducción electromagnética
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t04b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t4.js: f2_flujo, f2_lenz, f2_faraday, f2_varilla, f2_alternador, f2_transformador, f2_linea, f2_autoind.
+   Estilo de Física II (igual que los temas 1–3): constantes al principio, signos y criterios en «ojo», problemas PAU con
+   datos, esquema, planteamiento, cálculo con unidades, resultado e interpretación, y cierre con «Cómo se pregunta en la PAU».
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Flujo Φ = B·S·cos θ: θ es con la NORMAL, y el signo depende del sentido elegido para n → sección 1 + f2_flujo.
+   2. Faraday: ε = −N·ΔΦ/Δt; fem media frente a instantánea; qué hace variar Φ (B, S o θ) → sección 2 + f2_faraday.
+   3. Interpretar gráficas Φ(t) y pasar a ε(t) (menos la pendiente) → sección 2 + f2_faraday + ejercicios.
+   4. Lenz: sentido de la corriente inducida (aumenta/disminuye, ⊗/⊙, imán que se acerca) → sección 3 + f2_lenz + rúbrica.
+   5. Varilla móvil ε = B·L·v, sentido de I, fuerza que frena y balance de energía → sección 2 + f2_varilla + problema 3.
+   6. Espira girando: Φ(t) = N·B·S·cos ωt, ε(t) = N·B·S·ω·sen ωt, ε₀ y valor eficaz → sección 4 + f2_alternador + problema 2.
+   7. Transformador: V₂/V₁ = N₂/N₁, I₁/I₂ = N₂/N₁, P₁ = P₂; no funciona con continua → sección 5 + f2_transformador.
+   8. Por qué se transporta a alta tensión (P = I²R) → sección 5 + f2_linea.
+   9. Autoinducción: ε = −L·ΔI/Δt, L de un solenoide y energía ½LI² → sección 6 + f2_autoind.
+   10. Lenz y conservación de la energía: por qué cuesta mover el imán o la varilla → sección 3 y 2, rúbrica c4.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t4/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Flujo
+  secciones[0] = env(
+    "<h5>Las constantes de este tema</h5>" +
+    tabla(["Constante", "Valor (SI)"], [
+      ["Permeabilidad del vacío, <i>μ</i><sub>0</sub> (sólo para calcular <i>L</i> de un solenoide)", "4π·10<sup>−7</sup> T·m/A"],
+      ["Frecuencia de la red eléctrica europea", "50 Hz (periodo 20 ms)"],
+      ["Tensión de la red doméstica (valor eficaz)", "220 V en los problemas (230 V nominales hoy)"]
+    ], "q3t") +
+    "<p>La unidad de flujo es el <b>weber</b> (Wb): 1 Wb = 1 T·m². Y como veremos, 1 V = 1 Wb/s: un voltio es el voltaje que se induce cuando el flujo cambia un weber cada segundo. La unidad de autoinducción es el <b>henrio</b> (H) = 1 V·s/A = 1 Wb/A.</p>" +
+    "<h5>El flujo, paso a paso</h5>" +
+    "<p>Piensa en un aro de alambre sujeto en medio de una corriente de agua: si el aro está de frente a la corriente pasa el máximo de agua; si lo giras de canto, casi nada. El flujo magnético es esa misma idea con las líneas de campo: es <b>cuánto campo atraviesa la superficie</b>. Con un campo <b>uniforme</b> y una superficie <b>plana</b>:</p>" +
+    "<div class='formula-wrap'><div class='formula'>Φ = <b>B</b>·<b>S</b> = B·S·cos θ</div></div>" +
+    "<p>donde <b>S</b> es el <i>vector superficie</i>: módulo igual al área <i>S</i>, dirección perpendicular a la superficie (la <b>normal</b> <b>n</b>) y el sentido que tú elijas. El ángulo θ es el que forman <b>B</b> y la <b>normal</b>, no el que forman <b>B</b> y el plano. Es el error más repetido del tema: si el enunciado dice «el plano de la espira forma 30° con el campo», el ángulo con la normal es 60° y cos 60° = 0,5.</p>" +
+    tabla(["θ (B con la normal)", "cos θ", "Φ", "Qué ocurre"], [
+      ["0°", "1", "+B·S (máximo)", "B perpendicular a la espira, la atraviesa de frente"],
+      ["60°", "0,5", "+B·S/2", "la mitad de líneas"],
+      ["90°", "0", "0", "B paralelo al plano: «roza» la espira"],
+      ["180°", "−1", "−B·S", "atraviesa de frente, pero en sentido contrario a n"]
+    ], "q3t") +
+    ojo("<b>Signo del flujo.</b> Φ es una magnitud con signo: cambia al invertir la normal. Da igual qué sentido elijas para <b>n</b> mientras lo mantengas todo el problema, porque en la ley de Faraday lo que importa es la <i>variación</i> de Φ y el sentido que le corresponde a la corriente (que se decide con Lenz, no con el signo de un número). Cuando el enunciado sólo pide «el valor de la fem», da el módulo y justifica el sentido con la ley de Lenz.") +
+    "<p>Para un <b>campo no uniforme</b> o una superficie curva se suma (se integra) el flujo de cada trocito: Φ = ∫<b>B</b>·d<b>S</b>. En 2.º de Bachillerato casi siempre te darán B uniforme sobre una espira plana. Para una <b>bobina</b> de N espiras iguales se habla del <b>flujo total</b> N·Φ, porque cada espira lo atraviesa.</p>" +
+    "<p><b>Órdenes de magnitud.</b> El campo terrestre (5·10<sup>−5</sup> T) a través de una puerta de 2 m² (de frente) da un flujo de 1·10<sup>−4</sup> Wb. Un imán de nevera sobre una espira de 1 cm² da unos 5·10<sup>−7</sup> Wb. Un flujo de 1 Wb es enorme: lo que se mueve en la práctica son mWb o µWb.</p>" +
+    ejemplo("Flujo con el plano inclinado",
+      "Una espira de 40 cm² está en un campo uniforme de 0,5 T. Calcula el flujo cuando su plano forma 30° con el campo y cuando es perpendicular al campo.",
+      ["<b>Datos:</b> <i>S</i> = 40 cm² = 4,0·10<sup>−3</sup> m²; <i>B</i> = 0,5 T. Pasa siempre a m².",
+       "<b>Plano a 30° del campo:</b> ángulo con la normal θ = 90° − 30° = 60°. Φ = 0,5·4,0·10<sup>−3</sup>·cos 60° = <b>1,0·10<sup>−3</sup> Wb</b>.",
+       "<b>Plano perpendicular a B:</b> la normal es paralela a B, θ = 0°, Φ = 0,5·4,0·10<sup>−3</sup> = <b>2,0·10<sup>−3</sup> Wb</b> (el máximo).",
+       "<b>Interpretación:</b> al inclinar la espira 60° respecto a la posición de frente, el flujo se reduce a la mitad aunque B y S no hayan cambiado: así de sensible es el flujo al ángulo."]) +
+    w("f2_flujo")
+  );
+
+  // ---------------------------------------------------------------- 2. Faraday
+  secciones[1] = env(
+    "<h5>Qué dice exactamente la ley</h5>" +
+    "<p>Faraday (1831) y, por su cuenta, Henry descubrieron que <b>un campo magnético constante no produce corriente, pero uno que cambia sí</b>. Lo que importa no es el valor del flujo, sino <b>lo deprisa que cambia</b>. La fuerza electromotriz inducida en un circuito de <i>N</i> espiras es:</p>" +
+    "<div class='formula-wrap'><div class='formula'>ε = −N·dΦ/dt &nbsp;&nbsp; (media: ε<sub>m</sub> = −N·ΔΦ/Δt)</div></div>" +
+    "<p>En la <b>fórmula media</b> pones el cambio de flujo total entre dos instantes dividido por el tiempo que ha tardado: da la fem media. En la <b>fórmula instantánea</b> (derivada) obtienes la fem en cada momento; es la que se usa si te dan Φ(t) como función, por ejemplo Φ = 0,5 t² − 0,2 t. Si el flujo varía linealmente, la media y la instantánea coinciden.</p>" +
+    "<p>Una fem es un «voltaje» que empuja las cargas por el circuito. Si el circuito está cerrado y tiene resistencia <i>R</i>, circula una corriente <b>I = ε/R</b> (ley de Ohm) y se disipa potencia <i>P</i> = ε²/<i>R</i>. Con el circuito abierto hay fem pero no hay corriente.</p>" +
+    "<h5>Las tres maneras de variar el flujo</h5>" +
+    "<p>Como Φ = B·S·cos θ, hay exactamente tres formas de que Φ cambie con el tiempo, y todas aparecen en la PAU:</p>" +
+    tabla(["Cambia…", "Ejemplo cotidiano o de laboratorio", "Resultado"], [
+      ["el campo <i>B</i>", "acercar o alejar un imán a una bobina; electroimán que se conecta o se apaga", "ε = −N·S·cos θ·ΔB/Δt"],
+      ["la superficie <i>S</i>", "una espira que se estira, o que entra o sale de la zona del campo; varilla que desliza", "ε = −N·B·cos θ·ΔS/Δt"],
+      ["el ángulo θ", "una espira que gira (alternador, dínamo de bicicleta)", "ε = N·B·S·ω·sen ωt"]
+    ], "q3t") +
+    "<h5>Número de espiras y cantidad de carga</h5>" +
+    "<p>Si en vez de una espira usas una bobina de <i>N</i> espiras, la fem es <i>N</i> veces mayor porque las espiras están en serie (por eso las dinamos y los transformadores usan bobinas). Hay un resultado curioso que cae en problemas: la <b>carga total</b> que circula por el circuito es Q = ∫I dt = N·|ΔΦ|/R, <b>independiente del tiempo</b> que tarde el cambio: un cambio lento da poca corriente durante mucho tiempo y uno rápido da mucha durante poco, pero la carga es la misma.</p>" +
+    ejemplo("Bobina en un campo que crece",
+      "Una bobina de 50 espiras de 20 cm² está en un campo perpendicular que crece uniformemente de 0 a 0,6 T en 0,3 s. Su resistencia es 4 Ω. Calcula la fem media, la intensidad y la carga que circula.",
+      ["<b>Datos:</b> <i>N</i> = 50; <i>S</i> = 20 cm² = 2,0·10<sup>−3</sup> m²; θ = 0°; Δ<i>B</i> = 0,6 T; Δ<i>t</i> = 0,3 s; <i>R</i> = 4 Ω.",
+       "<b>Variación del flujo (por espira):</b> ΔΦ = Δ<i>B</i>·<i>S</i> = 0,6·2,0·10<sup>−3</sup> = 1,2·10<sup>−3</sup> Wb.",
+       "<b>Fem:</b> |ε| = <i>N</i>·ΔΦ/Δ<i>t</i> = 50·1,2·10<sup>−3</sup>/0,3 = <b>0,20 V</b>.",
+       "<b>Intensidad:</b> <i>I</i> = ε/<i>R</i> = 0,20/4 = <b>0,050 A</b> (50 mA).",
+       "<b>Carga:</b> <i>Q</i> = <i>I</i>·Δ<i>t</i> = 0,050·0,3 = <b>1,5·10<sup>−2</sup> C</b>; también <i>Q</i> = <i>N</i>ΔΦ/<i>R</i> = 50·1,2·10<sup>−3</sup>/4 = 1,5·10<sup>−2</sup> C.",
+       "<b>Interpretación:</b> con 50 espiras la fem es 50 veces mayor que con una; con un campo de 0,6 T se obtienen sólo décimas de voltio porque el cambio es suave."]) +
+    "<h5>De la gráfica Φ(t) a la gráfica ε(t)</h5>" +
+    "<p>La <b>fem es menos la pendiente</b> de la gráfica del flujo. Un tramo con Φ creciente da una ε negativa constante; un tramo horizontal (Φ constante, aunque Φ sea grande) da ε = 0; un tramo decreciente da ε positiva. Si la gráfica Φ(t) es una recta, ε es una línea horizontal; si es una parábola, ε es una recta; si Φ es senoidal, ε también lo es, desfasada un cuarto de periodo. Practica con el simulador cambiando los valores de B en cada tramo.</p>" +
+    w("f2_faraday") +
+    "<h5>Varilla móvil: la fem de movimiento</h5>" +
+    "<p>Una varilla conductora de longitud <i>L</i> se desliza con velocidad <b>v</b> por dos carriles conectados por una resistencia, dentro de un campo <b>B</b> perpendicular al circuito. El área del circuito crece cada segundo en <i>L</i>·<i>v</i>, así que dΦ/dt = B·L·v y:</p>" +
+    "<div class='formula-wrap'><div class='formula'>|ε| = B·L·v &nbsp;&nbsp; I = ε/R &nbsp;&nbsp; F = B·I·L &nbsp;&nbsp; P = ε·I = F·v</div></div>" +
+    "<p>Es el mismo resultado visto desde la fuerza de Lorentz del tema 3: sobre los electrones de la varilla actúa <b>F</b> = q<b>v</b> × <b>B</b>, que los empuja a lo largo de la varilla, y el trabajo por unidad de carga a lo largo de L es v·B·L. El <b>sentido de la corriente</b> en la varilla es el de <b>v</b> × <b>B</b> (mano derecha, para la carga positiva), y la fuerza magnética sobre la varilla (F = I·<b>L</b> × <b>B</b>) <b>siempre se opone a v</b>: si no te lo crees, es Lenz otra vez, porque si la fuerza ayudara al movimiento la varilla aceleraría por sí sola y se generaría energía de la nada.</p>" +
+    "<p><b>Balance de energía.</b> Para mantener v constante tienes que empujar con una fuerza igual a B·I·L. La potencia mecánica que aportas (F·v = B·I·L·v) coincide con la eléctrica ε·I disipada en la resistencia. La inducción convierte trabajo mecánico en energía eléctrica sin crear ni destruir nada.</p>" +
+    ojo("<b>Si la varilla se mueve paralela a B, o si v es paralela a la varilla, no hay fem</b>: en la fórmula general ε = (<b>v</b> × <b>B</b>)·<b>L</b> los tres vectores deben ser mutuamente perpendiculares. Y si la varilla se mueve pero el circuito no está cerrado, hay ε entre sus extremos pero no corriente ni fuerza que la frene.") +
+    w("f2_varilla")
+  );
+
+  // ---------------------------------------------------------------- 3. Lenz
+  secciones[2] = env(
+    "<h5>Método para el sentido de la corriente inducida</h5>" +
+    "<p>La ley de Lenz es lo que da sentido al signo menos. Para aplicarla sin dudar, sigue siempre estos cuatro pasos:</p>" +
+    "<ol><li><b>¿Qué campo atraviesa la espira?</b> (entrando ⊗ o saliendo ⊙ del papel, o qué polo del imán está enfrente).</li>" +
+    "<li><b>¿Aumenta o disminuye el flujo?</b> (en módulo: si el imán se acerca, o B crece, o la espira entra en el campo, aumenta; si se aleja, B decrece o la espira sale, disminuye).</li>" +
+    "<li><b>El campo inducido se opone al cambio</b>: si el flujo <b>aumenta</b>, B inducido tiene sentido <b>contrario</b> al externo; si <b>disminuye</b>, <b>el mismo</b> sentido que el externo (para compensar la pérdida).</li>" +
+    "<li><b>Mano derecha</b>: pulgar en el sentido de B inducido (dentro de la espira) y los otros dedos te dan el sentido de la corriente: ⊙ ⇒ antihoraria; ⊗ ⇒ horaria.</li></ol>" +
+    tabla(["B externo", "Flujo", "B inducido", "Corriente"], [
+      ["entra ⊗", "aumenta", "sale ⊙", "antihoraria ↺"],
+      ["entra ⊗", "disminuye", "entra ⊗", "horaria ↻"],
+      ["sale ⊙", "aumenta", "entra ⊗", "horaria ↻"],
+      ["sale ⊙", "disminuye", "sale ⊙", "antihoraria ↺"]
+    ], "q3t") +
+    ojo("<b>Error clásico:</b> «la corriente inducida crea un campo opuesto al externo». Sólo es cierto si el flujo <i>aumenta</i>. Si el flujo disminuye, el campo inducido <b>refuerza</b> el externo. Lenz dice que se opone a la <i>variación</i> del flujo, no al campo.") +
+    "<h5>Con un imán</h5>" +
+    "<p>Si acercas el <b>polo norte</b> de un imán a una espira, la corriente inducida convierte la cara de la espira que mira al imán en otro polo norte: <b>repele</b> al imán (te cuesta acercarlo). Si lo alejas, la cara se convierte en polo sur y <b>lo atrae</b> (te cuesta alejarlo). Con el polo sur, al revés. En los dos casos la espira se opone al movimiento, y es <b>tu trabajo contra esa fuerza</b> el que acaba convertido en energía eléctrica (calor en la espira). Si Lenz fuera al revés, el imán sería empujado hacia la espira cada vez más deprisa y la corriente crecería sin que nadie pusiera energía: un móvil perpetuo. La conservación de la energía obliga al signo menos.</p>" +
+    "<h5>Lenz en la vida real</h5>" +
+    "<ul><li><b>Cocina de inducción:</b> una bobina bajo el cristal crea un campo alterno que induce corrientes en el fondo metálico de la sartén y la calienta (efecto Joule); el cristal apenas se calienta.</li>" +
+    "<li><b>Freno magnético</b> de atracciones y trenes: un imán que pasa junto a una placa metálica induce en ella corrientes (de Foucault) que frenan el movimiento sin contacto.</li>" +
+    "<li><b>Carga inalámbrica</b> del móvil y <b>micrófono dinámico</b>: un campo variable o una bobina en movimiento inducen la señal.</li>" +
+    "<li><b>Detector de metales</b> y <b>tarjeta de transporte</b>: la bobina del lector induce corriente en la antena de la tarjeta, que se alimenta y responde.</li></ul>" +
+    w("f2_lenz")
+  );
+
+  // ---------------------------------------------------------------- 4. Corriente alterna
+  secciones[3] = env(
+    "<h5>De la espira que gira a la fórmula</h5>" +
+    "<p>Una espira de área <i>S</i> gira con velocidad angular constante <i>ω</i> alrededor de un eje perpendicular a un campo uniforme <b>B</b>. El ángulo entre <b>B</b> y la normal es θ = <i>ωt</i> (tomamos θ = 0 en t = 0, con la espira de frente al campo). Para una bobina de <i>N</i> espiras:</p>" +
+    "<div class='formula-wrap'><div class='formula'>Φ(t) = N·B·S·cos ωt &nbsp;&nbsp; ε(t) = −dΦ/dt = N·B·S·ω·sen ωt = ε<sub>0</sub>·sen ωt</div></div>" +
+    "<p>con <b>ε<sub>0</sub> = N·B·S·ω</b> (valor máximo o amplitud), ω = 2π<i>f</i> = 2π/<i>T</i>. Observa tres cosas que se preguntan: (1) la fem máxima crece con N, B, S <b>y con la frecuencia</b>; (2) <b>Φ es máximo cuando ε = 0</b> (espira de frente a B: el flujo está en su máximo y por tanto no cambia en ese instante) y ε es máxima cuando Φ = 0 (espira paralela a B, donde el flujo cambia más deprisa); (3) la corriente cambia de sentido cada medio periodo.</p>" +
+    ojo("<b>Convención de fase.</b> Si el enunciado mide el ángulo desde el plano de la espira paralelo al campo, o si en t = 0 la espira está de canto, saldrá Φ = B·S·sen ωt y ε = ε₀·cos ωt. No hay una fórmula «correcta»: depende de dónde empiece el reloj. Lo que no cambia es ε₀ = N·B·S·ω y el desfase de 90° entre Φ y ε. En la PAU suelen darte ε(t) ya escrita, o decirte que en t = 0 la espira está perpendicular al campo.") +
+    "<h5>Valor eficaz</h5>" +
+    "<p>Una tensión alterna sube y baja, y su valor medio es cero. Para comparar con la continua se usa el <b>valor eficaz</b>: el de la tensión continua que calentaría una resistencia igual que la alterna. Para una sinusoide es <b>ε<sub>ef</sub> = ε<sub>0</sub>/√2 ≈ 0,707·ε<sub>0</sub></b>. Los 220 V de un enchufe son eficaces: el valor máximo es 220·√2 ≈ 311 V. Los voltímetros y amperímetros de alterna dan valores eficaces. Con una resistencia <i>R</i>, la potencia media es P<sub>m</sub> = ε<sub>ef</sub>²/<i>R</i>.</p>" +
+    "<h5>Dínamo, alternador y red eléctrica</h5>" +
+    "<p>Un <b>alternador</b> (central eléctrica, coche) genera ε senoidal; una <b>dínamo</b> añade un conmutador que invierte las conexiones cada media vuelta y da una corriente de un solo sentido, pero pulsante. La red europea tiene <i>f</i> = 50 Hz: la espira del generador da 50 vueltas por segundo y la corriente se anula 100 veces por segundo (por eso una bombilla antigua «parpadea» pero no se nota). Un <b>motor</b> eléctrico es el proceso inverso (tema 3): corriente ⇒ par de giro; un generador: giro ⇒ corriente. De hecho, un motor que gira genera una fem que se opone a la tensión que lo alimenta (fuerza contraelectromotriz): otra vez Lenz.</p>" +
+    ejemplo("Valores medios en medio giro",
+      "Una espira de 100 cm² gira a 50 Hz en un campo de 0,2 T. ¿Cuánto vale la fem máxima y cuál es el valor medio de |ε| durante un cuarto de vuelta, desde Φ máximo hasta Φ = 0?",
+      ["<b>Fem máxima:</b> ω = 2π·50 = 100π rad/s = 314 rad/s; ε<sub>0</sub> = <i>B</i>·<i>S</i>·ω = 0,2·0,01·314,2 = <b>0,628 V</b> (con N = 1).",
+       "<b>Media en T/4:</b> el flujo pasa de <i>B·S</i> = 2·10<sup>−3</sup> Wb a 0 en <i>T</i>/4 = 5 ms: |ε|<sub>m</sub> = 2·10<sup>−3</sup>/0,005 = <b>0,40 V</b>.",
+       "<b>Interpretación:</b> la media (0,40 V) es 2ε₀/π ≈ 0,64·ε₀, no ε₀; no confundas valor medio de un cuarto de vuelta (0,40 V), valor eficaz (0,444 V) y valor máximo (0,628 V)."]) +
+    w("f2_alternador")
+  );
+
+  // ---------------------------------------------------------------- 5. Transformadores
+  secciones[4] = env(
+    "<h5>Cómo funciona</h5>" +
+    "<p>Un transformador son dos bobinas (<b>primario</b> con N<sub>1</sub> espiras y <b>secundario</b> con N<sub>2</sub>) arrolladas sobre un mismo núcleo de hierro que conduce el flujo. La corriente alterna del primario crea un flujo variable Φ(t) que atraviesa también el secundario. Como es el <b>mismo flujo</b> en ambas bobinas, las fem son ε<sub>1</sub> = −N<sub>1</sub>·dΦ/dt y ε<sub>2</sub> = −N<sub>2</sub>·dΦ/dt, y al dividir:</p>" +
+    "<div class='formula-wrap'><div class='formula'>V<sub>2</sub>/V<sub>1</sub> = N<sub>2</sub>/N<sub>1</sub> &nbsp;&nbsp; (ideal) I<sub>1</sub>/I<sub>2</sub> = N<sub>2</sub>/N<sub>1</sub> &nbsp;&nbsp; V<sub>1</sub>·I<sub>1</sub> = V<sub>2</sub>·I<sub>2</sub></div></div>" +
+    tabla(["", "Elevador", "Reductor"], [
+      ["Espiras", "N₂ &gt; N₁", "N₂ &lt; N₁"],
+      ["Tensión", "V₂ &gt; V₁", "V₂ &lt; V₁"],
+      ["Intensidad", "I₂ &lt; I₁", "I₂ &gt; I₁"],
+      ["Potencia (ideal)", "P₂ = P₁", "P₂ = P₁"],
+      ["Dónde se usa", "salida de la central", "cargador del móvil, barrio, enchufe"]
+    ], "q3t") +
+    ojo("<b>Un transformador no multiplica la energía.</b> Si la tensión sube, la intensidad baja en la misma proporción: V·I se conserva (en uno real, P₂ es un 1–5 % menor por el calor en las bobinas y el núcleo). Y <b>sólo funciona con corriente alterna</b>: con continua, Φ es constante, dΦ/dt = 0 y no se induce nada en el secundario. Por eso, al enchufar un transformador a una pila, sólo notarás un cambio al conectar o desconectar.") +
+    "<h5>Por qué alta tensión para transportar energía</h5>" +
+    "<p>Una central entrega una potencia P a una tensión V: la línea transporta una corriente I = P/V. Como los cables tienen resistencia <i>R</i>, se pierde por efecto Joule <b>P<sub>pérdida</sub> = I²·R = P²R/V²</b>. Si multiplicas la tensión por 10, la intensidad se divide por 10 y las pérdidas <b>por 100</b>. De ahí el esquema: un transformador <i>elevador</i> a la salida de la central (cientos de kV), líneas de alta tensión, y transformadores <i>reductores</i> sucesivos hasta los 230 V de tu casa.</p>" +
+    ejemplo("Dos tensiones para la misma línea",
+      "Una línea de resistencia 10 Ω transporta 2 MW. Calcula la intensidad y la potencia perdida si se transporta a 20 kV y a 200 kV.",
+      ["<b>Datos:</b> <i>P</i> = 2·10<sup>6</sup> W; <i>R</i> = 10 Ω.",
+       "<b>A 20 kV:</b> <i>I</i> = <i>P</i>/<i>V</i> = 2·10<sup>6</sup>/2·10<sup>4</sup> = 100 A; <i>P</i><sub>pérd</sub> = <i>I</i>²<i>R</i> = 100²·10 = <b>1,0·10<sup>5</sup> W</b> (100 kW, un 5 %).",
+       "<b>A 200 kV:</b> <i>I</i> = 2·10<sup>6</sup>/2·10<sup>5</sup> = 10 A; <i>P</i><sub>pérd</sub> = 10²·10 = <b>1,0·10<sup>3</sup> W</b> (1 kW, un 0,05 %).",
+       "<b>Interpretación:</b> tensión ×10 ⇒ pérdidas ÷100. Se pierde cien veces menos energía, a costa de aislar bien los cables."]) +
+    w("f2_transformador") + w("f2_linea")
+  );
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Autoinducción", html: env(
+    "<p>Hasta ahora el flujo lo variaba algo externo (un imán, otra bobina). Pero una bobina por la que pasa una corriente <b>crea su propio campo</b>, y ese campo crea un flujo a través de ella misma. Si la corriente cambia, el flujo propio cambia y se induce una fem <b>en la propia bobina</b>: es la <b>autoinducción</b>. El flujo propio es proporcional a la intensidad:</p>" +
+    "<div class='formula-wrap'><div class='formula'>Φ = L·I &nbsp;&nbsp; ε<sub>L</sub> = −L·dI/dt (media: −L·ΔI/Δt) &nbsp;&nbsp; E = ½·L·I²</div></div>" +
+    "<p><i>L</i> es el <b>coeficiente de autoinducción</b> y depende sólo de la geometría (y del núcleo). Para un solenoide largo de N espiras, área S y longitud ℓ: <b>L = μ₀·N²·S/ℓ</b> (porque B = μ₀NI/ℓ y Φ total = N·B·S). El signo menos es Lenz: <b>la bobina se opone a los cambios de corriente</b>. Al cerrar el interruptor, ε<sub>L</sub> es contraria a la pila y retrasa la subida de la corriente; al abrirlo, ε<sub>L</sub> tiene el sentido de la corriente que cae e intenta mantenerla (por eso salta una chispa al desenchufar algo con bobina). Es la «inercia eléctrica», igual que la masa es la inercia mecánica.</p>" +
+    "<p>La energía almacenada en el campo de la bobina es <b>E = ½·L·I²</b>: es el trabajo que hace la pila contra la fem autoinducida mientras la corriente sube de 0 a I (se devuelve al circuito cuando la corriente cae). Se habla también de <b>inducción mutua</b>: una bobina induce fem en otra; ése es el principio del transformador.</p>" +
+    ejemplo("Solenoide y corriente variable",
+      "Un solenoide de 500 espiras, 20 cm² de sección y 25 cm de longitud se recorre por una corriente que pasa de 0 a 4 A en 20 ms. Calcula su autoinducción, la fem autoinducida y la energía almacenada al final.",
+      ["<b>Datos:</b> <i>N</i> = 500; <i>S</i> = 2,0·10<sup>−3</sup> m²; ℓ = 0,25 m; Δ<i>I</i> = 4 A; Δ<i>t</i> = 0,020 s; <i>μ</i><sub>0</sub> = 4π·10<sup>−7</sup>.",
+       "<b>Autoinducción:</b> <i>L</i> = μ₀N²S/ℓ = 4π·10<sup>−7</sup>·500²·2,0·10<sup>−3</sup>/0,25 = <b>2,51·10<sup>−3</sup> H</b> (2,51 mH).",
+       "<b>Fem:</b> |ε<sub>L</sub>| = <i>L</i>·Δ<i>I</i>/Δ<i>t</i> = 2,51·10<sup>−3</sup>·4/0,020 = <b>0,503 V</b>, de sentido contrario a la corriente que crece.",
+       "<b>Energía:</b> <i>E</i> = ½·<i>L</i>·<i>I</i>² = 0,5·2,51·10<sup>−3</sup>·16 = <b>2,01·10<sup>−2</sup> J</b>.",
+       "<b>Interpretación:</b> sólo se inducen 0,5 V, pero si abres el circuito en 0,1 ms en vez de 20 ms, ε<sub>L</sub> = 2,51·10<sup>−3</sup>·4/10<sup>−4</sup> ≈ 101 V: por eso aparecen chispas al abrir circuitos con bobinas."]) +
+    w("f2_autoind")) });
+
+  nuevas.push({ h: "7. Problema PAU 1: espira en un campo variable", html: env(
+    ejemplo("Flujo, fem, intensidad y sentido",
+      "Una bobina de 10 espiras circulares de 5 cm de radio, resistencia total 2 Ω, está en un campo magnético uniforme, perpendicular a su plano y entrando en el papel, cuyo valor es <i>B</i>(<i>t</i>) = 0,2·<i>t</i>² (T, con <i>t</i> en s). Calcula: a) el flujo a través de una espira en <i>t</i> = 2 s; b) la fem inducida en <i>t</i> = 2 s; c) la intensidad; d) el sentido de la corriente.",
+      ["<b>Datos:</b> <i>N</i> = 10; <i>r</i> = 0,05 m ⇒ <i>S</i> = π·0,05² = 7,85·10<sup>−3</sup> m²; <i>R</i> = 2 Ω; θ = 0° (B ∥ normal). <b>Esquema:</b> espira en el papel, B entrando ⊗, creciendo con t.",
+       "<b>a) Flujo por espira:</b> en t = 2 s, <i>B</i> = 0,2·2² = 0,80 T. Φ = <i>B</i>·<i>S</i>·cos 0° = 0,80·7,85·10<sup>−3</sup> = <b>6,28·10<sup>−3</sup> Wb</b>.",
+       "<b>b) Fem:</b> el flujo total es <i>N</i>·<i>B</i>(<i>t</i>)·<i>S</i> = 10·0,2·<i>t</i>²·<i>S</i>; derivando, ε = −<i>N</i>·<i>S</i>·d<i>B</i>/d<i>t</i> = −10·7,85·10<sup>−3</sup>·0,4·<i>t</i>. En t = 2 s: ε = −10·7,85·10<sup>−3</sup>·0,8 = <b>−6,28·10<sup>−2</sup> V</b> (módulo 0,063 V). Atención: aquí sí hay que derivar; no valen valores medios.",
+       "<b>c) Intensidad:</b> |<i>I</i>| = |ε|/<i>R</i> = 6,28·10<sup>−2</sup>/2 = <b>3,14·10<sup>−2</sup> A</b>.",
+       "<b>d) Sentido (Lenz):</b> el campo externo entra (⊗) y su módulo crece ⇒ el flujo aumenta ⇒ el campo inducido sale (⊙) para oponerse ⇒ con la mano derecha, la corriente es <b>antihoraria</b>.",
+       "<b>Interpretación:</b> la fem crece con el tiempo porque dB/dt = 0,4t crece; y el signo negativo de ε = −dΦ/dt es coherente con haber tomado la normal entrante (paralela a B, Φ &gt; 0 y creciente): ε &lt; 0 significa sentido contrario al que daría la mano derecha con esa normal, es decir, antihorario."])) });
+
+  nuevas.push({ h: "8. Problema PAU 2: alternador", html: env(
+    ejemplo("Fem alterna de una bobina que gira",
+      "Una bobina rectangular de 200 espiras y lados 10 cm × 5 cm gira a 50 Hz alrededor de un eje perpendicular a un campo uniforme de 0,2 T. En t = 0 la bobina está perpendicular al campo. Calcula: a) la expresión de la fem inducida; b) su valor eficaz; c) la fem en t = 1 ms; d) el primer instante en que la fem es máxima.",
+      ["<b>Datos:</b> <i>N</i> = 200; <i>S</i> = 0,10·0,05 = 5,0·10<sup>−3</sup> m²; <i>B</i> = 0,2 T; <i>f</i> = 50 Hz ⇒ ω = 2π·50 = 314,2 rad/s.",
+       "<b>a) Expresión:</b> en t = 0, θ = 0 ⇒ Φ = N·B·S·cos ωt y ε(t) = N·B·S·ω·sen ωt. ε<sub>0</sub> = 200·0,2·5,0·10<sup>−3</sup>·314,2 = <b>62,8 V</b>; ε(t) = <b>62,8·sen(314,2·t)</b> (V).",
+       "<b>b) Valor eficaz:</b> ε<sub>ef</sub> = ε<sub>0</sub>/√2 = 62,8/1,414 = <b>44,4 V</b>.",
+       "<b>c) t = 1 ms:</b> ωt = 314,16·0,001 = 0,3142 rad = 18° ⇒ ε = 62,83·sen 18° = <b>19,4 V</b> (calculadora en radianes, ¡o convierte a grados!).",
+       "<b>d) Primer máximo:</b> sen ωt = 1 ⇒ ωt = π/2 ⇒ <i>t</i> = <i>T</i>/4 = 1/(4·50) = <b>5,0 ms</b>.",
+       "<b>Interpretación:</b> con una sola bobina se obtienen unas decenas de voltios; en un alternador real, el rotor tiene muchas espiras, campo intenso (electroimán) y gira más deprisa para llegar a miles de voltios."])) });
+
+  nuevas.push({ h: "9. Problema PAU 3: varilla en carriles", html: env(
+    ejemplo("Varilla móvil: fem, corriente, fuerza y potencia",
+      "Una varilla conductora de 0,40 m se desliza sobre dos carriles horizontales unidos por una resistencia de 2 Ω, con velocidad constante de 6 m/s hacia la derecha, en un campo uniforme de 0,5 T perpendicular al plano del circuito y saliendo hacia ti (⊙). La resistencia de varilla y carriles es despreciable. Calcula: a) la fem; b) la intensidad y su sentido; c) la fuerza que hay que aplicar para mantener la velocidad; d) la potencia disipada y la que aportas.",
+      ["<b>Datos:</b> <i>L</i> = 0,40 m; <i>v</i> = 6 m/s; <i>B</i> = 0,5 T; <i>R</i> = 2 Ω. <b>Esquema:</b> el circuito queda a la izquierda de la varilla; al moverse a la derecha su área crece.",
+       "<b>a) Fem:</b> ε = <i>B</i>·<i>L</i>·<i>v</i> = 0,5·0,40·6 = <b>1,2 V</b>.",
+       "<b>b) Intensidad:</b> <i>I</i> = ε/<i>R</i> = 1,2/2 = <b>0,60 A</b>. <b>Sentido:</b> el flujo saliente aumenta ⇒ B inducido entrante ⇒ corriente <b>horaria</b>; en la varilla va hacia abajo (comprobación: <b>v</b> × <b>B</b> con v = +x y B = +z da −y).",
+       "<b>c) Fuerza:</b> sobre la varilla actúa <i>F</i><sub>m</sub> = <i>B</i>·<i>I</i>·<i>L</i> = 0,5·0,60·0,40 = <b>0,12 N</b>, dirigida a la izquierda (opuesta a v); para mantener la velocidad hay que aplicar <b>0,12 N a la derecha</b>.",
+       "<b>d) Potencias:</b> disipada en R: ε·<i>I</i> = 1,2·0,6 = 0,72 W (o I²R = 0,36·2). Aportada: <i>F</i>·<i>v</i> = 0,12·6 = <b>0,72 W</b>. Coinciden: conservación de la energía.",
+       "<b>Interpretación:</b> si dejas de empujar, la fuerza magnética frena la varilla hasta pararla y toda su energía cinética se convierte en calor en la resistencia."])) });
+
+  nuevas.push({ h: "10. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid, la inducción suele aparecer como una <b>cuestión</b> («razone el sentido de la corriente», «¿por qué el transformador no funciona con continua?») o como un <b>problema</b> con espira en campo variable, espira girando o varilla móvil, a menudo con una gráfica Φ(t) o ε(t). Patrones más repetidos:</p>" +
+    tabla(["Pregunta típica", "Lo que hay que decir"], [
+      ["Enuncie la ley de Faraday-Lenz.", "ε = −dΦ/dt: la fem es menos la rapidez de variación del flujo; el signo (Lenz) indica que la corriente inducida se opone a la variación del flujo."],
+      ["Sentido de la corriente al acercar un imán", "Flujo aumenta ⇒ B inducido contrario ⇒ la cara de la espira se comporta como el mismo polo que se acerca (repele); mano derecha."],
+      ["¿Hay corriente si B es grande pero constante?", "No: sólo importa dΦ/dt; Φ constante ⇒ ε = 0."],
+      ["Gráfica Φ(t): ¿cuándo es mayor la fem?", "Donde la pendiente sea mayor en módulo; donde Φ es constante, ε = 0."],
+      ["Espira que gira: ¿cuándo es máxima la fem?", "Cuando Φ = 0 (espira paralela a B) y cambia más deprisa; ε₀ = N·B·S·ω."],
+      ["¿Por qué no funciona con corriente continua el transformador?", "Φ constante ⇒ dΦ/dt = 0 ⇒ sin fem en el secundario."],
+      ["¿Por qué se transporta a alta tensión?", "P = V·I fija: más V ⇒ menos I ⇒ menos pérdidas I²R."],
+      ["Varilla móvil: ¿por qué hay que empujar?", "La corriente inducida sufre una fuerza B·I·L opuesta a v (Lenz); tu trabajo se convierte en energía eléctrica."]
+    ], "q3t") +
+    "<h5>Plantilla para responder bien</h5>" +
+    "<ol><li><b>Dibujo</b>: B (⊗/⊙), sentido de la normal que eliges, cómo cambia el flujo.</li><li><b>Flujo</b>: escribe Φ(t) con las magnitudes del problema (sin números).</li><li><b>Ley</b>: ε = −N·dΦ/dt; deriva o toma ΔΦ/Δt.</li><li><b>Número con unidades</b> y, si piden I, I = ε/R.</li><li><b>Sentido</b> con Lenz en dos frases: «el flujo aumenta/disminuye ⇒ B inducido…».</li><li><b>Comprueba</b>: el orden de magnitud y que has pasado cm² a m² y mT a T.</li></ol>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis4a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 4 (parte B): Inducción electromagnética
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes: μ₀ = 4π·10⁻⁷ T·m/A; f de la red 50 Hz; g = 9,8 m/s² (en el ejercicio q8 se acepta también 9,81).
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t4.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t4/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "<b>Φ = B·S·cos θ</b>, con θ el ángulo entre B y la <b>normal</b> a la superficie; se mide en weber (Wb = T·m²). Es máximo con B perpendicular a la espira y nulo con B paralelo a ella.",
+    "<b>Faraday:</b> ε = −N·dΦ/dt (media: −N·ΔΦ/Δt). Sólo importa que el flujo <b>cambie</b> (por B, por S o por θ); un flujo grande pero constante no induce nada. En una gráfica Φ(t), ε es menos la pendiente.",
+    "<b>Lenz:</b> la corriente inducida crea un campo que se opone a la <b>variación</b> del flujo (contrario al externo si el flujo aumenta, igual si disminuye); es la conservación de la energía. Varilla móvil: <b>ε = B·L·v</b>, I = ε/R y fuerza frenadora F = B·I·L.",
+    "<b>Espira que gira</b> (ω = 2πf): Φ = N·B·S·cos ωt y <b>ε = N·B·S·ω·sen ωt</b>; ε₀ = N·B·S·ω y valor eficaz ε₀/√2. Φ y ε están desfasados 90°.",
+    "<b>Transformador:</b> V₂/V₁ = N₂/N₁ = I₁/I₂ y P₁ = P₂ (ideal); sólo con alterna. Se transporta a alta tensión porque P_pérdida = I²R = P²R/V². <b>Autoinducción:</b> ε = −L·ΔI/Δt, E = ½LI²."
+  ];
+
+  var vistazo = {
+    titulo: "Inducción electromagnética",
+    autores: [
+      { n: "Qué estudia", f: "cómo un flujo magnético que varía induce una fem y una corriente en un circuito", l: "Φ (Wb) · ε (V) · I (A) · L (H) · f (Hz) · N" },
+      { n: "Faraday", f: "1831", l: "descubre la inducción con una bobina y un imán" },
+      { n: "Henry", f: "1831", l: "la observa de forma independiente en EE. UU." },
+      { n: "Lenz", f: "1834", l: "regla del sentido de la corriente inducida" },
+      { n: "Maxwell", f: "1865", l: "unifica electricidad, magnetismo y luz" }
+    ],
+    obras: ["1 Wb = 1 T·m²", "1 V = 1 Wb/s", "1 H = 1 V·s/A", "μ₀ = 4π·10⁻⁷ T·m/A"],
+    bloques: [
+      { t: "Flujo magnético", frases: ["<b>Φ = B·S·cos θ</b> (θ entre B y la normal).", "Unidad: weber, 1 Wb = 1 T·m².", "Para N espiras: flujo total N·Φ."],
+        tabla: { cab: ["θ", "Φ"], filas: [["0°", "B·S (máx.)"], ["90°", "0"], ["180°", "−B·S"]] } },
+      { t: "Faraday y Lenz", frases: ["<b>ε = −N·dΦ/dt</b>; media: −N·ΔΦ/Δt.", "Sólo cuenta la variación (B, S o θ).", "Lenz: la corriente se opone a la variación del flujo."],
+        tabla: { cab: ["Flujo", "B inducido"], filas: [["aumenta", "contrario al externo"], ["disminuye", "igual al externo"]] } },
+      { t: "Varilla móvil", frases: ["<b>ε = B·L·v</b>; <b>I = ε/R</b>.", "Fuerza frenadora <b>F = B·I·L</b>, opuesta a v.", "Potencia: ε·I = F·v."] },
+      { t: "Espira que gira", frases: ["<b>Φ = N·B·S·cos ωt</b>; <b>ε = N·B·S·ω·sen ωt</b>.", "<b>ε₀ = N·B·S·ω</b>; valor eficaz ε₀/√2.", "Φ máximo ⇒ ε = 0 (desfase de 90°)."],
+        tabla: { cab: ["Posición", "Φ · ε"], filas: [["B ⊥ espira", "Φ máx. · ε = 0"], ["B ∥ espira", "Φ = 0 · ε máx."]] } },
+      { t: "Transformador", frases: ["<b>V₂/V₁ = N₂/N₁ = I₁/I₂</b>; P₁ = P₂.", "Sólo corriente alterna.", "Alta tensión ⇒ menos I ⇒ menos pérdidas I²R."],
+        tabla: { cab: ["Elevador", "Reductor"], filas: [["N₂ &gt; N₁", "N₂ &lt; N₁"], ["V₂ &gt; V₁, I₂ &lt; I₁", "V₂ &lt; V₁, I₂ &gt; I₁"]] } },
+      { t: "Autoinducción", frases: ["<b>Φ = L·I</b>; <b>ε = −L·ΔI/Δt</b>.", "Solenoide: <b>L = μ₀N²S/ℓ</b>.", "Energía almacenada: <b>E = ½·L·I²</b>."] }
+    ],
+    resumen: [
+      "La inducción necesita un flujo que <b>varíe</b>; el signo menos (Lenz) es la conservación de la energía.",
+      "Espira girando: <b>ε₀ = N·B·S·ω</b>; el voltímetro marca el valor eficaz ε₀/√2.",
+      "Transformador ideal: lo que sube en tensión baja en intensidad; con continua no funciona.",
+      "Para mover una varilla (o un imán) hay que hacer trabajo: se convierte en energía eléctrica."
+    ],
+    conecta: [
+      { con: "Tema 3 (campo magnético):", rel: "la fuerza de Lorentz explica ε = B·L·v; motor y generador son procesos inversos." },
+      { con: "Tema 5 (ondas):", rel: "Maxwell: campos que varían se inducen entre sí y dan la onda electromagnética." },
+      { con: "Mates II (derivadas, trigonometría) y FyQ I (energía, efecto Joule):", rel: "ε = −dΦ/dt; ε = ε₀ sen ωt; conservación de la energía." }
+    ],
+    claves: [
+      ["Flujo magnético", "Φ = B·S·cos θ; número de «líneas» que atraviesan la superficie"],
+      ["Weber (Wb)", "unidad de flujo: 1 Wb = 1 T·m² = 1 V·s"],
+      ["Ley de Faraday", "ε = −N·dΦ/dt: la fem es menos la rapidez de variación del flujo"],
+      ["Ley de Lenz", "la corriente inducida se opone a la variación del flujo que la produce"],
+      ["Fem de movimiento", "ε = B·L·v para una varilla que se mueve perpendicular a B"],
+      ["Valor eficaz", "valor de la continua que da la misma potencia: ε₀/√2"],
+      ["Alternador", "bobina que gira en un campo y genera ε = ε₀·sen ωt"],
+      ["Transformador", "dos bobinas sobre un núcleo: V₂/V₁ = N₂/N₁, sólo con alterna"],
+      ["Autoinducción", "fem inducida en una bobina por la variación de su propia corriente"],
+      ["Henrio (H)", "unidad de L: 1 H = 1 V·s/A"]
+    ],
+    cita: { txt: "El flujo manda: sin variación del flujo no hay fem; el signo menos garantiza que no se crea energía.", autor: "Dato para recordar", obra: "ε = −dΦ/dt" }
+  };
+
+  var datos = {
+    quiz1: { titulo: "Test: inducción electromagnética", preguntas: [
+      { q: "Una espira está en un campo magnético uniforme de 1 T que no cambia en el tiempo. La fem inducida es…", op: ["cero", "máxima, porque B es grande", "proporcional a B·S", "depende de la resistencia"], ok: 0, porque: "ε = −dΦ/dt: con Φ constante no hay fem, sea grande o pequeño." },
+      { q: "El flujo de B a través de una espira es máximo cuando…", op: ["B es perpendicular al plano de la espira", "B es paralelo al plano de la espira", "B forma 45° con la normal", "la espira está en reposo"], ok: 0, porque: "Φ = B·S·cos θ vale B·S con θ = 0° (B ∥ normal ⇒ B ⊥ plano)." },
+      { q: "Se acerca el polo norte de un imán a una espira. La cara de la espira que mira al imán se comporta como un polo…", op: ["norte (repele al imán)", "sur (atrae al imán)", "ninguno", "depende de la resistencia de la espira"], ok: 0, porque: "El flujo aumenta; el campo inducido es contrario ⇒ polo norte enfrente, que repele (Lenz)." },
+      { q: "Una espira sale de una región con B entrando en el papel. La corriente inducida es…", op: ["horaria", "antihoraria", "nula", "alterna"], ok: 0, porque: "El flujo entrante disminuye; el campo inducido tiene el mismo sentido (entrante) ⇒ corriente horaria." },
+      { q: "Una espira gira con ω constante en un B uniforme. En el instante en que Φ es máximo, la fem es…", op: ["cero", "máxima", "la mitad de la máxima", "negativa"], ok: 0, porque: "ε = −dΦ/dt y en un máximo de Φ la derivada vale 0 (ε = ε₀ sen ωt con cos ωt = 1)." },
+      { q: "Si se duplica la frecuencia de giro de un alternador (con N, B y S fijos), ε₀…", op: ["se duplica", "se reduce a la mitad", "no cambia", "se cuadruplica"], ok: 0, porque: "ε₀ = N·B·S·ω es proporcional a ω." },
+      { q: "¿Por qué no funciona un transformador con corriente continua?", op: ["porque el flujo es constante y no se induce fem", "porque no hay resistencia", "porque la corriente continua es muy débil", "porque el núcleo se funde"], ok: 0, porque: "Con I constante, Φ constante y dΦ/dt = 0 ⇒ ε₂ = 0." },
+      { q: "Al transportar la misma potencia a una tensión diez veces mayor, las pérdidas por efecto Joule en la línea…", op: ["se dividen por 100", "se dividen por 10", "se multiplican por 10", "no cambian"], ok: 0, porque: "I = P/V baja 10 veces y P_pérd = I²R baja 100 veces." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«Una espira de 50 cm² a 30° del campo (el plano forma 30° con B) tiene Φ = B·S·cos 30°».", op: ["Debe usarse el ángulo con la normal: θ = 60° y Φ = B·S·cos 60°", "Es correcto", "Debe ser sen 60°", "Falta multiplicar por 2"], ok: 0, porque: "θ es el ángulo entre B y la normal, no con el plano." },
+      { q: "«S = 40 cm², B = 0,5 T ⇒ Φ = 0,5·40 = 20 Wb».", op: ["Hay que pasar cm² a m²: 4·10⁻³ m² ⇒ Φ = 2·10⁻³ Wb", "Es correcto", "El flujo se mide en tesla", "Falta dividir entre 2"], ok: 0, porque: "1 cm² = 10⁻⁴ m²: error de unidades que cuesta 4 órdenes de magnitud." },
+      { q: "«Un imán se aleja de la espira: el campo inducido es opuesto al del imán».", op: ["Si el flujo disminuye, el campo inducido tiene el mismo sentido que el del imán", "Es correcto: siempre es opuesto", "No hay campo inducido", "Depende del tamaño de la espira"], ok: 0, porque: "Lenz se opone a la variación: si baja el flujo, la espira intenta mantenerlo." },
+      { q: "«La fem de una bobina de 100 espiras es ε = −ΔΦ/Δt, con ΔΦ de una sola espira».", op: ["Falta el factor N: ε = −N·ΔΦ/Δt", "Es correcto", "Sobra el signo", "Hay que dividir por N"], ok: 0, porque: "Las N espiras están en serie y las fem se suman." },
+      { q: "«Una tensión alterna de 311 V de amplitud se mide con un voltímetro: marca 311 V».", op: ["Marca el valor eficaz: 311/√2 ≈ 220 V", "Marca 311·√2 V", "Marca 0 V (valor medio)", "Es correcto"], ok: 0, porque: "El voltímetro de alterna da el valor eficaz ε₀/√2." },
+      { q: "«Si el transformador eleva la tensión de 220 V a 2 200 V, la intensidad también se multiplica por 10».", op: ["La intensidad se divide por 10: P = V·I se conserva", "Es correcto", "La intensidad no cambia", "Se multiplica por 100"], ok: 0, porque: "V₁I₁ = V₂I₂ en el transformador ideal." },
+      { q: "«ε = N·B·S·sen(ωt) con f = 50 Hz, y ω = 50 rad/s».", op: ["ω = 2πf = 314 rad/s; no es la frecuencia en hercios", "Es correcto", "ω = f/2π", "ω = 100 rad/s"], ok: 0, porque: "Confundir f con ω es un error clásico: ω = 2π·f." }
+    ] },
+    tj1: { titulo: "Tarjetas: inducción electromagnética", cartas: [
+      { a: "Flujo magnético (superficie plana, B uniforme)", b: "Φ = B·S·cos θ, θ entre B y la normal; 1 Wb = 1 T·m²" },
+      { a: "Ley de Faraday-Henry", b: "ε = −N·dΦ/dt; media: ε = −N·ΔΦ/Δt" },
+      { a: "Tres formas de variar el flujo", b: "cambiar B, cambiar S o cambiar el ángulo θ" },
+      { a: "Ley de Lenz", b: "la corriente inducida se opone a la variación del flujo (conservación de la energía)" },
+      { a: "Flujo aumenta / disminuye: campo inducido", b: "aumenta ⇒ contrario al externo; disminuye ⇒ del mismo sentido" },
+      { a: "Fem en una varilla móvil", b: "ε = B·L·v; I = ε/R; F = B·I·L opuesta a v; P = ε·I = F·v" },
+      { a: "Espira girando con ω", b: "Φ = N·B·S·cos ωt; ε = N·B·S·ω·sen ωt; ε₀ = N·B·S·ω" },
+      { a: "Valor eficaz", b: "ε_ef = ε₀/√2 ≈ 0,707·ε₀ (220 V eficaces ⇒ 311 V de pico)" },
+      { a: "Relación entre ω, f y T", b: "ω = 2πf = 2π/T" },
+      { a: "Transformador ideal", b: "V₂/V₁ = N₂/N₁ = I₁/I₂; P₁ = P₂; sólo con alterna" },
+      { a: "Pérdidas en una línea", b: "P = I²R = P²R/V²: tensión ×10 ⇒ pérdidas ÷100" },
+      { a: "Autoinducción", b: "Φ = L·I; ε = −L·ΔI/Δt; 1 H = 1 V·s/A" },
+      { a: "Autoinducción de un solenoide", b: "L = μ₀N²S/ℓ" },
+      { a: "Energía de una bobina", b: "E = ½·L·I²" }
+    ] },
+    emp1: { titulo: "Magnitud y unidad", consigna: "Une cada magnitud con su unidad en el SI.", pares: [
+      ["Flujo magnético Φ", "Wb = T·m²"],
+      ["Fem inducida ε", "V = Wb/s"],
+      ["Campo magnético B", "T"],
+      ["Autoinducción L", "H = V·s/A"],
+      ["Velocidad angular ω", "rad/s"],
+      ["Frecuencia f", "Hz"]
+    ] },
+    cla1: { titulo: "¿Qué cambia el flujo?", consigna: "Clasifica cada situación según lo que varía en Φ = B·S·cos θ.", categorias: ["Varía B", "Varía S", "Varía θ"], items: [
+      { t: "Se acerca un imán a una bobina fija", c: 0 }, { t: "Se conecta un electroimán que estaba apagado", c: 0 },
+      { t: "Una varilla desliza por los carriles", c: 1 }, { t: "Una espira entra en la región del campo", c: 1 },
+      { t: "Una espira gira en un campo uniforme", c: 2 }, { t: "Una dínamo de bicicleta en marcha", c: 2 }
+    ] },
+    orden1: { titulo: "Sentido de la corriente inducida: los pasos", consigna: "Ordena el método de la ley de Lenz.", items: [
+      { t: "Identifica el campo externo que atraviesa la espira (⊗ o ⊙)." },
+      { t: "Decide si el flujo aumenta o disminuye." },
+      { t: "Si aumenta, el campo inducido es contrario; si disminuye, del mismo sentido." },
+      { t: "Con la mano derecha, deduce el sentido de la corriente (pulgar en B inducido)." },
+      { t: "Calcula el módulo con ε = −N·ΔΦ/Δt e I = ε/R." },
+      { t: "Comprueba con la energía: la fuerza o el campo se opone al cambio." }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTE = " (μ<sub>0</sub> = 4π·10<sup>−7</sup> T·m/A)";
+
+  // ---- nivel 1
+  X("a1", 1, "Una espira de 50 cm² está en un campo uniforme de 0,4 T, perpendicular a su plano. Calcula el flujo magnético.", "Φ =", 0.002, "Wb", ["S = 50 cm² = 5·10⁻³ m².", "Φ = B·S·cos 0° = 0,4·5·10⁻³."], "Φ = 2·10⁻³ Wb", { ph: "2*10^-3" });
+  X("a2", 1, "Una espira de 0,02 m² está en un campo de 0,5 T y la normal forma 60° con el campo. Calcula el flujo.", "Φ =", 0.005, "Wb", ["Φ = B·S·cos θ = 0,5·0,02·cos 60°.", "cos 60° = 0,5."], "Φ = 5·10⁻³ Wb", { ph: "5*10^-3" });
+  X("a4", 1, "El flujo que atraviesa una espira baja de 0,06 Wb a 0,02 Wb en 0,2 s. Calcula el módulo de la fem media inducida.", "|ε| =", 0.2, "V", ["ΔΦ = 0,02 − 0,06 = −0,04 Wb.", "|ε| = |ΔΦ|/Δt = 0,04/0,2."], "|ε| = 0,2 V", { ph: "0,2" });
+  X("a5", 1, "Una bobina de 200 espiras ve cómo el flujo por espira varía 5 mWb en 0,1 s. Calcula el módulo de la fem inducida.", "|ε| =", 10, "V", ["ΔΦ = 5·10⁻³ Wb por espira.", "|ε| = N·ΔΦ/Δt = 200·5·10⁻³/0,1."], "|ε| = 10 V", { ph: "10" });
+  X("a6", 1, "Una varilla de 0,5 m se mueve a 4 m/s perpendicularmente a un campo de 0,3 T (y a sí misma). Calcula la fem entre sus extremos.", "ε =", 0.6, "V", ["ε = B·L·v.", "= 0,3·0,5·4."], "ε = 0,6 V", { ph: "0,6" });
+  X("a7", 1, "La varilla anterior forma parte de un circuito cerrado de resistencia total 2 Ω. Calcula la intensidad.", "I =", 0.3, "A", ["ε = 0,6 V.", "I = ε/R = 0,6/2."], "I = 0,3 A", { ph: "0,3" });
+  X("a8", 1, "Una bobina de 100 espiras y 0,05 m² gira a ω = 100 rad/s en un campo de 0,2 T. Calcula la fem máxima.", "ε₀ =", 100, "V", ["ε₀ = N·B·S·ω.", "= 100·0,2·0,05·100."], "ε₀ = 100 V", { ph: "100" });
+  X("a9", 1, "Un alternador gira a 50 Hz. Calcula su velocidad angular.", "ω =", 314.159, "rad/s", ["ω = 2π·f = 2π·50."], "ω = 100π ≈ 314 rad/s", { ph: "314" });
+  X("a10", 1, "Una tensión alterna tiene un valor máximo de 311 V. Calcula su valor eficaz.", "ε_ef =", 219.91, "V", ["ε_ef = ε₀/√2.", "= 311/1,414."], "ε_ef ≈ 220 V", { ph: "220" });
+  X("a11", 1, "Un transformador tiene 1 000 espiras en el primario y 50 en el secundario, y su primario está a 230 V. Calcula la tensión del secundario.", "V₂ =", 11.5, "V", ["V₂ = V₁·N₂/N₁.", "= 230·50/1 000."], "V₂ = 11,5 V", { ph: "11,5" });
+  X("a12", 1, "Un transformador reductor ideal de 220 V a 12 V alimenta un aparato por el que pasan 2 A. Calcula la intensidad en el primario.", "I₁ =", 0.10909, "A", ["P₂ = V₂·I₂ = 12·2 = 24 W = P₁.", "I₁ = P₁/V₁ = 24/220."], "I₁ ≈ 0,109 A", { ph: "0,109", tol: 0.01 });
+  X("a13", 1, "Por una bobina de 0,5 H, la intensidad pasa de 0 a 2 A en 0,1 s. Calcula el módulo de la fem autoinducida.", "|ε| =", 10, "V", ["|ε| = L·ΔI/Δt.", "= 0,5·2/0,1."], "|ε| = 10 V", { ph: "10" });
+  O("b1", 1, "Una espira está en un campo que entra en el papel (⊗) y crece. La corriente inducida es…", ["antihoraria", "horaria", "nula", "alterna"], 0, ["El flujo entrante aumenta ⇒ campo inducido saliente (⊙).", "⊙ en el interior ⇒ antihoraria."]);
+  O("b2", 1, "Si el plano de una espira es paralelo al campo magnético, el flujo vale…", ["cero", "B·S", "−B·S", "B·S/2"], 0, ["La normal es perpendicular a B: θ = 90°, cos 90° = 0."]);
+  O("b3", 1, "Se acerca el polo sur de un imán a una espira. La cara de la espira que lo mira se comporta como…", ["polo sur, que repele al imán", "polo norte, que lo atrae", "polo sur, que lo atrae", "no se comporta como ningún polo"], 0, ["El flujo aumenta; el campo inducido se opone: un polo sur enfrente de otro sur se repelen."]);
+  O("b4", 1, "El transformador funciona sólo con…", ["corriente alterna", "corriente continua", "ambas", "ninguna: es un condensador"], 0, ["Necesita un flujo que varíe con el tiempo."]);
+  V("v1", 1, "Si por una espira pasa un flujo grande pero constante, se induce una fem grande.", false, ["ε = −dΦ/dt: Φ constante ⇒ ε = 0", "ε = B·S siempre", "ε es proporcional a Φ", "depende de la resistencia"], 0, ["Sólo importa cómo cambia el flujo."]);
+  V("v2", 1, "La corriente inducida siempre crea un campo magnético de sentido contrario al campo externo.", false, ["si el flujo disminuye, el campo inducido tiene el mismo sentido que el externo", "es verdad siempre", "sólo es contraria con imanes", "es perpendicular al externo"], 0, ["Lenz se opone a la variación del flujo, no al campo."]);
+  V("v3", 1, "La unidad de flujo magnético en el SI es el weber (Wb), igual a 1 T·m².", true, ["Φ = B·S: tesla por metro cuadrado", "es igual a 1 V", "es igual a 1 A·m", "es igual a 1 N/C"], 0, ["Φ = B·S ⇒ [T]·[m²]."]);
+
+  // ---- nivel 2
+  M("p1", 2, "Una espira circular de 5 cm de radio, perpendicular a un campo magnético, ve crecer éste uniformemente de 0 a 0,8 T en 0,4 s. Su resistencia es 0,5 Ω. Calcula: a) la fem inducida (módulo); b) la intensidad.",
+    [Nn("a) |ε| =", 0.015708, "V", { ph: "1,57*10^-2" }), Nn("b) I =", 0.031416, "A", { ph: "3,14*10^-2" })],
+    ["a) S = π·0,05² = 7,85·10⁻³ m²; ΔΦ = 0,8·7,85·10⁻³ = 6,28·10⁻³ Wb; |ε| = ΔΦ/Δt = 6,28·10⁻³/0,4.", "b) I = ε/R = 1,57·10⁻²/0,5."], "|ε| = 1,57·10⁻² V · I = 3,14·10⁻² A");
+  X("p2", 2, "Una espira rectangular de 20 cm × 30 cm sale completamente de una región de campo uniforme de 0,5 T (perpendicular al plano) en 0,3 s. Calcula la fem media inducida (módulo).", "|ε| =", 0.1, "V", ["S = 0,2·0,3 = 0,06 m²; Φ inicial = 0,5·0,06 = 0,03 Wb; Φ final = 0.", "|ε| = 0,03/0,3."], "|ε| = 0,1 V", { ph: "0,1" });
+  M("p3", 2, "Una bobina de 50 espiras y 100 cm² gira a 50 Hz en un campo de 0,4 T. Calcula: a) la fem máxima; b) la fem eficaz.",
+    [Nn("a) ε₀ =", 62.832, "V", { ph: "62,8" }), Nn("b) ε_ef =", 44.429, "V", { ph: "44,4" })],
+    ["a) ω = 2π·50 = 314,2 rad/s; ε₀ = N·B·S·ω = 50·0,4·0,01·314,2.", "b) ε_ef = ε₀/√2 = 62,83/1,414."], "ε₀ = 62,8 V · ε_ef = 44,4 V");
+  X("p4", 2, "La fem de un alternador es ε(t) = 20·sen(100π·t) en voltios. Calcula su valor en t = 1/300 s.", "ε =", 17.3205, "V", ["Argumento: 100π/300 = π/3 rad (60°).", "ε = 20·sen 60° = 20·0,866."], "ε ≈ 17,3 V", { ph: "17,3" });
+  X("p5", 2, "Un alternador de 50 Hz da una fem máxima de 311 V. Calcula la fem en t = 2,5 ms (en t = 0 vale cero y es creciente).", "ε =", 219.91, "V", ["ω = 100π; ωt = 100π·0,0025 = π/4.", "ε = 311·sen 45° = 311·0,7071."], "ε ≈ 220 V", { ph: "220" });
+  M("p6", 2, "Una varilla de 0,4 m se mueve a 6 m/s sobre carriles unidos por una resistencia de 3 Ω, en un campo perpendicular de 0,5 T. Calcula: a) la fem; b) la intensidad; c) la fuerza magnética sobre la varilla.",
+    [Nn("a) ε =", 1.2, "V", { ph: "1,2" }), Nn("b) I =", 0.4, "A", { ph: "0,4" }), Nn("c) F =", 0.08, "N", { ph: "0,08" })],
+    ["a) ε = B·L·v = 0,5·0,4·6.", "b) I = ε/R = 1,2/3.", "c) F = B·I·L = 0,5·0,4·0,4."], "ε = 1,2 V · I = 0,4 A · F = 0,08 N (opuesta a v)");
+  X("p8", 2, "El flujo a través de una espira varía con el tiempo como Φ(t) = 0,5·t² − 0,2·t (Wb, t en s). Calcula la fem instantánea en t = 2 s (con su signo).", "ε =", -1.8, "V", ["ε = −dΦ/dt = −(t − 0,2).", "En t = 2 s: −(2 − 0,2) = −1,8."], "ε = −1,8 V", { ph: "-1,8" });
+  X("p9", 2, "Un transformador reductor debe convertir 220 V en 12 V y el secundario tiene 60 espiras. ¿Cuántas espiras debe tener el primario?", "N₁ =", 1100, "espiras", ["N₁/N₂ = V₁/V₂ = 220/12.", "N₁ = 60·220/12."], "N₁ = 1 100 espiras", { ph: "1100" });
+  M("p10", 2, "Un transformador ideal tiene 2 300 espiras en el primario (230 V) y 100 en el secundario, conectado a una resistencia de 5 Ω. Calcula: a) V₂; b) I₂; c) I₁.",
+    [Nn("a) V₂ =", 10, "V", { ph: "10" }), Nn("b) I₂ =", 2, "A", { ph: "2" }), Nn("c) I₁ =", 0.086957, "A", { ph: "0,087", tol: 0.01 })],
+    ["a) V₂ = 230·100/2 300 = 10 V.", "b) I₂ = V₂/R = 10/5.", "c) P₂ = 10·2 = 20 W = P₁ ⇒ I₁ = 20/230."], "V₂ = 10 V · I₂ = 2 A · I₁ ≈ 0,087 A");
+  M("p11", 2, "Una central transporta 10 MW por una línea de 5 Ω. Calcula la potencia perdida si se transporta a: a) 100 kV; b) 10 kV.",
+    [Nn("a) P_pérd (100 kV) =", 50000, "W", { ph: "5*10^4" }), Nn("b) P_pérd (10 kV) =", 5000000, "W", { ph: "5*10^6" })],
+    ["a) I = 10⁷/10⁵ = 100 A; P = I²R = 100²·5.", "b) I = 10⁷/10⁴ = 1 000 A; P = 1 000²·5 = 5·10⁶ W: la mitad de la potencia."], "P₁₀₀ₖᵥ = 5·10⁴ W · P₁₀ₖᵥ = 5·10⁶ W (50 %)");
+  M("p12", 2, "Un solenoide de 1 000 espiras, 10 cm² de sección y 0,5 m de longitud se recorre por una intensidad que pasa de 0 a 3 A en 10 ms." + CTE + " Calcula: a) su autoinducción; b) el módulo de la fem autoinducida.",
+    [Nn("a) L =", 0.0025133, "H", { ph: "2,51*10^-3" }), Nn("b) |ε| =", 0.75398, "V", { ph: "0,754" })],
+    ["a) L = μ₀N²S/ℓ = 4π·10⁻⁷·10⁶·10⁻³/0,5.", "b) |ε| = L·ΔI/Δt = 2,513·10⁻³·3/0,01."], "L = 2,51·10⁻³ H · |ε| = 0,754 V");
+  X("p13", 2, "Calcula la energía almacenada en una bobina de 0,2 H por la que circulan 3 A.", "E =", 0.9, "J", ["E = ½·L·I² = 0,5·0,2·9."], "E = 0,9 J", { ph: "0,9" });
+  X("p14", 2, "Una espira de 0,03 m² gira en un campo de 0,6 T desde la posición perpendicular al campo hasta la paralela en 0,05 s. Calcula la fem media (módulo).", "|ε| =", 0.36, "V", ["Φ inicial = 0,6·0,03 = 0,018 Wb; final = 0.", "|ε| = 0,018/0,05."], "|ε| = 0,36 V", { ph: "0,36" });
+  X("p15", 2, "Una bobina de 100 espiras de 100 cm² está en un campo perpendicular B(t) = 0,2 + 0,5·t (T). Calcula el módulo de la fem inducida.", "|ε| =", 0.5, "V", ["ε = −N·S·dB/dt = −100·0,01·0,5.", "S = 100 cm² = 0,01 m²."], "|ε| = 0,5 V (constante)", { ph: "0,5" });
+  X("p16", 2, "Una varilla de 0,5 m se mueve perpendicularmente a un campo de 0,2 T y se mide entre sus extremos 0,4 V. Calcula su velocidad.", "v =", 4, "m/s", ["ε = B·L·v ⇒ v = ε/(B·L).", "= 0,4/(0,2·0,5)."], "v = 4 m/s", { ph: "4" });
+  M("p17", 2, "El flujo en una bobina de una espira varía así: de 0 a 0,04 Wb entre 0 y 2 s, constante entre 2 y 4 s, y de 0,04 a −0,02 Wb entre 4 y 6 s. Calcula la fem (con signo) en: a) el tramo 0–2 s; b) el tramo 4–6 s. En el tramo 2–4 s, razona que vale 0.",
+    [Nn("a) ε (0–2 s) =", -0.02, "V", { ph: "-0,02" }), Nn("b) ε (4–6 s) =", 0.03, "V", { ph: "0,03" })],
+    ["a) ε = −ΔΦ/Δt = −0,04/2 = −0,02 V.", "b) ΔΦ = −0,02 − 0,04 = −0,06 Wb; ε = 0,06/2 = +0,03 V.", "En 2–4 s Φ es constante ⇒ ε = 0."], "ε₁ = −0,02 V · ε₂ = 0 · ε₃ = +0,03 V");
+  O("b5", 2, "Si Φ(t) es una parábola (Φ = a·t²), la fem inducida en función del tiempo es…", ["una recta que pasa por el origen", "una constante", "otra parábola", "una senoide"], 0, ["ε = −dΦ/dt = −2a·t."]);
+  O("b6", 2, "Una espira gira con frecuencia f. Si se duplica f manteniendo N, B y S, la fem máxima…", ["se duplica", "se reduce a la mitad", "no cambia", "se cuadruplica"], 0, ["ε₀ = N·B·S·ω y ω = 2πf."]);
+  V("v4", 2, "Una tensión alterna de 311 V de amplitud equivale (en potencia en una resistencia) a una continua de 220 V.", true, ["ε_ef = ε₀/√2 = 311/1,414 ≈ 220 V", "siempre coinciden valor máximo y eficaz", "ε_ef = ε₀·√2", "ε_ef = ε₀/2"], 0, ["Valor eficaz."]);
+  V("v5", 2, "Un transformador elevador ideal aumenta la potencia que llega al secundario respecto a la del primario.", false, ["P₂ = P₁: sube V pero baja I", "P₂ = P₁·N₂/N₁", "la potencia se multiplica por la tensión", "siempre se gana energía si N₂ &gt; N₁"], 0, ["La energía se conserva."]);
+
+  // ---- nivel 3
+  M("q1", 3, "Una varilla de 0,5 m se desplaza a 5 m/s por dos carriles horizontales conectados por una resistencia de 2 Ω, en un campo vertical de 0,4 T. Calcula: a) la fem; b) la intensidad; c) la fuerza que hay que aplicar para mantener v constante; d) la potencia que se disipa en la resistencia.",
+    [Nn("a) ε =", 1, "V", { ph: "1" }), Nn("b) I =", 0.5, "A", { ph: "0,5" }), Nn("c) F =", 0.1, "N", { ph: "0,1" }), Nn("d) P =", 0.5, "W", { ph: "0,5" })],
+    ["a) ε = B·L·v = 0,4·0,5·5.", "b) I = ε/R = 1/2.", "c) F = B·I·L = 0,4·0,5·0,5.", "d) P = ε·I = 0,5 W = F·v = 0,1·5."], "ε = 1 V · I = 0,5 A · F = 0,1 N · P = 0,5 W");
+  M("q2", 3, "Una bobina de 100 espiras de 10 cm × 20 cm gira a 3 000 rpm en un campo de 0,5 T; en t = 0 es perpendicular al campo. Calcula: a) ω; b) ε₀; c) ε en t = 1 ms; d) ε_ef.",
+    [Nn("a) ω =", 314.159, "rad/s", { ph: "314" }), Nn("b) ε₀ =", 314.159, "V", { ph: "314" }), Nn("c) ε(1 ms) =", 97.0806, "V", { ph: "97,1" }), Nn("d) ε_ef =", 222.144, "V", { ph: "222" })],
+    ["a) ω = 3 000·2π/60 = 100π rad/s.", "b) S = 0,02 m²; ε₀ = 100·0,5·0,02·314,16.", "c) ωt = 0,314 rad (18°); ε = 314,16·sen 18°.", "d) ε₀/√2."], "ω = 314 rad/s · ε₀ = 314 V · ε(1 ms) = 97,1 V · ε_ef = 222 V");
+  X("q3", 3, "Una bobina de 20 espiras de 25 cm² está en un campo uniforme de 0,8 T. Inicialmente su normal forma 60° con el campo y gira hasta que la normal es paralela a B, en 0,1 s. Calcula la fem media (módulo).", "|ε| =", 0.2, "V", ["Φ₁ = N·B·S·cos 60° = 20·0,8·0,0025·0,5 = 0,02 Wb.", "Φ₂ = N·B·S = 0,04 Wb. ΔΦ = 0,02 Wb.", "|ε| = 0,02/0,1."], "|ε| = 0,2 V", { ph: "0,2" });
+  M("q4", 3, "Una espira cuadrada de 20 cm de lado y 0,2 Ω de resistencia está en un campo perpendicular B(t) = 0,1·t² (T, t en s). Calcula en t = 3 s: a) el módulo de la fem inducida; b) la intensidad.",
+    [Nn("a) |ε| =", 0.024, "V", { ph: "0,024" }), Nn("b) I =", 0.12, "A", { ph: "0,12" })],
+    ["S = 0,04 m². Φ = 0,1·t²·0,04 = 4·10⁻³·t².", "a) |ε| = dΦ/dt = 8·10⁻³·t = 0,024 V.", "b) I = 0,024/0,2."], "|ε| = 0,024 V · I = 0,12 A");
+  M("q5", 3, "Una central genera 5 MW a 10 kV y los eleva a 200 kV para transportarlos por una línea de 40 Ω. Calcula: a) la relación N₂/N₁ del transformador; b) la intensidad en la línea; c) la potencia perdida; d) el porcentaje que representa.",
+    [Nn("a) N₂/N₁ =", 20, "", { ph: "20" }), Nn("b) I =", 25, "A", { ph: "25" }), Nn("c) P_pérd =", 25000, "W", { ph: "2,5*10^4" }), Nn("d) pérdida =", 0.5, "%", { ph: "0,5" })],
+    ["a) N₂/N₁ = V₂/V₁ = 200/10.", "b) I = P/V = 5·10⁶/2·10⁵.", "c) P = I²R = 25²·40.", "d) 25·10³/5·10⁶ = 0,5 %."], "N₂/N₁ = 20 · I = 25 A · P = 2,5·10⁴ W · 0,5 %");
+  M("q6", 3, "Al abrir un interruptor, la intensidad de 5 A que circula por una bobina de 0,8 H cae a cero en 2 ms. Calcula: a) el módulo de la fem autoinducida media; b) la energía que almacenaba la bobina.",
+    [Nn("a) |ε| =", 2000, "V", { ph: "2000" }), Nn("b) E =", 10, "J", { ph: "10" })],
+    ["a) |ε| = L·ΔI/Δt = 0,8·5/0,002.", "b) E = ½·0,8·5² = 10 J."], "|ε| = 2 000 V (por eso las chispas) · E = 10 J");
+  O("q7", 3, "Una varilla se mueve hacia la izquierda sobre unos carriles, en un campo que entra en el papel (⊗), con el circuito cerrado a su izquierda. La corriente inducida en el circuito es…", ["horaria (hacia abajo en la varilla)", "antihoraria (hacia arriba en la varilla)", "horaria (hacia arriba en la varilla)", "no hay corriente"], 0, ["El circuito se encoge: el flujo entrante disminuye ⇒ el campo inducido es entrante ⇒ corriente horaria.", "Comprobación: v × B = (−x) × (−z) = −y: hacia abajo en la varilla."]);
+  X("q8", 3, "Una varilla de 50 g y 0,4 m cae por dos carriles verticales unidos por una resistencia de 0,1 Ω, en un campo horizontal de 0,5 T perpendicular al plano de los carriles. Calcula la velocidad límite (cuando F magnética = peso). Usa g = 9,8 m/s².", "v lím =", 1.225, "m/s", ["Equilibrio: B·I·L = m·g con I = B·L·v/R.", "v = m·g·R/(B²L²) = 0,05·9,8·0,1/(0,25·0,16)."], "v ≈ 1,23 m/s (con g = 9,81: 1,226 m/s)", { ph: "1,225" });
+  X("q9", 3, "Un alternador de 50 Hz produce ε = ε₀·sen ωt. ¿En qué primer instante t > 0 la fem vale la mitad de su máximo?", "t =", 0.0016667, "s", ["sen ωt = 1/2 ⇒ ωt = π/6 (30°).", "t = π/6/(100π) = 1/600 s = T/12."], "t = 1/600 s ≈ 1,67 ms", { ph: "1,67*10^-3" });
+  R("c1", "Enuncie la ley de Lenz y, con ella, razone el sentido de la corriente inducida en una espira cuando se le acerca el polo norte de un imán.",
+    [{ t: "Enuncia Lenz: la corriente inducida se opone a la variación del flujo", p: 0.25 }, { t: "Dice que el flujo (que entra por la cara) aumenta al acercar el imán", p: 0.25 }, { t: "El campo inducido es contrario ⇒ la cara enfrentada es polo norte (repulsión)", p: 0.25 }, { t: "Sentido con la mano derecha y relación con la conservación de la energía", p: 0.25 }],
+    ["Método de cuatro pasos."], "Lenz: la corriente inducida crea un campo que se opone a la variación del flujo. Al acercar el polo norte el flujo aumenta, así que el campo inducido es contrario: la cara de la espira se comporta como un polo norte y repele al imán; la mano derecha da el sentido de la corriente. Si no se opusiera, se crearía energía de la nada.");
+  R("c2", "¿Por qué un transformador no funciona con corriente continua? ¿Y por qué se transporta la energía eléctrica a alta tensión?",
+    [{ t: "Con continua Φ es constante y dΦ/dt = 0 ⇒ no hay fem en el secundario", p: 0.25 }, { t: "Con P = V·I fija, al aumentar V disminuye I", p: 0.25 }, { t: "Las pérdidas por efecto Joule son I²R", p: 0.25 }, { t: "Por tanto, V×10 ⇒ pérdidas ÷100 (elevador y reductor)", p: 0.25 }],
+    ["Ley de Faraday y P = I²R."], "Un transformador necesita un flujo variable: con continua dΦ/dt = 0 y no se induce fem. Se transporta a alta tensión porque, con P = V·I fija, subir V baja I y las pérdidas por efecto Joule, I²R, disminuyen con el cuadrado.");
+  R("c3", "Indique tres formas de inducir una fem en una espira dentro de un campo magnético y explique cómo se genera corriente alterna.",
+    [{ t: "Escribe Φ = B·S·cos θ", p: 0.25 }, { t: "Tres formas: variar B, variar S, variar θ", p: 0.25 }, { t: "Alterna: espira que gira con ω constante, Φ = B·S·cos ωt", p: 0.25 }, { t: "ε = −dΦ/dt = B·S·ω·sen ωt (senoidal, ε₀ = N·B·S·ω)", p: 0.25 }],
+    ["Tres variables en Φ."], "Como Φ = B·S·cos θ, la fem se induce variando B, S o θ. Si la espira gira con ω constante, θ = ωt y ε = −dΦ/dt = N·B·S·ω·sen ωt: una fem senoidal, es decir, corriente alterna.");
+  R("c4", "Una varilla se mueve con velocidad constante sobre unos carriles en un campo magnético. Razone por qué hay que hacer una fuerza para mantener la velocidad y haga el balance de energía.",
+    [{ t: "Hay fem ε = B·L·v y corriente I = ε/R", p: 0.25 }, { t: "La corriente sufre una fuerza F = B·I·L opuesta a v (Lenz)", p: 0.25 }, { t: "Para mantener v hay que aplicar una fuerza igual y contraria", p: 0.25 }, { t: "El trabajo mecánico F·v coincide con ε·I disipada en R (conservación de la energía)", p: 0.25 }],
+    ["Dos potencias que coinciden."], "La fem B·L·v genera una corriente I; sobre ella actúa F = B·I·L opuesta a v, de modo que hay que empujar con esa fuerza. La potencia mecánica F·v coincide con la potencia eléctrica ε·I disipada en la resistencia: la energía se conserva.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Inducción: fórmulas clave", ancha: true,
+      tabla: { cab: ["Situación", "Expresión"], filas: [
+        ["Flujo", "Φ = B·S·cos θ (Wb)"], ["Ley de Faraday", "ε = −N·ΔΦ/Δt"], ["Varilla móvil", "ε = B·L·v; F = B·I·L"],
+        ["Espira que gira", "ε = N·B·S·ω·sen ωt"], ["Valor eficaz", "ε_ef = ε₀/√2"], ["Transformador ideal", "V₂/V₁ = N₂/N₁ = I₁/I₂"],
+        ["Pérdidas en la línea", "P = I²R = P²R/V²"], ["Autoinducción", "ε = −L·ΔI/Δt; E = ½LI²"]
+      ] } },
+    { titulo: "Sentido de la corriente (Lenz)", ancha: true,
+      tabla: { cab: ["B externo y flujo", "Corriente"], filas: [
+        ["⊗ aumenta", "antihoraria"], ["⊗ disminuye", "horaria"], ["⊙ aumenta", "horaria"], ["⊙ disminuye", "antihoraria"]
+      ] } },
+    { titulo: "Resolver un problema de inducción",
+      pasos: ["Escribe Φ(t) con B, S y θ.", "Usa ε = −N·dΦ/dt (deriva o toma ΔΦ/Δt).", "Pasa a SI: cm² a m², mT a T.", "I = ε/R si piden corriente.", "Sentido con Lenz (aumenta/disminuye)."],
+      nota: "Φ constante ⇒ ε = 0, aunque Φ sea grande." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "θ = ángulo entre B y el plano", bien: "θ es el ángulo con la normal", por: "Φ = B·S·cos θ." },
+        { mal: "cm² sin pasar a m²", bien: "1 cm² = 10⁻⁴ m²", por: "Unidades del SI." },
+        { mal: "El campo inducido siempre es opuesto al externo", bien: "Opuesto a la variación del flujo", por: "Si el flujo disminuye, refuerza." },
+        { mal: "ε₀ = N·B·S, sin ω", bien: "ε₀ = N·B·S·ω", por: "ε = −dΦ/dt." },
+        { mal: "Usar f en lugar de ω", bien: "ω = 2πf", por: "En sen ωt va ω." },
+        { mal: "Transformador con corriente continua", bien: "Sólo funciona con alterna", por: "Hace falta dΦ/dt ≠ 0." }
+      ] }
+  ];
+
+  // ---------------------------------------------------------------- sección final de práctica
+  var nuevas = B.parte.fis4a.nuevas;
+  nuevas.push({ h: "11. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para fijar unidades, distinguir qué variable hace cambiar el flujo y el método de la ley de Lenz.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t4", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis4a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
