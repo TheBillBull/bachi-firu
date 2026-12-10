@@ -115,7 +115,7 @@
         g.texto(xs[i], 26, (anti(i) ? barra(ls[i]) : ls[i]), { ancla: "middle", dy: -22, clase: cs[i] > 0 ? "red" : "pen" });
         g.texto(xs[i], 8, fq(cs[i]) + " e", { ancla: "middle", dy: 4, clase: cs[i] > 0 ? "red" : "pen" });
       }
-      var suma = cs.map(function (c, j) { return (j ? (c < 0 ? " − " : " + ") + fq(Math.abs(c)) : fq(c)); }).join("");
+      var suma = cs.map(function (c, j) { return (j ? (c < 0 ? " − " : " + ") + fq(Math.abs(c)).replace("+", "") : fq(c)); }).join("");
       lectura.innerHTML =
         lec("Hadrón", nombre, "pen") +
         lec("Carga total", "(" + suma + ")  =  " + fq(tot) + " e", tot === 0 ? "" : "red") +
@@ -191,14 +191,17 @@
     cuerpo.innerHTML = '<div data-f></div><div class="w-plot"></div><div class="lectura anch" data-l></div><div data-p></div><div class="lectura anch" data-l2></div><p class="w-pie"></p>';
     var st = { k: "fuerte", p: "q" };
     var l1 = cuerpo.querySelector("[data-l]"), l2 = cuerpo.querySelector("[data-l2]"), pie = cuerpo.querySelector(".w-pie");
-    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0.4, xmax: 4.6, ymin: -40, ymax: 4, w: 600, h: 230, etx: "1 fuerte · 2 electromagnética · 3 débil · 4 gravitatoria", ety: "log₁₀ intensidad", etiqueta: "Intensidad relativa de las cuatro interacciones (escala logarítmica)" });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0.4, xmax: 4.6, ymin: -48, ymax: 8, w: 600, h: 230, limpio: true, etiqueta: "Intensidad relativa de las cuatro interacciones (escala logarítmica)" });
     var PP = [{ k: "q", t: "Quark" }, { k: "e", t: "Electrón" }, { k: "nu", t: "Neutrino" }, { k: "g", t: "Fotón" }, { k: "p", t: "Protón" }];
     U.fichas(cuerpo.querySelector("[data-f]"), INTER.map(function (x) { return { k: x.k, t: x.t }; }), "fuerte", function (k) { st.k = k; pinta(); });
     U.fichas(cuerpo.querySelector("[data-p]"), PP, "q", function (k) { st.p = k; pinta(); });
     function pinta() {
       var I = INTER.filter(function (x) { return x.k === st.k; })[0];
       g.limpiar();
+      g.texto(0.45, 6, "log₁₀ de la intensidad relativa (fuerte = 1)", { clase: "faint", dy: 4 });
+      g.horizontal(-40, { clase: "c-faint" });
       INTER.forEach(function (x, i) {
+        g.texto(i + 1, -43, ["Fuerte", "Electromag.", "Débil", "Gravitatoria"][i], { ancla: "middle", dy: 8, clase: x.k === st.k ? "ok" : "pen" });
         g.rect(i + 1 - 0.3, -40, i + 1 + 0.3, x.log, { clase: x.k === st.k ? "z-ok" : "z-pen" });
         g.texto(i + 1, x.log, x.rel.replace(/≈ /, ""), { ancla: "middle", dy: -6, clase: x.k === st.k ? "ok" : "pen" });
       });
@@ -277,11 +280,11 @@
     var cuerpo = B.caja(host, "Simulador", "LHC: de la energía de los haces a las partículas que se pueden crear");
     cuerpo.innerHTML = '<div data-f></div><div class="w-plot"></div><div data-ctl></div><div data-p></div><div class="lectura anch"></div><p class="w-pie"></p>';
     var st = { x: Math.log10(6500), p: "h" }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sl;
-    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -1, xmax: 4.2, ymin: 0, ymax: 10, w: 600, h: 170, etx: "log₁₀ (energía de colisión √s en GeV)", etiqueta: "Energía de colisión frente a la energía en reposo de lo que se quiere crear" });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -1, xmax: 4.2, ymin: 0, ymax: 10, w: 600, h: 210, etx: "log₁₀ √s (GeV)", etiqueta: "Energía de colisión frente a la energía en reposo de lo que se quiere crear" });
     var PRE = [{ k: "450", t: "Inyección (0,45 TeV/haz)", e: 450 }, { k: "4000", t: "2012 (4 TeV/haz)", e: 4000 }, { k: "6500", t: "Run 2 (6,5 TeV/haz)", e: 6500 }];
     U.fichas(cuerpo.querySelector("[data-f]"), PRE.map(function (p) { return { k: p.k, t: p.t }; }), "6500", function (k) { st.x = Math.log10(+k); sl.set(st.x); pinta(); });
     U.fichas(cuerpo.querySelector("[data-p]"), UMBRAL.map(function (u) { return { k: u.k, t: u.t }; }), "h", function (k) { st.p = k; pinta(); });
-    sl = U.slider(ctl, { et: "Energía de cada haz", etq: "Energía de cada haz (escala logarítmica)", min: 0, max: 3.85, step: 0.01, val: st.x, on: function (v) { st.x = v; pinta(); }, fmt: function (v) { var E = Math.pow(10, v); return E < 1000 ? fmt(E, 1) + " GeV" : fmt(E / 1000, 2) + " TeV"; } });
+    sl = U.slider(ctl, { et: "E por haz", etq: "Energía de cada haz (escala logarítmica)", min: 0, max: 3.85, step: 0.01, val: st.x, on: function (v) { st.x = v; pinta(); }, fmt: function (v) { var E = Math.pow(10, v); return E < 1000 ? fmt(E, 1) + " GeV" : fmt(E / 1000, 2) + " TeV"; } });
     function pinta() {
       var Eb = Math.pow(10, st.x), gam = Eb / MPC2, v = C * Math.sqrt(1 - 1 / (gam * gam)), dif = C / (2 * gam * gam), rs = 2 * Eb;
       var u = UMBRAL.filter(function (z) { return z.k === st.p; })[0];
@@ -293,7 +296,7 @@
       g.texto(Math.log10(rs), 1.5, "√s = " + (rs < 1000 ? fmt(rs, 1) + " GeV" : fmt(rs / 1000, 2) + " TeV"), { ancla: Math.log10(rs) > 2.4 ? "end" : "start", dx: Math.log10(rs) > 2.4 ? -4 : 4, clase: "red" });
       lectura.innerHTML =
         lec("Energía de cada haz → √s", (Eb < 1000 ? fmt(Eb, 1) + " GeV" : fmt(Eb / 1000, 2) + " TeV") + "  →  " + (rs < 1000 ? fmt(rs, 1) + " GeV" : fmt(rs / 1000, 2) + " TeV"), "pen") +
-        lec("γ de cada protón = E/(m_p c²)", num(gam, 4), "red") +
+        lec("γ de cada protón = E/(m_p c²)", fmt(gam, gam < 100 ? 3 : 1), "red") +
         lec("Velocidad del protón", gam < 20 ? fmt(v / C, 4) + " c" : fmt(v / C, 9) + " c", "") +
         lec("c − v", dif < 1e3 ? fmt(dif, 1) + " m/s" : num(dif, 2) + " m/s", "") +
         lec("Masa máxima que cabe en la colisión (√s/c²)", num(rs * 1e9 * QE / (C * C), 2) + " kg", "") +
