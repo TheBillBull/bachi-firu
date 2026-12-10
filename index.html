@@ -14171,6 +14171,133 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Historia de España · tema 10 · un interactivo
+   hesp10_linea: hitos de la Segunda República y la Guerra Civil (1931-1939) con filtro por tipo
+   y modo «Pregúntame: ¿cuándo?» (opciones cercanas en el tiempo, para entrenar el orden).
+   Estilos inyectados desde aquí (no en estilos.css). Datos verificados con herramientas/verificar_historia_esp_t10.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI;
+  if (!B) return;
+
+  var CSS = [
+    ".h10-fich { display: flex; flex-wrap: wrap; gap: 6px; }",
+    ".h10-ch, .h10-op { border: 1.5px solid var(--line); border-radius: 18px; background: var(--sheet); color: var(--ink); font: 600 13px/1.2 var(--body); padding: 7px 12px; cursor: pointer; }",
+    ".h10-ch:hover, .h10-op:hover { border-color: var(--pen); }",
+    ".h10-ch.sel { background: var(--pen); color: #fff; border-color: var(--pen); }",
+    ".h10-op.ok { border-color: var(--ok); background: var(--ok); color: #fff; }",
+    ".h10-op.mal { border-color: var(--red, #c0392b); opacity: .6; }",
+    ".h10-ch:focus-visible, .h10-op:focus-visible, .h10-it:focus-visible { outline: 2.5px solid var(--pen); outline-offset: 2px; }",
+    ".h10-q { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }",
+    ".h10-q p { margin: 0 0 8px; line-height: 1.45; }",
+    ".h10-res { margin-top: 8px; font-weight: 600; }",
+    ".h10-lista { list-style: none; margin: 8px 0 0; padding: 0; }",
+    ".h10-it { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--line); background: none; color: var(--ink); font: 14px/1.4 var(--body); padding: 6px 10px; margin: 2px 0; cursor: pointer; }",
+    ".h10-it:hover { background: var(--sheet); }",
+    ".h10-it.sel { background: var(--sheet); font-weight: 600; }",
+    ".h10-it[data-t=r] { border-left-color: var(--pen); }",
+    ".h10-it[data-t=g] { border-left-color: var(--red, #c0392b); }",
+    ".h10-it[data-t=p] { border-left-color: var(--ok); }",
+    ".h10-it b { margin-right: 6px; }",
+    ".h10-d { margin: 2px 0 6px 14px; font-size: 13.5px; color: var(--ink); line-height: 1.5; }"
+  ].join("\n");
+  function estilos() {
+    if (document.getElementById("h10-css")) return;
+    var s = document.createElement("style"); s.id = "h10-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  // t: r = República (1931-1936), g = frentes y batallas, p = política e internacional durante la guerra
+  // k = fecha ISO (o año-mes) para ordenar y verificar; f = fecha que se muestra
+  var HITOS = [
+    { k: "1931-04-14", f: "14 de abril de 1931", t: "r", n: "Se proclama la Segunda República", d: "Tras las municipales del 12 de abril, Alfonso XIII abandona España y se forma el Gobierno provisional de Alcalá-Zamora." },
+    { k: "1931-12-09", f: "9 de diciembre de 1931", t: "r", n: "Constitución de la República", d: "Estado integral, laicismo, sufragio universal desde los 23 años (con voto femenino) y Cortes de una sola cámara." },
+    { k: "1932-08-10", f: "10 de agosto de 1932", t: "r", n: "Sanjurjada", d: "El general Sanjurjo se sublevó en Sevilla; fracasó en un día." },
+    { k: "1932-09-09", f: "9 de septiembre de 1932", t: "r", n: "Reforma Agraria y Estatuto de Cataluña", d: "Las Cortes aprueban la Ley de Bases de la Reforma Agraria y el primer Estatuto de autonomía." },
+    { k: "1933-01", f: "Enero de 1933", t: "r", n: "Casas Viejas", d: "Represión de una insurrección anarquista en un pueblo de Cádiz; desgasta al Gobierno de Azaña." },
+    { k: "1933-11-19", f: "19 de noviembre de 1933", t: "r", n: "Elecciones: gana la derecha", d: "Primeras con voto femenino; la CEDA es el partido con más diputados y gobierna Lerroux con su apoyo." },
+    { k: "1934-10-05", f: "5 de octubre de 1934", t: "r", n: "Revolución de Asturias", d: "Huelga general revolucionaria tras la entrada de la CEDA en el Gobierno; los mineros asturianos toman la cuenca y son reprimidos por el ejército." },
+    { k: "1936-02-16", f: "16 de febrero de 1936", t: "r", n: "Triunfo del Frente Popular", d: "Elecciones muy ajustadas en votos; el Frente Popular logra mayoría clara de escaños y Azaña forma Gobierno." },
+    { k: "1936-07-13", f: "13 de julio de 1936", t: "r", n: "Asesinato de Calvo Sotelo", d: "Un día después del asesinato del teniente Castillo, es asesinado el jefe monárquico; precipita la decisión de los conspiradores." },
+    { k: "1936-07-17", f: "17-18 de julio de 1936", t: "g", n: "Golpe de Estado", d: "Sublevación en Melilla el 17 y en Canarias y la Península el 18: triunfa en unas zonas, fracasa en otras y España queda dividida en dos." },
+    { k: "1936-08", f: "Agosto de 1936", t: "p", n: "Acuerdo de No Intervención", d: "Francia y Reino Unido promueven un acuerdo de 27 países para no enviar armas; Alemania e Italia no lo cumplen." },
+    { k: "1936-08-14", f: "14 de agosto de 1936", t: "g", n: "Toma de Badajoz", d: "Las columnas de África unen las dos zonas sublevadas; hubo una dura represión en la ciudad." },
+    { k: "1936-09-04", f: "4 de septiembre de 1936", t: "p", n: "Gobierno de Largo Caballero", d: "Gobierno de socialistas, republicanos y comunistas; en noviembre entran anarquistas y se traslada a Valencia." },
+    { k: "1936-09-27", f: "27 de septiembre de 1936", t: "g", n: "Toma de Toledo", d: "Los sublevados liberan el Alcázar y se acercan a Madrid." },
+    { k: "1936-10-01", f: "1 de octubre de 1936", t: "p", n: "Franco, jefe del Gobierno del Estado", d: "En Burgos, Franco es proclamado Generalísimo y jefe del Estado en la zona sublevada." },
+    { k: "1936-11", f: "Noviembre de 1936", t: "g", n: "Ofensiva sobre Madrid", d: "La capital resiste con la Junta de Defensa (Miaja, Rojo), milicianos y las primeras Brigadas Internacionales." },
+    { k: "1937-02", f: "Febrero de 1937", t: "g", n: "Batalla del Jarama", d: "Intento de cortar la carretera de Valencia; muy sangrienta y sin vencedor claro." },
+    { k: "1937-03", f: "Marzo de 1937", t: "g", n: "Batalla de Guadalajara", d: "Derrota del cuerpo expedicionario italiano ante el Ejército republicano." },
+    { k: "1937-04-19", f: "19 de abril de 1937", t: "p", n: "Decreto de Unificación", d: "Franco fusiona Falange y carlistas en FET y de las JONS, partido único bajo su mando." },
+    { k: "1937-04-26", f: "26 de abril de 1937", t: "g", n: "Bombardeo de Guernica", d: "La Legión Cóndor destruye la villa vasca; Picasso lo pintará para el pabellón de París." },
+    { k: "1937-05-03", f: "3-8 de mayo de 1937", t: "p", n: "Hechos de Mayo y Gobierno de Negrín", d: "Combates en Barcelona entre CNT y POUM, por un lado, y el Gobierno y el PCE, por otro; cae Largo Caballero y llega Negrín el 17 de mayo." },
+    { k: "1937-06-19", f: "19 de junio de 1937", t: "g", n: "Cae Bilbao", d: "Primer gran golpe en el frente norte, rico en industria y minas." },
+    { k: "1937-10-21", f: "21 de octubre de 1937", t: "g", n: "Cae Gijón", d: "Fin del frente norte: toda la cornisa cantábrica queda en poder de los sublevados." },
+    { k: "1938-02-22", f: "22 de febrero de 1938", t: "g", n: "Franco recupera Teruel", d: "Los republicanos la habían tomado el 8 de enero de 1938." },
+    { k: "1938-04-15", f: "15 de abril de 1938", t: "g", n: "Los sublevados llegan al Mediterráneo", d: "En Vinaroz parten en dos la zona republicana: Cataluña, por un lado; el centro-sur, por otro." },
+    { k: "1938-07-25", f: "25 de julio de 1938", t: "g", n: "Comienza la batalla del Ebro", d: "La República cruza el río; la batalla dura hasta el 16 de noviembre y desgasta a su ejército." },
+    { k: "1938-10-28", f: "28 de octubre de 1938", t: "p", n: "Despedida de las Brigadas Internacionales", d: "Desfilan en Barcelona antes de ser retiradas, tras el Pacto de Múnich." },
+    { k: "1939-01-26", f: "26 de enero de 1939", t: "g", n: "Cae Barcelona", d: "Tras la ofensiva sobre Cataluña iniciada el 23 de diciembre, unas 450.000 personas huyen hacia Francia." },
+    { k: "1939-03-05", f: "5 de marzo de 1939", t: "p", n: "Golpe del coronel Casado", d: "Casado y otros militares y políticos se alzan contra Negrín en Madrid para negociar la paz." },
+    { k: "1939-03-28", f: "28 de marzo de 1939", t: "g", n: "Entran los sublevados en Madrid", d: "Sin resistencia, tras el golpe de Casado." },
+    { k: "1939-04-01", f: "1 de abril de 1939", t: "g", n: "Fin de la guerra", d: "Franco firma el último parte de guerra: victoria completa del bando sublevado." }
+  ];
+  var NOM = { r: "República", g: "Frentes de guerra", p: "Política e internacional" };
+
+  B.w.hesp10_linea = function (host) {
+    estilos();
+    var cuerpo = B.caja(host, "Pruébalo", "La República y la guerra, hito a hito");
+    cuerpo.innerHTML = '<p class="w-intro">Filtra por tipo y pulsa un hito para leerlo. Luego prueba el modo «Pregúntame».</p>' +
+      '<div class="h10-fich">' + [["", "Todos"], ["r", "República"], ["g", "Frentes de guerra"], ["p", "Política e internacional"]].map(function (f, i) {
+        return '<button type="button" class="h10-ch' + (i ? "" : " sel") + '" data-f="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      '<ul class="h10-lista" data-l></ul>' +
+      '<div class="h10-q"><button type="button" class="chip-btn" data-preg>Pregúntame: ¿cuándo?</button> <span data-pt>Aciertos: 0 de 0</span><div data-qq></div></div>' +
+      '<p class="w-pie">Truco: la República son los hitos hasta febrero de 1936; el golpe de julio parte el tiempo en antes y después.</p>';
+    var filtro = "", abierto = -1, ac = 0, n = 0, turno = 0, actual = -1, contada = false;
+    var qq = cuerpo.querySelector("[data-qq]");
+    function lista() {
+      cuerpo.querySelector("[data-l]").innerHTML = HITOS.map(function (h, i) {
+        if (filtro && h.t !== filtro) return "";
+        return '<li><button type="button" class="h10-it' + (i === abierto ? " sel" : "") + '" data-t="' + h.t + '" data-i="' + i + '"><b>' + h.f + "</b>" + h.n + "</button>" +
+          (i === abierto ? '<div class="h10-d"><i>' + NOM[h.t] + ".</i> " + h.d + "</div>" : "") + "</li>";
+      }).join("");
+    }
+    cuerpo.addEventListener("click", function (ev) {
+      var f = ev.target.closest("[data-f]");
+      if (f) {
+        filtro = f.getAttribute("data-f"); abierto = -1;
+        Array.prototype.forEach.call(cuerpo.querySelectorAll("[data-f]"), function (x) { x.classList.toggle("sel", x === f); });
+        lista(); return;
+      }
+      var it = ev.target.closest(".h10-it");
+      if (it) { var i = +it.getAttribute("data-i"); abierto = abierto === i ? -1 : i; lista(); return; }
+      if (ev.target.closest("[data-preg]")) {
+        actual = (turno * 7 + 3) % HITOS.length; turno++; contada = false;
+        var ops = [actual], d = 1;
+        while (ops.length < 4 && d < HITOS.length) {
+          [actual + d, actual - d].forEach(function (j) { if (ops.length < 4 && j >= 0 && j < HITOS.length && ops.indexOf(j) < 0) ops.push(j); });
+          d++;
+        }
+        ops.sort(function (x, y) { return x - y; });
+        qq.innerHTML = "<p><b>¿Cuándo?</b> " + HITOS[actual].n + '</p><div class="h10-fich">' +
+          ops.map(function (j) { return '<button type="button" class="h10-op" data-o="' + j + '">' + HITOS[j].f + "</button>"; }).join("") + '</div><div class="h10-res" data-res></div>';
+        return;
+      }
+      var o = ev.target.closest(".h10-op");
+      if (o && actual >= 0 && !qq.querySelector(".h10-op.ok")) {
+        var a = +o.getAttribute("data-o"), res = qq.querySelector("[data-res]");
+        if (!contada) { contada = true; n++; if (a === actual) ac++; }
+        if (a === actual) { o.classList.add("ok"); res.textContent = "Correcto: " + HITOS[actual].d; }
+        else { o.classList.add("mal"); res.textContent = "No es esa fecha; prueba otra vez."; }
+        cuerpo.querySelector("[data-pt]").textContent = "Aciertos: " + ac + " de " + n;
+      }
+    });
+    lista();
+  };
+  B.hesp10 = { HITOS: HITOS };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Historia de España · tema 2 · dos interactivos
    hesp_reconquista: control deslizante 711 → 1492; muestra la etapa de Al-Ándalus, la situación de los reinos cristianos y qué hitos han ocurrido ya.
    hesp_repoblacion: cuatro fichas (presura, concejos, órdenes militares, repartimientos) con cuándo, dónde, quién y resultado.
@@ -61613,6 +61740,700 @@
     vistazo: vistazo,
     secciones: S,
     nuevas: B.parte.hesp9a.nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 10: La Segunda República y la Guerra Civil (1931-1939)
+   (parte A: teoría. Parte B, historia_esp_t10b.js: ficha de un vistazo, actividades, ejercicios, lámina y registro.)
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Constitución de 1931 (sufragio femenino, laicismo y art. 26, Estado integral) → tabla + comentario de fuente resuelto.
+   2. Reformas del bienio reformista (militar, agraria, religiosa, educativa, territorial) y por qué generaron rechazo → tabla reforma/objetivo/oposición.
+   3. Bienio radical-cedista: qué se revierte, Asturias 1934, estraperlo → secciones y tabla comparativa de los tres periodos.
+   4. Frente Popular y camino al golpe (violencia política, conspiración) → sección con cronología fina.
+   5. Fases militares de la guerra (Madrid, Jarama, Guadalajara, norte, Teruel, Ebro, Cataluña) → tabla y línea del tiempo interactiva hesp10_linea.
+   6. Dimensión internacional (No Intervención, Brigadas, Alemania, Italia, URSS) → tabla por bando.
+   7. Evolución política en cada zona (Largo Caballero y Negrín; Franco y Decreto de Unificación) → dos secciones comparadas.
+   8. Consecuencias (víctimas, exilio, represión, economía) → sección con cifras aproximadas y cautelas.
+   9. Hechos frente a interpretaciones (causas de la guerra, términos de cada bando) → sección de método.
+   10. Comentario de texto: artículos de la Constitución de 1931 → comentario resuelto paso a paso.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t10/" + ref); }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Proclamación y Constitución
+  secciones[0] =
+    "<h5>Por qué cae la monarquía</h5>" +
+    "<p>Viene del tema 9. Primo de Rivera dimitió en enero de 1930 y Alfonso XIII intentó volver a la normalidad con los generales <b>Berenguer</b> (la «dictablanda», 1930-febrero de 1931) y <b>Aznar</b>. Pero el rey había apoyado la Dictadura y eso le hizo cargar con ella: los partidos monárquicos se hundían y la oposición se unía. El <b>17 de agosto de 1930</b> republicanos, catalanistas y socialistas firmaron el <b>Pacto de San Sebastián</b> para traer la República; en diciembre, la sublevación militar de <b>Jaca</b> (capitanes Galán y García Hernández, fusilados) fracasó, pero mostró que el régimen no tenía el ejército asegurado. La crisis económica mundial de 1929 y el paro hacían el ambiente aún más tenso.</p>" +
+    "<h5>12-14 de abril de 1931</h5>" +
+    "<p>El gobierno de Aznar convocó <b>elecciones municipales el 12 de abril de 1931</b>. Ojo con el matiz, que se pregunta mucho: no eran un plebiscito sobre el rey, y en el total de concejales ganaron las candidaturas monárquicas (sobre todo por el voto rural, muy controlado). Pero en <b>41 de las 50 capitales de provincia</b> y en las grandes ciudades ganó la coalición republicano-socialista. Con las ciudades en la calle, sin apoyo del ejército ni de la Guardia Civil, el rey <b>abandonó España</b> (sin abdicar) y el <b>14 de abril de 1931</b> se proclamó la Segunda República, primero en Eibar y en Barcelona (donde Macià proclamó una «República Catalana» dentro de una federación ibérica, que se resolvió con la promesa de un Estatuto) y por la tarde en Madrid.</p>" +
+    "<h5>El Gobierno provisional y las Cortes constituyentes</h5>" +
+    "<p>Lo presidió <b>Niceto Alcalá-Zamora</b> (republicano conservador y católico), con Azaña en Guerra, Lerroux en Estado, Prieto en Hacienda, Largo Caballero en Trabajo y Maura en Gobernación. Era un gobierno de coalición de republicanos y socialistas, con un objetivo: llegar a unas Cortes constituyentes. Hubo un primer gran susto: el <b>11-12 de mayo de 1931</b>, en Madrid y varias ciudades, grupos incendiaron iglesias y conventos. El Gobierno reaccionó con lentitud y la derecha lo usó para decir que la República era enemiga de la religión. Las elecciones del <b>28 de junio de 1931</b> dieron mayoría amplia a los republicanos de izquierda y a los socialistas, y el PSOE fue el grupo más numeroso.</p>" +
+    "<h5>La Constitución de 1931 (9 de diciembre)</h5>" +
+    "<p>Tiene 125 artículos. Se aprobó el <b>9 de diciembre de 1931</b>. Es un texto muy avanzado, de la corriente democrática europea de entreguerras (en particular, la Constitución alemana de Weimar). Estas son sus claves:</p>" +
+    tabla(["Tema", "Qué dice", "Por qué importa"], [
+      ["Régimen", "«República democrática de trabajadores de toda clase» (art. 1); soberanía popular", "Rompe con la monarquía; el adjetivo «de trabajadores» marca una orientación social"],
+      ["Poder legislativo", "Cortes de <b>una sola cámara</b> (sin Senado)", "Más ágil, pero deja sin freno a una mayoría de un momento"],
+      ["Presidente de la República", "Elegido por 6 años por las Cortes y compromisarios; puede disolver las Cortes (máx. dos veces)", "Gran poder del presidente en la crisis de 1933-1936"],
+      ["Sufragio", "Universal desde los <b>23 años</b>, para ambos sexos (art. 36)", "Primera vez que votan las mujeres (1933); voto femenino aprobado el <b>1 de octubre de 1931</b> por 161 votos a 121"],
+      ["Religión", "El Estado «no tiene religión oficial» (art. 3); fin de la financiación del clero; disolución de órdenes con voto especial de obediencia a una autoridad distinta del Estado (art. 26); enseñanza laica (art. 48)", "Laicismo: es el punto más discutido y el que más divide a los católicos y a la República"],
+      ["Organización territorial", "<b>Estado integral</b>, compatible con la autonomía de municipios y regiones (art. 1)", "Ni unitario ni federal: permite Estatutos de autonomía (art. 11 y siguientes)"],
+      ["Derechos y familia", "Igualdad ante la ley, matrimonio civil y divorcio (art. 43), enseñanza primaria gratuita y obligatoria (art. 48)", "Modernización social profunda"],
+      ["Economía", "Propiedad privada, pero con posible expropiación forzosa y socialización «por causa de utilidad social» (art. 44)", "Base legal para la reforma agraria"]
+    ]) +
+    "<p>La Constitución no fue una obra de consenso: tras aprobarse el artículo 26, los diputados agrarios y vasco-navarros abandonaron las Cortes. Ese <b>artículo 26</b> provocó la primera gran crisis: <b>Alcalá-Zamora</b> y el ministro Miguel Maura dimitieron porque lo consideraban persecutorio contra la Iglesia. Alcalá-Zamora fue elegido <b>presidente de la República</b> el <b>10 de diciembre de 1931</b>, y <b>Manuel Azaña</b> pasó a presidir el Gobierno (octubre de 1931). Azaña, líder de Izquierda Republicana, dominará los dos años siguientes.</p>" +
+    ojo("«Laico» no es lo mismo que «ateo» ni que «anticatólico»: laico significa que el Estado no tiene religión oficial. La discusión histórica es si algunos artículos (el 26 y el 48) fueron <b>demasiado restrictivos</b> para una sociedad mayoritariamente católica, algo que defendieron en su día republicanos como Alcalá-Zamora y que otros rechazaban por ser medidas contra el poder social de la Iglesia." ) +
+    "<h5>Las fuerzas políticas</h5>" +
+    "<ul><li><b>Republicanos de izquierda:</b> Izquierda Republicana (Azaña), Acción Republicana, Esquerra Republicana de Catalunya (Macià, Companys).</li>" +
+    "<li><b>Republicanos de centro:</b> Partido Republicano Radical (Lerroux), el más antiguo; con los años gira a la derecha.</li>" +
+    "<li><b>Socialistas:</b> PSOE (Largo Caballero, Prieto y Besteiro, con tres sensibilidades) y su sindicato, la UGT.</li>" +
+    "<li><b>Anarquistas:</b> CNT y FAI; no aceptan el sistema parlamentario y recurren a insurrecciones.</li>" +
+    "<li><b>Derechas:</b> monárquicos (Renovación Española, con Calvo Sotelo), carlistas (Comunión Tradicionalista), la <b>CEDA</b> (Gil Robles, 1933; católica y «accidentalista»: acepta la forma de gobierno mientras llegue al poder) y, desde 1933, la <b>Falange</b> de José Antonio Primo de Rivera.</li></ul>";
+
+  // ---------------------------------------------------------------- 2. Bienio reformista
+  secciones[1] =
+    "<h5>Azaña y la coalición</h5>" +
+    "<p>De octubre de 1931 a septiembre de 1933, Azaña gobernó con republicanos de izquierda y socialistas. Su idea: <b>modernizar España desde el Estado</b> y quitar poder a los tres grupos que consideraba un lastre, a saber, la Iglesia, el ejército y los grandes propietarios. Para el programa, hay que pensar en <b>cinco frentes</b>.</p>" +
+    tabla(["Reforma", "Qué hizo", "Quién se oponía y por qué"], [
+      ["Militar", "Retiro voluntario de oficiales con sueldo íntegro (1931) para reducir un cuerpo de oficiales desproporcionado respecto a la tropa; cierre de la Academia de Zaragoza; fin de la Ley de Jurisdicciones", "Parte de los militares africanistas, que sintieron humillado al ejército; algunos lo ven como el origen de su conspiración"],
+      ["Agraria", "<b>Ley de Bases de la Reforma Agraria (9 de septiembre de 1932)</b>: expropiación de latifundios (con indemnización, y sin ella las tierras de los implicados en la sublevación de 1932); el IRA (Instituto de Reforma Agraria) asentaría familias campesinas", "Terratenientes; pero también los jornaleros se impacientaron por su lentitud (poco dinero, mucha burocracia, pocas familias asentadas)"],
+      ["Laboral", "Decretos de Largo Caballero (ministro de Trabajo): jornada de 8 horas en el campo, jurados mixtos, términos municipales", "Patronos y propietarios; la CNT, por rechazar el arbitraje del Estado"],
+      ["Religiosa", "Disolución de la Compañía de Jesús (enero de 1932), divorcio (marzo de 1932), cementerios civiles, <b>Ley de Confesiones y Congregaciones</b> (junio de 1933) que prohibía a las órdenes enseñar", "Iglesia y católicos; de ahí nace la derecha católica de masas (CEDA)"],
+      ["Educativa y cultural", "Gran plan de construcción de escuelas y aumento de maestros; <b>Misiones Pedagógicas</b> (1931), teatro «La Barraca» de Lorca; enseñanza laica", "Sectores católicos; falta de dinero para llegar a todas partes"],
+      ["Territorial", "<b>Estatuto de Autonomía de Cataluña</b> (Cortes, 9 de septiembre de 1932): Generalitat con Parlamento propio y Macià como presidente", "Parte del ejército y de la derecha, que veía en ello un riesgo para la unidad de España"]
+    ]) +
+    "<p>Estas reformas se pensaron para resolver problemas viejos de España (analfabetismo, latifundios, poder militar, poder eclesiástico), pero se hicieron <b>muy deprisa</b>, en plena crisis económica y con medios limitados. Ahí está el debate histórico: ¿eran necesarias y se hicieron mal de forma o de ritmo, o iban demasiado lejos para un país tan dividido? Lo seguro es que provocaron <b>una oposición enérgica por la derecha</b> y <b>desencanto por la izquierda</b>, que las veía insuficientes.</p>" +
+    "<h5>Tres desafíos al Gobierno</h5>" +
+    "<ul><li><b>La Sanjurjada (10 de agosto de 1932).</b> El general <b>Sanjurjo</b>, con apoyo de monárquicos, intentó un golpe en Sevilla. Fracasó en un día y el Gobierno lo usó para endurecer la reforma agraria. Es el primer pronunciamiento contra la República.</li>" +
+    "<li><b>La insurrección anarquista.</b> La CNT-FAI consideró insuficiente la República y organizó levantamientos (Alto Llobregat, enero de 1932; enero de 1933). Con ello, muchos obreros ya veían a la República como un enemigo.</li>" +
+    "<li><b>Casas Viejas (enero de 1933).</b> En este pueblo de Cádiz, jornaleros anarquistas proclamaron el «comunismo libertario». La Guardia de Asalto reprimió con dureza y murieron una veintena de personas, en parte tras ser detenidas. El caso desgastó mucho a Azaña ante la opinión pública, que lo acusó de la violencia.</li></ul>" +
+    "<h5>El final del bienio</h5>" +
+    "<p>En 1933 la coalición se rompió: el PSOE, desencantado, empezaba a pensar en salir; los radicales de Lerroux se aliaban con la derecha; la derecha católica se organizó en la CEDA (marzo de 1933). Además, las elecciones municipales parciales de abril de 1933 fueron un mal presagio para el Gobierno. Tras la derrota en las elecciones al Tribunal de Garantías, Alcalá-Zamora le retiró su confianza y Azaña dimitió el <b>8 de septiembre de 1933</b>; tras un gobierno de Lerroux y otro de Martínez Barrio, se convocaron elecciones generales para el <b>19 de noviembre de 1933</b>.</p>" +
+    ojo("La reforma agraria <b>no se «hizo»</b> en su mayor parte: asentó a pocas familias en comparación con las que la necesitaban. Y la Ley de Bases es de <b>1932</b>, no de 1931.") +
+    "<h5>Practica: ¿qué reforma es?</h5>" + w("clasificar", "reformas");
+
+  // ---------------------------------------------------------------- 3. Bienio radical-cedista
+  secciones[2] =
+    "<h5>Las elecciones de noviembre de 1933</h5>" +
+    "<p>Fueron las primeras en que votaron las mujeres. Ganó la derecha: la <b>CEDA</b> fue el partido con más diputados y el <b>Partido Radical</b> de Lerroux el segundo. Hubo tres razones que se combinaron: (1) la <b>división de la izquierda</b>: los socialistas fueron solos mientras la derecha formó coaliciones, y la ley electoral (mayoritaria) premiaba a las listas unidas; (2) el <b>desencanto</b> con el Gobierno y la crisis económica; (3) la <b>abstención</b> de muchos anarquistas, que recomendaron no votar. El presidente Alcalá-Zamora no encargó el Gobierno a Gil Robles (CEDA), por dudar de su lealtad al régimen, sino a <b>Lerroux</b>, que gobernó con el apoyo parlamentario de la CEDA.</p>" +
+    "<h5>Una política de rectificación</h5>" +
+    "<p>Los nombres: la izquierda lo llamó «<b>bienio negro</b>»; la derecha, «<b>bienio rectificador</b>». Conviene usar el término neutro: «bienio radical-cedista». Qué hicieron los gobiernos (Lerroux, Samper, de nuevo Lerroux, Chapaprieta, Portela):</p>" +
+    "<ul><li><b>Reforma agraria:</b> se paralizó en la práctica; se aprobó una ley (1935) que redujo expropiaciones y devolvió fincas a sus dueños; subieron los desahucios y bajaron los salarios agrícolas.</li>" +
+    "<li><b>Religión y educación:</b> se frenó la aplicación de la ley de congregaciones y se reanudaron los pagos al clero.</li>" +
+    "<li><b>Cataluña:</b> conflicto con la Generalitat por la Ley de Contratos de Cultivo (1934), anulada por el Tribunal de Garantías.</li>" +
+    "<li><b>Ejército:</b> Gil Robles fue ministro de la Guerra (mayo de 1935), nombró a Franco jefe del Estado Mayor Central y puso a los mandos más conservadores en los puestos clave.</li>" +
+    "<li><b>Amnistía</b> para los implicados en la Sanjurjada.</li></ul>" +
+    "<h5>Octubre de 1934: Asturias y Cataluña</h5>" +
+    "<p>El <b>4 de octubre de 1934</b> entraron en el Gobierno tres ministros de la CEDA. Para la izquierda (y parte de los republicanos) era la señal de que la democracia entraba en manos de un partido que no era claramente republicano; para los socialistas (con sectores como el de Largo Caballero) fue el motivo de la <b>huelga general revolucionaria</b> del 5 de octubre. Tuvo tres escenarios:</p>" +
+    "<ol><li><b>Asturias.</b> Los mineros (UGT, CNT y comunistas, bajo el lema «Uníos, Hermanos Proletarios») tomaron la cuenca minera y Oviedo durante unos días y fundaron una organización revolucionaria. El Gobierno envió a la Legión y a los Regulares desde Marruecos, bajo la coordinación del general <b>Franco</b>, con el general López Ochoa sobre el terreno. La insurrección se rindió hacia el 18-19 de octubre. Hubo más de mil muertos (insurrectos, civiles y fuerzas del orden; las cifras se discuten) y miles de detenidos, con denuncias de <b>torturas y ejecuciones</b>; los insurrectos, por su parte, mataron a religiosos y propietarios.</li>" +
+    "<li><b>Cataluña.</b> El <b>6 de octubre</b>, <b>Companys</b> proclamó el «Estado Catalán dentro de la República Federal Española». Fue sofocado en una noche, se suspendió el Estatuto y se encarceló al Gobierno de la Generalitat.</li>" +
+    "<li><b>Resto de España.</b> La huelga fracasó casi en todas partes por falta de coordinación.</li></ol>" +
+    "<p>Octubre de 1934 es un hecho que cada bando interpreta a su modo: la derecha lo llama un intento de revolución para instaurar un régimen comunista; la izquierda, una defensa de la República frente a la entrada de la CEDA. Los historiadores coinciden en que <b>rompió la confianza mutua</b> y que <b>fue un precedente</b> de la guerra: unos aprendieron que hacía falta contener a la izquierda con el ejército; otros, que la derecha no respetaría los avances si volvía al poder.</p>" +
+    "<h5>La crisis del centro: estraperlo y disolución</h5>" +
+    "<p>En el otoño de 1935 estalló el escándalo del <b>estraperlo</b> (por «Strauss» y «Perlowitz», autores de una ruleta trucada que sobornaron a políticos radicales) y después el «<b>caso Nombela</b>». Hundió al Partido Radical y a Lerroux, el pilar del centro republicano. Alcalá-Zamora se negó otra vez a entregar el Gobierno a Gil Robles y nombró a Portela Valladares, que disolvió las Cortes. Se convocaron elecciones para el 16 de febrero de 1936.</p>" +
+    "<h5>Los tres periodos, comparados</h5>" +
+    tabla(["", "Bienio reformista", "Bienio radical-cedista", "Frente Popular"], [
+      ["Fechas", "Oct. 1931 – sept. 1933", "Dic. 1933 – dic. 1935", "Feb. – jul. 1936"],
+      ["Gobierno", "Azaña: izquierda republicana y PSOE", "Lerroux, con apoyo de la CEDA", "Azaña y Casares Quiroga: republicanos de izquierda, con apoyo de PSOE y PCE"],
+      ["Orientación", "Reformas de fondo", "Paralización y rectificación", "Reanudar lo del primer bienio y amnistía"],
+      ["Principal conflicto", "Sanjurjada, Casas Viejas", "Octubre de 1934", "Violencia política y conspiración militar"]
+    ]);
+
+  // ---------------------------------------------------------------- 4. Frente Popular
+  secciones[3] =
+    "<h5>El pacto del 15 de enero de 1936</h5>" +
+    "<p>Después de Asturias, los republicanos de izquierda y los socialistas entendieron que la división les había hecho perder en 1933. En enero de 1936 firmaron el <b>programa del Frente Popular</b> (Izquierda Republicana, Unión Republicana, PSOE, UGT, PCE y otros, como el POUM). Pedía <b>amnistía</b> para los presos de 1934, readmitir a los despedidos y retomar las reformas, sin el programa revolucionario que querían los más a la izquierda. Los anarquistas de la CNT no hicieron campaña por la abstención como en 1933, y muchos votaron.</p>" +
+    "<h5>Las elecciones del 16 de febrero de 1936</h5>" +
+    "<p>Participó más del 70 % del censo. El resultado en votos fue <b>muy ajustado</b>: el Frente Popular rondó el 48 % y las derechas el 46 % (las cifras varían según cómo se asignen los votos), con un pequeño centro. Pero la ley electoral, que prima a la mayoría, hizo que en <b>escaños</b> el Frente Popular tuviera una ventaja clara (más de 260 de 473 diputados). Los hechos están claros: ganó con legitimidad democrática. La discusión histórica es cuánto de ese resultado fue «real» y cuánto «amplificado» por el sistema y por algunas irregularidades que se denunciaron en provincias.</p>" +
+    "<p>Azaña formó un Gobierno solo de republicanos de izquierda (el PSOE, dividido, no entró). La primera medida fue la <b>amnistía</b> y la restitución de la Generalitat; se desplazó de sus destinos a varios generales: <b>Franco</b> a Canarias, <b>Mola</b> a Pamplona y Goded a Baleares. En abril las Cortes destituyeron a <b>Alcalá-Zamora</b> y en mayo <b>Azaña fue elegido presidente de la República</b>; <b>Casares Quiroga</b> pasó a presidir el Gobierno.</p>" +
+    "<h5>Primavera de 1936: la violencia y la conspiración</h5>" +
+    "<ul><li><b>Campo.</b> Jornaleros ocuparon fincas en Extremadura (marzo): el Gobierno legalizó muchas de esas ocupaciones y aceleró los asentamientos.</li>" +
+    "<li><b>Calles.</b> Hubo huelgas, quemas de iglesias y enfrentamientos entre falangistas y militantes de izquierda. Las cifras son discutidas, pero casi todos los estudios hablan de <b>decenas de muertos al mes</b> por violencia política.</li>" +
+    "<li><b>Derecha.</b> La CEDA perdió terreno a favor de quienes pedían una salida militar: <b>Calvo Sotelo</b> (monárquico) y la Falange, que había sido declarada ilegal en marzo.</li>" +
+    "<li><b>Conspiración militar.</b> Desde la primavera, el general <b>Mola</b> («el Director») coordinó una trama con otros generales (Sanjurjo, Franco, Queipo de Llano, Goded, Cabanellas), con apoyo de monárquicos, carlistas (requetés navarros) y Falange. El plan original era un golpe para imponer un directorio militar.</li></ul>" +
+    "<p>El detonante: el <b>12 de julio de 1936</b> falangistas asesinaron al teniente de Asalto José Castillo; en represalia, guardias de asalto y compañeros de Castillo secuestraron y mataron el <b>13 de julio</b> a <b>José Calvo Sotelo</b>, jefe de la oposición monárquica. Fue el asesinato de un diputado por fuerzas del orden, y dio a los conspiradores el pretexto que buscaban; los más indecisos (entre ellos Franco) decidieron sumarse.</p>" +
+    ojo("La conspiración militar <b>ya estaba en marcha</b> antes del asesinato de Calvo Sotelo; no fue «una respuesta» a él. Y a la vez, la violencia de la primavera de 1936 es un hecho: ambos datos hay que ponerlos juntos, sin que uno borre al otro.");
+
+  // ---------------------------------------------------------------- 5. Golpe y guerra
+  secciones[4] =
+    "<h5>El golpe (17-20 de julio de 1936)</h5>" +
+    "<p>El <b>17 de julio</b> se sublevó la guarnición de Melilla; el <b>18</b>, Franco en Canarias lanzó un manifiesto y pasó a África (en Tetuán el 19). El 18-19 se alzó la Península: triunfó el golpe en Galicia, Castilla la Vieja, Navarra, Álava, Aragón (parte), Baleares (salvo Menorca), Canarias, Sevilla y Cádiz (con <b>Queipo de Llano</b>); fracasó en <b>Madrid, Barcelona, Valencia, Bilbao, la Cornisa Cantábrica en su mayor parte y Andalucía oriental</b>, donde se mantuvieron fieles unidades del ejército, la Guardia de Asalto y buena parte de la Guardia Civil, junto a las organizaciones obreras que se armaron. El general Sanjurjo, líder simbólico, murió en accidente de avión el 20 de julio.</p>" +
+    "<p>El golpe no triunfó del todo, pero tampoco fue derrotado: el resultado fue un país <b>partido en dos zonas</b> y una guerra larga. El Gobierno de la República (Casares Quiroga dimitió y el 19 formó Gobierno <b>Giral</b>) <b>armó a los sindicatos</b> y las milicias, y con ello se debilitó el control del Estado en la zona republicana. En el bando sublevado se creó la <b>Junta de Defensa Nacional</b> (Burgos, 24 de julio de 1936) bajo la presidencia nominal del general <b>Cabanellas</b>.</p>" +
+    "<h5>Cómo se llaman los dos bandos</h5>" +
+    tabla(["Bando", "Cómo se autodenominaba", "Cómo lo llaman otros", "Cómo hablar en un examen"], [
+      ["Los que se sublevaron", "«Nacionales», «Cruzada», «Movimiento»", "«Rebeldes», «facciosos», «fascistas»", "<b>Sublevados</b> o franquistas; «bando nacional» solo entre comillas"],
+      ["Los que defendieron al Gobierno", "«Leales», «el Pueblo en armas»", "«Rojos», «gubernamentales»", "<b>Republicanos</b> (o bando republicano)"]
+    ]) +
+    "<p>Ninguno de los dos bandos era un bloque: en el republicano había socialistas, comunistas, anarquistas, republicanos, nacionalistas vascos y catalanes; en el sublevado, militares, falangistas, carlistas, monárquicos y católicos. Y las dos zonas pronto se estructuraron de modos muy distintos (secciones 8 y 9).</p>";
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "6. Las fases militares de la guerra (1936-1939)", html:
+    "<p>No se trata de memorizar batallas, sino de ver una <b>lógica</b>: los sublevados fueron avanzando casi siempre; la República intentó romper el cerco con grandes ofensivas que se quedaron a medias; y el equilibrio de fuerzas se inclinó por el apoyo exterior y el desgaste. Así se divide:</p>" +
+    tabla(["Fase", "Fechas", "Qué ocurre"], [
+      ["1. Del golpe al asalto de Madrid", "Jul. – nov. 1936", "<b>Columnas de África</b> (Yagüe) cruzan el Estrecho con un puente aéreo (aviones alemanes e italianos) y avanzan por Extremadura: toman <b>Badajoz</b> (14 de agosto) y unen las dos zonas sublevadas; el <b>27 de septiembre</b> toman Toledo y liberan el Alcázar; en octubre se nombra a Franco jefe del Estado y Generalísimo (ver sección 9). En noviembre atacan Madrid: el Gobierno se traslada a Valencia (6 de noviembre) y la <b>Junta de Defensa de Madrid</b> (Miaja, Rojo) resiste con milicianos y llegan las primeras Brigadas Internacionales y el apoyo soviético."],
+      ["2. Cercar Madrid", "Feb. – mar. 1937", "Los sublevados intentan rodear Madrid. <b>Jarama</b> (febrero): batalla muy dura, sin ganador claro, pero la carretera de Valencia sigue abierta. <b>Guadalajara</b> (marzo): derrota del cuerpo expedicionario italiano ante el Ejército republicano, una victoria moral para la República. Antes, Málaga cae ante los italianos (febrero)."],
+      ["3. La guerra en el norte", "Mar. – oct. 1937", "Franco decide conquistar la franja norte, rica en industria y minas. Bombardeos de <b>Durango</b> y de <b>Guernica</b> (26 de abril) por la Legión Cóndor. Cae <b>Bilbao</b> (19 de junio), <b>Santander</b> (26 de agosto) y <b>Gijón</b> (21 de octubre). La República responde con ofensivas de diversión, como <b>Brunete</b> (julio) y <b>Belchite</b> (agosto-septiembre)."],
+      ["4. Teruel y la ruptura en dos", "Dic. 1937 – abr. 1938", "Los republicanos toman Teruel (8 de enero de 1938), pero Franco la recupera el <b>22 de febrero</b>. La <b>ofensiva de Aragón</b> (marzo) abre paso hasta el Mediterráneo en Vinaroz (15 de abril): la zona republicana queda <b>partida en dos</b>, Cataluña por un lado y el centro-sur por otro."],
+      ["5. La batalla del Ebro", "25 jul. – 16 nov. 1938", "La República cruza el río para unir las dos zonas y esperar un cambio en la política internacional. Es la <b>batalla más larga y dura</b> (114 días entre el 25 de julio y el 16 de noviembre). Tras el esfuerzo inicial, la superioridad aérea y de artillería sublevada acaba desgastando a las fuerzas republicanas, que se repliegan."],
+      ["6. Caída de Cataluña y final", "Dic. 1938 – 1 abr. 1939", "Ofensiva sobre Cataluña desde el <b>23 de diciembre</b>. Cae <b>Barcelona</b> (26 de enero de 1939). Unas 450.000 personas huyen hacia Francia. Francia y Reino Unido reconocen a Franco (27 de febrero). En Madrid, el coronel Casado da un golpe contra Negrín (5 de marzo) para negociar la paz, pero Franco exige rendición incondicional. Los sublevados entran en Madrid el <b>28 de marzo</b>; el <b>1 de abril de 1939</b> Franco firma el último parte de guerra."]
+    ]) +
+    "<p>Resumen de la lógica: la <b>superioridad en armas y aviación</b> (por el apoyo de Italia y Alemania), la <b>unidad de mando</b> en torno a Franco y el <b>aislamiento internacional</b> de la República explican que la guerra se decantara hacia el bando sublevado. Pero hay otro factor que los historiadores señalan: la República tuvo más población y las ciudades industriales, pero tuvo que organizar un Ejército desde cero en plena crisis revolucionaria, cosa que no consiguió hasta 1937.</p>" +
+    "<h5>La guerra total</h5>" +
+    "<p>La guerra afectó a toda la población. Hubo <b>bombardeos de ciudades</b> (Madrid, Barcelona en marzo de 1938, Guernica) que sirvieron de ensayo a lo que pasaría en la II Guerra Mundial; hambre en las ciudades republicanas por el bloqueo; y movimientos de refugiados. <b>Guernica</b> es el ejemplo más famoso: su destrucción por aviones alemanes e italianos inspiró el cuadro de Picasso para el Pabellón de la República en la Exposición de París de 1937.</p>" +
+    w("hesp10_linea") });
+
+  nuevas.push({ h: "7. La dimensión internacional", html:
+    "<p>La Guerra Civil española fue desde el principio un asunto <b>internacional</b>: se leyó como un ensayo del enfrentamiento entre democracias, fascismos y comunismo que llegaría en 1939. Por eso la ayuda exterior fue decisiva.</p>" +
+    "<h5>La No Intervención</h5>" +
+    "<p>En agosto de 1936, por iniciativa de <b>Francia</b> (con el gobierno del Frente Popular de Léon Blum) y del <b>Reino Unido</b>, se aprobó un acuerdo de <b>No Intervención</b>: los países firmantes (27 países, incluidos Alemania, Italia y la URSS) se comprometían a no enviar armas a ninguno de los bandos. Se creó el Comité de Londres para vigilarlo (septiembre de 1936). Las razones: el miedo a que el conflicto se extendiera por Europa, la desconfianza de los conservadores británicos hacia un Gobierno con comunistas y anarquistas, y el miedo francés a una guerra civil en casa. El resultado fue <b>desigual</b>: Alemania, Italia y Portugal ayudaron a los sublevados sin disimulo, la URSS ayudó a la República, y Francia y Reino Unido cumplieron de verdad, lo que perjudicó sobre todo a la República, que era el Gobierno legítimo y no podía comprar armas con libertad. La única ayuda oficial importante a la República fue la de <b>México</b> (Cárdenas).</p>" +
+    tabla(["", "Bando sublevado", "Bando republicano"], [
+      ["Apoyo militar", "<b>Italia</b> (Corpo Truppe Volontarie, decenas de miles de soldados, aviación) y <b>Alemania</b> (Legión Cóndor: aviación y asesores)", "<b>URSS</b> (aviones, tanques, asesores), desde octubre de 1936, a cambio de las reservas de oro del Banco de España; compras en el mercado negro"],
+      ["Voluntarios", "Portugal (los «Viriatos»), irlandeses, rumanos", "<b>Brigadas Internacionales</b>: unos 35.000 voluntarios de decenas de países, organizados por la Internacional Comunista desde octubre de 1936, con base en Albacete"],
+      ["Apoyo financiero y diplomático", "Alemania e Italia reconocieron al Gobierno de Franco en noviembre de 1936; ayuda en créditos", "México; sin créditos exteriores abundantes; ayuda humanitaria de organizaciones obreras de todo el mundo"],
+      ["Democracias", "Reconocen a Franco en febrero de 1939", "Mantienen la No Intervención y no la ayudan"]
+    ]) +
+    "<p>Los motivos de cada potencia: <b>Mussolini</b> buscaba prestigio y bases en el Mediterráneo; <b>Hitler</b> quería probar su ejército y su aviación y asegurarse materias primas (hierro, piritas); <b>Stalin</b> quiso apoyar a la República sin enemistarse del todo con Francia y Reino Unido (necesarios frente a Alemania). Cuando el <b>Pacto de Múnich</b> (septiembre de 1938) mostró que las democracias cedían ante Hitler, la República perdió su última esperanza de que el conflicto español se convirtiera en una guerra europea. En <b>noviembre de 1938</b> las Brigadas Internacionales fueron retiradas (despedida de Barcelona el 28 de octubre).</p>" +
+    ojo("No digas «Alemania e Italia contra la URSS» como si fuera un duelo igual: la ayuda alemana e italiana fue más constante y llegó sin interrupciones, mientras la soviética tenía que cruzar mares vigilados y llegó con menos regularidad. Además, las Brigadas eran voluntarios, no soldados enviados por sus Gobiernos.") });
+
+  nuevas.push({ h: "8. La zona republicana: del Estado débil a la revolución y la resistencia", html:
+    "<p>El golpe dejó al Gobierno sin el ejército y la policía en buena parte del territorio. Tres consecuencias:</p>" +
+    "<ul><li><b>Poder en la calle.</b> Sindicatos y partidos obreros (UGT, CNT, comités de milicias) tomaron el control en muchas ciudades y pueblos; surgieron milicias populares y comités locales.</li>" +
+    "<li><b>Revolución social.</b> En Cataluña y Aragón (y en partes de Levante y Andalucía) se <b>colectivizaron</b> fábricas y tierras; en Barcelona, la CNT controló buena parte de la industria. Esto fue bandera para unos (la revolución) y fuente de enfrentamiento para otros.</li>" +
+    "<li><b>Violencia en la retaguardia.</b> En los meses de verano y otoño de 1936, en la zona republicana hubo miles de asesinatos de sacerdotes, religiosos y personas consideradas «de derechas» por grupos incontrolados y por tribunales populares. El Gobierno intentó contenerla y la fue reduciendo desde finales de 1936. Entre las víctimas hay unos <b>6.800 eclesiásticos</b> (cifra de los estudios más conocidos), 13 de ellos obispos, y muchos laicos.</li></ul>" +
+    "<h5>Los gobiernos</h5>" +
+    tabla(["Gobierno", "Fechas", "Rasgos"], [
+      ["Giral", "Jul. – sept. 1936", "Republicanos de izquierda; armó a los sindicatos; gobierno de emergencia"],
+      ["<b>Largo Caballero</b>", "Sept. 1936 – mayo 1937", "Presidente desde el 4 de septiembre de 1936. Socialistas, republicanos y comunistas (después también la CNT, en noviembre); traslado a Valencia (6 de noviembre de 1936); prioridad: ganar la guerra y recuperar el control"],
+      ["<b>Negrín</b>", "Mayo 1937 – mar. 1939", "Presidente desde el 17 de mayo de 1937. Socialista moderado; gobierno de unidad con comunistas; Ejército Popular reforzado; Gobierno a Barcelona (octubre de 1937); «<b>resistir es vencer</b>», esperando una guerra europea; Trece Puntos (1938)"]
+    ]) +
+    "<p>El punto de inflexión interno fueron los <b>Hechos de Mayo de 1937</b> en Barcelona (3-8 de mayo): combates entre la CNT y el POUM (partidarios de continuar la revolución) y el Gobierno junto con el PCE y el PSUC (que decían que había que ganar la guerra antes que hacer la revolución). Terminaron con unos pocos cientos de muertos, cayó Largo Caballero y comenzó el Gobierno de <b>Negrín</b>, con el POUM perseguido (su líder Andreu Nin fue asesinado en junio). Desde entonces, se reconstruyó un Estado y un <b>Ejército Popular</b> con mando unificado.</p>" +
+    "<p><b>Autonomías:</b> el Estatuto de Cataluña volvió a regir y el Estatuto del País Vasco se aprobó el 1 de octubre de 1936, con <b>José Antonio Aguirre</b> como primer lehendakari, que gobernó hasta la caída de Bilbao (1937). El Gobierno vasco fue católico y conservador, fiel a la República, lo que demuestra que ni todos los católicos ni todos los conservadores estuvieron en el bando sublevado.</p>" });
+
+  nuevas.push({ h: "9. La zona sublevada: del golpe al Estado de Franco", html:
+    "<p>En el bando sublevado el poder se concentró rápido en un solo mando. Los pasos:</p>" +
+    "<ol><li><b>Junta de Defensa Nacional</b> (Burgos, 24 de julio de 1936), presidida por el general Cabanellas. Declaró el estado de guerra y suspendió la Constitución, los partidos y los sindicatos.</li>" +
+    "<li><b>1 de octubre de 1936</b>: Franco, que ya mandaba el ejército de África y tenía los apoyos de Italia y Alemania, fue nombrado <b>Generalísimo y jefe del Gobierno del Estado</b>, con poderes ilimitados «mientras dure la guerra». Se imponía por la desaparición de otros líderes: Sanjurjo murió en julio de 1936, <b>José Antonio Primo de Rivera</b> fue fusilado en Alicante por los republicanos (20 de noviembre de 1936) y <b>Mola</b> murió en accidente (junio de 1937).</li>" +
+    "<li><b>Decreto de Unificación (19 de abril de 1937)</b>: Franco fundió a Falange y a los carlistas en un único partido, <b>FET y de las JONS</b>, bajo su mando personal. Falangistas y carlistas se vieron obligados a aceptarlo; los que se negaron fueron encarcelados. Es el germen del partido único del franquismo.</li>" +
+    "<li><b>Primer Gobierno regular</b> (30 de enero de 1938), con Ramón Serrano Suñer (cuñado de Franco) como figura clave. Leyes y símbolos nuevos: <b>Fuero del Trabajo</b> (9 de marzo de 1938), derogación de la legislación republicana (divorcio, matrimonio civil, reforma agraria, Estatutos), la <b>Ley de Responsabilidades Políticas</b> (9 de febrero de 1939).</li></ol>" +
+    "<p><b>La Iglesia</b> apoyó al bando sublevado: la carta colectiva de los obispos (julio de 1937) justificaba el alzamiento, y la propaganda habló de «<b>Cruzada</b>». La Iglesia vio la persecución sufrida y el laicismo republicano; los sublevados le devolvieron su papel educativo y su financiación. <b>Terror y represión:</b> desde el principio hubo ejecuciones sin garantías de maestros, alcaldes, sindicalistas y militantes de izquierda (por ejemplo, en Badajoz en agosto de 1936 y el asesinato de Lorca), con una violencia organizada desde las autoridades militares.</p>" +
+    tabla(["", "Zona republicana", "Zona sublevada"], [
+      ["Mando", "Varios gobiernos (Giral, Largo Caballero, Negrín); poder disperso al principio", "Mando único en Franco desde octubre de 1936"],
+      ["Partidos", "Pluralismo (con tensiones entre ellos)", "Partido único FET y de las JONS (abril de 1937)"],
+      ["Economía", "Colectivizaciones y control obrero; luego dirigismo estatal", "Economía de guerra bajo mando militar; devolución de propiedades; organización sindical única"],
+      ["Iglesia", "Persecución religiosa por grupos y milicias; el Gobierno intentó frenarla", "Apoyo mutuo; «Cruzada»"],
+      ["Violencia en la retaguardia", "Al principio, incontrolada; luego, de los tribunales", "Organizada desde el mando militar; continuó tras la guerra"]
+    ]) });
+
+  nuevas.push({ h: "10. Consecuencias: víctimas, exilio y represión", html:
+    "<p>Las cifras de este tema son <b>estimaciones</b>; los historiadores discrepan y se van revisando. Lo importante es dar el orden de magnitud y reconocer la incertidumbre.</p>" +
+    "<ul><li><b>Víctimas.</b> Se calcula que murieron entre <b>300.000 y 600.000</b> personas, contando combates, bombardeos, hambre y violencia en la retaguardia. Los estudios sitúan la <b>violencia en la retaguardia</b> en torno a unas <b>50.000 víctimas en la zona republicana</b> (la mayoría en 1936) y en <b>más de 100.000 en la zona sublevada</b> (contando la posguerra). Estas cifras se discuten y no son exactas.</li>" +
+    "<li><b>Exilio.</b> Unas <b>450.000 personas</b> cruzaron los Pirineos entre enero y febrero de 1939 (la «Retirada»). En Francia, muchos fueron internados en campos de refugiados (Argelès-sur-Mer, Saint-Cyprien). Otros salieron desde Alicante y por mar hacia América: <b>México</b> acogió a unas veinte mil personas o más, en parte gracias al presidente Cárdenas; Neruda organizó el barco <i>Winnipeg</i> hacia Chile. Entre ellos hubo científicos, escritores y artistas: la cultura de la Edad de Plata quedó descabezada (Antonio Machado murió en Collioure en 1939; García Lorca había sido asesinado en 1936).</li>" +
+    "<li><b>Represión de posguerra.</b> Consejos de guerra sumarísimos, miles de fusilamientos, cárceles y campos de trabajo, depuración de funcionarios y maestros, y la <b>Ley de Responsabilidades Políticas</b> (9 de febrero de 1939), que castigaba retroactivamente a quien se hubiera opuesto al «Movimiento». Muchos huidos vivieron escondidos años (los «topos»).</li>" +
+    "<li><b>Economía y sociedad.</b> Destrucción de ciudades, puentes, ferrocarriles y fábricas; pérdida de población activa y de cualificados por la muerte y el exilio; hambre y racionamiento en los años 40 (la «<b>autarquía</b>», tema 11); descenso del nivel de vida de la mayoría. La renta por habitante no recuperó el nivel de 1935 hasta los años 50.</li>" +
+    "<li><b>Política.</b> Fin de la democracia y de la autonomía de Cataluña y País Vasco; comienzo de la dictadura de Franco (tema 11), que durará hasta 1975.</li></ul>" +
+    "<p>Una cuestión de memoria: durante décadas el franquismo celebró solo a sus víctimas y silenció a las otras; la recuperación de la memoria de ambas, y el recuerdo del exilio y de las fosas comunes, es parte del debate público desde la democracia (por ejemplo, la <i>Ley de Memoria Histórica</i> de 2007).</p>" });
+
+  nuevas.push({ h: "11. Hechos e interpretaciones: cómo hablar de la Guerra Civil", html:
+    "<p>En la PAU te piden rigor, no que tomes partido. La clave es separar <b>hechos</b> (fechas, leyes, resultados, que se comprueban) de <b>interpretaciones</b> (explicaciones que se discuten).</p>" +
+    tabla(["Hechos (no se discuten)", "Interpretaciones (se discuten)"], [
+      ["Elecciones del 16 de febrero de 1936 las gana el Frente Popular", "Cuánto contribuyeron la ley electoral y las irregularidades al resultado en escaños"],
+      ["El 17-18 de julio un sector del ejército se sublevó contra el Gobierno de la República", "Si el golpe fue una reacción a la violencia y al riesgo de revolución, o una conspiración planeada desde antes (y ambas cosas pueden ser parcialmente ciertas)"],
+      ["Alemania e Italia ayudaron a Franco; la URSS a la República; Francia y Reino Unido no intervinieron", "Cuánto pesó la ayuda extranjera en el resultado, frente a factores internos"],
+      ["En ambas zonas hubo violencia en la retaguardia", "Cuántas víctimas hubo en cada una, y hasta qué punto la violencia fue organizada o espontánea"]
+    ]) +
+    "<h5>Tres grandes interpretaciones sobre las causas</h5>" +
+    "<ul><li><b>Fracaso de la democracia por polarización:</b> los extremos de ambos lados (revolucionarios y golpistas) y la falta de una cultura de compromiso erosionaron la República. Se estudia mucho la <b>violencia política</b> y el fracaso del centro.</li>" +
+    "<li><b>Golpe contra una República reformadora:</b> subrayan que fueron los militares y las élites tradicionales (latifundistas, Iglesia, ejército) quienes rompieron la legalidad para frenar reformas sociales.</li>" +
+    "<li><b>Conflicto de larga duración:</b> la guerra tiene raíces profundas (desigualdad agraria, el problema religioso, el poder militar, los nacionalismos periféricos) y se acelera por la crisis de los años 30 y el clima europeo.</li></ul>" +
+    "<p>Son lecturas que se combinan. Un buen examen reconoce que <b>hubo un golpe de Estado contra un Gobierno legítimo</b> (hecho) y que <b>esa decisión tuvo causas</b> que se explican (interpretación), sin usar palabras de un bando. Además, evita decir «guerra entre hermanos», «cruzada» o «alzamiento glorioso»: son valoraciones, no descripciones.</p>" });
+
+  nuevas.push({ h: "12. Comentario de fuente resuelto: la Constitución de 1931", html:
+    "<p>Recuerda los cinco pasos: <b>clasificación → contexto → ideas → relación con el tema → conclusión</b>.</p>" +
+    "<blockquote class='cita-fil'><b>Texto</b> (Constitución de la República Española, 9 de diciembre de 1931; <b>fragmento adaptado</b> de los artículos 1, 3, 26 y 36, resumido con […]):<br><em>«España es una República democrática de trabajadores de toda clase, que se organiza en régimen de Libertad y Justicia. […] La República constituye un Estado integral, compatible con la autonomía de los Municipios y las Regiones. […] El Estado español no tiene religión oficial. […] Todas las confesiones religiosas serán consideradas como Asociaciones sometidas a una ley especial. El Estado, las regiones, las provincias y los Municipios no mantendrán, favorecerán, ni auxiliarán económicamente a las Iglesias, Asociaciones e Instituciones religiosas. […] Los ciudadanos de uno y otro sexo, mayores de veintitrés años, tendrán los mismos derechos electorales conforme determinen las leyes.»</em></blockquote>" +
+    "<ol class='lam-pasos'>" +
+    "<li><b>1. Clasificación.</b> Texto <b>jurídico-político</b> (una constitución), de carácter público y normativo. Autor: las <b>Cortes constituyentes</b> elegidas en junio de 1931. Destinatarios: los ciudadanos y los poderes públicos. Finalidad: definir el régimen, los derechos y la organización del Estado.</li>" +
+    "<li><b>2. Contexto.</b> Primer año de la Segunda República, proclamada el 14 de abril de 1931 tras la caída de la monarquía de Alfonso XIII y la Dictadura de Primo de Rivera. Coalición de republicanos de izquierda y socialistas, crisis económica mundial y una Iglesia con enorme peso en la educación y la vida social.</li>" +
+    "<li><b>3. Ideas.</b> (a) <b>Régimen republicano y democrático</b>, con soberanía popular. (b) <b>Estado integral</b>, ni unitario ni federal: permite autonomías regionales mediante Estatutos. (c) <b>Laicismo</b>: sin religión oficial, sin financiación pública a la Iglesia y con una ley especial para las confesiones (en el artículo 26 se añade la disolución de las órdenes con voto especial de obediencia a una autoridad distinta del Estado, que se aplicó a los jesuitas). (d) <b>Sufragio universal</b> sin distinción de sexo desde los 23 años (se votó el 1 de octubre de 1931 por 161 votos a 121; debatieron Clara Campoamor, a favor, y Victoria Kent, que pedía esperar por temor a que las mujeres votaran a la derecha).</li>" +
+    "<li><b>4. Relación con el tema.</b> Es la base del <b>bienio reformista</b> (1931-1933): de ella salen la reforma religiosa (divorcio, Ley de Congregaciones), educativa, el Estatuto de Cataluña (1932) y, con el voto femenino, las elecciones de 1933. El artículo 26 provocó la dimisión de Alcalá-Zamora y alejó a muchos católicos de la República; en 1934-1935 el centro-derecha frenó parte de lo legislado, y el Frente Popular lo retomó en 1936.</li>" +
+    "<li><b>5. Conclusión.</b> Una constitución democrática y avanzada, comparable a las europeas de su tiempo, que reconoció derechos nuevos (voto de las mujeres, divorcio, laicismo y autonomías). Pero no fue una constitución de consenso: sus artículos religiosos y la ley electoral dividieron al país, y la República no consiguió que la derecha católica la sintiera propia.</li></ol>" +
+    ojo("Errores típicos: (1) decir que el voto femenino se estrenó en 1931 (se votó la ley en 1931, pero las mujeres votaron por primera vez en <b>noviembre de 1933</b>); (2) llamar a la Constitución «federal»; (3) olvidar el contexto de 1931 y llevarlo a la guerra de 1936; (4) opinar sobre si el laicismo era «bueno» o «malo» en vez de explicar su contenido y sus efectos.") +
+    "<p><b>Y si el documento es otro.</b> Con el <b>Pacto del Frente Popular</b> (enero de 1936; <b>fragmento adaptado</b>: amnistía para los presos políticos y restablecimiento de la legislación del primer bienio): texto político de una coalición electoral, contexto posterior a Asturias y a la caída del centro, idea de volver a las reformas sin revolución. Con una <b>fotografía o cartel</b> (por ejemplo, el cartel «No pasarán»): describe lo que se ve, di quién lo hizo y para quién, y relaciónalo con el sitio de Madrid (noviembre de 1936). Con el <b>Guernica</b> de Picasso (1937): explica su origen (el bombardeo de abril de 1937 y el Pabellón de la República en París) y su sentido universal contra la guerra. Con un <b>mapa</b> de la guerra: indica cuál es la situación (por ejemplo, mapa de julio de 1936, finales de 1937 o de 1938) y qué regiones controla cada bando.</p>" });
+
+  nuevas.push({ h: "13. Cómo se pregunta en la PAU y cómo responder", html:
+    "<p>Respuestas modelo en forma de esquema. Estructura: <b>introducción → desarrollo → conclusión</b>.</p>" +
+    ejemplo("Pregunta 1. La Constitución de 1931 y el bienio reformista", "Respuesta modelo:", [
+      "<b>Contexto.</b> Proclamación de la República (14 de abril de 1931), Gobierno provisional y Cortes constituyentes (28 de junio de 1931).",
+      "<b>Constitución (9 de diciembre de 1931).</b> República democrática, Estado integral, laicismo (arts. 3 y 26), sufragio universal desde los 23 años, una sola cámara.",
+      "<b>Reformas de Azaña.</b> Militar, agraria (1932), religiosa, educativa y Estatuto de Cataluña (1932).",
+      "<b>Oposición.</b> Sanjurjada (1932), Casas Viejas (1933), rechazo de la Iglesia, de los terratenientes y de parte del ejército; críticas de la izquierda por la lentitud.",
+      "<b>Conclusión.</b> Intento de modernizar España desde el Estado que polarizó al país."
+    ]) +
+    ejemplo("Pregunta 2. El bienio radical-cedista y la Revolución de Octubre de 1934", "Respuesta modelo:", [
+      "<b>Elecciones de 1933.</b> Gana la derecha por la división de la izquierda y el desencanto.",
+      "<b>Política.</b> Paralización de reformas (agraria y religiosa); Lerroux y Gil Robles.",
+      "<b>Octubre de 1934.</b> Entrada de la CEDA, huelga general; Asturias (reprimida con el ejército) y Companys en Cataluña.",
+      "<b>Final.</b> Estraperlo y disolución de las Cortes; elecciones de febrero de 1936.",
+      "<b>Conclusión.</b> Octubre de 1934 rompió la confianza entre derecha e izquierda."
+    ]) +
+    ejemplo("Pregunta 3. El golpe de julio de 1936 y la dimensión internacional", "Respuesta modelo:", [
+      "<b>Causas.</b> Polarización, violencia política, conspiración militar desde primavera (Mola), asesinato de Calvo Sotelo como detonante.",
+      "<b>Golpe.</b> 17-18 de julio; triunfa en unas zonas y fracasa en otras: país dividido en dos.",
+      "<b>Internacionalización.</b> No Intervención (Francia y Reino Unido); ayuda alemana e italiana a los sublevados; URSS y Brigadas a la República.",
+      "<b>Conclusión.</b> El apoyo exterior fue decisivo para que el golpe se convirtiera en una guerra larga."
+    ]) +
+    ejemplo("Pregunta 4. Desarrollo de la guerra y consecuencias", "Respuesta modelo:", [
+      "<b>Fases.</b> Madrid (1936), Jarama y Guadalajara (1937), norte (1937), Teruel (1938), Ebro (1938), Cataluña (1939); fin el 1 de abril de 1939.",
+      "<b>Dos zonas.</b> República: revolución social, Largo Caballero y Negrín. Sublevados: Franco jefe del Estado (1936) y Decreto de Unificación (1937).",
+      "<b>Consecuencias.</b> Cientos de miles de muertos, exilio, represión, destrucción económica y dictadura.",
+      "<b>Conclusión.</b> Una guerra que cerró la experiencia democrática y marcó cuatro décadas."
+    ]) +
+    "<p>Para practicar, resuelve los ejercicios del final: los de nivel ★★★ traen una rúbrica con la que puntuarte.</p>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz10") + w("orden", "orden10") + w("quiz", "errores") + w("tarjetas", "tarjetas10") });
+
+  B.parte.hesp10a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Historia de España · ampliaciones · Tema 10 (parte B)
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Cada ejercicio de opción tiene UNA respuesta correcta; fechas y cifras se contrastan con la tabla
+   HECHOS de herramientas/verificar_historia_esp_t10.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "historia_esp/t10/" + ref); }
+  var S = B.parte.hesp10a.secciones, NU_ = B.parte.hesp10a.nuevas;
+  S[0] += "<h5>Practica: protagonistas del tema</h5>" + w("emparejar", "personajes");
+  NU_[1].html += "<h5>Practica: ¿qué bando recibe cada ayuda?</h5>" + w("clasificar", "apoyos");
+  NU_[3].html += "<h5>Practica: ¿qué zona?</h5>" + w("clasificar", "zonas");
+
+  var resumen = [
+    "La <b>Segunda República</b> (14 de abril de 1931) aprueba una <b>Constitución</b> democrática (9 de diciembre de 1931): Estado integral, laicismo, sufragio universal con voto femenino, una sola cámara.",
+    "El <b>bienio reformista</b> (Azaña, 1931-1933) emprende reformas militar, agraria (1932), religiosa, educativa y el <b>Estatuto de Cataluña</b>; choca con la Sanjurjada (1932) y Casas Viejas (1933).",
+    "El <b>bienio radical-cedista</b> (1933-1935) frena las reformas; la <b>Revolución de Asturias</b> (octubre de 1934) y el estraperlo precipitan las elecciones de febrero de 1936, que gana el <b>Frente Popular</b>.",
+    "El <b>golpe del 17-18 de julio de 1936</b> deja a España dividida en dos zonas y abre una guerra internacionalizada (No Intervención; Alemania e Italia con los sublevados, URSS y Brigadas con la República) que acaba el <b>1 de abril de 1939</b>.",
+    "En la zona republicana se pasa de la revolución social al Estado de <b>Largo Caballero</b> y <b>Negrín</b>; en la sublevada, al mando único de <b>Franco</b> y al partido único (Decreto de Unificación, 1937). Consecuencias: cientos de miles de muertos, exilio, represión y dictadura."
+  ];
+
+  // ---------------------------------------------------------------- ficha de un vistazo
+  var vistazo = {
+    titulo: "Segunda República y Guerra Civil · 1931-1939",
+    autores: [
+      { n: "Segunda República", f: "1931-1936", l: "Alcalá-Zamora, Azaña, Lerroux, Gil Robles" },
+      { n: "Guerra Civil", f: "1936-1939", l: "Largo Caballero, Negrín; Franco" }
+    ],
+    obras: ["Constitución de 1931", "Reforma Agraria (1932)"],
+    bloques: [
+      { t: "Proclamación y Constitución", frases: ["Las municipales de abril de 1931 hunden la monarquía.", "Constitución: Estado integral, laicismo y voto femenino.", "Una sola cámara; presidente de la República."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["14 abr 1931", "Proclamación de la Segunda República"], ["1 oct 1931", "Se aprueba el voto femenino"], ["9 dic 1931", "Constitución"]] } },
+      { t: "Bienio reformista (Azaña)", frases: ["Reformas militar, agraria, religiosa, educativa y territorial.", "Oposición de Iglesia, terratenientes y parte del ejército.", "La izquierda anarquista la considera insuficiente."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["10 ago 1932", "Sanjurjada"], ["9 sep 1932", "Reforma Agraria y Estatuto de Cataluña"], ["ene 1933", "Casas Viejas"]] } },
+      { t: "Radical-cedista y Frente Popular", frases: ["La derecha gana en 1933 y frena las reformas.", "Octubre de 1934: Asturias y Cataluña.", "El Frente Popular gana en febrero de 1936."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["19 nov 1933", "Elecciones: gana la derecha"], ["5 oct 1934", "Revolución de Asturias"], ["16 feb 1936", "Triunfo del Frente Popular"]] } },
+      { t: "Golpe y fases militares", frases: ["Golpe parcial: España queda dividida en dos zonas.", "Los sublevados avanzan; la República ataca para romper el cerco.", "Ebro (1938) y Cataluña (1939) deciden la guerra."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["17 jul 1936", "Golpe de Estado"], ["26 abr 1937", "Bombardeo de Guernica"], ["25 jul 1938", "Comienza la batalla del Ebro"], ["1 abr 1939", "Fin de la guerra"]] } },
+      { t: "Dos zonas, apoyos exteriores", frases: ["Sublevados: mando de Franco y partido único.", "República: de la revolución al Estado de Negrín.", "No Intervención; ayuda alemana e italiana frente a la soviética."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["1 oct 1936", "Franco, jefe del Gobierno del Estado"], ["19 abr 1937", "Decreto de Unificación"], ["17 may 1937", "Gobierno de Negrín"]] } },
+      { t: "Consecuencias", frases: ["Cientos de miles de muertos (cifras discutidas).", "Unas 450.000 personas al exilio en 1939.", "Represión de posguerra y comienzo de la dictadura."],
+        tabla: { cab: ["Fecha", "Hecho"], filas: [["26 ene 1939", "Cae Barcelona"], ["9 feb 1939", "Ley de Responsabilidades Políticas"], ["28 mar 1939", "Los sublevados entran en Madrid"]] } }
+    ],
+    resumen: [
+      "La República modernizó el marco legal, pero <b>polarizó</b> a una sociedad desigual y con mucho poder de la Iglesia y del ejército.",
+      "El <b>golpe de 1936</b> contra un Gobierno legítimo se convirtió en <b>guerra larga</b> por el reparto del país y la ayuda exterior.",
+      "La victoria sublevada llevó a una <b>dictadura</b>, al exilio y a una represión que duró años."
+    ],
+    conecta: [
+      { con: "Tema 9 (Restauración, Dictadura de Primo de Rivera):", rel: "la caída de la monarquía." },
+      { con: "Tema 11 (el franquismo):", rel: "nace de la victoria de 1939." }
+    ],
+    claves: [
+      ["Estado integral", "Modelo territorial de 1931: ni unitario ni federal, con autonomías"],
+      ["Laicismo", "El Estado no tiene religión oficial (art. 3)"],
+      ["Reforma agraria", "Ley de 1932 para expropiar latifundios y asentar campesinos"],
+      ["Sanjurjada", "Golpe fracasado del general Sanjurjo en Sevilla (1932)"],
+      ["CEDA", "Confederación Española de Derechas Autónomas, de Gil Robles"],
+      ["Frente Popular", "Coalición de izquierdas que ganó en febrero de 1936"],
+      ["No Intervención", "Acuerdo de 1936 para no enviar armas a España"],
+      ["Brigadas Internacionales", "Voluntarios extranjeros que lucharon por la República"],
+      ["Decreto de Unificación", "Fusión de Falange y carlistas en un partido único (1937)"],
+      ["Exilio republicano", "Salida de cientos de miles de españoles tras la guerra"]
+    ],
+    cita: { txt: "El Estado español no tiene religión oficial.", autor: "Constitución de 1931", obra: "artículo 3" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    personajes: {
+      titulo: "Protagonistas del tema",
+      consigna: "Une cada nombre con su papel.",
+      pares: [
+        ["Niceto Alcalá-Zamora", "Presidente del Gobierno provisional y luego de la República (1931)"],
+        ["Manuel Azaña", "Presidente del Gobierno en el bienio reformista"],
+        ["Alejandro Lerroux", "Líder del Partido Radical que gobernó con apoyo de la CEDA"],
+        ["José María Gil Robles", "Líder de la CEDA"],
+        ["Francisco Largo Caballero", "Socialista; presidente del Gobierno republicano (1936-1937)"],
+        ["Juan Negrín", "Socialista; presidente del Gobierno republicano (1937-1939)"],
+        ["Emilio Mola", "El «Director» de la conspiración militar de 1936"],
+        ["Francisco Franco", "Generalísimo y jefe del Estado en la zona sublevada desde 1936"]
+      ]
+    },
+    reformas: {
+      titulo: "Reformas del bienio reformista",
+      consigna: "Clasifica cada medida.",
+      categorias: ["Religiosa y educativa", "Agraria y laboral"],
+      items: [
+        { t: "Disolución de la Compañía de Jesús", c: 0 },
+        { t: "Ley de Bases de la Reforma Agraria (1932)", c: 1 },
+        { t: "Ley del divorcio", c: 0 },
+        { t: "Jurados mixtos de Largo Caballero", c: 1 },
+        { t: "Misiones Pedagógicas", c: 0 },
+        { t: "Instituto de Reforma Agraria", c: 1 },
+        { t: "Jornada de 8 horas en el campo", c: 1 },
+        { t: "Ley de Confesiones y Congregaciones Religiosas", c: 0 }
+      ]
+    },
+    apoyos: {
+      titulo: "Apoyos exteriores",
+      consigna: "¿A qué bando ayudó cada uno?",
+      categorias: ["Sublevados", "República"],
+      items: [
+        { t: "Legión Cóndor alemana", c: 0 },
+        { t: "Brigadas Internacionales", c: 1 },
+        { t: "Corpo Truppe Volontarie italiano", c: 0 },
+        { t: "Tanques y aviones soviéticos", c: 1 },
+        { t: "Aviación italiana desde Mallorca", c: 0 },
+        { t: "Ayuda del México de Cárdenas", c: 1 },
+        { t: "Voluntarios portugueses («Viriatos»)", c: 0 },
+        { t: "Asesores militares soviéticos", c: 1 }
+      ]
+    },
+    zonas: {
+      titulo: "Dos zonas",
+      consigna: "Clasifica cada rasgo.",
+      categorias: ["Zona sublevada", "Zona republicana"],
+      items: [
+        { t: "Decreto de Unificación (1937)", c: 0 },
+        { t: "Gobierno de Negrín", c: 1 },
+        { t: "Junta de Defensa Nacional en Burgos", c: 0 },
+        { t: "Colectivizaciones en Cataluña y Aragón", c: 1 },
+        { t: "Franco, jefe del Gobierno del Estado (1936)", c: 0 },
+        { t: "Hechos de Mayo de 1937 en Barcelona", c: 1 },
+        { t: "Fuero del Trabajo (1938)", c: 0 },
+        { t: "Estatuto del País Vasco y lehendakari Aguirre", c: 1 }
+      ]
+    },
+    orden10: {
+      titulo: "De la proclamación al final de la guerra",
+      consigna: "Ordena de más antiguo a más reciente.",
+      items: [
+        { t: "Proclamación de la Segunda República (1931)" },
+        { t: "Sanjurjada (1932)" },
+        { t: "Revolución de Asturias (1934)" },
+        { t: "Victoria del Frente Popular (1936)" },
+        { t: "Batalla de Guadalajara (1937)" },
+        { t: "Batalla del Ebro (1938)" },
+        { t: "Fin de la Guerra Civil (1939)" }
+      ]
+    },
+    quiz10: {
+      titulo: "Test del tema 10",
+      preguntas: [
+        { q: "La Constitución de la Segunda República se aprobó en…", op: ["1931", "1933", "1936", "1939"], ok: 0, porque: "El 9 de diciembre de 1931." },
+        { q: "¿Qué modelo territorial estableció la Constitución de 1931?", op: ["Estado integral", "Estado federal", "Estado unitario sin autonomías", "Confederación"], ok: 0, porque: "El Estado integral permitía Estatutos de autonomía." },
+        { q: "¿En qué año votaron por primera vez las mujeres en España?", op: ["1933", "1931", "1936", "1923"], ok: 0, porque: "El voto se aprobó en 1931, pero se ejerció por primera vez en las elecciones de noviembre de 1933." },
+        { q: "El primer Estatuto de autonomía de la República fue el de…", op: ["Cataluña", "País Vasco", "Galicia", "Andalucía"], ok: 0, porque: "Cataluña, en septiembre de 1932." },
+        { q: "La Sanjurjada fue…", op: ["un golpe fracasado de 1932", "una huelga de 1934", "una batalla de 1938", "una ley de 1933"], ok: 0, porque: "Un pronunciamiento en Sevilla el 10 de agosto de 1932." },
+        { q: "¿Qué partido liderado por Gil Robles ganó las elecciones de 1933?", op: ["La CEDA", "La Falange", "Esquerra", "El PCE"], ok: 0, porque: "La CEDA fue el partido con más diputados." },
+        { q: "La Revolución de Asturias se produjo en…", op: ["octubre de 1934", "febrero de 1936", "julio de 1936", "abril de 1931"], ok: 0, porque: "Fue la respuesta a la entrada de la CEDA en el Gobierno." },
+        { q: "¿Qué coalición ganó las elecciones de febrero de 1936?", op: ["El Frente Popular", "La CEDA", "El Partido Radical", "La Falange"], ok: 0, porque: "Republicanos de izquierda, socialistas y comunistas, entre otros." },
+        { q: "¿Qué hecho precipitó la decisión final de los conspiradores en julio de 1936?", op: ["El asesinato de Calvo Sotelo", "La Revolución de Asturias", "La Sanjurjada", "El estraperlo"], ok: 0, porque: "Fue el 13 de julio, aunque la conspiración ya existía." },
+        { q: "¿Qué batalla supuso una derrota del cuerpo expedicionario italiano?", op: ["Guadalajara", "Jarama", "Ebro", "Teruel"], ok: 0, porque: "En marzo de 1937." },
+        { q: "¿Qué ciudad fue bombardeada en abril de 1937 por la Legión Cóndor?", op: ["Guernica", "Teruel", "Badajoz", "Toledo"], ok: 0, porque: "El bombardeo inspiró el cuadro de Picasso." },
+        { q: "¿Qué batalla fue la más larga de la guerra?", op: ["El Ebro", "El Jarama", "Brunete", "Teruel"], ok: 0, porque: "Del 25 de julio al 16 de noviembre de 1938." },
+        { q: "El Decreto de Unificación (1937) creó…", op: ["FET y de las JONS", "la CEDA", "el Ejército Popular", "la Junta de Defensa Nacional"], ok: 0, porque: "Fusionó Falange y carlistas bajo Franco." },
+        { q: "La guerra terminó oficialmente el…", op: ["1 de abril de 1939", "28 de marzo de 1939", "26 de enero de 1939", "16 de noviembre de 1938"], ok: 0, porque: "El 28 de marzo entraron en Madrid; el 1 de abril, último parte de guerra." }
+      ]
+    },
+    errores: {
+      titulo: "Encuentra el error",
+      intro: "Cada pregunta contiene una afirmación típicamente mal entendida. Elige la que es FALSA.",
+      preguntas: [
+        { q: "¿Cuál es FALSA?", op: ["Las mujeres votaron por primera vez en 1931", "La Constitución es de 1931", "El voto femenino se aprobó en 1931", "Las mujeres votaron en 1933"], ok: 0, porque: "Se aprobó en 1931, pero votaron en noviembre de 1933." },
+        { q: "¿Cuál es FALSA?", op: ["La Constitución de 1931 estableció un Estado federal", "La Constitución estableció un Estado integral", "Admitía Estatutos de autonomía", "Tenía una sola cámara"], ok: 0, porque: "Era integral, no federal." },
+        { q: "¿Cuál es FALSA?", op: ["La Reforma Agraria repartió masivamente la tierra", "Se aprobó en 1932", "Creó el Instituto de Reforma Agraria", "Asentó a pocas familias"], ok: 0, porque: "Fue lenta y asentó a pocas familias." },
+        { q: "¿Cuál es FALSA?", op: ["La Sanjurjada triunfó en 1932", "Sanjurjo se sublevó en Sevilla", "La Sanjurjada fracasó", "Fue en agosto de 1932"], ok: 0, porque: "Fracasó en un día." },
+        { q: "¿Cuál es FALSA?", op: ["La Revolución de Asturias fue en 1936", "Fue en octubre de 1934", "Fue reprimida por el ejército", "Companys proclamó el Estado Catalán el 6 de octubre"], ok: 0, porque: "Fue en 1934." },
+        { q: "¿Cuál es FALSA?", op: ["Franco fue nombrado jefe del Estado en 1939", "Franco fue nombrado jefe del Estado en octubre de 1936", "El Decreto de Unificación es de 1937", "Mola dirigió la conspiración"], ok: 0, porque: "Fue en octubre de 1936; la guerra terminó en 1939." },
+        { q: "¿Cuál es FALSA?", op: ["Francia y Reino Unido enviaron armas a la República", "Alemania e Italia ayudaron a los sublevados", "La URSS ayudó a la República", "Francia y Reino Unido promovieron la No Intervención"], ok: 0, porque: "Mantuvieron la No Intervención." },
+        { q: "¿Cuál es FALSA?", op: ["Negrín gobernó antes que Largo Caballero", "Largo Caballero presidió el Gobierno desde septiembre de 1936", "Negrín presidió el Gobierno desde mayo de 1937", "Giral presidió el primer Gobierno de la guerra"], ok: 0, porque: "Largo Caballero fue antes; Negrín lo sustituyó en 1937." }
+      ]
+    },
+    tarjetas10: {
+      titulo: "Tarjetas del tema 10",
+      cartas: [
+        { a: "14 de abril de 1931", b: "Proclamación de la Segunda República" },
+        { a: "Constitución de 1931", b: "9 de diciembre; Estado integral, laicismo, voto femenino" },
+        { a: "Estado integral", b: "Ni unitario ni federal; permite autonomías" },
+        { a: "Artículo 26", b: "Sin financiación a la Iglesia y disolución de órdenes con voto especial" },
+        { a: "Ley de Bases de la Reforma Agraria", b: "9 de septiembre de 1932; IRA" },
+        { a: "Estatuto de Cataluña", b: "Aprobado en septiembre de 1932; Macià presidente de la Generalitat" },
+        { a: "Sanjurjada", b: "Golpe fracasado en Sevilla, 10 de agosto de 1932" },
+        { a: "Casas Viejas", b: "Enero de 1933; represión de una insurrección anarquista" },
+        { a: "CEDA", b: "Partido de derechas de Gil Robles, fundado en 1933" },
+        { a: "Bienio radical-cedista", b: "Dic. 1933 – dic. 1935; paraliza reformas" },
+        { a: "Revolución de Asturias", b: "Octubre de 1934; mineros; reprimida con el ejército" },
+        { a: "Estraperlo", b: "Escándalo de 1935 que hundió al Partido Radical" },
+        { a: "Frente Popular", b: "Coalición de izquierdas; gana el 16 de febrero de 1936" },
+        { a: "Mola", b: "El «Director» de la conspiración" },
+        { a: "Calvo Sotelo", b: "Jefe monárquico asesinado el 13 de julio de 1936" },
+        { a: "17-18 de julio de 1936", b: "Golpe de Estado; comienza la Guerra Civil" },
+        { a: "No Intervención", b: "Acuerdo de 1936 impulsado por Francia y Reino Unido" },
+        { a: "Legión Cóndor", b: "Aviación alemana al servicio de Franco" },
+        { a: "Brigadas Internacionales", b: "Voluntarios extranjeros por la República (unos 35.000)" },
+        { a: "Largo Caballero", b: "Presidente del Gobierno republicano desde septiembre de 1936" },
+        { a: "Negrín", b: "Presidente del Gobierno desde mayo de 1937; «resistir es vencer»" },
+        { a: "Hechos de Mayo (1937)", b: "Enfrentamientos en Barcelona entre CNT-POUM y el Gobierno" },
+        { a: "Decreto de Unificación (1937)", b: "FET y de las JONS, partido único" },
+        { a: "Guernica", b: "Bombardeo del 26 de abril de 1937" },
+        { a: "Batalla del Ebro", b: "25 julio – 16 noviembre de 1938" },
+        { a: "Barcelona", b: "Cae el 26 de enero de 1939" },
+        { a: "1 de abril de 1939", b: "Último parte de guerra de Franco" },
+        { a: "La Retirada", b: "Exilio de unas 450.000 personas a Francia en 1939" }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res, et) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: et || "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: res });
+  }
+  function T(id, nv, enun, et, valores, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "texto", etiqueta: et, valores: valores }, pasos: pasos, resultado: res || valores[0] });
+  }
+  function R(id, enun, filas, items, pasos, res) {
+    N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: filas, items: items }, pasos: pasos, resultado: res });
+  }
+  function NU(id, nv, enun, valor, unidad, pasos, res, tol) {
+    var c = { tipo: "num", etiqueta: unidad, valor: valor, unidad: unidad };
+    if (tol) c.tol = tol;
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+
+  // ---- nivel 1
+  O("hr1", 1, "¿En qué año se proclamó la Segunda República?", ["1931", "1923", "1936", "1939"], 0, ["14 de abril de 1931, tras las elecciones municipales del 12."]);
+  O("hr2", 1, "¿Quién presidió el Gobierno provisional de 1931?", ["Niceto Alcalá-Zamora", "Manuel Azaña", "Alejandro Lerroux", "Juan Negrín"], 0, ["Alcalá-Zamora; Azaña presidió después el Gobierno del bienio reformista."]);
+  M("hr3", 1, "Empareja cada protagonista con su cargo o papel.", [
+    C("Azaña", ["Presidente del Gobierno en el bienio reformista", "Líder de la CEDA", "Director de la conspiración de 1936", "Presidente del Gobierno desde mayo de 1937"], 0),
+    C("Gil Robles", ["Presidente del Gobierno en el bienio reformista", "Líder de la CEDA", "Director de la conspiración de 1936", "Presidente del Gobierno desde mayo de 1937"], 1),
+    C("Mola", ["Presidente del Gobierno en el bienio reformista", "Líder de la CEDA", "Director de la conspiración de 1936", "Presidente del Gobierno desde mayo de 1937"], 2),
+    C("Negrín", ["Presidente del Gobierno en el bienio reformista", "Líder de la CEDA", "Director de la conspiración de 1936", "Presidente del Gobierno desde mayo de 1937"], 3)],
+    ["Azaña, bienio reformista; Gil Robles, CEDA; Mola, «el Director»; Negrín, desde mayo de 1937."], "Azaña–bienio reformista; Gil Robles–CEDA; Mola–conspiración; Negrín–1937");
+  T("hr4", 1, "Completa: la Constitución de la Segunda República es del año ______.", "Año =", ["1931"], ["Se aprobó el 9 de diciembre de 1931."]);
+  O("hr5", 1, "¿Qué estatuto de autonomía se aprobó en 1932?", ["El de Cataluña", "El del País Vasco", "El de Galicia", "El de Andalucía"], 0, ["Septiembre de 1932; el vasco se aprobó ya en la guerra, en 1936."]);
+  T("hr6", 1, "Completa: la Revolución de Asturias fue en el año ______.", "Año =", ["1934"], ["Octubre de 1934."]);
+  O("hr7", 1, "¿Qué partido lideraba Gil Robles?", ["La CEDA", "El Partido Radical", "Izquierda Republicana", "La Falange"], 0, ["La Confederación Española de Derechas Autónomas, fundada en 1933."]);
+  O("hr8", 1, "¿Quién ganó las elecciones de febrero de 1936?", ["El Frente Popular", "La CEDA", "El Partido Radical", "La Falange"], 0, ["Coalición de republicanos de izquierda, socialistas y comunistas, entre otros."]);
+  O("hr9", 1, "¿Qué fecha marca el comienzo del golpe de Estado de 1936?", ["17-18 de julio", "14 de abril", "16 de febrero", "1 de abril"], 0, ["Melilla el 17 y el resto de África y de la Península el 18."]);
+  O("hr10", 1, "¿Quién fue nombrado Generalísimo y jefe del Gobierno del Estado en la zona sublevada en octubre de 1936?", ["Francisco Franco", "Emilio Mola", "Gonzalo Queipo de Llano", "Miguel Cabanellas"], 0, ["Franco, el 1 de octubre de 1936 en Burgos."]);
+  O("hr11", 1, "¿Qué país envió la Legión Cóndor?", ["Alemania", "Italia", "La URSS", "Portugal"], 0, ["Alemania nazi, con aviación y asesores."]);
+  O("hr12", 1, "¿A qué bando apoyaron las Brigadas Internacionales?", ["A la República", "A los sublevados", "A ninguno: eran neutrales", "A la Falange"], 0, ["Fueron voluntarios extranjeros que lucharon junto a la República."]);
+  T("hr13", 1, "Completa: la guerra terminó en el año ______.", "Año =", ["1939"], ["El 1 de abril de 1939 se firmó el último parte."]);
+  T("hr14", 1, "Completa: el Decreto de Unificación es de ______.", "Año =", ["1937"], ["19 de abril de 1937."]);
+  O("hr15", 1, "¿Qué ciudad fue bombardeada en abril de 1937 por la aviación alemana?", ["Guernica", "Toledo", "Teruel", "Badajoz"], 0, ["Guernica, el 26 de abril de 1937."]);
+
+  // ---- nivel 2
+  V("hr16", 2, "Las mujeres votaron por primera vez en las elecciones de 1931.", false, [
+    "Es falso: el voto se aprobó en 1931, pero se estrenó en noviembre de 1933.",
+    "Es verdadero: lo reconocía la Constitución y se aplicó enseguida.",
+    "Es verdadero: votaron en las municipales de abril de 1931.",
+    "Es falso: no votaron hasta la Transición."], 0, ["El artículo 36 reconoció el voto, pero no hubo elecciones generales hasta 1933."], "Falso");
+  V("hr17", 2, "La Constitución de 1931 estableció un Estado federal.", false, [
+    "Es falso: estableció un Estado integral, con posibilidad de Estatutos.",
+    "Es verdadero: reconoció la soberanía de las regiones.",
+    "Es verdadero: igual que EE. UU.",
+    "Es falso: era un Estado unitario sin autonomías."], 0, ["El Estado integral no es ni unitario ni federal."], "Falso");
+  V("hr18", 2, "La Reforma Agraria de 1932 repartió masivamente la tierra entre los jornaleros.", false, [
+    "Es falso: fue lenta y asentó a pocas familias.",
+    "Es verdadero: se repartieron todos los latifundios.",
+    "Es verdadero: solucionó el problema agrario.",
+    "Es falso: no se llegó a aprobar ninguna ley."], 0, ["Se aprobó una ley (9 de septiembre de 1932), pero faltó dinero y rapidez."], "Falso");
+  V("hr19", 2, "La Sanjurjada fracasó.", true, [
+    "Es verdadero: el golpe en Sevilla duró poco y no tuvo apoyo suficiente.",
+    "Es falso: derrocó el Gobierno de Azaña.",
+    "Es falso: se produjo en 1934.",
+    "Es verdadero: se produjo en Barcelona."], 0, ["10 de agosto de 1932, Sevilla; fracasó en un día."], "Verdadero");
+  M("hr20", 2, "Empareja cada hecho con su año.", [
+    C("Sanjurjada", ["1932", "1933", "1934", "1936"], 0),
+    C("Casas Viejas", ["1932", "1933", "1934", "1936"], 1),
+    C("Revolución de Asturias", ["1932", "1933", "1934", "1936"], 2),
+    C("Victoria del Frente Popular", ["1932", "1933", "1934", "1936"], 3)],
+    ["Sanjurjada, 1932; Casas Viejas, enero de 1933; Asturias, 1934; Frente Popular, febrero de 1936."], "Sanjurjada 1932; Casas Viejas 1933; Asturias 1934; Frente Popular 1936");
+  O("hr21", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Constitución → Sanjurjada → Asturias → Frente Popular",
+    "Sanjurjada → Constitución → Asturias → Frente Popular",
+    "Asturias → Constitución → Sanjurjada → Frente Popular",
+    "Constitución → Asturias → Sanjurjada → Frente Popular"], 0, ["1931, 1932, 1934, 1936."]);
+  O("hr22", 2, "¿Qué secuencia respeta el orden cronológico?", [
+    "Jarama → Teruel → Ebro → fin de la guerra",
+    "Teruel → Jarama → Ebro → fin de la guerra",
+    "Ebro → Jarama → Teruel → fin de la guerra",
+    "Jarama → Ebro → Teruel → fin de la guerra"], 0, ["Febrero de 1937, febrero de 1938, julio de 1938 y abril de 1939."]);
+  O("hr23", 2, "¿Qué dos países promovieron el acuerdo de No Intervención?", ["Francia y Reino Unido", "Alemania e Italia", "La URSS y México", "Portugal y Estados Unidos"], 0, ["Agosto de 1936; Alemania e Italia lo firmaron, pero no lo cumplieron."]);
+  O("hr24", 2, "¿Cuál fue la consecuencia de la No Intervención para la República?", ["Le dificultó comprar armas, a pesar de ser el Gobierno legítimo", "Le dio la ayuda de las democracias", "Le permitió ganar la guerra", "No tuvo ningún efecto"], 0, ["Alemania e Italia ayudaron a los sublevados; las democracias no ayudaron a la República."]);
+  O("hr25", 2, "¿Qué batalla supuso una derrota del cuerpo expedicionario italiano?", ["Guadalajara", "Jarama", "Teruel", "Brunete"], 0, ["Marzo de 1937."]);
+  O("hr26", 2, "Los Hechos de Mayo de 1937 en Barcelona enfrentaron…", ["a la CNT y al POUM con el Gobierno y el PCE", "a la CEDA con la Falange", "al ejército con la Generalitat", "a Franco con Mola"], 0, ["Terminaron con la caída de Largo Caballero y la llegada de Negrín."]);
+  M("hr27", 2, "Empareja cada término con su definición.", [
+    C("Estado integral", ["Ni unitario ni federal; admite autonomías", "Escándalo de la ruleta que hundió a los radicales", "Acuerdo de no enviar armas a España", "Jefe del Estado en la zona sublevada"], 0),
+    C("Estraperlo", ["Ni unitario ni federal; admite autonomías", "Escándalo de la ruleta que hundió a los radicales", "Acuerdo de no enviar armas a España", "Jefe del Estado en la zona sublevada"], 1),
+    C("No Intervención", ["Ni unitario ni federal; admite autonomías", "Escándalo de la ruleta que hundió a los radicales", "Acuerdo de no enviar armas a España", "Jefe del Estado en la zona sublevada"], 2),
+    C("Generalísimo", ["Ni unitario ni federal; admite autonomías", "Escándalo de la ruleta que hundió a los radicales", "Acuerdo de no enviar armas a España", "Jefe del Estado en la zona sublevada"], 3)],
+    ["Estado integral, estraperlo, No Intervención y Generalísimo."], "Estado integral–autonomías; estraperlo–escándalo; No Intervención–acuerdo; Generalísimo–Franco");
+  O("hr28", 2, "¿Cómo se denomina de forma más neutra al bando que se alzó el 18 de julio de 1936?", ["Sublevados", "Cruzados", "Facciosos", "Liberadores"], 0, ["«Sublevados» describe el hecho; los otros términos son valoraciones de uno u otro bando."]);
+  O("hr29", 2, "¿Quién presidió el Gobierno republicano desde mayo de 1937?", ["Juan Negrín", "Francisco Largo Caballero", "José Giral", "Manuel Azaña"], 0, ["Negrín sustituyó a Largo Caballero tras los Hechos de Mayo."]);
+  T("hr30", 2, "Completa: la batalla más larga de la guerra fue la del ______ (un río).", "Río =", ["Ebro"], ["Del 25 de julio al 16 de noviembre de 1938."]);
+  O("hr31", 2, "¿Qué ocurrió el 6 de octubre de 1934 en Barcelona?", ["Companys proclamó el Estado Catalán dentro de la República Federal Española", "Sanjurjo se sublevó", "Se aprobó el Estatuto", "Cayó Barcelona"], 0, ["Fue sofocado en una noche y se suspendió el Estatuto."]);
+
+  // ---- nivel 3
+  NU("hr32", 3, "La batalla del Ebro duró del 25 de julio al 16 de noviembre de 1938. ¿Cuántos días pasaron entre ambas fechas?", 114, "días", ["Julio: 6 días (hasta el 31); agosto: 31; septiembre: 30; octubre: 31; noviembre: 16. Total: 6 + 31 + 30 + 31 + 16 = 114."], "114 días");
+  NU("hr33", 3, "El voto femenino se aprobó el 1 de octubre de 1931 por 161 votos a favor y 121 en contra. ¿Cuántos votos de diferencia hubo?", 40, "votos", ["161 − 121 = 40."], "40 votos");
+  NU("hr34", 3, "La guerra se extendió del 18 de julio de 1936 al 1 de abril de 1939. ¿Cuántos meses completos pasaron?", 32, "meses", ["Del 18 de julio de 1936 al 18 de marzo de 1939 hay 32 meses; hasta el 18 de abril serían 33, pero el 1 de abril es antes."], "32 meses completos");
+  NU("hr35", 3, "La Constitución se aprobó el 9 de diciembre de 1931 y la Ley de Bases de la Reforma Agraria el 9 de septiembre de 1932. ¿Cuántos meses pasaron?", 9, "meses", ["De diciembre a septiembre del año siguiente: 9 meses exactos."], "9 meses");
+  NU("hr36", 3, "Entre la proclamación de la República (1931) y el golpe de Estado (1936), ¿cuántos años transcurrieron?", 5, "años", ["1936 − 1931 = 5."], "5 años");
+  NU("hr37", 3, "Entre el golpe de 1936 y el Decreto de Unificación (1937) pasaron unos meses; si el golpe fue en julio de 1936 y el Decreto en abril de 1937, ¿cuántos meses transcurrieron?", 9, "meses", ["De julio de 1936 a abril de 1937: 9 meses."], "9 meses");
+  O("hr38", 3, "Texto: «El Estado español no tiene religión oficial» (fragmento). ¿De qué artículo de la Constitución de 1931 procede?", [
+    "Del artículo 3",
+    "Del artículo 36",
+    "Del artículo 48",
+    "Del artículo 1"], 0, ["Art. 3: sin religión oficial. El 36 trata del sufragio y el 48 de la enseñanza."], "Artículo 3");
+  O("hr39", 3, "Texto: «Los ciudadanos de uno y otro sexo, mayores de veintitrés años, tendrán los mismos derechos electorales» (fragmento). ¿Qué consecuencia tuvo?", [
+    "El voto de las mujeres en las elecciones de 1933",
+    "El voto de las mujeres desde 1923",
+    "La prohibición del voto femenino en 1934",
+    "La unificación de los partidos"], 0, ["Art. 36. Las mujeres votaron por primera vez en noviembre de 1933."], "Voto femenino desde 1933");
+  O("hr40", 3, "Texto: «Proclamo el Estado Catalán dentro de la República Federal Española» (fragmento adaptado). ¿Quién lo dijo y cuándo?", [
+    "Companys, el 6 de octubre de 1934",
+    "Macià, el 14 de abril de 1931",
+    "Azaña, en 1932",
+    "Companys, en julio de 1936"], 0, ["Octubre de 1934: la proclamación fue sofocada en una noche."], "Companys, 6 de octubre de 1934");
+  O("hr41", 3, "¿Cuál fue el detonante de la huelga revolucionaria de octubre de 1934?", [
+    "La entrada de ministros de la CEDA en el Gobierno",
+    "El golpe de Sanjurjo",
+    "La victoria del Frente Popular",
+    "El asesinato de Calvo Sotelo"], 0, ["El 4 de octubre de 1934 entraron tres ministros de la CEDA."]);
+  V("hr42", 3, "La conspiración militar contra la República empezó solo después del asesinato de Calvo Sotelo.", false, [
+    "Es falso: el general Mola la organizaba desde la primavera de 1936.",
+    "Es verdadero: no hubo ninguna planificación previa.",
+    "Es verdadero: la preparó el Gobierno.",
+    "Es falso: la conspiración fue de 1934."], 0, ["El asesinato (13 de julio) fue un detonante, pero la trama ya existía."], "Falso");
+  V("hr43", 3, "Largo Caballero presidió el Gobierno republicano antes que Negrín.", true, [
+    "Es verdadero: Largo Caballero desde septiembre de 1936 y Negrín desde mayo de 1937.",
+    "Es falso: Negrín fue primero.",
+    "Es falso: eran del mismo Gobierno.",
+    "Es verdadero: lo sustituyó Azaña."], 0, ["Los Hechos de Mayo de 1937 provocaron el cambio."], "Verdadero");
+  O("hr44", 3, "¿Por qué se debilitó el control del Estado republicano en el verano de 1936?", [
+    "Porque el golpe dejó a la República sin parte del ejército y de la policía, y los sindicatos y comités tomaron la calle",
+    "Porque el Gobierno disolvió voluntariamente los partidos",
+    "Porque Franco ya gobernaba toda España",
+    "Porque las Brigadas Internacionales tomaron el poder"], 0, ["La sublevación y el armamento de los sindicatos crearon poderes paralelos."]);
+  R("hr45", "Explica los rasgos principales de la Constitución de 1931 y de las reformas del bienio reformista. (Pregunta tipo PAU)", 9, [
+    { t: "Contexto: proclamación de la República (14 de abril de 1931) y Cortes constituyentes", p: 0.3 },
+    { t: "Constitución (9 de diciembre de 1931): democracia, Estado integral, laicismo, voto femenino", p: 0.5 },
+    { t: "Reformas: militar, agraria (1932), religiosa, educativa y Estatuto de Cataluña", p: 0.5 },
+    { t: "Oposición y dificultades: Sanjurjada, Casas Viejas, Iglesia y terratenientes", p: 0.5 },
+    { t: "Conclusión: modernización y polarización", p: 0.2 }],
+    ["Contexto.", "Constitución.", "Reformas.", "Oposición.", "Conclusión."], "Modernizó el marco legal pero polarizó la sociedad");
+  R("hr46", "Explica el bienio radical-cedista, la Revolución de Octubre de 1934 y el triunfo del Frente Popular. (Pregunta tipo PAU)", 9, [
+    { t: "Elecciones de 1933: causas de la victoria de la derecha (izquierda dividida, abstención)", p: 0.4 },
+    { t: "Política: paralización de reformas; Lerroux y la CEDA", p: 0.4 },
+    { t: "Octubre de 1934: entrada de la CEDA, Asturias y Cataluña, represión", p: 0.5 },
+    { t: "Estraperlo, disolución de las Cortes y Frente Popular (febrero de 1936)", p: 0.5 },
+    { t: "Conclusión: polarización y pérdida de confianza", p: 0.2 }],
+    ["Elecciones.", "Política.", "Octubre.", "Frente Popular.", "Conclusión."], "Polarización creciente entre 1933 y 1936");
+  R("hr47", "Explica el golpe de Estado de julio de 1936 y la dimensión internacional de la Guerra Civil. (Pregunta tipo PAU)", 9, [
+    { t: "Antecedentes: violencia política, conspiración (Mola) y asesinato de Calvo Sotelo", p: 0.4 },
+    { t: "Golpe del 17-18 de julio: triunfa en unas zonas y fracasa en otras; dos zonas", p: 0.4 },
+    { t: "No Intervención (Francia y Reino Unido)", p: 0.4 },
+    { t: "Apoyos: Alemania e Italia con los sublevados; URSS y Brigadas con la República", p: 0.6 },
+    { t: "Conclusión: la ayuda exterior alargó y condicionó la guerra", p: 0.2 }],
+    ["Antecedentes.", "Golpe.", "No Intervención.", "Apoyos.", "Conclusión."], "Una guerra civil con dimensión europea");
+  R("hr48", "Explica el desarrollo de la Guerra Civil y sus consecuencias. (Pregunta tipo PAU)", 9, [
+    { t: "Fases: Madrid, Jarama y Guadalajara, norte, Teruel, Ebro y Cataluña", p: 0.5 },
+    { t: "Zona republicana: Largo Caballero, Negrín y Hechos de Mayo", p: 0.4 },
+    { t: "Zona sublevada: Franco, Decreto de Unificación, partido único", p: 0.4 },
+    { t: "Consecuencias: víctimas, exilio (Retirada), represión y economía", p: 0.5 },
+    { t: "Conclusión: victoria sublevada y comienzo de la dictadura", p: 0.2 }],
+    ["Fases.", "Zona republicana.", "Zona sublevada.", "Consecuencias.", "Conclusión."], "De la guerra a la dictadura");
+  R("hr49", "Comenta el texto de la Constitución de 1931 (arts. 1, 3, 26 y 36): clasifícalo, sitúalo, expón sus ideas, relaciónalo con el tema y concluye.", 11, [
+    { t: "Clasifica: texto jurídico-político, público, Cortes constituyentes", p: 0.4 },
+    { t: "Contexto: primer año de la República, tras Alfonso XIII y la Dictadura", p: 0.4 },
+    { t: "Ideas: democracia, Estado integral, laicismo y voto de las mujeres", p: 0.5 },
+    { t: "Relación: bienio reformista, polarización religiosa, elecciones de 1933", p: 0.4 },
+    { t: "Conclusión: Constitución avanzada pero sin consenso", p: 0.3 }],
+    ["Clasificación.", "Contexto.", "Ideas.", "Relación con el tema.", "Conclusión."], "Una constitución avanzada que no tuvo consenso");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Constitución de 1931", ancha: true,
+      tabla: { cab: ["Tema", "Qué establece"], filas: [
+        ["Fecha", "9 de diciembre de 1931 (125 artículos)"],
+        ["Territorio", "Estado integral, con Estatutos"],
+        ["Religión", "Sin religión oficial; art. 26"],
+        ["Sufragio", "Universal desde los 23 años, con mujeres"],
+        ["Cortes", "Una sola cámara"]
+      ] } },
+    { titulo: "Tres periodos de la República", ancha: true,
+      tabla: { cab: ["", "Reformista", "Radical-cedista", "Frente Popular"], filas: [
+        ["Años", "1931-1933", "1933-1935", "1936"],
+        ["Líder", "Azaña", "Lerroux y Gil Robles", "Azaña y Casares Quiroga"],
+        ["Hecho clave", "Sanjurjada, Casas Viejas", "Asturias (1934)", "Golpe (julio)"]
+      ] } },
+    { titulo: "Las fases de la guerra",
+      pasos: ["Jul.-nov. 1936: Madrid resiste.", "1937: Jarama, Guadalajara y frente norte.", "1938: Teruel, Aragón y Ebro.", "1939: Cataluña, Madrid y fin (1 de abril)."],
+      nota: "Los sublevados avanzan; la República ataca para romper el cerco." },
+    { titulo: "Apoyos exteriores", ancha: true,
+      tabla: { cab: ["", "Sublevados", "República"], filas: [
+        ["Países", "Alemania e Italia", "URSS y México"],
+        ["Fuerzas", "Legión Cóndor, CTV", "Brigadas Internacionales"],
+        ["Democracias", "No intervienen", "No intervienen"]
+      ] } },
+    { titulo: "Dos zonas", ancha: true,
+      tabla: { cab: ["", "Sublevada", "Republicana"], filas: [
+        ["Mando", "Franco (1936)", "Giral, Largo Caballero y Negrín"],
+        ["Partido", "FET y de las JONS (1937)", "Pluralismo"],
+        ["Hecho clave", "Decreto de Unificación", "Hechos de Mayo (1937)"]
+      ] } },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Las mujeres votaron por primera vez en 1931", bien: "Votaron en noviembre de 1933", por: "El voto se aprobó en 1931." },
+        { mal: "La Constitución de 1931 era federal", bien: "Estado integral", por: "Ni unitario ni federal." },
+        { mal: "La guerra empezó en 1934 con Asturias", bien: "El golpe fue el 17-18 de julio de 1936", por: "Asturias (1934) es un antecedente." }
+      ] }
+  ];
+
+  B.registrar("historia_esp", "t10", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: S,
+    nuevas: NU_,
     datos: datos,
     ejercicios: N,
     lamina: lamina
