@@ -10012,6 +10012,232 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 10: física nuclear (widgets nuevos)
+   f2_curvaBA   → curva de energía de enlace por nucleón B/A (máximo en la zona Fe–Ni) y qué libera fisión y fusión
+   f2_ajusta    → ajustador de desintegraciones α, β⁻, β⁺, γ: A y Z se conservan y se ve el núcleo hijo
+   f2_desint    → curva N/N0 = e^(−λt) (lineal o semilog) con periodos, vida media, actividad en Bq
+   f2_c14       → datación por carbono-14: fracción restante ↔ antigüedad
+   f2_balance   → balance de masa y energía de reacciones nucleares (fisión, fusión, α, β⁻) y energía por kg
+   Constantes: 1 u = 931,5 MeV/c² = 1,66·10⁻²⁷ kg; c = 3·10⁸ m/s; 1 MeV = 1,6·10⁻¹³ J; 1 año = 3,15·10⁷ s;
+   mH = 1,007825 u; mₙ = 1,008665 u (masas ATÓMICAS, salvo que se diga). Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var UMEV = 931.5, UKG = 1.66e-27, MEVJ = 1.6e-13, ANIO = 3.15e7, MH = 1.007825, MN = 1.008665, LN2 = Math.LN2;
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function ci(x, d) { if (x === 0) return "0"; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (Math.abs(m) >= 9.995) { m = 1; e++; } return fmt(m, d == null ? 2 : d) + "·10" + U.sup(e); }
+  function nuc(A, Z, s) { return U.sup(A) + U.sub(Z) + s; }
+  function tiempo(s) {   // segundos → texto con unidad cómoda
+    if (s >= 1e6 * ANIO) return ci(s / ANIO, 3) + " años";
+    if (s >= 100 * ANIO) return fmt(s / ANIO, 0) + " años";
+    if (s >= 2 * ANIO) return fmt(s / ANIO, 1) + " años";
+    if (s >= 2 * 86400) return fmt(s / 86400, 1) + " días";
+    if (s >= 7200) return fmt(s / 3600, 1) + " h";
+    return fmt(s, 1) + " s";
+  }
+
+  // ============================================================
+  // F2_CURVABA: energía de enlace por nucleón
+  // ============================================================
+  var NUCS = [   // [símbolo, Z, A, masa atómica en u]
+    ["H", 1, 2, 2.014102], ["H", 1, 3, 3.016049], ["He", 2, 4, 4.002603], ["Li", 3, 6, 6.015123], ["Li", 3, 7, 7.016004],
+    ["Be", 4, 9, 9.012183], ["B", 5, 10, 10.012937], ["C", 6, 12, 12.0], ["N", 7, 14, 14.003074], ["O", 8, 16, 15.994915],
+    ["Ne", 10, 20, 19.99244], ["Mg", 12, 24, 23.985042], ["Si", 14, 28, 27.976927], ["S", 16, 32, 31.972071], ["Ca", 20, 40, 39.962591],
+    ["Fe", 26, 56, 55.934936], ["Ni", 28, 62, 61.928345], ["Kr", 36, 84, 83.911507], ["Mo", 42, 98, 97.905408], ["Sn", 50, 120, 119.902202],
+    ["Xe", 54, 132, 131.904154], ["Ba", 56, 138, 137.905247], ["Pb", 82, 208, 207.976652], ["U", 92, 235, 235.04393], ["U", 92, 238, 238.050788]
+  ];
+  function datosNuc(n) { var dm = n[1] * MH + (n[2] - n[1]) * MN - n[3], Bt = dm * UMEV; return { dm: dm, B: Bt, BA: Bt / n[2] }; }
+  B.w.f2_curvaBA = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "La curva de la energía de enlace por nucleón");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { i: 15 }, sl, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 250, ymin: 0, ymax: 10, w: 600, h: 290, etx: "número másico A", ety: "B/A (MeV por nucleón)", etiqueta: "Energía de enlace por nucleón frente al número másico" });
+    function idx(A) { for (var i = 0; i < NUCS.length; i++) if (NUCS[i][2] === A) return i; return 0; }
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "2", t: "Deuterio ²H" }, { k: "4", t: "Helio-4" }, { k: "56", t: "Hierro-56" }, { k: "208", t: "Plomo-208" }, { k: "235", t: "Uranio-235" }], "56", function (k) { st.i = idx(+k); sl.set(st.i); pinta(); });
+    sl = U.slider(ctl, { et: "Núcleo", etq: "Núcleo elegido", min: 0, max: NUCS.length - 1, step: 1, val: st.i, on: function (v) { st.i = v; pinta(); }, fmt: function (v) { var n = NUCS[v]; return nuc(n[2], n[1], n[0]); } });
+    function pinta() {
+      var i, pts = [], n = NUCS[st.i], d = datosNuc(n), N = n[2] - n[1];
+      g.limpiar();
+      var r1 = g.rect(0, 0, 56, 10, { clase: "z-ok" }); r1.style.fillOpacity = 0.12;
+      var r2 = g.rect(56, 0, 250, 10, { clase: "z-pen" }); r2.style.fillOpacity = 0.12;
+      g.texto(28, 0.7, "fusión", { clase: "ok", ancla: "middle" });
+      g.texto(150, 0.7, "fisión", { clase: "", ancla: "middle" });
+      for (i = 0; i < NUCS.length; i++) pts.push([NUCS[i][2], datosNuc(NUCS[i]).BA]);
+      g.polilinea(pts, { clase: "c-faint", dash: "4 3" });
+      for (i = 0; i < NUCS.length; i++) g.punto(NUCS[i][2], pts[i][1], { r: 3.5, clase: "c-pen" });
+      g.texto(56, 7.6, "Fe-56 (máximo)", { clase: "red", ancla: "middle" });
+      g.punto(n[2], d.BA, { r: 8, clase: "c-red" });
+      var que = n[2] < 50 ? "A la izquierda del hierro: <b>fusionándose</b> con otros ligeros gana B/A y libera energía." : n[2] > 65 ? "A la derecha del hierro: <b>rompiéndose</b> (fisión) en dos medianos gana B/A y libera energía." : "Está en la cima: es de los núcleos más estables; ni fisión ni fusión liberan energía.";
+      lectura.innerHTML =
+        lec("Núcleo", nuc(n[2], n[1], n[0]) + " (Z = " + n[1] + ", N = " + N + ")", "pen") +
+        lec("Defecto de masa Δm = Z·mH + N·mₙ − M", fmt(d.dm, 4) + " u", "pen") +
+        lec("Energía de enlace B = Δm·931,5", fmt(d.B, 1) + " MeV", "red") +
+        lec("Energía de enlace por nucleón B/A", fmt(d.BA, 2) + " MeV/nucleón", "red") +
+        lec("¿Qué le conviene?", que, "ok");
+      pie.innerHTML = "<b>Qué ver:</b> la curva sube deprisa hasta el hierro (los núcleos pequeños tienen pocos vecinos que los sujeten) y baja despacio después (los protones se repelen cada vez más). Un núcleo con mayor B/A está más ligado: al pasar a otro con B/A mayor se libera la diferencia. Por eso se obtiene energía <b>fusionando</b> a la izquierda y <b>fisionando</b> a la derecha. El máximo está en la zona del hierro y el níquel (el Ni-62 es el más alto, 8,795; el Fe-56 llega a 8,790). Los valores salen de las masas atómicas (con mH y mₙ) y de 1 u = 931,5 MeV.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_AJUSTA: ajustar desintegraciones
+  // ============================================================
+  var SIM = ("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U").split(" ");
+  B.w.f2_ajusta = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Ajusta la desintegración: A y Z se conservan");
+    cuerpo.innerHTML = '<div data-pre></div><div data-tipo></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { Z: 92, A: 238, t: "a" }, slZ, slA, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var chTipo = cuerpo.querySelector("[data-tipo]");
+    var PRE = { u: [92, 238, "a"], ra: [88, 226, "a"], c: [6, 14, "b"], na: [11, 22, "p"], ni: [28, 60, "g"] };
+    U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "u", t: "U-238" }, { k: "ra", t: "Ra-226" }, { k: "c", t: "C-14" }, { k: "na", t: "Na-22" }, { k: "ni", t: "Ni-60*" }], "u", function (k) { var p = PRE[k]; st.Z = p[0]; st.A = p[1]; st.t = p[2]; slZ.set(st.Z); slA.set(st.A); marca(); pinta(); });
+    function marca() { U.fichas(chTipo, [{ k: "a", t: "α" }, { k: "b", t: "β⁻" }, { k: "p", t: "β⁺" }, { k: "g", t: "γ" }], st.t, function (k) { st.t = k; pinta(); }); }
+    slZ = U.slider(ctl, { et: "Z", etq: "Número atómico del núcleo padre", min: 3, max: 92, step: 1, val: st.Z, on: function (v) { st.Z = v; pinta(); }, fmt: function (v) { return "Z = " + v + " (" + SIM[v - 1] + ")"; } });
+    slA = U.slider(ctl, { et: "A", etq: "Número másico del núcleo padre", min: 6, max: 240, step: 1, val: st.A, on: function (v) { st.A = v; pinta(); }, fmt: function (v) { return "A = " + v; } });
+    marca();
+    function pinta() {
+      var Z = st.Z, A = st.A, t = st.t, dA = 0, dZ = 0, part, nombre, que, nz, na, hija, ok = true, msg = "";
+      if (t === "a") { dA = -4; dZ = -2; part = nuc(4, 2, "He"); nombre = "α: núcleo de helio-4 (2 protones y 2 neutrones)"; que = "El núcleo expulsa dos protones y dos neutrones juntos."; }
+      else if (t === "b") { dZ = 1; part = nuc(0, -1, "e").replace("₋₁", "₋₁") + " + ν̄"; part = "⁰₋₁e + ν̄"; nombre = "β⁻: un electrón y un antineutrino"; que = "Un neutrón se convierte en protón: n → p + e⁻ + ν̄. Z sube 1 y A no cambia."; }
+      else if (t === "p") { dZ = -1; part = "⁰₊₁e + ν"; nombre = "β⁺: un positrón y un neutrino"; que = "Un protón se convierte en neutrón: p → n + e⁺ + ν. Z baja 1 y A no cambia."; }
+      else { part = "γ"; nombre = "γ: un fotón de muy alta energía"; que = "El núcleo pasa de un estado excitado (*) a otro de menor energía: no cambian ni A ni Z."; }
+      nz = Z + dZ; na = A + dA;
+      if (nz < 1 || na < nz || (t === "a" && na < 1)) { ok = false; msg = "Con estos números el núcleo hijo no existe (Z ≥ 1 y A ≥ Z): cambia el núcleo padre."; }
+      var padre = nuc(A, Z, SIM[Z - 1] + (t === "g" ? "*" : ""));
+      if (!ok) { lectura.innerHTML = lec("Padre", padre, "pen") + lec("Problema", msg, "red"); }
+      else {
+        hija = nuc(na, nz, SIM[nz - 1]);
+        var eq = padre + " → " + hija + " + " + part;
+        var sa = t === "a" ? (na + " + 4") : (t === "g" ? na + " + 0" : na + " + 0"), sz = t === "a" ? (nz + " + 2") : t === "b" ? (nz + " − 1") : t === "p" ? (nz + " + 1") : (nz + " + 0");
+        lectura.innerHTML =
+          lec("Ecuación nuclear", eq, "red") +
+          lec("Partícula emitida", nombre, "pen") +
+          lec("Conservación de A", A + " = " + sa + (t === "g" ? "" : ""), "ok") +
+          lec("Conservación de Z (carga)", Z + " = " + sz, "ok") +
+          lec("Núcleo hijo", SIM[nz - 1] + "-" + na + (t === "g" ? " (el mismo núcleo, menos excitado)" : ""), "pen") +
+          lec("Qué ocurre dentro", que, "");
+      }
+      pie.innerHTML = "<b>Qué ver:</b> sea cual sea la desintegración, la suma de números másicos (arriba) y la de cargas (abajo) valen lo mismo antes y después. α: A baja 4 y Z baja 2. β⁻: Z sube 1. β⁺: Z baja 1. γ: nada cambia salvo la energía. Elige un padre y un tipo, y mira el hijo; o cambia Z y A para ensayar. (Que una desintegración sea posible en la naturaleza depende además de las masas; aquí solo se practica el ajuste.)";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_DESINT: ley de desintegración
+  // ============================================================
+  var ISO = {
+    c: { n: "C-14", T: 5730 * ANIO, k: 10, txt: "5730 años" }, i: { n: "I-131", T: 8.02 * 86400, k: 15, txt: "8,02 días" },
+    co: { n: "Co-60", T: 5.27 * ANIO, k: 18, txt: "5,27 años" }, ra: { n: "Ra-226", T: 1600 * ANIO, k: 18, txt: "1600 años" }, po: { n: "Po-210", T: 138 * 86400, k: 16, txt: "138 días" }
+  };
+  B.w.f2_desint = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Desintegración radiactiva: N = N₀·e^(−λt)");
+    cuerpo.innerHTML = '<div data-pre></div><div data-esc></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { k: "c", t: 1.5, e: 10, esc: "lin" }, slt, slk, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 6, ymin: 0, ymax: 1.05, w: 600, h: 270, etx: "t (en periodos T½)", ety: "N / N₀", etiqueta: "Fracción de núcleos sin desintegrar frente al tiempo, en periodos de semidesintegración" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(ISO).map(function (k) { return { k: k, t: ISO[k].n + " (T½ = " + ISO[k].txt + ")" }; }), "c", function (k) { st.k = k; st.e = ISO[k].k; slk.set(st.e); pinta(); });
+    U.fichas(cuerpo.querySelector("[data-esc]"), [{ k: "lin", t: "Escala lineal" }, { k: "log", t: "Escala semilog" }], "lin", function (k) { st.esc = k; pinta(); });
+    slt = U.slider(ctl, { et: "t", etq: "Tiempo transcurrido", min: 0, max: 6, step: 0.1, val: st.t, on: function (v) { st.t = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " T½"; } });
+    slk = U.slider(ctl, { et: "N₀", etq: "Núcleos iniciales", min: 6, max: 24, step: 1, val: st.e, on: function (v) { st.e = v; pinta(); }, fmt: function (v) { return "10" + U.sup(v); } });
+    function pinta() {
+      var I = ISO[st.k], lam = LN2 / I.T, N0 = Math.pow(10, st.e), x = st.t, f = Math.pow(0.5, x), i, pts = [], lg = st.esc === "log", ts = x * I.T, N = N0 * f;
+      if (lg) g.rango(0, 6, -2.1, 0.15); else g.rango(0, 6, 0, 1.05);
+      g.limpiar();
+      for (i = 0; i <= 120; i++) { var xx = 6 * i / 120, yy = Math.pow(0.5, xx); pts.push([xx, lg ? Math.log10(yy) : yy]); }
+      g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      for (i = 1; i <= 5; i++) { var yv = lg ? Math.log10(Math.pow(0.5, i)) : Math.pow(0.5, i); g.segmento(i, lg ? -2.1 : 0, i, yv, { clase: "c-faint", dash: "3 3" }); g.punto(i, yv, { r: 3.5, clase: "c-ok" }); }
+      var yl = lg ? Math.log10(1 / Math.E) : 1 / Math.E, tau = 1 / LN2;
+      g.punto(tau, yl, { r: 4, clase: "c-red" });
+      g.texto(tau + 0.1, yl + (lg ? 0.15 : 0.04), "τ", { clase: "red" });
+      g.punto(x, lg ? Math.log10(f) : f, { r: 8, clase: "c-red" });
+      g.texto(lg ? 0.3 : 2.6, lg ? -1.85 : 0.85, "N/N₀ = 1/2 tras 1 T½, 1/4 tras 2 T½…", { clase: "" });
+      lectura.innerHTML =
+        lec("Tiempo real t", tiempo(ts), "pen") +
+        lec("Fracción que queda N/N₀ = (½)^(t/T½)", fmt(f * 100, f < 0.01 ? 3 : 2) + " %  (se ha desintegrado el " + fmt((1 - f) * 100, 2) + " %)", "red") +
+        lec("Núcleos que quedan N", ci(N, 2) + " de " + ci(N0, 1), "red") +
+        lec("Constante λ = ln 2 / T½", ci(lam, 3) + " s⁻¹", "pen") +
+        lec("Vida media τ = 1/λ = 1,44·T½", tiempo(1 / lam), "pen") +
+        lec("Actividad inicial A₀ = λ·N₀", ci(lam * N0, 2) + " Bq", "ok") +
+        lec("Actividad actual A = λ·N", ci(lam * N, 2) + " Bq", "ok");
+      pie.innerHTML = "<b>Qué ver:</b> cada periodo T½ la muestra se reduce a la mitad (1, ½, ¼, ⅛…), sin importar con cuántos núcleos empieces. En la escala <b>semilog</b> la curva es una <b>recta</b> (ln N = ln N₀ − λt), con pendiente −λ: así se mide T½ en el laboratorio. El punto rojo pequeño marca la vida media τ: ahí queda el 36,8 % (1/e), no la mitad. La actividad (Bq = desintegraciones por segundo) baja igual que N, porque A = λ·N. Con N₀ enorme sigue habiendo muchos núcleos tras varios periodos: nunca llega exactamente a cero en la teoría, pero tras unos 10 periodos queda menos del 0,1 %.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_C14: datación
+  // ============================================================
+  var TC14 = 5730;
+  B.w.f2_c14 = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Datación por carbono-14");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { p: 52.7 }, sl, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 50000, ymin: 0, ymax: 105, w: 600, h: 260, etx: "antigüedad (años)", ety: "C-14 que queda (%)", etiqueta: "Porcentaje de carbono-14 que queda según la antigüedad de la muestra" });
+    var PRE = [{ k: "79", t: "Pan de Pompeya (79 %)" }, { k: "52.7", t: "Ötzi (52,7 %)" }, { k: "12.8", t: "Pinturas de Lascaux (12,8 %)" }, { k: "0.8", t: "Mamut (0,8 %)" }];
+    U.fichas(cuerpo.querySelector("[data-pre]"), PRE, "52.7", function (k) { st.p = +k; sl.set(st.p); pinta(); });
+    sl = U.slider(ctl, { et: "% de C-14", etq: "Porcentaje de C-14 que queda respecto a un ser vivo", min: 0.5, max: 100, step: 0.1, val: st.p, on: function (v) { st.p = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " %"; } });
+    function pinta() {
+      var f = st.p / 100, lam = LN2 / (TC14 * ANIO), t = Math.log(1 / f) / LN2 * TC14, pts = [], i;
+      g.limpiar();
+      for (i = 0; i <= 100; i++) { var x = 50000 * i / 100; pts.push([x, 100 * Math.pow(0.5, x / TC14)]); }
+      g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      g.horizontal(st.p, { clase: "c-faint", dash: "4 4" });
+      g.segmento(t, 0, t, st.p, { clase: "c-red", dash: "4 4" });
+      g.punto(t, st.p, { r: 8, clase: "c-red" });
+      var A0 = lam * 6.02e23 / 12 * 1.2e-12;
+      lectura.innerHTML =
+        lec("Antigüedad t = T½·log₂(N₀/N)", fmt(t, 0) + " años" + (t > 45000 ? "  (cerca del límite del método)" : ""), "red") +
+        lec("Periodos transcurridos t/T½", fmt(t / TC14, 2), "pen") +
+        lec("Actividad por gramo de carbono (A₀ ≈ " + fmt(A0, 2) + " Bq/g en un ser vivo)", fmt(A0 * f, 3) + " Bq/g", "ok") +
+        lec("Qué mide", "la fracción N/N₀ de C-14 que queda; se supone N₀ igual al de un ser vivo", "");
+      pie.innerHTML = "<b>Qué ver:</b> mientras un ser vive, repone C-14 (de la atmósfera) y mantiene una proporción fija (≈ 1,2·10⁻¹² átomos de C-14 por cada átomo de carbono; ≈ 0,23 Bq por gramo). Al morir deja de reponerlo y el C-14 decae con T½ = 5730 años. Midiendo qué fracción queda se despeja t = (T½/ln 2)·ln(N₀/N). Pasados unos 50 000 años (≈ 9 periodos) queda menos de un 0,3 % y el método ya no es fiable. Es un método para restos orgánicos; para rocas se usan isótopos de mayor periodo (uranio-238, potasio-40).";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_BALANCE: balance de masa y energía
+  // ============================================================
+  var REAC = {
+    fis: { n: "Fisión del U-235", eq: "²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n", reac: [["U-235", 235.04393], ["n", MN]], prod: [["Ba-141", 140.914411], ["Kr-92", 91.926156], ["3 n", 3 * MN]], comb: 235.04393, nota: "combustible: el uranio" },
+    fus: { n: "Fusión D + T", eq: "²₁H + ³₁H → ⁴₂He + ¹₀n", reac: [["H-2", 2.014102], ["H-3", 3.016049]], prod: [["He-4", 4.002603], ["n", MN]], comb: 2.014102 + 3.016049, nota: "combustible: deuterio y tritio" },
+    pp: { n: "Cadena del Sol: 4 H → He", eq: "4 ¹₁H → ⁴₂He + 2 e⁺ + 2 ν", reac: [["4 H-1", 4 * MH]], prod: [["He-4", 4.002603]], comb: 4 * MH, nota: "masas atómicas: incluye la aniquilación de 2 e⁺ con 2 e⁻; los neutrinos se llevan ≈ 0,5 MeV" },
+    ra: { n: "Desintegración α del Ra-226", eq: "²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He", reac: [["Ra-226", 226.02541]], prod: [["Rn-222", 222.017578], ["He-4", 4.002603]], comb: 226.02541, nota: "combustible: el radio" },
+    c: { n: "Desintegración β⁻ del C-14", eq: "¹⁴₆C → ¹⁴₇N + e⁻ + ν̄", reac: [["C-14", 14.003242]], prod: [["N-14", 14.003074]], comb: 14.003242, nota: "con masas atómicas el electrón ya está contado" }
+  };
+  var GASOL = 4.6e7;   // J/kg
+  B.w.f2_balance = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Balance de masa y energía de una reacción nuclear");
+    cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { k: "fis" }, lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var KS = Object.keys(REAC);
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 6, ymin: 6, ymax: 16, w: 600, h: 230, etx: " ", sinX: true, ety: "log₁₀ (J por kg)", etiqueta: "Energía liberada por kilogramo de combustible, escala logarítmica" });
+    U.fichas(cuerpo.querySelector("[data-pre]"), KS.map(function (k) { return { k: k, t: REAC[k].n }; }), "fis", function (k) { st.k = k; pinta(); });
+    function suma(l) { var s = 0, i; for (i = 0; i < l.length; i++) s += l[i][1]; return s; }
+    function porKg(k) { var R = REAC[k], dm = suma(R.reac) - suma(R.prod); return dm * UMEV * MEVJ / (R.comb * UKG); }
+    function pinta() {
+      var R = REAC[st.k], mr = suma(R.reac), mp = suma(R.prod), dm = mr - mp, Q = dm * UMEV, QJ = Q * MEVJ, jk = porKg(st.k), i, nm = ["Gasolina", "β C-14", "α Ra", "Fisión", "Fusión", "Sol"], ks = [null, "c", "ra", "fis", "fus", "pp"];
+      g.limpiar();
+      for (i = 0; i < 6; i++) {
+        var v = Math.log10(ks[i] ? porKg(ks[i]) : GASOL), sel = ks[i] === st.k, r = g.rect(i + 0.15, 6, i + 0.85, v, { clase: sel ? "z-ok" : "z-pen" });
+        r.style.fillOpacity = sel ? 0.75 : 0.3;
+        g.texto(i + 0.5, v + 0.45, fmt(v, 1), { ancla: "middle", clase: sel ? "ok" : "" });
+        g.texto(i + 0.5, 6.5, nm[i], { ancla: "middle", dy: -2 });
+      }
+      lectura.innerHTML =
+        lec("Reacción", R.eq, "red") +
+        lec("Masa de los reactivos", fmt(mr, 6) + " u", "pen") +
+        lec("Masa de los productos", fmt(mp, 6) + " u", "pen") +
+        lec("Defecto de masa Δm = m(reactivos) − m(productos)", fmt(dm, 6) + " u" + (dm > 0 ? "  (desaparece masa: se libera energía)" : ""), "red") +
+        lec("Energía liberada Q = Δm·931,5", fmt(Q, Q < 1 ? 3 : 2) + " MeV = " + ci(QJ, 2) + " J", "red") +
+        lec("Energía por kilogramo de combustible", ci(jk, 2) + " J/kg  (" + ci(jk / GASOL, 1) + " veces la gasolina)", "ok") +
+        lec("Nota", R.nota, "");
+      pie.innerHTML = "<b>Qué ver:</b> en toda reacción nuclear los productos pesan <b>menos</b> que los reactivos; esa masa Δm se transforma en energía, E = Δm·c², que con 1 u = 931,5 MeV se calcula directamente. Por reacción, la fisión da más MeV (≈ 173) que la fusión (17,6), pero <b>por kilogramo</b> la fusión gana, porque sus núcleos pesan mucho menos. Unos pocos gramos de combustible nuclear equivalen a toneladas de petróleo: de ahí su interés y también su riesgo. (1 MeV = 1,6·10⁻¹³ J; 1 u = 1,66·10⁻²⁷ kg; gasolina ≈ 4,6·10⁷ J/kg.)";
+    }
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · Física II, tema 2: campo eléctrico (widgets nuevos)
    f2e_superpos → principio de superposición con cargas de distinto signo: E (vector) y V (escalar con signo) en un punto P
    f2e_lineas   → líneas de campo y superficies equipotenciales de una o dos cargas (positivas y negativas)
@@ -48050,6 +48276,541 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis9a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 10: Física nuclear
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t10b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t10.js: f2_curvaBA, f2_ajusta, f2_desint, f2_c14, f2_balance.
+   Constantes: c = 3·10⁸ m/s; 1 u = 1,66·10⁻²⁷ kg ≡ 931,5 MeV/c²; 1 MeV = 1,6·10⁻¹³ J; mₚ = 1,00728 u; mₙ = 1,00867 u;
+   N_A = 6,02·10²³ mol⁻¹; 1 año = 3,15·10⁷ s; k = 9·10⁹ N·m²/C²; e = 1,6·10⁻¹⁹ C.
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Notación ᴬ_Z X, isótopos, contar protones y neutrones → sección 1.
+   2. Defecto de masa y energía de enlace; pasar de u a MeV (1 u = 931,5 MeV) y a julios → sección 1 + problema 1.
+   3. Energía de enlace POR NUCLEÓN y por qué es la que mide la estabilidad (curva B/A, máximo en la zona Fe–Ni) → sección 1 + f2_curvaBA.
+   4. Por qué la curva B/A explica la fisión y la fusión → secciones 1 y 5 + f2_curvaBA + f2_balance.
+   5. Ajustar desintegraciones α, β⁻, β⁺, γ (conservar A y Z) y series radiactivas → sección 2 + f2_ajusta.
+   6. N = N₀·e^(−λt), T½ = ln2/λ, vida media, actividad A = λ·N en Bq, y no mezclar unidades (años/s) → secciones 3 y 4 + f2_desint + problema 2.
+   7. Datación por carbono-14 (despejar el tiempo con logaritmos o con periodos) → sección 4 + f2_c14 + problema 3.
+   8. Balance energético de una fisión o fusión y energía por masa de combustible → sección 5 + f2_balance + problema 4.
+   9. Aplicaciones y riesgos (medicina, centrales, residuos, protección) → sección 6.
+   10. Cuestiones «razone»: por qué la masa del núcleo es menor que la de sus partes, por qué T½ no depende de la cantidad → sección 11.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t10/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Estructura y estabilidad
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Magnitud", "Valor"], [
+      ["Velocidad de la luz, <i>c</i>", "3·10<sup>8</sup> m/s"],
+      ["Unidad de masa atómica, 1 u", "1,66·10<sup>−27</sup> kg, equivalente a <b>931,5 MeV/<i>c</i>²</b>"],
+      ["Masa del protón, <i>m</i><sub>p</sub>", "1,00728 u"],
+      ["Masa del neutrón, <i>m</i><sub>n</sub>", "1,00867 u"],
+      ["Electronvoltio y megaelectronvoltio", "1 eV = 1,6·10<sup>−19</sup> J; 1 MeV = 1,6·10<sup>−13</sup> J"],
+      ["Número de Avogadro, <i>N</i><sub>A</sub>", "6,02·10<sup>23</sup> mol<sup>−1</sup>"],
+      ["Un año", "3,15·10<sup>7</sup> s"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. Ojo con un detalle: si conviertes 1 u a MeV con <i>c</i> = 3·10<sup>8</sup> y 1 u = 1,66·10<sup>−27</sup> kg te sale 933,8 MeV, y con los valores exactos, 931,5 MeV. La diferencia es de un 0,25 %: está dentro de la tolerancia de la corrección y de lo que admiten los exámenes. En este tema <b>usa 931,5 MeV por u</b> siempre que puedas, que es más corto y más exacto.</p>" +
+    "<h5>Cómo se escribe un núcleo: A, Z, N e isótopos</h5>" +
+    "<p>Un núcleo se describe con tres números. <b>Z</b>, el número atómico, es el número de protones (y decide qué elemento es). <b>N</b> es el número de neutrones. <b>A = Z + N</b>, el número másico, cuenta todos los nucleones (protones más neutrones). Se escribe así:</p>" +
+    "<div class='formula-wrap'><div class='formula'>ᴬ<sub>Z</sub>X &nbsp;&nbsp; por ejemplo &nbsp;&nbsp; ¹⁴₆C: &nbsp; Z = 6, A = 14, N = 14 − 6 = 8</div></div>" +
+    "<p>El símbolo y el Z dicen lo mismo (si es C, Z = 6), así que a veces se escribe solo «carbono-14» o «C-14». Los <b>isótopos</b> son núcleos del mismo elemento (mismo Z) con distinto número de neutrones, y por tanto distinto A. El carbono-12 (6 protones y 6 neutrones) y el carbono-14 (6 y 8) son isótopos: químicamente se comportan igual, porque tienen los mismos electrones, pero el núcleo del C-14 es inestable. El hidrógeno tiene tres: protio (¹₁H, 1 protón), deuterio (²₁H, con 1 neutrón) y tritio (³₁H, con 2 neutrones), este último radiactivo.</p>" +
+    ojo("La masa que sale en la tabla periódica es una media de los isótopos naturales, ponderada por su abundancia (por eso el cloro pesa 35,45 u, y no 35 o 37). La masa de un núcleo concreto se mide en u y casi coincide con su número másico A, pero no es exactamente A: esa diferencia es el tema de más abajo.") +
+    "<h5>Tamaño y densidad: un núcleo es diminuto y densísimo</h5>" +
+    "<p>El radio de un núcleo crece con la raíz cúbica del número de nucleones: <i>R</i> ≈ 1,2·10<sup>−15</sup>·<i>A</i><sup>1/3</sup> m (el femtómetro, 1 fm = 10<sup>−15</sup> m, se llama también «fermi»). El núcleo de uranio-235 mide unos 7,4 fm de radio, unas 10<sup>4</sup> veces menos que el átomo. Como el volumen es proporcional a <i>A</i> y la masa también, <b>todos los núcleos tienen casi la misma densidad</b>: ≈ 2·10<sup>17</sup> kg/m³. Una cucharadita de materia nuclear pesaría unos mil millones de toneladas.</p>" +
+    "<h5>Por qué el núcleo no estalla: la fuerza nuclear fuerte</h5>" +
+    "<p>Dos protones a 1 fm de distancia se repelen con una fuerza eléctrica <i>F</i> = <i>k</i>·<i>e</i>²/<i>r</i>² = 9·10<sup>9</sup>·(1,6·10<sup>−19</sup>)²/(10<sup>−15</sup>)² ≈ 230 N: ¡la fuerza de levantar un saco de 23 kg, aplicada a una partícula de 10<sup>−27</sup> kg! Si solo existiera la fuerza eléctrica, los núcleos se desharían al instante. Los mantiene unidos la <b>interacción nuclear fuerte</b>, que:</p>" +
+    "<ul><li>es <b>atractiva</b> y mucho más intensa que la eléctrica a distancias de 1–2 fm;</li>" +
+    "<li>tiene <b>corto alcance</b> (unos 2–3 fm): casi no se nota más allá, así que cada nucleón solo «agarra» a sus vecinos más cercanos;</li>" +
+    "<li>actúa igual entre dos protones, dos neutrones o un protón y un neutrón (no depende de la carga);</li>" +
+    "<li>no se nota en la vida diaria precisamente porque no sale del núcleo.</li></ul>" +
+    "<p>La repulsión eléctrica, en cambio, es de largo alcance: cada protón repele a <i>todos</i> los demás. Por eso, al crecer el núcleo, la repulsión se acumula más deprisa que la atracción y hacen falta <b>más neutrones que protones</b> para diluirla (los neutrones atraen sin repeler). En los núcleos ligeros <i>N</i> ≈ <i>Z</i> (el ¹²₆C, el ¹⁶₈O); en los pesados <i>N</i> es bastante mayor (el ²⁰⁸₈₂Pb tiene 126 neutrones y 82 protones). Por encima de <i>Z</i> = 83 (bismuto) ningún núcleo es estable: todos los elementos más pesados son radiactivos.</p>" +
+    "<h5>Defecto de masa: el núcleo pesa menos que sus piezas</h5>" +
+    "<p>Si pesas por separado los protones y neutrones de un núcleo y los sumas, sale <b>más</b> que la masa del núcleo ya formado. Esa diferencia es el <b>defecto de masa</b>:</p>" +
+    "<div class='formula-wrap'><div class='formula'>Δ<i>m</i> = <i>Z</i>·<i>m</i><sub>p</sub> + <i>N</i>·<i>m</i><sub>n</sub> − <i>m</i><sub>núcleo</sub></div></div>" +
+    "<p>La masa «desaparecida» se fue en forma de energía al formarse el núcleo (como la energía que se desprende al unirse dos imanes), de acuerdo con la equivalencia masa-energía de Einstein (Tema 8): <b><i>E</i> = Δ<i>m</i>·<i>c</i>²</b>. Esa energía es la <b>energía de enlace</b> <i>B</i>: la que habría que <i>aportar</i> para separar el núcleo en todos sus nucleones sueltos. Con la equivalencia 1 u = 931,5 MeV/<i>c</i>²:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>B</i> (MeV) = Δ<i>m</i> (u) · 931,5 &nbsp;&nbsp;&nbsp;&nbsp; <i>B</i>/<i>A</i> = energía de enlace por nucleón</div></div>" +
+    ojo("Cuidado con el tipo de masa que te dan. Si te dan la masa del <b>núcleo</b>, usa m<sub>p</sub> y m<sub>n</sub>. Si te dan la masa del <b>átomo neutro</b>, usa la masa del átomo de hidrógeno (1,007825 u, que ya incluye su electrón) en lugar de m<sub>p</sub>, para que los electrones se compensen. En los problemas de Madrid el enunciado casi siempre dice cuál es.") +
+    ejemplo("Helio-4",
+      "El núcleo de ⁴₂He tiene una masa de 4,0015 u. Calcula su defecto de masa, su energía de enlace y la energía de enlace por nucleón.",
+      ["<b>Piezas:</b> 2 protones y 2 neutrones. <i>Z·m</i><sub>p</sub> + <i>N·m</i><sub>n</sub> = 2·1,00728 + 2·1,00867 = 4,0319 u.",
+       "<b>Defecto de masa:</b> Δ<i>m</i> = 4,0319 − 4,0015 = <b>0,0304 u</b>.",
+       "<b>Energía:</b> <i>B</i> = 0,0304·931,5 = <b>28,3 MeV</b>.",
+       "<b>Por nucleón:</b> <i>B</i>/<i>A</i> = 28,3/4 = <b>7,08 MeV/nucleón</b>.",
+       "<b>Interpretación:</b> para arrancar los cuatro nucleones del helio hay que dar 28,3 MeV; es muchísimo más que los eV de un enlace químico (un millón de veces mayor)."]) +
+    "<h5>La energía por nucleón decide la estabilidad: la curva <i>B</i>/<i>A</i></h5>" +
+    "<p>La energía de enlace total no sirve para comparar núcleos de distinto tamaño (el uranio tiene más nucleones y, por tanto, más <i>B</i> total que el hierro). Lo que mide lo «apretado» que está un núcleo es la <b>energía de enlace por nucleón, <i>B</i>/<i>A</i></b>: cuanto mayor, más energía hay que dar por cada nucleón para arrancarlo y más estable es el núcleo. Dibujada frente a <i>A</i>, tiene una forma que lo explica casi todo:</p>" +
+    tabla(["Núcleo", "<i>B</i>/<i>A</i> (MeV/nucleón)", "Comentario"], [
+      ["²₁H (deuterio)", "1,11", "apenas ligado"],
+      ["⁴₂He", "7,07", "muy ligado para su tamaño (por eso la partícula α es tan estable)"],
+      ["¹²₆C", "7,68", ""],
+      ["⁵⁶₂₆Fe", "8,79", "en la cima: de los más estables (el ⁶²Ni llega a 8,795)"],
+      ["²³⁸₉₂U", "7,57", "menos ligado que el hierro"]
+    ], "q3t") +
+    "<ul><li><b>Sube deprisa</b> hasta <i>A</i> ≈ 56 (hierro y níquel): al añadir nucleones cada uno tiene más vecinos que lo sujeten.</li>" +
+    "<li><b>Después baja despacio</b>: la repulsión eléctrica de tantos protones empieza a ganar, y el uranio está menos ligado que el hierro.</li>" +
+    "<li>El máximo (≈ 8,8 MeV por nucleón) está en la zona del hierro: ningún núcleo puede ganar más ligándose.</li></ul>" +
+    "<p><b>La idea clave:</b> la naturaleza «tiende» hacia mayor <i>B</i>/<i>A</i>, y la diferencia se libera como energía. A la izquierda de la cima, <b>unir núcleos ligeros</b> (fusión) sube <i>B</i>/<i>A</i>; a la derecha, <b>partir núcleos pesados</b> (fisión) también la sube. En ambos casos el producto está más ligado que el material de partida y se libera la diferencia. Lo ves en el simulador: elige el helio, el hierro y el uranio.</p>" +
+    w("f2_curvaBA") +
+    ojo("«Energía de enlace» no es energía almacenada que se pueda sacar rompiendo el núcleo en nucleones: romperlo cuesta energía (la B). Lo que se libera en la fisión es la <i>diferencia</i> de B entre los productos y el núcleo de partida. Y no confundas B/A (por nucleón, mide estabilidad) con B (total)."));
+
+  // ---------------------------------------------------------------- 2. Radiactividad
+  secciones[1] = env(
+    "<h5>Por qué se desintegra un núcleo</h5>" +
+    "<p>Un núcleo es inestable cuando puede pasar a otro con menos energía (más ligado), ya sea porque es demasiado grande (los pesados, <i>Z</i> &gt; 83), porque tiene demasiados neutrones o demasiados protones para su tamaño, o porque está en un estado excitado. El proceso es espontáneo: no depende de la temperatura, de la presión ni de si el átomo está en una molécula. Lo descubrió <b>Becquerel en 1896</b> con sales de uranio, y lo estudiaron <b>Marie y Pierre Curie</b> (polonio y radio, 1898); Rutherford distinguió después la radiación α y la β por su comportamiento en un campo magnético.</p>" +
+    "<h5>Lo que siempre se conserva</h5>" +
+    "<p>En cualquier reacción o desintegración nuclear se conservan: <b>(1) el número másico A</b> (el total de nucleones), <b>(2) la carga eléctrica</b> (el total de Z, contando el electrón como −1 y el positrón como +1), <b>(3) la energía total</b> (incluida la masa, <i>E</i> = <i>mc</i>²) y <b>(4) el momento lineal</b>. Las dos primeras son las que usas para <b>ajustar</b> una ecuación: lo que hay a la izquierda arriba (A) y abajo (Z) debe sumar lo mismo a la derecha.</p>" +
+    "<h5>Los tipos de desintegración con su ecuación</h5>" +
+    tabla(["Tipo", "Qué se emite", "Cambio en el núcleo", "Ecuación general"], [
+      ["<b>α</b>", "núcleo de helio ⁴₂He", "A baja 4, Z baja 2", "ᴬ<sub>Z</sub>X → ᴬ⁻⁴<sub>Z−2</sub>Y + ⁴₂He"],
+      ["<b>β⁻</b>", "electrón e⁻ y antineutrino ν̄", "A igual, Z sube 1", "ᴬ<sub>Z</sub>X → ᴬ<sub>Z+1</sub>Y + ⁰₋₁e + ν̄"],
+      ["<b>β⁺</b>", "positrón e⁺ y neutrino ν", "A igual, Z baja 1", "ᴬ<sub>Z</sub>X → ᴬ<sub>Z−1</sub>Y + ⁰₊₁e + ν"],
+      ["<b>γ</b>", "fotón de muy alta energía", "A y Z iguales; baja la energía", "ᴬ<sub>Z</sub>X* → ᴬ<sub>Z</sub>X + γ"]
+    ], "q3t") +
+    "<ul><li><b>α:</b> sobre todo en núcleos muy pesados (uranio, radio, radón). Sale el paquete más estable posible, el helio-4. Ej.: ²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He.</li>" +
+    "<li><b>β⁻:</b> núcleos con exceso de neutrones. <i>Dentro</i> del núcleo un neutrón se transforma en protón: n → p + e⁻ + ν̄. El electrón no estaba antes dentro: se crea en el momento de la desintegración. Ej.: ¹⁴₆C → ¹⁴₇N + ⁰₋₁e + ν̄.</li>" +
+    "<li><b>β⁺:</b> núcleos con exceso de protones: p → n + e⁺ + ν. El positrón es la antipartícula del electrón (misma masa, carga +). Ej.: ²²₁₁Na → ²²₁₀Ne + ⁰₊₁e + ν. Al encontrar un electrón, el positrón se aniquila y emite dos fotones γ de 0,511 MeV: es lo que detecta una PET en un hospital.</li>" +
+    "<li><b>γ:</b> casi siempre acompaña a una α o una β, porque el núcleo hijo queda excitado (se escribe con asterisco, ᴬ<sub>Z</sub>X*) y se relaja emitiendo un fotón. Es radiación electromagnética (Tema 7), de frecuencia altísima (E = h·f, Tema 9).</li></ul>" +
+    "<p><b>¿Por qué el antineutrino?</b> En la β⁻ el electrón sale con energías distintas en cada desintegración, aunque el núcleo sea siempre el mismo. Para que se conservaran la energía y el momento, Pauli propuso en 1930 una tercera partícula neutra y casi sin masa, el neutrino (detectado en 1956). En los problemas de Madrid basta escribir ν̄ o ν en la ecuación sin más, y se ignoran para ajustar A y Z (tienen A = 0 y carga 0).</p>" +
+    w("f2_ajusta") +
+    ejemplo("Ajustar una desintegración α",
+      "El uranio-238 se desintegra emitiendo una partícula α. Escribe la ecuación y di cuál es el núcleo hijo.",
+      ["Padre: ²³⁸₉₂U. Partícula α: ⁴₂He. Hijo: ᴬ<sub>Z</sub>Y.",
+       "<b>Conserva A:</b> 238 = <i>A</i> + 4 ⇒ <i>A</i> = 234. <b>Conserva Z:</b> 92 = <i>Z</i> + 2 ⇒ <i>Z</i> = 90.",
+       "El elemento con Z = 90 es el torio (Th): <b>²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He</b>."]) +
+    ejemplo("Ajustar una β⁻ y una β⁺",
+      "a) El carbono-14 emite una partícula β⁻. b) El sodio-22 emite una β⁺. Escribe ambas ecuaciones.",
+      ["<b>a)</b> ¹⁴₆C → ᴬ<sub>Z</sub>Y + ⁰₋₁e + ν̄. A: 14 = A + 0 ⇒ A = 14. Carga: 6 = Z + (−1) ⇒ Z = 7 (nitrógeno): <b>¹⁴₆C → ¹⁴₇N + ⁰₋₁e + ν̄</b>.",
+       "<b>b)</b> ²²₁₁Na → ᴬ<sub>Z</sub>Y + ⁰₊₁e + ν. A = 22; carga: 11 = Z + 1 ⇒ Z = 10 (neón): <b>²²₁₁Na → ²²₁₀Ne + ⁰₊₁e + ν</b>.",
+       "Truco: en la β⁻ el electrón «tiene carga −1», así que el hijo tiene un protón <i>más</i>; en la β⁺ tiene uno <i>menos</i>."]) +
+    "<h5>Penetración y peligro de cada radiación</h5>" +
+    tabla(["Radiación", "Qué es", "La detiene", "Peligro principal"], [
+      ["α", "núcleos de He (+2e, pesados)", "una hoja de papel o la piel", "muy ionizante pero poco penetrante: peligrosa si se inhala o ingiere"],
+      ["β⁻, β⁺", "electrones o positrones", "unos milímetros de aluminio", "quemaduras en la piel; penetra algo en el cuerpo"],
+      ["γ", "fotones (sin masa ni carga)", "varios centímetros de plomo o metros de hormigón", "muy penetrante: atraviesa el cuerpo"]
+    ], "q3t") +
+    "<p>Cuanto más carga y masa tiene una radiación, más ioniza (arranca electrones a los átomos que atraviesa) pero antes se frena. Una α no atraviesa la piel; un γ casi todo. Son <b>radiaciones ionizantes</b>: pueden dañar las moléculas de las células (el ADN), lo que explica tanto su uso contra tumores como su riesgo.</p>" +
+    "<h5>Series radiactivas</h5>" +
+    "<p>El núcleo hijo a veces también es inestable y se desintegra de nuevo, y así sucesivamente hasta llegar a uno estable. El uranio-238 acaba en plomo-206 tras 8 desintegraciones α y 6 β⁻ (comprobación: 238 − 8·4 = 206; carga: 92 − 8·2 + 6 = 82, que es el plomo). Esa cadena incluye el radio y el radón, y es la razón de que el radón (un gas) salga del suelo de zonas graníticas y haya que ventilar los sótanos.</p>");
+
+  // ---------------------------------------------------------------- 3. Ley de desintegración
+  secciones[2] = env(
+    "<h5>Cada núcleo es una lotería, y la muestra es una ley</h5>" +
+    "<p>Imagina un dado con una cara pintada de rojo que lanzas a cada segundo: no puedes saber cuándo saldrá el rojo, pero sí cuántos dados de un millón lo habrán sacado al cabo de un minuto. Un núcleo inestable es parecido: tiene una <b>probabilidad λ por unidad de tiempo</b> de desintegrarse, no importa lo viejo que sea (no «envejece»: un núcleo que lleva mil años sin desintegrarse tiene la misma probabilidad de hacerlo mañana que uno recién formado). Con 10<sup>20</sup> núcleos, el azar se promedia y la evolución de la muestra es exacta.</p>" +
+    "<p>En un instante dt se desintegra una fracción λ·dt de los núcleos que quedan: d<i>N</i> = −λ·<i>N</i>·d<i>t</i>. La solución de esta ecuación (Matemáticas II, ecuaciones diferenciales de variables separadas) es la ley exponencial:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>N</i>(<i>t</i>) = <i>N</i><sub>0</sub>·e<sup>−λ<i>t</i></sup></div></div>" +
+    "<p><i>λ</i> es la <b>constante de desintegración</b> (unidad: s⁻¹, año⁻¹…). Cuanto mayor es, más deprisa se desintegra el isótopo. Su inversa es la <b>vida media</b>, <i>τ</i> = 1/<i>λ</i>: el tiempo para que quede 1/e ≈ 37 % de la muestra (y también la media de lo que vive cada núcleo).</p>" +
+    "<h5>Actividad: cuántas desintegraciones por segundo</h5>" +
+    "<p>La <b>actividad</b> de una muestra es el número de desintegraciones por segundo: <i>A</i> = −d<i>N</i>/d<i>t</i> = <b>λ·<i>N</i></b>. Como <i>N</i> baja exponencialmente, la actividad también:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>A</i> = λ·<i>N</i> = <i>A</i><sub>0</sub>·e<sup>−λ<i>t</i></sup></div></div>" +
+    "<p>Se mide en <b>becquerelios (Bq)</b>: 1 Bq = 1 desintegración por segundo. Una unidad antigua pero que aún sale es el <b>curio</b>: 1 Ci = 3,7·10<sup>10</sup> Bq (la actividad aproximada de 1 g de radio-226). Con un contador Geiger no se mide <i>N</i>, sino la actividad; de ella se deduce <i>N</i> si se conoce λ.</p>" +
+    ejemplo("Pasar de N a la actividad",
+      "Una muestra de yodo-131 tiene λ = 1,0·10⁻⁶ s⁻¹ y contiene 3·10¹⁵ núcleos. ¿Qué actividad tiene y cuántos núcleos quedan al cabo de 5 días?",
+      ["<b>Actividad:</b> <i>A</i> = λ·<i>N</i> = 1,0·10⁻⁶·3·10¹⁵ = <b>3·10⁹ Bq</b>.",
+       "<b>5 días en segundos:</b> <i>t</i> = 5·86 400 = 4,32·10⁵ s. λ·<i>t</i> = 0,432.",
+       "<i>N</i> = 3·10¹⁵·e<sup>−0,432</sup> = 3·10¹⁵·0,649 = <b>1,95·10¹⁵ núcleos</b> (queda un 65 %).",
+       "<b>Interpretación:</b> el yodo-131 pierde un tercio de sus núcleos en 5 días: por eso en medicina nuclear se usa y deja de ser radiactivo en semanas."]) +
+    w("f2_desint") +
+    ojo("La unidad del tiempo en λ·t debe ser la misma que la de λ: si λ está en s⁻¹, t en segundos; si está en año⁻¹, t en años. El exponente λ·t no tiene unidades. Y la actividad en Bq exige λ en s⁻¹ (por eso 1 año = 3,15·10⁷ s)."));
+
+  // ---------------------------------------------------------------- 4. Periodo, datación
+  secciones[3] = env(
+    "<h5>Periodo de semidesintegración, vida media y la ley en forma «de mitades»</h5>" +
+    "<p>Si llamamos <i>T</i><sub>½</sub> al tiempo que tarda en quedar la mitad, cuando <i>t</i> = <i>T</i><sub>½</sub> se cumple <i>N</i> = <i>N</i><sub>0</sub>/2 = <i>N</i><sub>0</sub>e<sup>−λ<i>T</i>½</sup>. Tomando logaritmos neperianos: ln 2 = λ·<i>T</i><sub>½</sub>. Las relaciones que hay que saber de memoria son:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>T</i><sub>½</sub> = ln 2/λ = 0,693/λ &nbsp;&nbsp;&nbsp; <i>τ</i> = 1/λ = <i>T</i><sub>½</sub>/ln 2 = 1,44·<i>T</i><sub>½</sub> &nbsp;&nbsp;&nbsp; <i>N</i> = <i>N</i><sub>0</sub>·(½)<sup><i>t</i>/<i>T</i>½</sup></div></div>" +
+    "<p>La última forma es la más cómoda cuando el tiempo es un número entero de periodos: tras 1 periodo queda ½, tras 2 queda ¼, tras 3 queda ⅛, tras 10 queda 1/1024 ≈ 0,1 %. Cuando no lo es, usa la exponencial o despeja con logaritmos: <i>t</i> = (<i>T</i><sub>½</sub>/ln 2)·ln(<i>N</i><sub>0</sub>/<i>N</i>) = <i>T</i><sub>½</sub>·log<sub>2</sub>(<i>N</i><sub>0</sub>/<i>N</i>). <b>Lo mismo vale para la actividad:</b> <i>A</i> = <i>A</i><sub>0</sub>·(½)<sup><i>t</i>/<i>T</i>½</sup>.</p>" +
+    "<p>El periodo es una característica del isótopo, <b>independiente de la cantidad de muestra</b> (con 10<sup>10</sup> núcleos o con 10<sup>20</sup>, la mitad desaparece en el mismo tiempo), de la temperatura y de la química. Y es muy variable:</p>" +
+    tabla(["Isótopo", "Periodo <i>T</i><sub>½</sub>", "Dónde sale"], [
+      ["Polonio-214", "164 µs", "serie del uranio, casi instantáneo"],
+      ["Yodo-131", "8,02 días", "tiroides, medicina nuclear; accidentes"],
+      ["Cobalto-60", "5,27 años", "radioterapia, esterilización"],
+      ["Carbono-14", "5730 años", "datación de restos orgánicos"],
+      ["Radio-226", "1600 años", "pinturas luminosas antiguas, serie del uranio"],
+      ["Plutonio-239", "24 000 años", "residuos de centrales"],
+      ["Uranio-238", "4,47·10⁹ años", "similar a la edad de la Tierra (4,5·10⁹ años)"]
+    ], "q3t") +
+    ejemplo("Del periodo a la constante y a la vida media",
+      "El cobalto-60 tiene un periodo de semidesintegración de 5,27 años. Calcula λ en s⁻¹, la vida media y el tiempo para que su actividad baje a la décima parte.",
+      ["<b>Periodo en segundos:</b> <i>T</i><sub>½</sub> = 5,27·3,15·10⁷ = 1,66·10⁸ s.",
+       "<b>λ</b> = ln 2/<i>T</i><sub>½</sub> = 0,693/1,66·10⁸ = <b>4,18·10⁻⁹ s⁻¹</b>.",
+       "<b>Vida media:</b> <i>τ</i> = 5,27/0,693 = <b>7,60 años</b>.",
+       "<b>A/A₀ = 1/10:</b> 2<sup>−<i>t</i>/<i>T</i></sup> = 0,1 ⇒ <i>t</i> = <i>T</i>·log₂10 = 5,27·3,32 = <b>17,5 años</b>."]) +
+    "<h5>Datación por carbono-14</h5>" +
+    "<p>La radiación cósmica produce continuamente C-14 en la atmósfera (a partir del nitrógeno). Ese C-14 se oxida a CO₂ y entra en las plantas (por fotosíntesis) y en los animales que se las comen. Mientras un ser vive, la proporción de C-14 respecto al carbono total se mantiene (≈ 1,2·10<sup>−12</sup> átomos de C-14 por cada átomo de C, unos 0,23 Bq por gramo de carbono). <b>Al morir deja de incorporarlo</b>, y el que tiene empieza a decaer con <i>T</i><sub>½</sub> = 5730 años. Midiendo qué fracción queda se calcula el tiempo transcurrido:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>t</i> = (<i>T</i><sub>½</sub>/ln 2)·ln(<i>N</i><sub>0</sub>/<i>N</i>) = (<i>T</i><sub>½</sub>/ln 2)·ln(<i>A</i><sub>0</sub>/<i>A</i>)</div></div>" +
+    "<p>Funciona para restos orgánicos (madera, hueso, tela, carbón de una hoguera) de hasta unos 50 000 años; más allá queda tan poco C-14 que no se puede medir. Se supone que la proporción en la atmósfera era la misma en la época (se corrige con anillos de árboles). Para rocas muy antiguas se usan isótopos con periodos largos: uranio-238 → plomo-206, potasio-40 → argón-40.</p>" +
+    w("f2_c14") +
+    ojo("Si te dan «el 25 % de la actividad» (o de los núcleos), son 2 periodos exactos: 2<sup>2</sup> = 4. Con un 30 % no sale un número entero y hay que usar logaritmos: <i>t</i> = <i>T</i><sub>½</sub>·log₂(1/0,3) = 1,74·<i>T</i><sub>½</sub>. Siempre debe cumplirse: menos fracción ⇒ más tiempo, y fracción entre 0 y 1."));
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "5. Fisión y fusión: el balance de energía", html: env(
+    "<h5>Reacciones nucleares y cómo se ajustan</h5>" +
+    "<p>Una <b>reacción nuclear</b> es un proceso en el que los núcleos cambian por choque con otra partícula (en vez de desintegrarse solos). Se ajusta igual: conserva A y la carga Z a ambos lados. Ejemplo: ¹⁴₇N + ⁴₂He → ¹⁷₈O + ¹₁H (Rutherford, 1919, la primera transmutación artificial: 14 + 4 = 17 + 1 y 7 + 2 = 8 + 1).</p>" +
+    "<h5>El balance de masa y energía (la parte que siempre se pregunta)</h5>" +
+    "<p>Sumas las masas de los reactivos, sumas las de los productos y restas: <b>Δ<i>m</i> = <i>m</i>(reactivos) − <i>m</i>(productos)</b>. Si Δ<i>m</i> &gt; 0 se libera energía (la reacción es <i>exotérmica</i>): <b><i>Q</i> = Δ<i>m</i>·931,5 MeV</b> (con Δ<i>m</i> en u). Si Δ<i>m</i> &lt; 0 hay que aportarla. Si te dan masas de átomos neutros, el número de electrones se compensa solo; si te dan masas de núcleos, ajusta también la carga.</p>" +
+    "<h5>Fisión: partir un núcleo pesado</h5>" +
+    "<p>Un neutrón lento (térmico) es capturado por el uranio-235, que se vuelve inestable y se rompe en dos núcleos medianos más 2 o 3 neutrones libres: <b>²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n + energía</b>. Los productos están más cerca de la cima de la curva B/A (≈ 8,5 MeV por nucleón frente a 7,6 del uranio); la diferencia, ≈ 0,9 MeV por cada uno de los 235 nucleones, suma unos <b>170–200 MeV por fisión</b>. (El valor de 200 MeV es el que suele dar Madrid como dato.) La mayor parte sale como energía cinética de los fragmentos, que se calienta y a partir de ahí se produce vapor.</p>" +
+    "<p><b>Reacción en cadena.</b> Cada fisión libera 2 o 3 neutrones que pueden provocar otras fisiones. Si en promedio más de un neutrón de cada fisión produce otra, la cadena crece exponencialmente (bomba); si se mantiene exactamente en 1, es estable (<b>reactor</b>). En una central: <b>combustible</b> (uranio enriquecido), <b>moderador</b> (agua; frena los neutrones para que el uranio-235 los capture), <b>barras de control</b> (cadmio o boro, que absorben neutrones y regulan la potencia), <b>refrigerante</b> (extrae el calor para mover turbinas) y un <b>blindaje</b> con contención.</p>" +
+    "<h5>Fusión: unir núcleos ligeros</h5>" +
+    "<p>Dos núcleos ligeros se unen en uno mayor, p. ej. <b>²₁H + ³₁H → ⁴₂He + ¹₀n</b> (deuterio + tritio) con unos 17,5 MeV. En las estrellas, el Sol funde hidrógeno en helio (4 ¹₁H → ⁴₂He + 2 e⁺ + 2 ν, unos 26,7 MeV por helio formado) y convierte unos 4·10<sup>9</sup> kg de masa en energía <i>cada segundo</i> (<i>P</i> = Δ<i>m</i>·<i>c</i>²/<i>t</i> ⇒ 3,8·10<sup>26</sup> W/9·10<sup>16</sup> = 4,2·10<sup>9</sup> kg/s). El problema es la <b>barrera de Coulomb</b>: los dos núcleos son positivos y se repelen; para acercarse a 1 fm hace falta una energía cinética enorme, o sea, <b>temperaturas de decenas o cientos de millones de kelvin</b>, donde la materia es un plasma. En la Tierra se investiga confinarlo con campos magnéticos (tokamak, como ITER) o con láser (confinamiento inercial).</p>" +
+    tabla(["", "Fisión", "Fusión"], [
+      ["Qué ocurre", "un núcleo pesado se parte en dos medianos", "dos ligeros se unen en uno mayor"],
+      ["Material", "U-235, Pu-239", "deuterio, tritio (hidrógeno)"],
+      ["Energía por reacción", "≈ 170–200 MeV", "≈ 17,5 MeV (D+T)"],
+      ["Energía por kg de combustible", "≈ 7·10¹³ J/kg", "≈ 3,4·10¹⁴ J/kg (D+T)"],
+      ["Dificultad", "controlar la cadena y los residuos", "alcanzar y mantener 10⁸ K"],
+      ["Residuos", "radiactivos, de vida larga", "pocos y de vida corta (el reactor se activa)"],
+      ["Dónde existe", "centrales y bombas atómicas", "estrellas; en la Tierra, solo experimental y bomba H"]
+    ], "q3t") +
+    w("f2_balance") +
+    ojo("Por <b>reacción</b>, la fisión da mucha más energía que la fusión (≈ 200 contra 17,5 MeV), pero por <b>kilogramo</b> la fusión gana, porque sus núcleos pesan mucho menos y hay muchos más por kilo. Si en un problema te piden «energía por gramo», cuenta los núcleos con N<sub>A</sub>: <i>N</i> = (masa/masa molar)·6,02·10²³.")) });
+
+  nuevas.push({ h: "6. Aplicaciones y riesgos", html: env(
+    "<h5>Para qué sirve la radiactividad</h5>" +
+    "<ul><li><b>Datación:</b> carbono-14 en restos orgánicos de hasta ≈ 50 000 años; uranio-plomo y potasio-argón en rocas y en la edad de la Tierra (≈ 4,5·10<sup>9</sup> años).</li>" +
+    "<li><b>Medicina:</b> el <b>yodo-131</b> se acumula en la tiroides (diagnóstico y tratamiento); el <b>tecnecio-99m</b> (<i>T</i><sub>½</sub> = 6 h, γ) es el trazador más usado en gammagrafía; el <b>cobalto-60</b> (γ) y los aceleradores se usan en radioterapia; la <b>PET</b> usa un emisor β⁺ (flúor-18 en una molécula de glucosa) y detecta los dos fotones γ de 0,511 MeV de la aniquilación positrón-electrón (<i>m</i><sub>e</sub>·<i>c</i>² = 0,511 MeV).</li>" +
+    "<li><b>Industria y alimentación:</b> radiografía de soldaduras y tuberías con γ, trazadores para localizar fugas, esterilización de material médico y alimentos, detectores de humo (americio-241, un emisor α).</li>" +
+    "<li><b>Energía:</b> las centrales de fisión producen una fracción importante de la electricidad sin emitir CO₂ en funcionamiento; las naves y satélites lejanos usan baterías de plutonio-238 que dan calor por su desintegración α.</li></ul>" +
+    "<h5>Riesgos y protección</h5>" +
+    "<p>La radiación ionizante puede dañar el ADN. El efecto depende de la <b>dosis absorbida</b> (J/kg = gray, Gy) y del tipo de radiación; la <b>dosis equivalente</b> (en sievert, Sv) tiene en cuenta que la α daña más que la γ para la misma energía absorbida. El fondo natural (radón, suelo, rayos cósmicos, alimentos) supone del orden de 2–3 mSv al año por persona; una radiografía de tórax, una fracción de mSv; dosis de varios sievert de golpe son mortales. Las tres reglas de protección son: <b>poco tiempo</b>, <b>distancia</b> (la intensidad de una fuente puntual baja con 1/<i>r</i>²) y <b>blindaje</b> (plomo, hormigón, agua).</p>" +
+    "<p><b>Residuos.</b> Los de baja actividad se almacenan hasta que decaen (decenas de años). Los de alta actividad contienen isótopos de vida larga (plutonio-239, 24 000 años) y necesitan almacenamiento geológico durante miles de años: es el gran problema social de la fisión. <b>Accidentes</b> graves como Chernóbil (1986) y Fukushima (2011) marcan el debate. La energía de fusión, de funcionar, tendría residuos de vida mucho más corta, pero aún no se ha conseguido un reactor que genere más energía eléctrica de la que consume.</p>" +
+    ojo("Radiactividad no es lo mismo que contaminación radiactiva: una persona irradiada con rayos γ no se vuelve radiactiva; sí lo es quien ingiere o se pega a la piel un material radiactivo y lo lleva consigo.")) });
+
+  nuevas.push({ h: "7. Problema PAU 1: energía de enlace del hierro y del uranio", html: env(
+    ejemplo("Energía de enlace por nucleón",
+      "Las masas de los núcleos ⁵⁶₂₆Fe y ²³⁵₉₂U son 55,9207 u y 234,9934 u. Calcula: a) el defecto de masa y la energía de enlace de cada uno; b) la energía de enlace por nucleón y cuál es más estable; c) la energía que se libera, aproximadamente, al partir un núcleo de uranio-235 en dos núcleos medianos de B/A = 8,5 MeV/nucleón. (<i>m</i><sub>p</sub> = 1,00728 u, <i>m</i><sub>n</sub> = 1,00867 u, 1 u = 931,5 MeV)",
+      ["<b>a) Hierro</b> (<i>Z</i> = 26, <i>N</i> = 30): 26·1,00728 + 30·1,00867 = 26,18928 + 30,2601 = 56,44938 u. Δ<i>m</i> = 56,44938 − 55,9207 = <b>0,52868 u</b>; <i>B</i> = 0,52868·931,5 = <b>492,5 MeV</b>.",
+       "<b>Uranio</b> (<i>Z</i> = 92, <i>N</i> = 143): 92·1,00728 + 143·1,00867 = 92,66976 + 144,23981 = 236,90957 u. Δ<i>m</i> = 236,90957 − 234,9934 = <b>1,91617 u</b>; <i>B</i> = 1,91617·931,5 = <b>1785 MeV</b>.",
+       "<b>b)</b> Hierro: 492,5/56 = <b>8,79 MeV/nucleón</b>. Uranio: 1785/235 = <b>7,60 MeV/nucleón</b>. El uranio tiene más energía de enlace total, pero el hierro más <i>por nucleón</i>: <b>el hierro es más estable</b> (está más cerca de la cima de la curva).",
+       "<b>c)</b> Si los dos fragmentos (A total = 235) tienen B/A = 8,5, su energía de enlace suma 235·8,5 = 1997,5 MeV. Se libera la diferencia: 1997,5 − 1785 ≈ <b>212 MeV</b> (del orden de 200 MeV por fisión, como suele darse en los enunciados; el valor depende de qué fragmentos se formen).",
+       "<b>Interpretación:</b> en la fisión no se «rompe» energía: los productos están más ligados que el uranio y esa ganancia se libera."]) ) });
+
+  nuevas.push({ h: "8. Problema PAU 2: desintegración α del radio", html: env(
+    ejemplo("Radio-226",
+      "El ²²⁶₈₈Ra se desintegra emitiendo una partícula α. a) Escribe la ecuación y calcula la energía liberada. b) Reparte esa energía entre la partícula α y el núcleo hijo, y calcula la velocidad de la α. (Masas atómicas: Ra-226, 226,0254 u; Rn-222, 222,0176 u; He-4, 4,0026 u; 1 u = 1,66·10⁻²⁷ kg = 931,5 MeV; 1 MeV = 1,6·10⁻¹³ J)",
+      ["<b>a) Ecuación:</b> ²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He (226 = 222 + 4; 88 = 86 + 2).",
+       "<b>Defecto de masa:</b> Δ<i>m</i> = 226,0254 − (222,0176 + 4,0026) = 226,0254 − 226,0202 = <b>0,0052 u</b>. <b><i>Q</i></b> = 0,0052·931,5 = <b>4,84 MeV</b> (en forma de energía cinética de los productos).",
+       "<b>b) Reparto:</b> el radio estaba en reposo, así que el momento total es cero y <i>p</i><sub>α</sub> = <i>p</i><sub>Rn</sub> (iguales y opuestos). Como <i>E</i><sub>c</sub> = <i>p</i>²/(2<i>m</i>), la energía se reparte en proporción inversa a las masas: <i>E</i><sub>α</sub>/<i>E</i><sub>Rn</sub> = <i>m</i><sub>Rn</sub>/<i>m</i><sub>α</sub> = 222/4. Así <i>E</i><sub>α</sub> = <i>Q</i>·222/226 = <b>4,76 MeV</b> y <i>E</i><sub>Rn</sub> = 0,09 MeV.",
+       "<b>Velocidad de la α:</b> <i>E</i><sub>α</sub> = 4,76·1,6·10⁻¹³ = 7,6·10⁻¹³ J; <i>m</i><sub>α</sub> ≈ 4·1,66·10⁻²⁷ = 6,64·10⁻²⁷ kg ⇒ <i>v</i> = √(2·7,6·10⁻¹³/6,64·10⁻²⁷) = <b>1,5·10⁷ m/s</b> (5 % de <i>c</i>: se puede tratar sin relatividad).",
+       "<b>Interpretación:</b> casi toda la energía se la lleva la α, la partícula ligera; el núcleo de radón, pesado, retrocede despacio."]) ) });
+
+  nuevas.push({ h: "9. Problema PAU 3: datación por carbono-14", html: env(
+    ejemplo("Un hueso antiguo",
+      "En un ser vivo, la actividad del carbono-14 es de 0,23 Bq por gramo de carbono. Un hueso hallado en un yacimiento contiene 5 g de carbono y presenta una actividad de 0,35 Bq. El periodo de semidesintegración del C-14 es 5730 años. Calcula: a) la constante de desintegración (en s⁻¹ y en año⁻¹) y la vida media; b) la antigüedad del hueso; c) la actividad que tendría esa muestra dentro de 5730 años; d) el número de núcleos de C-14 que tiene hoy.",
+      ["<b>a)</b> λ = ln 2/<i>T</i><sub>½</sub> = 0,693/5730 = <b>1,21·10⁻⁴ año⁻¹</b> = 0,693/(5730·3,15·10⁷) = <b>3,84·10⁻¹² s⁻¹</b>. Vida media <i>τ</i> = 1/λ = <b>8270 años</b>.",
+       "<b>b)</b> Actividad inicial de los 5 g: <i>A</i><sub>0</sub> = 5·0,23 = 1,15 Bq. De <i>A</i> = <i>A</i><sub>0</sub>·e<sup>−λ<i>t</i></sup>: <i>t</i> = (1/λ)·ln(<i>A</i><sub>0</sub>/<i>A</i>) = 8270·ln(1,15/0,35) = 8270·ln 3,286 = 8270·1,190 = <b>9,8·10³ años</b> (≈ 9,8·10³ años).",
+       "<b>Comprobación:</b> A/A₀ = 0,30 ≈ entre ½ (5730 años) y ¼ (11 460 años): 9800 años queda entre ambos ✓.",
+       "<b>c)</b> Un periodo después la actividad se divide por 2: <i>A</i> = 0,35/2 = <b>0,175 Bq</b>.",
+       "<b>d)</b> <i>N</i> = <i>A</i>/λ = 0,35/3,84·10⁻¹² = <b>9,1·10¹⁰ núcleos</b> (diminuta cantidad: unos 2·10⁻¹² g de C-14).",
+       "<b>Interpretación:</b> el hueso murió hace unos 9800 años (Mesolítico/Neolítico temprano). Un error del 5 % en la medición de la actividad mueve la edad solo unos 400 años."]) ) });
+
+  nuevas.push({ h: "10. Problema PAU 4: fisión del uranio-235 en una central", html: env(
+    ejemplo("Energía de un gramo de uranio",
+      "En una fisión ²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n, las masas atómicas son: U-235, 235,0439 u; Ba-141, 140,9144 u; Kr-92, 91,9262 u; neutrón, 1,0087 u. a) Calcula la energía liberada por fisión. b) La energía de la fisión completa de 1 g de uranio-235. c) Cuántos kilogramos de gasolina (4,6·10⁷ J/kg) equivalen. d) Cuántos gramos de uranio-235 consume al día una central de 1000 MW de potencia térmica si cada fisión libera 200 MeV. (<i>N</i><sub>A</sub> = 6,02·10²³, 1 MeV = 1,6·10⁻¹³ J)",
+      ["<b>a) Masas:</b> reactivos 235,0439 + 1,0087 = 236,0526 u. Productos 140,9144 + 91,9262 + 3·1,0087 = 235,8667 u. Δ<i>m</i> = <b>0,1859 u</b>; <i>Q</i> = 0,1859·931,5 = <b>173 MeV</b>.",
+       "<b>b) Núcleos en 1 g:</b> <i>N</i> = (1/235)·6,02·10²³ = 2,56·10²¹. Energía: 2,56·10²¹·173·1,6·10⁻¹³ = <b>7,1·10¹⁰ J</b>.",
+       "<b>c)</b> 7,1·10¹⁰/4,6·10⁷ = <b>1,5·10³ kg</b>: un gramo de uranio rinde lo que 1,5 toneladas de gasolina.",
+       "<b>d)</b> Fisiones por segundo: 10⁹ W/(200·1,6·10⁻¹³ J) = 3,1·10¹⁹ s⁻¹. Al día (86 400 s): 2,7·10²⁴ fisiones = 4,5 mol ⇒ 4,5·235 = <b>1,05·10³ g ≈ 1 kg al día</b>.",
+       "<b>Interpretación:</b> una central de ese tamaño quema un kilo de uranio-235 al día; una de carbón de igual potencia necesita unos 3·10⁶ kg de carbón (≈ 3000 toneladas, a 2,9·10⁷ J/kg)."]) ) });
+
+  nuevas.push({ h: "11. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid este tema suele aparecer como un <b>problema</b> (energía de enlace, desintegración y actividad, datación, balance de una reacción) o como una <b>cuestión</b> «razone». Recomendaciones:</p>" +
+    "<ul><li><b>Escribe primero la ecuación nuclear ajustada</b> (A y Z a ambos lados) y di cuál es la partícula. Es lo que más puntos asegura.</li>" +
+    "<li><b>Defecto de masa:</b> declara si usas masa del núcleo o del átomo, suma las masas de las piezas y resta. Convierte con 931,5 MeV/u; pasa a julios con 1,6·10⁻¹³ J/MeV.</li>" +
+    "<li><b>Tiempos:</b> pasa todo a la misma unidad antes de operar. Con un número entero de periodos usa N = N₀/2ⁿ; si no, N₀e<sup>−λt</sup> y logaritmos. Comprueba que el resultado es razonable (queda menos de la mitad ⇒ más de un periodo).</li>" +
+    "<li><b>Cuestiones tipo.</b> «¿Por qué el núcleo pesa menos que sus nucleones?» (defecto de masa = energía de enlace, <i>E</i> = Δ<i>m</i>·<i>c</i>²). «¿Por qué fisión y fusión liberan energía?» (curva B/A: los productos están más ligados). «¿Depende T½ de la cantidad de muestra?» (no: es una probabilidad por núcleo). «¿Qué ocurre con Z y A en una β⁻?» (Z sube 1, A igual).</li>" +
+    "<li><b>Cifras:</b> 3 cifras significativas y la unidad. Termina con una frase de interpretación.</li></ul>" +
+    "<h5>Lo que pide la Comunidad de Madrid (resumen)</h5>" +
+    tabla(["Tema", "Qué debes saber hacer"], [
+      ["Núcleo y enlace", "ᴬ<sub>Z</sub>X, isótopos; Δ<i>m</i>, <i>B</i> = Δ<i>m</i>·<i>c</i>², <i>B</i>/<i>A</i>; interpretar la curva"],
+      ["Radiactividad", "ajustar α, β⁻, β⁺, γ; conocer su poder de penetración"],
+      ["Ley de desintegración", "<i>N</i> = <i>N</i><sub>0</sub>e<sup>−λ<i>t</i></sup>, <i>T</i><sub>½</sub> = ln 2/λ, <i>τ</i>, <i>A</i> = λ·<i>N</i> (Bq)"],
+      ["Datación", "tiempo a partir de la fracción que queda o de la actividad"],
+      ["Fisión y fusión", "balance <i>Q</i> = Δ<i>m</i>·931,5 MeV; energía por gramo; ventajas y riesgos"]
+    ], "q3t") +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis10a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 10 (parte B): Física nuclear
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (Madrid): c = 3·10⁸ m/s; 1 u = 1,66·10⁻²⁷ kg = 931,5 MeV; 1 MeV = 1,6·10⁻¹³ J; mₚ = 1,00728 u; mₙ = 1,00867 u; N_A = 6,02·10²³; 1 año = 3,15·10⁷ s.
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t10.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t10/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  var UM = 931.5, MP = 1.00728, MN = 1.00867, MEV = 1.6e-13, UKG = 1.66e-27, NA = 6.02e23, AN = 3.15e7, LN2 = Math.LN2, CC = 3e8;
+
+  var resumen = [
+    "<b>Núcleo:</b> ᴬ<sub>Z</sub>X con Z protones, N = A − Z neutrones; isótopos = mismo Z, distinto A. La fuerza nuclear fuerte (corto alcance, atractiva) vence a la repulsión eléctrica entre protones.",
+    "<b>Energía de enlace:</b> Δm = Z·mₚ + N·mₙ − m<sub>núcleo</sub>; <b>B = Δm·c²</b> (1 u = 931,5 MeV). Lo que mide la estabilidad es <b>B/A</b>: máximo (≈ 8,8 MeV) en la zona del hierro.",
+    "<b>Curva B/A:</b> unir ligeros (fusión) o partir pesados (fisión) acerca a la cima y libera la diferencia: Q = Δm·931,5 MeV. Fisión ≈ 200 MeV por núcleo; fusión D+T ≈ 17,5 MeV, pero más por kg.",
+    "<b>Desintegraciones:</b> α (A−4, Z−2), β⁻ (Z+1), β⁺ (Z−1), γ (nada cambia). Se conservan A y Z. Penetración: α &lt; β &lt; γ.",
+    "<b>Ley:</b> N = N₀e<sup>−λt</sup>, T½ = ln2/λ, τ = 1/λ, A = λN (Bq). N = N₀/2<sup>t/T½</sup>. T½ no depende de la cantidad. Datación: t = (T½/ln2)·ln(N₀/N)."
+  ];
+
+  var vistazo = {
+    titulo: "Física nuclear",
+    autores: [
+      { n: "Qué estudia", f: "el núcleo atómico: su estabilidad, sus desintegraciones y la energía de las reacciones nucleares", l: "B (MeV) · A (Bq) · T½ (s, años) · u" },
+      { n: "Henri Becquerel", f: "1896", l: "descubre la radiactividad" },
+      { n: "Marie y Pierre Curie", f: "1898", l: "polonio y radio" },
+      { n: "Ernest Rutherford", f: "1911–1919", l: "núcleo atómico; primera transmutación" },
+      { n: "Albert Einstein", f: "1905", l: "E = m·c²" },
+      { n: "Otto Hahn y Lise Meitner", f: "1938–39", l: "descubren y explican la fisión" }
+    ],
+    obras: ["1 u = 931,5 MeV", "1 MeV = 1,6·10⁻¹³ J", "T½ = ln2/λ"],
+    bloques: [
+      { t: "El núcleo", frases: ["ᴬ<sub>Z</sub>X: <b>A = Z + N</b>; isótopos: igual Z, distinto A.", "Fuerza fuerte: atractiva, de corto alcance (≈ 2–3 fm).", "Por encima de Z = 83 no hay núcleos estables."],
+        tabla: { cab: ["Fuerza nuclear fuerte", "Fuerza eléctrica"], filas: [["atrae (p-p, n-n, p-n)", "repele (p-p)"], ["alcance ≈ 2–3 fm", "alcance largo"]] } },
+      { t: "Energía de enlace", frases: ["<b>Δm = Z·mₚ + N·mₙ − m<sub>núcleo</sub></b>.", "<b>B = Δm·c²</b>; con Δm en u: <b>B = Δm·931,5 MeV</b>.", "Estabilidad: <b>B/A</b>, no B."],
+        tabla: { cab: ["Núcleo", "B/A (MeV)"], filas: [["⁴₂He", "7,07"], ["⁵⁶₂₆Fe", "8,79"], ["²³⁸₉₂U", "7,57"]] } },
+      { t: "Desintegraciones", frases: ["Se conservan <b>A</b> y <b>Z</b> (carga).", "γ acompaña a α o β: el hijo queda excitado.", "Penetración: α &lt; β &lt; γ."],
+        tabla: { cab: ["Tipo", "Cambio"], filas: [["α", "A − 4, Z − 2"], ["β⁻", "Z + 1"], ["β⁺", "Z − 1"], ["γ", "ninguno"]] } },
+      { t: "Ley de desintegración", frases: ["<b>N = N₀e<sup>−λt</sup></b>; <b>A = λ·N</b> en Bq.", "<b>T½ = ln2/λ</b>; τ = 1/λ = 1,44·T½.", "Tras n periodos: N = N₀/2<sup>n</sup>."],
+        tabla: { cab: ["Periodos", "Queda"], filas: [["1", "50 %"], ["2", "25 %"], ["3", "12,5 %"], ["10", "≈ 0,1 %"]] } },
+      { t: "Fisión y fusión", frases: ["Fisión: núcleo pesado se parte; <b>≈ 200 MeV</b>; cadena.", "Fusión: ligeros se unen; D+T ≈ <b>17,5 MeV</b>; ≈ 10⁸ K.", "Q = Δm·931,5 MeV; por kg, gana la fusión."] },
+      { t: "Aplicaciones y riesgos", frases: ["Datación (C-14, T½ = 5730 años), medicina, centrales.", "Protección: tiempo, distancia, blindaje.", "Residuos de vida larga: el gran problema."] }
+    ],
+    resumen: [
+      "El núcleo pesa <b>menos</b> que sus partes: esa masa es la energía de enlace (E = Δm·c²).",
+      "Fisión y fusión liberan energía porque <b>suben B/A</b> hacia el hierro.",
+      "La desintegración es <b>aleatoria</b> para un núcleo y <b>exponencial</b> para una muestra.",
+      "T½ es una propiedad del isótopo: no depende de la cantidad ni de T."
+    ],
+    conecta: [
+      { con: "Tema 8 (relatividad):", rel: "E = m·c² da sentido al defecto de masa." },
+      { con: "Tema 9 (física cuántica):", rel: "el fotón γ y los niveles de energía del núcleo; eV y MeV." },
+      { con: "Tema 2 (campo eléctrico):", rel: "la repulsión entre protones y la barrera de Coulomb en la fusión." },
+      { con: "Matemáticas II (exponenciales y logaritmos):", rel: "N = N₀e<sup>−λt</sup> y despejar t con ln." },
+      { con: "Física y Química I (átomo, isótopos):", rel: "Z, A, isótopos y masas atómicas." }
+    ],
+    claves: [
+      ["Número másico A", "protones + neutrones del núcleo"],
+      ["Isótopos", "mismo Z, distinto número de neutrones"],
+      ["Defecto de masa", "diferencia entre la masa de las piezas y la del núcleo"],
+      ["Energía de enlace", "B = Δm·c²: la necesaria para separar el núcleo"],
+      ["B/A", "energía de enlace por nucleón: mide la estabilidad"],
+      ["Desintegración α, β, γ", "emisión de He, de e⁻/e⁺ o de un fotón"],
+      ["Constante λ", "probabilidad de desintegración por unidad de tiempo"],
+      ["Periodo de semidesintegración", "T½ = ln2/λ: tiempo para quedar la mitad"],
+      ["Actividad", "A = λ·N; desintegraciones por segundo (Bq)"],
+      ["Fisión y fusión", "partir pesados / unir ligeros, liberando energía"]
+    ],
+    cita: { txt: "En una fisión la masa no se pierde: se transforma en energía, E = Δm·c².", autor: "Dato para recordar", obra: "1 g de uranio-235 rinde como ≈ 1,5 t de gasolina" }
+  };
+
+  // ---------------------------------------------------------------- datos de actividades
+  var datos = {
+    quiz1: { titulo: "Test: física nuclear", preguntas: [
+      { q: "La masa de un núcleo estable es…", op: ["menor que la suma de las masas de sus nucleones", "igual a la suma", "mayor que la suma", "independiente de la suma"], ok: 0, porque: "El defecto de masa se libera como energía de enlace al formarse el núcleo." },
+      { q: "El máximo de la curva B/A está en…", op: ["la zona del hierro (A ≈ 56–62)", "el hidrógeno", "el uranio", "el helio"], ok: 0, porque: "Es la zona de los núcleos más ligados por nucleón." },
+      { q: "La fusión de núcleos ligeros libera energía porque…", op: ["el producto tiene mayor B/A", "el producto tiene menor B/A", "los núcleos se repelen", "aumenta Z"], ok: 0, porque: "A la izquierda del hierro, unir sube B/A." },
+      { q: "En una desintegración β⁻ el núcleo hijo tiene…", op: ["el mismo A y un protón más", "A − 4 y Z − 2", "el mismo A y un protón menos", "el mismo A y Z"], ok: 0, porque: "n → p + e⁻ + ν̄." },
+      { q: "La radiación más penetrante es…", op: ["la γ", "la α", "la β", "las tres igual"], ok: 0, porque: "La α la frena una hoja; la β, unos mm de aluminio; la γ, plomo o hormigón." },
+      { q: "Un isótopo tiene T½ = 4 días. Tras 12 días queda…", op: ["1/8 de la muestra", "1/3 de la muestra", "1/4 de la muestra", "nada"], ok: 0, porque: "12 días = 3 periodos: (½)³ = 1/8." },
+      { q: "Si se duplica la cantidad de muestra, su periodo de semidesintegración…", op: ["no cambia", "se duplica", "se reduce a la mitad", "se cuadruplica"], ok: 0, porque: "T½ = ln2/λ depende solo del isótopo." },
+      { q: "La actividad de una muestra se mide en…", op: ["becquerelios (Bq)", "gray por segundo", "julios", "unidades de masa atómica"], ok: 0, porque: "1 Bq = 1 desintegración por segundo." },
+      { q: "La vida media τ y el periodo T½ se relacionan así…", op: ["τ = T½/ln2 ≈ 1,44·T½", "τ = T½·ln2", "τ = T½", "τ = 2·T½"], ok: 0, porque: "T½ = ln2/λ y τ = 1/λ." },
+      { q: "¿Por qué la fusión exige temperaturas altísimas?", op: ["para vencer la repulsión eléctrica entre núcleos", "porque la fuerza fuerte es repulsiva", "para romper neutrones", "para que el combustible sea radiactivo"], ok: 0, porque: "Hay que acercar núcleos positivos hasta ≈ 1 fm." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«En la desintegración α del ²²⁶₈₈Ra el hijo es ²²²₉₀Th».", op: ["Z baja 2: el hijo es ²²²₈₆Rn", "Es correcto", "A no cambia", "Z sube 2"], ok: 0, porque: "α: A − 4 y Z − 2, de 88 a 86 (radón)." },
+      { q: "«La energía de enlace del ⁴He es Δm·c² con Δm = 4,0015 − 4,0319 = −0,0304 u, así que es negativa y se libera».", op: ["Δm se toma como (piezas − núcleo) = +0,0304 u; B = 28,3 MeV", "Es correcto", "Hay que usar 4 u", "B no se calcula así"], ok: 0, porque: "El defecto de masa es positivo por definición." },
+      { q: "«El uranio-235 tiene más energía de enlace por nucleón que el hierro-56 porque su B total es mucho mayor».", op: ["Se compara B/A: el hierro tiene 8,79 y el uranio 7,60", "Es correcto", "Se compara B total", "Son iguales"], ok: 0, porque: "La estabilidad la mide B/A." },
+      { q: "«Si el periodo es 8 días, tras 16 días ya no queda nada».", op: ["Quedan ¼ de los núcleos", "Es correcto", "Queda la mitad", "Quedan ⅛"], ok: 0, porque: "16 días = 2 periodos: (½)² = ¼." },
+      { q: "«En una β⁻ el hijo tiene un neutrón más».", op: ["Un neutrón se convierte en protón: Z + 1, N − 1", "Es correcto", "Z baja 1", "A baja 1"], ok: 0, porque: "n → p + e⁻ + ν̄." },
+      { q: "«Con λ en s⁻¹ y t = 3 años, calculo λ·t = λ·3».", op: ["Hay que pasar t a segundos (3·3,15·10⁷ s) o λ a año⁻¹", "Es correcto", "Hay que dividir por 3", "No importan las unidades"], ok: 0, porque: "El exponente debe ser adimensional." },
+      { q: "«La vida media y el periodo son el mismo tiempo».", op: ["τ = 1,44·T½: en τ queda 37 %, en T½ el 50 %", "Es correcto", "τ = T½/2", "τ es menor que T½"], ok: 0, porque: "τ = 1/λ y T½ = ln2/λ." },
+      { q: "«Más muestra ⇒ mayor periodo, porque hay más núcleos que desintegrar».", op: ["T½ no depende de la cantidad (aumenta la actividad, no T½)", "Es correcto", "Disminuye", "Se duplica"], ok: 0, porque: "Cada núcleo tiene la misma probabilidad." },
+      { q: "«La fisión libera 200 MeV por cada gramo de uranio».", op: ["200 MeV por núcleo; un gramo (2,6·10²¹ núcleos) libera ≈ 8·10¹⁰ J", "Es correcto", "200 MeV por kilogramo", "200 J por átomo"], ok: 0, porque: "MeV es por reacción; hay que contar núcleos con N_A." }
+    ] },
+    tj1: { titulo: "Tarjetas: física nuclear", cartas: [
+      { a: "Notación ᴬ_Z X", b: "A = protones + neutrones; Z = protones; N = A − Z" },
+      { a: "Isótopos", b: "mismo Z, distinto A (p. ej. C-12 y C-14)" },
+      { a: "Defecto de masa", b: "Δm = Z·mₚ + N·mₙ − m(núcleo) > 0" },
+      { a: "Energía de enlace", b: "B = Δm·c²; con Δm en u, B = Δm·931,5 MeV" },
+      { a: "B/A", b: "energía de enlace por nucleón; máx. ≈ 8,8 MeV en Fe–Ni" },
+      { a: "Desintegración α", b: "emite ⁴₂He: A − 4, Z − 2" },
+      { a: "Desintegración β⁻", b: "emite e⁻ + ν̄: n → p; Z + 1, A igual" },
+      { a: "Desintegración β⁺", b: "emite e⁺ + ν: p → n; Z − 1, A igual" },
+      { a: "Desintegración γ", b: "fotón que baja la energía del núcleo; A y Z iguales" },
+      { a: "Ley de desintegración", b: "N = N₀e^(−λt); A = λN = A₀e^(−λt)" },
+      { a: "Periodo y vida media", b: "T½ = ln2/λ; τ = 1/λ = 1,44·T½" },
+      { a: "N tras n periodos", b: "N = N₀/2ⁿ = N₀·(½)^(t/T½)" },
+      { a: "Datación por C-14", b: "t = (T½/ln2)·ln(N₀/N), con T½ = 5730 años" },
+      { a: "Fisión", b: "núcleo pesado → dos medianos + neutrones, ≈ 200 MeV" },
+      { a: "Fusión", b: "ligeros → uno mayor; D+T → He + n, 17,5 MeV; ≈ 10⁸ K" },
+      { a: "Becquerelio", b: "1 Bq = 1 desintegración por segundo; 1 Ci = 3,7·10¹⁰ Bq" }
+    ] },
+    emp1: { titulo: "Descubrimiento y científico", consigna: "Une cada hallazgo con su autor.", pares: [
+      ["Descubre la radiactividad con sales de uranio (1896)", "Becquerel"],
+      ["Aísla polonio y radio (1898)", "Marie y Pierre Curie"],
+      ["Propone el modelo nuclear del átomo (1911)", "Rutherford"],
+      ["Equivalencia masa-energía E = mc² (1905)", "Einstein"],
+      ["Explica la fisión del uranio (1939)", "Meitner y Frisch"],
+      ["Propone el neutrino para salvar la conservación de la energía (1930)", "Pauli"]
+    ] },
+    cla1: { titulo: "¿Fisión o fusión?", consigna: "Clasifica cada característica.", categorias: ["Fisión", "Fusión"], items: [
+      { t: "Parte un núcleo de uranio-235", c: 0 }, { t: "Funciona en las centrales nucleares actuales", c: 0 }, { t: "Produce residuos de vida muy larga", c: 0 }, { t: "Usa moderador y barras de control", c: 0 },
+      { t: "Ocurre en el interior del Sol", c: 1 }, { t: "Necesita ≈ 10⁸ K para vencer la repulsión", c: 1 }, { t: "Une deuterio y tritio", c: 1 }, { t: "Más energía por kilogramo de combustible", c: 1 }
+    ] },
+    orden1: { titulo: "Datación con carbono-14: los pasos", consigna: "Ordena el método.", items: [
+      { t: "Anota T½ = 5730 años y la fracción N/N₀ (o A/A₀) que se mide." },
+      { t: "Comprueba qué es razonable: menos de la mitad ⇒ más de un periodo." },
+      { t: "Con un número entero de periodos, N = N₀/2ⁿ; si no, usa logaritmos." },
+      { t: "Despeja t = (T½/ln2)·ln(N₀/N)." },
+      { t: "Sustituye con las unidades (años) y calcula." },
+      { t: "Interpreta: ¿concuerda con el yacimiento y sigue dentro de ≈ 50 000 años?" }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTN = " (m<sub>p</sub> = 1,00728 u, m<sub>n</sub> = 1,00867 u, 1 u = 931,5 MeV)";
+  var CTT = " (1 año = 3,15·10<sup>7</sup> s)";
+
+  // ---- nivel 1
+  X("a1", 1, "¿Cuántos neutrones tiene el núcleo de ²³⁵₉₂U?", "N =", 235 - 92, "neutrones", ["N = A − Z = 235 − 92."], "N = 143", { ph: "143" });
+  X("a2", 1, "El ²⁰⁸₈₂Pb tiene más neutrones que protones. ¿Cuántos más?", "N − Z =", (208 - 82) - 82, "", ["N = 208 − 82 = 126.", "N − Z = 126 − 82."], "44 neutrones más", { ph: "44" });
+  O("a3", 1, "¿Cuál de estas parejas son isótopos?", ["¹²₆C y ¹⁴₆C", "¹⁴₆C y ¹⁴₇N", "¹²₆C y ¹²₅B", "¹⁶₈O y ¹⁶₇N"], 0, ["Isótopos: mismo Z (6), distinto A."]);
+  X("a4", 1, "El núcleo de ⁴₂He tiene una masa de 4,0015 u. Calcula su defecto de masa" + CTN + ".", "Δm =", 2 * MP + 2 * MN - 4.0015, "u", ["Piezas: 2·1,00728 + 2·1,00867 = 4,0319 u.", "Δm = 4,0319 − 4,0015."], "Δm = 0,0304 u", { ph: "0,0304" });
+  X("a5", 1, "Calcula en MeV la energía equivalente a un defecto de masa de 0,0304 u (1 u = 931,5 MeV).", "B =", 0.0304 * UM, "MeV", ["B = 0,0304·931,5."], "B = 28,3 MeV", { ph: "28,3" });
+  X("a6", 1, "La energía de enlace del ⁴₂He es 28,3 MeV. Calcula la energía de enlace por nucleón.", "B/A =", 28.3 / 4, "MeV/nucleón", ["B/A = 28,3/4."], "B/A = 7,08 MeV/nucleón", { ph: "7,08" });
+  X("a7", 1, "Expresa 8 MeV en julios (1 MeV = 1,6·10<sup>−13</sup> J).", "E =", 8 * MEV, "J", ["8·1,6·10⁻¹³."], "E = 1,28·10⁻¹² J", { ph: "1,28*10^-12" });
+  X("a8", 1, "El ²²⁶₈₈Ra emite una partícula α. ¿Cuál es el número másico del núcleo hijo?", "A =", 222, "", ["α: A baja 4."], "A = 222 (radón-222)", { ph: "222" });
+  X("a9", 1, "El ¹⁴₆C se desintegra por β⁻. ¿Cuál es el número atómico Z del núcleo hijo?", "Z =", 7, "", ["β⁻: Z sube 1; A igual."], "Z = 7 (nitrógeno-14)", { ph: "7" });
+  X("a10", 1, "El periodo de semidesintegración del yodo-131 es 8,02 días. Calcula su constante de desintegración en días⁻¹.", "λ =", LN2 / 8.02, "d⁻¹", ["λ = ln 2/T½ = 0,693/8,02."], "λ = 0,0864 d⁻¹", { ph: "0,0864" });
+  X("a11", 1, "Una muestra tiene 8·10<sup>12</sup> núcleos radiactivos. ¿Cuántos quedan tras 3 periodos de semidesintegración?", "N =", 8e12 / 8, "núcleos", ["Tras 3 periodos: N₀/2³ = N₀/8."], "N = 1·10¹² núcleos", { ph: "1*10^12" });
+  X("a12", 1, "Una muestra tiene λ = 2·10<sup>−5</sup> s⁻¹ y 5·10<sup>9</sup> núcleos. Calcula su actividad.", "A =", 2e-5 * 5e9, "Bq", ["A = λ·N = 2·10⁻⁵·5·10⁹."], "A = 1·10⁵ Bq", { ph: "1*10^5" });
+  X("a13", 1, "Un isótopo tiene λ = 0,0231 min⁻¹. Calcula su periodo de semidesintegración.", "T½ =", LN2 / 0.0231, "min", ["T½ = ln 2/λ = 0,693/0,0231."], "T½ = 30 min", { ph: "30" });
+  O("a14", 1, "¿Cuál de estas radiaciones es la más penetrante?", ["rayos γ", "partículas α", "partículas β", "las tres igual"], 0, ["α: papel; β: aluminio; γ: plomo o hormigón."]);
+  X("a15", 1, "Una reacción de fusión tiene un defecto de masa de 0,0188 u. Calcula la energía liberada en MeV.", "Q =", 0.0188 * UM, "MeV", ["Q = Δm·931,5 = 0,0188·931,5."], "Q = 17,5 MeV", { ph: "17,5" });
+  V("v1", 1, "La masa de un núcleo estable es mayor que la suma de las masas de sus protones y neutrones por separado.", false, ["falso: es menor; el defecto de masa se libera como energía de enlace", "verdadero: se añade la energía de enlace", "verdadero: los nucleones se comprimen", "depende de los electrones"], 0, ["Δm = piezas − núcleo &gt; 0."]);
+  V("v2", 1, "En una desintegración β⁻ el número másico del núcleo no cambia.", true, ["A se conserva: un neutrón se convierte en protón y el total de nucleones es el mismo", "A sube 1", "A baja 4", "A no se conserva en las desintegraciones"], 0, ["n → p + e⁻ + ν̄."]);
+
+  // ---- nivel 2
+  X("b1", 2, "El deuterón (²₁H) tiene una masa de 2,01355 u. Calcula su energía de enlace por nucleón" + CTN + ".", "B/A =", (MP + MN - 2.01355) * UM / 2, "MeV/nucleón", ["Δm = 1,00728 + 1,00867 − 2,01355 = 0,0024 u.", "B = 0,0024·931,5 = 2,24 MeV; B/A = 2,24/2."], "B/A ≈ 1,12 MeV/nucleón", { ph: "1,12", tol: 0.01 });
+  X("b2", 2, "Calcula en julios la energía equivalente a 0,0304 u (1 u = 1,66·10<sup>−27</sup> kg, c = 3·10<sup>8</sup> m/s).", "E =", 0.0304 * UKG * CC * CC, "J", ["Δm = 0,0304·1,66·10⁻²⁷ = 5,05·10⁻²⁹ kg.", "E = Δm·c² = 5,05·10⁻²⁹·9·10¹⁶."], "E = 4,54·10⁻¹² J (≈ 28,4 MeV)", { ph: "4,54*10^-12", tol: 0.01 });
+  M("b3", 2, "El ²²⁶₈₈Ra se desintegra por α. Escribe el núcleo hijo: indica su número másico y su número atómico.", [Nn("Número másico A =", 222, ""), Nn("Número atómico Z =", 86, "")], ["A: 226 − 4 = 222.", "Z: 88 − 2 = 86 (radón)."], "²²²₈₆Rn");
+  M("b4", 2, "El ²²₁₁Na se desintegra por β⁺. Indica el número másico y atómico del núcleo hijo.", [Nn("Número másico A =", 22, ""), Nn("Número atómico Z =", 10, "")], ["β⁺: p → n; A igual y Z baja 1.", "Hijo: ²²₁₀Ne."], "²²₁₀Ne");
+  X("b5", 2, "El ²³⁸₉₂U se transforma en ²⁰⁶₈₂Pb emitiendo 8 partículas α y varias β⁻. ¿Cuántas β⁻?", "n.º de β⁻ =", 6, "", ["8 α: Z = 92 − 16 = 76 y A = 238 − 32 = 206.", "Para llegar a Z = 82 hacen falta 82 − 76 = 6 β⁻."], "6 partículas β⁻", { ph: "6" });
+  X("b6", 2, "El yodo-131 (T½ = 8,02 días) se usa en medicina. ¿Qué porcentaje de una dosis queda sin desintegrar a los 24 días?", "N/N₀ =", 100 * Math.pow(0.5, 24 / 8.02), "%", ["24/8,02 = 2,99 periodos.", "N/N₀ = (½)^2,99 = 0,1257."], "≈ 12,6 %", { ph: "12,6" });
+  X("b7", 2, "El cobalto-60 tiene T½ = 5,27 años. ¿Cuánto tarda su actividad en reducirse a la décima parte?", "t =", 5.27 * Math.log(10) / LN2, "años", ["(½)^(t/T) = 0,1 ⇒ t = T·log₂10 = 5,27·3,32."], "t = 17,5 años", { ph: "17,5" });
+  X("b8", 2, "Un trozo de madera conserva el 25 % del carbono-14 de un árbol vivo (T½ = 5730 años). ¿Qué antigüedad tiene?", "t =", 2 * 5730, "años", ["25 % = ¼ = (½)² ⇒ 2 periodos.", "t = 2·5730."], "t = 11 460 años", { ph: "11460" });
+  X("b9", 2, "Una muestra conserva el 40 % del C-14 original (T½ = 5730 años). Calcula su antigüedad.", "t =", 5730 * Math.log(1 / 0.4) / LN2, "años", ["t = T½·log₂(1/0,4) = 5730·ln 2,5/ln 2.", "ln 2,5 = 0,916; ln 2 = 0,693 ⇒ 1,322 periodos."], "t ≈ 7570 años", { ph: "7570" });
+  X("b10", 2, "Calcula la actividad de 1 g de radio-226 (T½ = 1600 años, masa molar 226 g/mol; N<sub>A</sub> = 6,02·10<sup>23</sup>)" + CTT + ".", "A =", NA / 226 * LN2 / (1600 * AN), "Bq", ["N = 6,02·10²³/226 = 2,66·10²¹ núcleos.", "λ = 0,693/(1600·3,15·10⁷) = 1,375·10⁻¹¹ s⁻¹.", "A = λ·N."], "A = 3,66·10¹⁰ Bq (≈ 1 curio)", { ph: "3,66*10^10" });
+  X("b11", 2, "Calcula la vida media del cobalto-60 (T½ = 5,27 años).", "τ =", 5.27 / LN2, "años", ["τ = T½/ln 2 = 5,27/0,693."], "τ = 7,60 años", { ph: "7,60" });
+  X("b12", 2, "Calcula la energía liberada en ²₁H + ³₁H → ⁴₂He + ¹₀n con masas atómicas 2,0141 u; 3,0160 u; 4,0026 u; 1,0087 u (1 u = 931,5 MeV).", "Q =", (2.0141 + 3.0160 - 4.0026 - 1.0087) * UM, "MeV", ["Reactivos: 5,0301 u. Productos: 5,0113 u.", "Δm = 0,0188 u; Q = 0,0188·931,5."], "Q = 17,5 MeV", { ph: "17,5" });
+  X("b13", 2, "Si cada fisión libera 200 MeV, calcula la energía liberada al fisionarse 1 kg de ²³⁵U (N<sub>A</sub> = 6,02·10<sup>23</sup>, 1 MeV = 1,6·10<sup>−13</sup> J).", "E =", 1000 / 235 * NA * 200 * MEV, "J", ["N = 1000/235·6,02·10²³ = 2,56·10²⁴ núcleos.", "E = 2,56·10²⁴·200·1,6·10⁻¹³."], "E = 8,2·10¹³ J", { ph: "8,2*10^13" });
+  O("b14", 2, "Comparando ⁵⁶₂₆Fe (B/A = 8,79 MeV) y ²³⁵₉₂U (B/A = 7,60 MeV), ¿cuál es más estable y por qué?", ["el hierro, porque tiene mayor energía de enlace por nucleón", "el uranio, porque tiene mayor energía de enlace total", "el uranio, porque tiene más nucleones", "ambos igual"], 0, ["La estabilidad la mide B/A."]);
+  O("b15", 2, "Un isótopo tiene T½ = 10 años. Tras 20 años, ¿qué fracción queda?", ["25 %", "50 %", "0 %", "75 %"], 0, ["2 periodos: ¼."]);
+  X("b16", 2, "La actividad de una muestra baja de 4000 Bq a 500 Bq en 9 días. Calcula su periodo de semidesintegración.", "T½ =", 3, "días", ["4000/500 = 8 = 2³ ⇒ 3 periodos.", "T½ = 9/3."], "T½ = 3 días", { ph: "3" });
+  X("b17", 2, "Calcula el radio aproximado del núcleo de ²⁷₁₃Al con R = 1,2·A<sup>1/3</sup> fm.", "R =", 1.2 * 3, "fm", ["A^(1/3) = 27^(1/3) = 3.", "R = 1,2·3."], "R = 3,6 fm", { ph: "3,6" });
+  V("v3", 2, "Si se duplica la cantidad de una muestra radiactiva, se duplica su periodo de semidesintegración.", false, ["falso: T½ solo depende del isótopo; se duplica la actividad", "verdadero: hay el doble de núcleos que desintegrar", "verdadero: la masa crítica lo exige", "falso: se reduce a la mitad"], 0, ["T½ = ln2/λ."]);
+  V("v4", 2, "En una emisión γ el núcleo cambia de elemento químico.", false, ["falso: A y Z no cambian; solo baja la energía", "verdadero: Z baja 2", "verdadero: A baja 1", "falso: el núcleo desaparece"], 0, ["γ: ᴬ_Z X* → ᴬ_Z X + γ."]);
+  V("v5", 2, "La fusión nuclear requiere temperaturas muy elevadas porque los núcleos, con carga positiva, se repelen.", true, ["para acercarlos a ≈ 1 fm hay que vencer la repulsión eléctrica", "porque la fuerza fuerte es repulsiva", "para que el deuterio sea radiactivo", "falso: ocurre a temperatura ambiente"], 0, ["Barrera de Coulomb."]);
+
+  // ---- nivel 3
+  X("c1", 3, "El núcleo de ²³⁵₉₂U tiene una masa de 234,9934 u. Calcula su energía de enlace por nucleón" + CTN + ".", "B/A =", (92 * MP + 143 * MN - 234.9934) * UM / 235, "MeV/nucleón", ["Δm = 92·1,00728 + 143·1,00867 − 234,9934 = 1,9162 u.", "B = 1,9162·931,5 = 1785 MeV; B/A = 1785/235."], "B/A = 7,60 MeV/nucleón", { ph: "7,60" });
+  M("c2", 3, "El ²²⁶Ra (en reposo) se desintegra por α liberando Q = 4,84 MeV. Calcula la energía cinética de la α (reparto por conservación del momento, masas proporcionales a A) y su velocidad (1 u = 1,66·10<sup>−27</sup> kg, 1 MeV = 1,6·10<sup>−13</sup> J).", [Nn("Energía de la α =", 4.84 * 222 / 226, "MeV", { tol: 0.01 }), Nn("Velocidad de la α =", Math.sqrt(2 * 4.84 * 222 / 226 * MEV / (4 * UKG)), "m/s", { tol: 0.01, ph: "1,5*10^7" })], ["p_α = p_Rn ⇒ E ∝ 1/m: E_α = Q·222/226 = 4,76 MeV.", "E = 7,6·10⁻¹³ J; v = √(2E/m) con m = 4·1,66·10⁻²⁷ kg."], "E_α = 4,76 MeV; v ≈ 1,5·10⁷ m/s");
+  X("c3", 3, "En un ser vivo la actividad del C-14 es 0,23 Bq por gramo de carbono. Un hueso con 5 g de carbono tiene una actividad de 0,35 Bq (T½ = 5730 años). Calcula su antigüedad.", "t =", 5730 * Math.log(5 * 0.23 / 0.35) / LN2, "años", ["A₀ = 5·0,23 = 1,15 Bq; A₀/A = 3,29.", "t = (5730/ln 2)·ln 3,29 = 8267·1,19."], "t ≈ 9830 años", { ph: "9830", tol: 0.01 });
+  X("c4", 3, "Una muestra de carbono-14 tiene una actividad de 3·10<sup>3</sup> Bq. ¿Cuántos núcleos de C-14 contiene? (T½ = 5730 años; 1 año = 3,15·10<sup>7</sup> s)", "N =", 3e3 / (LN2 / (5730 * AN)), "núcleos", ["λ = 0,693/(5730·3,15·10⁷) = 3,84·10⁻¹² s⁻¹.", "N = A/λ = 3·10³/3,84·10⁻¹²."], "N = 7,8·10¹⁴ núcleos", { ph: "7,8*10^14" });
+  X("c5", 3, "En el Sol, 4 ¹₁H → ⁴₂He + 2 e⁺ + 2 ν. Con masas atómicas (H: 1,0078 u; He: 4,0026 u) calcula la energía liberada por cada núcleo de helio formado (1 u = 931,5 MeV).", "Q =", (4 * 1.0078 - 4.0026) * UM, "MeV", ["Δm = 4·1,0078 − 4,0026 = 0,0286 u.", "Q = 0,0286·931,5."], "Q ≈ 26,6 MeV", { ph: "26,6" });
+  X("c6", 3, "El Sol radia una potencia de 3,8·10<sup>26</sup> W. ¿Cuánta masa convierte en energía cada segundo? (c = 3·10<sup>8</sup> m/s)", "Δm/t =", 3.8e26 / (CC * CC), "kg/s", ["P = Δm·c²/t ⇒ Δm/t = P/c² = 3,8·10²⁶/9·10¹⁶."], "Δm/t = 4,2·10⁹ kg/s", { ph: "4,2*10^9" });
+  X("c7", 3, "Una central de 1000 MW de potencia térmica obtiene su energía de fisiones de 200 MeV cada una. ¿Cuántos gramos de ²³⁵U fisiona al día? (N<sub>A</sub> = 6,02·10<sup>23</sup>, 1 MeV = 1,6·10<sup>−13</sup> J)", "m =", 1e9 / (200 * MEV) * 86400 / NA * 235, "g", ["Fisiones/s = 10⁹/(200·1,6·10⁻¹³) = 3,1·10¹⁹.", "Al día: ×86 400 = 2,7·10²⁴ ⇒ 4,5 mol.", "m = 4,5·235 g."], "m ≈ 1,05·10³ g (≈ 1 kg/día)", { ph: "1,05*10^3" });
+  M("c8", 3, "El ²³²₉₀Th se transforma en ²⁰⁸₈₂Pb mediante partículas α y β⁻. ¿Cuántas de cada tipo?", [Nn("Partículas α =", 6, ""), Nn("Partículas β⁻ =", 4, "")], ["α: (232 − 208)/4 = 6.", "Z tras 6α: 90 − 12 = 78; para llegar a 82: 4 β⁻."], "6 α y 4 β⁻");
+  X("c9", 3, "¿Qué porcentaje de núcleos queda cuando ha transcurrido exactamente una vida media (t = τ)?", "N/N₀ =", 100 / Math.E, "%", ["N/N₀ = e^(−λτ) = e⁻¹ = 0,368."], "N/N₀ = 36,8 %", { ph: "36,8" });
+  X("c10", 3, "El yodo-131 (T½ = 8,02 días) se desea reducir a una milésima de su actividad inicial. ¿Cuántos días hay que esperar?", "t =", 8.02 * Math.log(1000) / LN2, "días", ["(½)^(t/T) = 10⁻³ ⇒ t = T·log₂1000 = 8,02·9,97."], "t = 79,9 días (≈ 10 periodos)", { ph: "80" });
+  X("c11", 3, "Calcula la energía liberada en la desintegración β⁻ del ¹⁴₆C con masas atómicas: C-14 = 14,003242 u; N-14 = 14,003074 u (1 u = 931,5 MeV).", "Q =", (14.003242 - 14.003074) * UM, "MeV", ["Con masas atómicas el electrón emitido ya está contado.", "Δm = 0,000168 u; Q = 0,000168·931,5."], "Q = 0,156 MeV", { ph: "0,156", tol: 0.01 });
+  X("c12", 3, "En ²³⁵U + n → ¹⁴¹Ba + ⁹²Kr + 3n las masas atómicas son: 235,0439; 1,0087; 140,9144; 91,9262 (u). Calcula la energía liberada por fisión (1 u = 931,5 MeV).", "Q =", (235.0439 + 1.0087 - 140.9144 - 91.9262 - 3 * 1.0087) * UM, "MeV", ["Reactivos: 236,0526 u. Productos: 140,9144 + 91,9262 + 3,0261 = 235,8667 u.", "Δm = 0,1859 u; Q = 0,1859·931,5."], "Q = 173 MeV", { ph: "173" });
+  X("c13", 3, "Con Q = 173 MeV por fisión, calcula la energía de la fisión de 1 g de ²³⁵U (N<sub>A</sub> = 6,02·10<sup>23</sup>, 1 MeV = 1,6·10<sup>−13</sup> J).", "E =", NA / 235 * 173.17 * MEV, "J", ["N = 6,02·10²³/235 = 2,56·10²¹.", "E = 2,56·10²¹·173·1,6·10⁻¹³."], "E ≈ 7,1·10¹⁰ J", { ph: "7,1*10^10", tol: 0.01 });
+  X("c14", 3, "Calcula en MeV la energía en reposo del electrón (m<sub>e</sub> = 9,1·10<sup>−31</sup> kg; c = 3·10<sup>8</sup> m/s; 1 MeV = 1,6·10<sup>−13</sup> J): es la de cada fotón γ de la aniquilación electrón-positrón.", "E =", 9.1e-31 * CC * CC / MEV, "MeV", ["E = m·c² = 9,1·10⁻³¹·9·10¹⁶ = 8,19·10⁻¹⁴ J.", "En MeV: 8,19·10⁻¹⁴/1,6·10⁻¹³."], "E = 0,512 MeV", { ph: "0,512" });
+  X("c15", 3, "El plutonio-239 (T½ = 24 000 años) de un residuo se almacena durante 100 000 años. ¿Qué porcentaje queda?", "N/N₀ =", 100 * Math.pow(0.5, 100000 / 24000), "%", ["100 000/24 000 = 4,17 periodos.", "(½)^4,17 = 0,0556."], "≈ 5,6 %", { ph: "5,6" });
+  X("c16", 3, "Calcula la fuerza eléctrica de repulsión entre dos protones separados 1 fm (k = 9·10<sup>9</sup> N·m²/C²; e = 1,6·10<sup>−19</sup> C).", "F =", 9e9 * 1.6e-19 * 1.6e-19 / 1e-30, "N", ["F = k·e²/r² = 9·10⁹·(1,6·10⁻¹⁹)²/(10⁻¹⁵)²."], "F = 230 N", { ph: "230" });
+
+  R("r1", "Razona por qué la masa de un núcleo es menor que la suma de las masas de sus protones y neutrones por separado, y qué relación tiene esa diferencia con la estabilidad del núcleo.",
+    [{ t: "Define el defecto de masa: Δm = Z·mₚ + N·mₙ − m(núcleo) > 0", p: 0.25 }, { t: "Esa masa se libera como energía al formarse el núcleo: E = Δm·c² (energía de enlace)", p: 0.25 }, { t: "Para separar el núcleo en sus nucleones hay que aportar esa energía", p: 0.25 }, { t: "La estabilidad se mide con B/A: a mayor B/A, más estable (máximo en el hierro)", p: 0.25 }],
+    ["Define Δm.", "Relaciónalo con E = Δm·c².", "Llega a B/A."], "El núcleo pesa menos que sus partes porque, al formarse, una parte de la masa se libera como energía de enlace (<i>B</i> = Δ<i>m</i>·<i>c</i>²). Para deshacerlo habría que devolverle esa energía. Cuanto mayor es <i>B</i>/<i>A</i>, más ligado y estable está el núcleo; el máximo (≈ 8,8 MeV por nucleón) está en la zona del hierro.");
+  R("r2", "Razona, con ayuda de la curva de energía de enlace por nucleón, por qué tanto la fisión de núcleos pesados como la fusión de núcleos ligeros liberan energía.",
+    [{ t: "Describe la curva B/A: sube hasta el hierro (≈ 8,8 MeV) y baja después", p: 0.25 }, { t: "Fusión: núcleos ligeros (B/A bajo) se unen en uno con mayor B/A", p: 0.25 }, { t: "Fisión: un núcleo pesado se parte en dos medianos con mayor B/A", p: 0.25 }, { t: "En ambos casos los productos están más ligados y se libera la diferencia (Δm·c²)", p: 0.25 }],
+    ["Describe la curva.", "Fusión: a la izquierda.", "Fisión: a la derecha."], "La curva <i>B</i>/<i>A</i> crece hasta el hierro y luego decrece. Un proceso que acerque los núcleos a la cima aumenta <i>B</i>/<i>A</i>: la fusión (a la izquierda) y la fisión (a la derecha). Como los productos están más ligados, su masa total es menor y la diferencia aparece como energía (<i>Q</i> = Δ<i>m</i>·<i>c</i>²).");
+  R("r3", "Una muestra radiactiva tiene un periodo de semidesintegración de 10 años. Razona qué significa, si depende de la cantidad de muestra y qué fracción habrá tras 30 años.",
+    [{ t: "T½ es el tiempo para que la muestra se reduzca a la mitad", p: 0.25 }, { t: "No depende de la cantidad ni de T o P: es una propiedad del isótopo (probabilidad por núcleo, λ)", p: 0.25 }, { t: "30 años = 3 periodos: N = N₀/2³", p: 0.25 }, { t: "Queda 1/8 = 12,5 % (y la desintegración de cada núcleo es aleatoria)", p: 0.25 }],
+    ["Define T½.", "Independencia de la cantidad.", "n = 3."], "T½ es el tiempo en que el número de núcleos se reduce a la mitad. Depende solo del isótopo (de λ = ln2/T½), no de la cantidad. Tras 30 años han pasado tres periodos: <i>N</i> = <i>N</i><sub>0</sub>/8, un 12,5 %. Cada núcleo se desintegra al azar; la ley exponencial describe el promedio.");
+  R("r4", "Compara las radiaciones α, β y γ: qué son, cómo cambia el núcleo (A y Z) y cuál penetra más. Escribe como ejemplo la desintegración α del ²³⁸U.",
+    [{ t: "α: núcleo de He (A−4, Z−2); β⁻: electrón (Z+1), β⁺: positrón (Z−1); γ: fotón (sin cambio)", p: 0.25 }, { t: "Penetración: α &lt; β &lt; γ (papel, aluminio, plomo/hormigón)", p: 0.25 }, { t: "Se conservan A y Z (carga) en cada desintegración", p: 0.25 }, { t: "²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He", p: 0.25 }],
+    ["Tipo, cambio y penetración.", "Escribe y ajusta la ecuación."], "α es un núcleo de helio (A baja 4 y Z baja 2); β⁻ es un electrón (Z sube 1, A igual); β⁺, un positrón (Z baja 1); γ, un fotón que no cambia A ni Z. Penetra más la γ. Ejemplo: ²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He (238 = 234 + 4; 92 = 90 + 2).");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Física nuclear: las fórmulas", ancha: true,
+      tabla: { cab: ["Situación", "Expresión"], filas: [
+        ["Número de neutrones", "N = A − Z"], ["Defecto de masa", "Δm = Z·mₚ + N·mₙ − m(núcleo)"], ["Energía de enlace", "B = Δm·c² ; B (MeV) = Δm (u)·931,5"],
+        ["Estabilidad", "B/A (máximo ≈ 8,8 MeV, hierro)"], ["Ley de desintegración", "N = N₀e^(−λt) = N₀/2^(t/T½)"], ["Periodo y vida media", "T½ = ln2/λ ; τ = 1/λ = 1,44·T½"],
+        ["Actividad", "A = λ·N = A₀e^(−λt) (Bq)"], ["Datación", "t = (T½/ln2)·ln(N₀/N)"], ["Reacción nuclear", "Q = Δm·931,5 MeV (Δm = reactivos − productos)"]
+      ] } },
+    { titulo: "Desintegraciones", ancha: true,
+      tabla: { cab: ["Tipo", "Emite", "Cambio"], filas: [["α", "⁴₂He", "A − 4, Z − 2"], ["β⁻", "e⁻ + ν̄", "Z + 1"], ["β⁺", "e⁺ + ν", "Z − 1"], ["γ", "fotón", "ninguno"]] } },
+    { titulo: "Ajustar una ecuación nuclear",
+      pasos: ["Escribe padre, partícula emitida y hijo (ᴬ_Z X).", "Suma A arriba: debe valer lo mismo a ambos lados.", "Suma Z abajo (carga): igual a ambos lados.", "Despeja A y Z del hijo.", "Identifica el elemento por su Z.", "Comprueba que has respetado la partícula."],
+      nota: "β⁻: e⁻ tiene Z = −1; β⁺: e⁺ tiene Z = +1." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "Δm = núcleo − piezas", bien: "Δm = piezas − núcleo (positivo)", por: "El defecto es positivo." },
+        { mal: "Estabilidad por B total", bien: "Estabilidad por B/A", por: "Hay que comparar por nucleón." },
+        { mal: "En β⁻, Z baja", bien: "En β⁻, Z sube 1", por: "n → p + e⁻." },
+        { mal: "λ en s⁻¹ y t en años", bien: "Misma unidad de tiempo", por: "λ·t sin unidades." },
+        { mal: "Más muestra, más T½", bien: "T½ no depende de la cantidad", por: "Solo cambia la actividad." },
+        { mal: "τ = T½", bien: "τ = 1,44·T½", por: "En τ queda el 37 %, no el 50 %." }
+      ] }
+  ];
+
+  var nuevas = B.parte.fis10a.nuevas;
+  nuevas.push({ h: "12. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para fijar quién descubrió qué, qué distingue la fisión de la fusión y el método de una datación con carbono-14.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t10", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis10a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
