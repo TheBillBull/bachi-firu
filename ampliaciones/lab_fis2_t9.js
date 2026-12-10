@@ -24,7 +24,7 @@
     var cuerpo = B.caja(host, "Simulador", "Cuerpo negro: la curva de Planck y la ley de Wien");
     cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
     var st = { T: 5800 }, sl, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
-    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 2, xmax: 4.3, ymin: 0, ymax: 1.18, w: 600, h: 260, etx: "log₁₀ λ (λ en nm: 2 = 100 nm · 3 = 1 µm · 4 = 10 µm)", sinY: true, etiqueta: "Curva de emisión del cuerpo negro, normalizada, frente a la longitud de onda" });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 2, xmax: 4.3, ymin: 0, ymax: 1.18, w: 600, h: 260, etx: "log₁₀ λ (nm)", sinY: true, etiqueta: "Curva de emisión del cuerpo negro, normalizada, frente a la longitud de onda" });
     var pre = [{ k: "310", t: "Cuerpo humano" }, { k: "1000", t: "Metal al rojo" }, { k: "2800", t: "Filamento" }, { k: "5800", t: "Sol" }, { k: "9900", t: "Sirio" }];
     U.fichas(cuerpo.querySelector("[data-pre]"), pre, "5800", function (k) { st.T = +k; sl.set(st.T); pinta(); });
     sl = U.slider(ctl, { et: "T", etq: "Temperatura del cuerpo", min: 300, max: 10000, step: 10, val: st.T, on: function (v) { st.T = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " K"; } });
@@ -100,7 +100,7 @@
     var cuerpo = B.caja(host, "Simulador", "Átomo de Bohr: niveles y saltos del hidrógeno");
     cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
     var st = { ni: 3, nf: 2 }, sli, slf, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
-    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 10, ymin: -15, ymax: 1.5, w: 600, h: 290, ety: "E (eV)", sinX: true, etiqueta: "Niveles de energía del átomo de hidrógeno y salto del electrón" });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 10, ymin: -15, ymax: 1.5, w: 600, h: 290, ety: "E (eV)", etx: " ", sinX: true, etiqueta: "Niveles de energía del átomo de hidrógeno y salto del electrón" });
     U.fichas(cuerpo.querySelector("[data-pre]"), [{ k: "3-2", t: "Hα (3→2)" }, { k: "4-2", t: "Hβ (4→2)" }, { k: "2-1", t: "Lyα (2→1)" }, { k: "4-3", t: "Paschen (4→3)" }, { k: "1-3", t: "Absorción 1→3" }], "3-2", function (k) { var a = k.split("-"); st.ni = +a[0]; st.nf = +a[1]; sli.set(st.ni); slf.set(st.nf); pinta(); });
     sli = U.slider(ctl, { et: "n inicial", etq: "Nivel inicial", min: 1, max: 7, step: 1, val: st.ni, on: function (v) { st.ni = v; pinta(); }, fmt: function (v) { return "n = " + v; } });
     slf = U.slider(ctl, { et: "n final", etq: "Nivel final", min: 1, max: 7, step: 1, val: st.nf, on: function (v) { st.nf = v; pinta(); }, fmt: function (v) { return "n = " + v; } });
@@ -108,9 +108,9 @@
     function pinta() {
       var ni = st.ni, nf = st.nf, n, dE = En(ni) - En(nf), emite = dE > 0;
       g.limpiar();
-      for (n = 1; n <= 7; n++) { g.segmento(1, En(n), 7, En(n), { clase: (n === ni || n === nf) ? "c-pen" : "c-faint" }).setAttribute("stroke-width", (n === ni || n === nf) ? 3 : 1.5); g.texto(7.15, En(n), "n=" + n, { dy: 4 }); }
+      for (n = 1; n <= 7; n++) { g.segmento(1, En(n), 7, En(n), { clase: (n === ni || n === nf) ? "c-pen" : "c-faint" }).setAttribute("stroke-width", (n === ni || n === nf) ? 3 : 1.5); if (n <= 3) g.texto(7.15, En(n), "n=" + n, { dy: n === 3 ? 10 : 4 }); else if (n === 4) g.texto(7.15, En(n), "n=4…7", { dy: -2 }); }
       g.horizontal(0, { clase: "c-faint", dash: "4 4" });
-      g.texto(1.1, 0.6, "E = 0: electrón libre (ionizado)", {});
+      g.texto(2, 0.6, "E = 0: libre (ionizado)", {});
       if (ni !== nf) { U.flecha(g, 4, En(ni), 4, En(nf), { clase: emite ? "c-red" : "c-ok", grosor: 3 }); g.texto(4.3, (En(ni) + En(nf)) / 2, emite ? "emite un fotón" : "absorbe un fotón", { clase: emite ? "red" : "ok" }); }
       var l = ni === nf ? 0 : HP * C / (Math.abs(dE) * QE), nm = l * 1e9;
       var reg = nm < 10 ? "rayos X" : nm < 380 ? "ultravioleta" : nm <= 750 ? "visible" : "infrarrojo";
@@ -147,15 +147,15 @@
       v = P.micro ? Math.sqrt(2 * QE * V / P.m) : st.v;
       var p = P.m * v, lam = HP / p, x = Math.log10(lam), i;
       g.limpiar();
-      var refs = [[-15, "núcleo"], [-10, "átomo"], [-7, "virus"]];
+      var refs = [[-15, "núcleo"], [-10, "átomo"]];
       for (i = 0; i < refs.length; i++) { g.vertical(refs[i][0], { clase: "c-faint", dash: "4 4" }); g.texto(refs[i][0] + 0.3, 0.9, refs[i][1], { dy: 4 }); }
       g.vertical(Math.max(-38, Math.min(-6, x)), { clase: "c-red" }).setAttribute("stroke-width", 4);
       g.punto(Math.max(-38, Math.min(-6, x)), 0.5, { r: 7, clase: "c-red" });
-      var nota = lam > 1e-12 ? "comparable al tamaño atómico: se nota (difracción de electrones)" : lam > 1e-16 ? "más pequeña que un átomo, pero de orden nuclear: difícil de ver" : "diminuta, mucho menor que un núcleo: nunca se observa";
+      var nota = lam > 3e-11 ? "comparable a la distancia entre átomos: se nota (difracción de electrones)" : lam > 1e-16 ? "mucho menor que un átomo: solo se aprecia con obstáculos diminutos" : "diminuta, mucho menor que un núcleo: nunca se observa";
       lectura.innerHTML =
         lec("Velocidad v" + (P.micro ? " = √(2·e·V/m)" : ""), ci(v) + " m/s" + (P.micro && v > 3e7 ? "  (relativista: cálculo aproximado)" : ""), "pen") +
         lec("Momento p = m·v", ci(p) + " kg·m/s", "pen") +
-        lec("Longitud de onda λ = h/p", ci(lam) + " m  (" + lon(lam) + ")", "red") +
+        lec("Longitud de onda λ = h/p", ci(lam) + " m" + (lam >= 1e-13 ? "  (" + lon(lam) + ")" : ""), "red") +
         lec("Comparación", nota, "ok") +
         (P.micro ? lec("Energía cinética Ec = e·V", fmt(V, 0) + " eV = " + ci(QE * V) + " J", "") : "");
       pie.innerHTML = "<b>Qué ver:</b> un electrón acelerado con 100 V tiene λ ≈ 0,12 nm, parecida a la distancia entre átomos de un cristal: por eso los cristales difractan electrones. Una pelota o una persona tiene λ ≈ 10⁻³⁴ m o menos: la onda existe, pero no hay nada tan pequeño que pueda difractarla. Subir la tensión (o la velocidad) reduce λ: es el principio del microscopio electrónico, que ve detalles mucho más finos que la luz.";
@@ -171,17 +171,17 @@
     var cuerpo = B.caja(host, "Simulador", "Incertidumbre de Heisenberg: Δx·Δp ≥ h/4π");
     cuerpo.innerHTML = '<div data-pre></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
     var st = { k: "e", lx: -10 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
-    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -15, xmax: 0, ymin: -40, ymax: -15, w: 600, h: 260, etx: "log₁₀ Δx (m)", ety: "log₁₀ Δp", etiqueta: "Región permitida por el principio de incertidumbre en escala logarítmica" });
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -15, xmax: -0.5, ymin: -40, ymax: -15, w: 600, h: 260, etx: "log₁₀ Δx (m)", etiqueta: "Región permitida por el principio de incertidumbre en escala logarítmica" });
     U.fichas(cuerpo.querySelector("[data-pre]"), Object.keys(PI2).map(function (k) { return { k: k, t: PI2[k].n }; }), "e", function (k) { st.k = k; pinta(); });
     U.slider(ctl, { et: "Δx", etq: "Incertidumbre en la posición", min: -15, max: -1, step: 0.5, val: st.lx, on: function (v) { st.lx = v; pinta(); }, fmt: function (v) { return ci(Math.pow(10, v), 1) + " m"; } });
     var K = HP / (4 * PI);
     function pinta() {
       var m = PI2[st.k].m, dx = Math.pow(10, st.lx), dp = K / dx, dv = dp / m, i, pts = [];
       g.limpiar();
-      for (i = 0; i <= 60; i++) { var x = -15 + 15 * i / 60; pts.push([x, Math.log10(K) - x]); }
-      var r = g.rect(-15, -40, 0, -15, { clase: "z-pen" }); r.style.fillOpacity = 0.0;
-      g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      for (i = 0; i <= 60; i++) { var x = -15 + 14.5 * i / 60; pts.push([x, Math.log10(K) - x]); }
+            g.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
       g.texto(-14.6, -39, "debajo de la curva: prohibido", { clase: "red" });
+      g.texto(-14.6, -18.6, "eje vertical: log₁₀ Δp (kg·m/s)", {});
       g.texto(-6, -20.5, "permitido", { clase: "ok", ancla: "middle" });
       g.punto(st.lx, Math.log10(dp), { r: 7, clase: "c-red" });
       lectura.innerHTML =
