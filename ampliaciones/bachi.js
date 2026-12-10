@@ -10854,6 +10854,310 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 5: ondas y sonido (widgets nuevos)
+   f2_onda         → onda viajera y(x,t) = A·sen(ωt ∓ kx + φ₀): ecuación, λ, T, v, velocidad de vibración frente a la de propagación
+   f2_fase         → diferencia de fase entre dos puntos: Δφ = k·Δx (concordancia / oposición)
+   f2_intensidad   → I = P/(4πr²) y nivel de intensidad β = 10·log(I/I₀)
+   f2_estacionaria → onda estacionaria por reflexión (extremo fijo o libre): nodos, vientres, y = 2A·sen(kx)·cos(ωt)
+   f2_armonicos    → armónicos de una cuerda y de tubos (abierto-abierto, cerrado-abierto): f_n y λ_n
+   f2_doppler      → efecto Doppler: frentes de onda, f′ = f·(v + v_o)/(v − v_s)
+   Constantes de Madrid: v(sonido) = 340 m/s, I₀ = 1,0·10⁻¹² W/m². Sin estilos nuevos en estilos.css.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var PI = Math.PI, VS = 340, I0 = 1e-12;
+  function cient(x, d) { return U.cient(x, d == null ? 3 : d); }
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function ci(x) { var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return fmt(m, 2) + "·10" + U.sup(e); }
+  function f3(x) { return fmt(x, 3); }
+  function signo(x) { return x < 0 ? " − " + f3(-x) : " + " + f3(x); }
+  function gr(x) { return fmt(x * 180 / PI, 0) + "°"; }
+
+  // ============================================================
+  // F2_ONDA: onda viajera con su ecuación
+  // ============================================================
+  B.w.f2_onda = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Onda viajera: y(x,t) = A·sen(ωt ∓ kx + φ₀)");
+    cuerpo.innerHTML = '<div data-sen></div><div class="w-plot" data-gx></div><div class="w-plot" data-gt></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { A: 0.05, lam: 2, T: 1, ph: 0, dir: 1, x0: 1, t: 0 }, sl = {}, an;
+    var ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var gx = new B.Plot(cuerpo.querySelector("[data-gx]"), { xmin: 0, xmax: 4, ymin: -0.11, ymax: 0.11, w: 600, h: 240, etx: "x (m)", ety: "y (m)", etiqueta: "Foto de la onda en un instante: y frente a x" });
+    var gt = new B.Plot(cuerpo.querySelector("[data-gt]"), { xmin: 0, xmax: 4, ymin: -0.11, ymax: 0.11, w: 600, h: 200, etx: "t (s)", ety: "y (m)", sinY: true, etiqueta: "Vídeo de un solo punto: y frente a t" });
+    U.fichas(cuerpo.querySelector("[data-sen]"), [{ k: "1", t: "Avanza hacia +x  (ωt − kx)" }, { k: "-1", t: "Avanza hacia −x  (ωt + kx)" }], "1", function (k) { st.dir = +k; pinta(); });
+    sl.A = U.slider(ctl, { et: "Amplitud A", min: 0.01, max: 0.1, step: 0.01, val: st.A, on: function (v) { st.A = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " m"; } });
+    sl.lam = U.slider(ctl, { et: "Long. de onda λ", min: 0.5, max: 3.5, step: 0.1, val: st.lam, on: function (v) { st.lam = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    sl.T = U.slider(ctl, { et: "Periodo T", min: 0.5, max: 2.5, step: 0.1, val: st.T, on: function (v) { st.T = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " s"; } });
+    sl.ph = U.slider(ctl, { et: "Fase inicial φ₀", min: -180, max: 180, step: 15, val: 0, on: function (v) { st.ph = v * PI / 180; pinta(); }, fmt: function (v) { return fmt(v, 0) + "°"; } });
+    sl.x0 = U.slider(ctl, { et: "Punto x₀", min: 0, max: 4, step: 0.1, val: st.x0, on: function (v) { st.x0 = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    sl.t = U.slider(ctl, { et: "Tiempo t", min: 0, max: 10, step: 0.05, val: 0, on: function (v) { st.t = v; if (an) an.t = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " s"; } });
+    an = U.animar(ctl, function (t, dt, reinicio) {
+      if (reinicio) { st.t = 0; sl.t.set(0); pinta(); return; }
+      if (dt) { if (t > 10) { an.t = t = t - 10; } st.t = t; sl.t.set(t); pinta(); }
+    }, { auto: true });
+    function y(x, t) { var w = 2 * PI / st.T, k = 2 * PI / st.lam; return st.A * Math.sin(w * t - st.dir * k * x + st.ph); }
+    function pinta() {
+      var w = 2 * PI / st.T, k = 2 * PI / st.lam, v = st.lam / st.T, t = st.t, A = st.A, i, n = 240, pts = [], th = w * t - st.dir * k * st.x0 + st.ph;
+      var y0 = A * Math.sin(th), vy = A * w * Math.cos(th);
+      gx.limpiar();
+      gx.horizontal(0, { clase: "c-faint" });
+      gx.segmento(0, A, 4, A, { clase: "c-faint", dash: "3 5" }); gx.segmento(0, -A, 4, -A, { clase: "c-faint", dash: "3 5" });
+      for (i = 0; i <= n; i++) pts.push([4 * i / n, y(4 * i / n, t)]);
+      gx.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      // cresta y λ: la fase π/2 + 2πm
+      var xc = ((st.dir * (w * t + st.ph - PI / 2) / k) % st.lam + st.lam) % st.lam;
+      if (xc + st.lam <= 4) {
+        gx.segmento(xc, A * 1.18, xc + st.lam, A * 1.18, { clase: "c-ok" }).setAttribute("stroke-width", 2);
+        gx.segmento(xc, A * 1.05, xc, A * 1.3, { clase: "c-ok" }); gx.segmento(xc + st.lam, A * 1.05, xc + st.lam, A * 1.3, { clase: "c-ok" });
+        gx.texto(xc + st.lam / 2, A * 1.18, "λ", { ancla: "middle", dy: -6, clase: "ok" });
+      }
+      gx.texto(0.05, A, "+A", { dy: -5, clase: "faint" });
+      var vmaxAbs = A * w, esc = 0.055 / Math.max(vmaxAbs, 1e-9);
+      gx.punto(st.x0, y0, { r: 6, clase: "c-red" });
+      if (Math.abs(vy) > 1e-4) { U.flecha(gx, st.x0, y0, st.x0, y0 + vy * esc, { clase: "c-red", grosor: 3 }); gx.texto(st.x0, y0 + vy * esc, "v vibración", { dx: 8, dy: vy > 0 ? -2 : 10, clase: "red" }); }
+      U.flecha(gx, 2.8, -0.095, 2.8 + st.dir * 0.8, -0.095, { clase: "c-ok", grosor: 3 }); gx.texto(2.8 + st.dir * 0.4, -0.095, "v propagación", { ancla: "middle", dy: -8, clase: "ok" });
+      // y(t) en x0: ventana de 4 s que acompaña al tiempo
+      var t0 = t - 3;
+      gt.rango(t0, t0 + 4, -0.11, 0.11); gt.limpiar();
+      gt.horizontal(0, { clase: "c-faint" });
+      gt.segmento(t0, A, t0 + 4, A, { clase: "c-faint", dash: "3 5" }); gt.segmento(t0, -A, t0 + 4, -A, { clase: "c-faint", dash: "3 5" });
+      pts = [];
+      for (i = 0; i <= n; i++) { var ti = t0 + 4 * i / n; pts.push([ti, y(st.x0, ti)]); }
+      gt.polilinea(pts, { clase: "c-red" }).setAttribute("stroke-width", 3);
+      var tc = (PI / 2 - st.ph + st.dir * k * st.x0) / w; tc = tc + Math.ceil((t - 3 - st.T - tc) / st.T) * st.T;
+      if (tc + st.T <= t + 0.001 && tc >= t0) {
+        gt.segmento(tc, A * 1.18, tc + st.T, A * 1.18, { clase: "c-ok" }).setAttribute("stroke-width", 2);
+        gt.segmento(tc, A * 1.05, tc, A * 1.3, { clase: "c-ok" }); gt.segmento(tc + st.T, A * 1.05, tc + st.T, A * 1.3, { clase: "c-ok" });
+        gt.texto(tc + st.T / 2, A * 1.18, "T", { ancla: "middle", dy: -6, clase: "ok" });
+      }
+      gt.punto(t, y0, { r: 6, clase: "c-red" });
+      var ec = "y(x,t) = " + f3(A) + "·sen(" + f3(w) + "·t " + (st.dir > 0 ? "−" : "+") + " " + f3(k) + "·x" + signo(st.ph) + ")";
+      lectura.innerHTML =
+        lec("Ecuación (SI)", ec, "ancho") +
+        lec("Amplitud A", fmt(A, 3) + " m", "pen") + lec("Longitud de onda λ = 2π/k", fmt(st.lam, 2) + " m", "ok") +
+        lec("Periodo T = 2π/ω · f = 1/T", fmt(st.T, 2) + " s · " + fmt(1 / st.T, 3) + " Hz", "ok") +
+        lec("ω = 2πf · k = 2π/λ", f3(w) + " rad/s · " + f3(k) + " rad/m", "pen") +
+        lec("v propagación = λ/T = ω/k", fmt(v, 3) + " m/s (constante, hacia " + (st.dir > 0 ? "+x" : "−x") + ")", "ok") +
+        lec("v vibración en x₀ ahora", fmt(vy, 3) + " m/s (máx. A·ω = " + fmt(A * w, 3) + " m/s)", "red") +
+        lec("y(x₀, t) ahora", fmt(y0, 4) + " m", "red");
+      pie.innerHTML = "Arriba, una <b>foto</b> de la onda (mide <b>λ</b>); abajo, el <b>vídeo</b> de un solo punto (mide <b>T</b>). La onda avanza con <b>v = λ/T</b>, constante; el punto rojo sólo sube y baja con una velocidad que varía (<b>máx. A·ω</b>). Con <b>ωt − kx</b> la onda va hacia +x; con <b>ωt + kx</b>, hacia −x. Una φ₀ positiva adelanta la fase: el patrón se desplaza hacia la izquierda en t = 0.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_FASE: diferencia de fase entre dos puntos
+  // ============================================================
+  B.w.f2_fase = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Diferencia de fase entre dos puntos de una onda");
+    cuerpo.innerHTML = '<div class="w-plot" data-gx></div><div class="w-plot" data-gt></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { lam: 2, x1: 0.5, x2: 1.5, t: 0 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), T = 1;
+    var gx = new B.Plot(cuerpo.querySelector("[data-gx]"), { xmin: 0, xmax: 4, ymin: -1.3, ymax: 1.3, w: 600, h: 230, etx: "x (m)", ety: "y (u. a.)", etiqueta: "Onda en un instante con dos puntos marcados" });
+    var gt = new B.Plot(cuerpo.querySelector("[data-gt]"), { xmin: 0, xmax: 3, ymin: -1.3, ymax: 1.3, w: 600, h: 200, etx: "t (s)", ety: "y (u. a.)", etiqueta: "Movimiento de cada punto en el tiempo" });
+    U.slider(ctl, { et: "Long. de onda λ", min: 0.5, max: 4, step: 0.1, val: st.lam, on: function (v) { st.lam = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    U.slider(ctl, { et: "Punto 1: x₁", min: 0, max: 4, step: 0.05, val: st.x1, on: function (v) { st.x1 = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " m"; } });
+    U.slider(ctl, { et: "Punto 2: x₂", min: 0, max: 4, step: 0.05, val: st.x2, on: function (v) { st.x2 = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " m"; } });
+    U.slider(ctl, { et: "Tiempo t", min: 0, max: 3, step: 0.05, val: 0, on: function (v) { st.t = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " s"; } });
+    function y(x, t) { return Math.sin(2 * PI * (t / T - x / st.lam)); }
+    function pinta() {
+      var k = 2 * PI / st.lam, dx = Math.abs(st.x2 - st.x1), dphi = k * dx, q = dx / st.lam, i, n = 240, pts = [], pt = [], pu = [];
+      gx.limpiar(); gt.limpiar();
+      gx.horizontal(0, { clase: "c-faint" }); gt.horizontal(0, { clase: "c-faint" });
+      for (i = 0; i <= n; i++) pts.push([4 * i / n, y(4 * i / n, st.t)]);
+      gx.polilinea(pts, { clase: "c-pen" }).setAttribute("stroke-width", 3);
+      gx.segmento(st.x1, -1.2, st.x1, 1.2, { clase: "c-red", dash: "3 4" }); gx.segmento(st.x2, -1.2, st.x2, 1.2, { clase: "c-ok", dash: "3 4" });
+      gx.punto(st.x1, y(st.x1, st.t), { r: 6, clase: "c-red" }); gx.punto(st.x2, y(st.x2, st.t), { r: 6, clase: "c-ok" });
+      gx.texto(st.x1, 1.2, "1", { ancla: "middle", dy: 4, clase: "red" }); gx.texto(st.x2, 1.2, "2", { ancla: "middle", dy: 4, clase: "ok" });
+      for (i = 0; i <= n; i++) { var ti = 3 * i / n; pt.push([ti, y(st.x1, ti)]); pu.push([ti, y(st.x2, ti)]); }
+      gt.polilinea(pt, { clase: "c-red" }).setAttribute("stroke-width", 3); gt.polilinea(pu, { clase: "c-ok" }).setAttribute("stroke-width", 3);
+      gt.segmento(st.t, -1.2, st.t, 1.2, { clase: "c-faint", dash: "3 4" });
+      gt.punto(st.t, y(st.x1, st.t), { r: 5, clase: "c-red" }); gt.punto(st.t, y(st.x2, st.t), { r: 5, clase: "c-ok" });
+      var fr = q - Math.floor(q), rel;
+      if (dx < 1e-9) rel = "el mismo punto";
+      else if (Math.abs(fr) < 0.015 || Math.abs(fr - 1) < 0.015) rel = "<b>en fase</b> (concordancia): Δx = nλ, Δφ = 2πn";
+      else if (Math.abs(fr - 0.5) < 0.015) rel = "<b>en oposición de fase</b>: Δx = (2n+1)·λ/2, Δφ = (2n+1)π";
+      else if (Math.abs(fr - 0.25) < 0.015 || Math.abs(fr - 0.75) < 0.015) rel = "<b>en cuadratura</b>: desfase de un cuarto de ciclo (±π/2)";
+      else rel = "desfase intermedio";
+      lectura.innerHTML =
+        lec("Distancia Δx = |x₂ − x₁|", fmt(dx, 2) + " m  (= " + fmt(q, 2) + " λ)", "pen") +
+        lec("Δφ = k·Δx = 2π·Δx/λ", f3(dphi) + " rad  (" + fmt(dphi * 180 / PI, 0) + "°)", "ok") +
+        lec("Δφ reducido a [0, 2π)", f3(dphi % (2 * PI)) + " rad", "ok") +
+        lec("Retraso Δt = Δx/v  (v = λ/T = " + fmt(st.lam / T, 2) + " m/s)", fmt(dx / (st.lam / T), 3) + " s", "red") +
+        lec("Relación entre los puntos", rel, "ancho");
+      pie.innerHTML = "Se ha fijado T = 1 s. Arriba, los dos puntos en la foto; abajo, cada uno en el tiempo: el punto más alejado de la fuente repite el movimiento del otro <b>con retraso Δt = Δx/v</b>, que equivale a un desfase <b>Δφ = kΔx</b>. Prueba Δx = λ/2 (curvas opuestas) y Δx = λ (curvas iguales).";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_INTENSIDAD: I = P/4πr², β = 10 log(I/I0)
+  // ============================================================
+  B.w.f2_intensidad = function (host) {
+    var cuerpo = B.caja(host, "Pruébalo", "Intensidad y nivel de intensidad de una fuente sonora puntual");
+    cuerpo.innerHTML = '<div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { lp: 0.3, r: 2, N: 1 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 50, ymin: 20, ymax: 140, w: 600, h: 300, etx: "distancia r (m)", ety: "β (dB)", etiqueta: "Nivel de intensidad sonora frente a la distancia" });
+    U.slider(ctl, { et: "Potencia P", min: -2, max: 2, step: 0.1, val: st.lp, on: function (v) { st.lp = v; pinta(); }, fmt: function (v) { return cient(Math.pow(10, v), 2) + " W"; } });
+    U.slider(ctl, { et: "Distancia r", min: 0.5, max: 50, step: 0.5, val: st.r, on: function (v) { st.r = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    U.slider(ctl, { et: "Nº de fuentes", min: 1, max: 10, step: 1, val: 1, on: function (v) { st.N = v; pinta(); }, fmt: function (v) { return fmt(v, 0); } });
+    function beta(P, r) { return 10 * Math.log10(P / (4 * PI * r * r) / I0); }
+    function pinta() {
+      var P = Math.pow(10, st.lp), r = st.r, I = P / (4 * PI * r * r), b = 10 * Math.log10(I / I0), bN = b + 10 * Math.log10(st.N);
+      g.limpiar();
+      g.horizontal(120, { clase: "c-red", dash: "4 4" }); g.texto(49, 120, "umbral de dolor 120 dB", { ancla: "end", dy: -6, clase: "red" });
+      g.horizontal(60, { clase: "c-faint", dash: "3 5" }); g.texto(49, 60, "conversación 60 dB", { ancla: "end", dy: -6, clase: "faint" });
+      g.curva(function (x) { return beta(P, Math.max(x, 0.2)); }, { clase: "c-pen", n: 240 }).setAttribute("stroke-width", 3);
+      if (st.N > 1) g.curva(function (x) { return beta(P, Math.max(x, 0.2)) + 10 * Math.log10(st.N); }, { clase: "c-ok", n: 240 }).setAttribute("stroke-width", 2);
+      g.segmento(r, 20, r, b, { clase: "c-faint", dash: "3 4" }); g.segmento(0, b, r, b, { clase: "c-faint", dash: "3 4" });
+      g.punto(r, b, { r: 6, clase: "c-red" });
+      var r0 = Math.sqrt(P / (4 * PI * I0)), rd = Math.sqrt(P / (4 * PI * 1));
+      lectura.innerHTML =
+        lec("Intensidad I = P/(4πr²)", ci(I) + " W/m²", "pen") +
+        lec("Nivel β = 10·log(I/I₀)", fmt(b, 1) + " dB", "red") +
+        lec("A doble distancia (2r)", ci(I / 4) + " W/m² · " + fmt(b - 10 * Math.log10(4), 1) + " dB  (−6 dB)", "ok") +
+        lec("Amplitud relativa a 1 m (∝ 1/r)", fmt(1 / r, 3), "ok") +
+        lec(st.N + (st.N === 1 ? " fuente" : " fuentes iguales") + " a esa distancia", fmt(bN, 1) + " dB  (+" + fmt(10 * Math.log10(st.N), 1) + " dB)", "red") +
+        lec("Distancia a la que β = 0 dB (umbral)", cient(r0, 3) + " m", "") +
+        lec("Distancia a la que β = 120 dB (dolor)", cient(rd, 3) + " m", "");
+      pie.innerHTML = "I₀ = 1,0·10⁻¹² W/m² es el umbral de audición. <b>Al doblar la distancia la intensidad baja 4 veces (−6 dB)</b>; al doblar la potencia sube 2 veces (+3 dB); con 10 fuentes iguales, +10 dB. Los decibelios se suman <b>sumando intensidades</b>, nunca dB con dB.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_ESTACIONARIA: onda estacionaria por reflexión
+  // ============================================================
+  B.w.f2_estacionaria = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Onda estacionaria: incidente + reflejada");
+    cuerpo.innerHTML = '<div data-sen></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { A: 0.04, lam: 2, fijo: 1, t: 0, T: 2, ver: 1 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -0.1, xmax: 4, ymin: -0.11, ymax: 0.11, w: 600, h: 300, etx: "x (m)", ety: "y (m)", etiqueta: "Onda incidente, reflejada y su suma (onda estacionaria)" });
+    U.fichas(cuerpo.querySelector("[data-sen]"), [{ k: "1", t: "Extremo fijo (invierte la onda)" }, { k: "0", t: "Extremo libre (no la invierte)" }], "1", function (k) { st.fijo = +k; pinta(); });
+    U.slider(ctl, { et: "Amplitud A", min: 0.01, max: 0.05, step: 0.01, val: st.A, on: function (v) { st.A = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " m"; } });
+    U.slider(ctl, { et: "Long. de onda λ", min: 0.5, max: 4, step: 0.1, val: st.lam, on: function (v) { st.lam = v; pinta(); }, fmt: function (v) { return fmt(v, 1) + " m"; } });
+    U.animar(ctl, function (t, dt, reinicio) { st.t = t; pinta(); }, { auto: true });
+    function pinta() {
+      var w = 2 * PI / st.T, k = 2 * PI / st.lam, A = st.A, t = st.t, i, n = 300, a = [], b = [], s = [], env = [], env2 = [];
+      for (i = 0; i <= n; i++) {
+        var x = 4 * i / n, yi = A * Math.sin(w * t + k * x), yr = st.fijo ? -A * Math.sin(w * t - k * x) : A * Math.sin(w * t - k * x);
+        a.push([x, yi]); b.push([x, yr]); s.push([x, yi + yr]);
+        var e = st.fijo ? 2 * A * Math.abs(Math.sin(k * x)) : 2 * A * Math.abs(Math.cos(k * x)); env.push([x, e]); env2.push([x, -e]);
+      }
+      g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      g.polilinea(env, { clase: "c-faint", dash: "4 4" }); g.polilinea(env2, { clase: "c-faint", dash: "4 4" });
+      g.polilinea(a, { clase: "c-pen" }); g.polilinea(b, { clase: "c-ok" });
+      g.polilinea(s, { clase: "c-red" }).setAttribute("stroke-width", 4);
+      g.segmento(0, -0.1, 0, 0.1, { clase: st.fijo ? "c-ink" : "c-faint", dash: st.fijo ? null : "3 4" }).setAttribute("stroke-width", st.fijo ? 5 : 2);
+      var nodos = [], vientres = [], d = st.lam / 2, j;
+      var x0n = st.fijo ? 0 : st.lam / 4, x0v = st.fijo ? st.lam / 4 : 0;
+      for (j = 0; x0n + j * d <= 4.0001; j++) nodos.push(x0n + j * d);
+      for (j = 0; x0v + j * d <= 4.0001; j++) vientres.push(x0v + j * d);
+      nodos.forEach(function (x) { g.punto(x, 0, { r: 5, clase: "c-ink" }); });
+      vientres.forEach(function (x) { g.segmento(x, -2 * A, x, 2 * A, { clase: "c-faint", dash: "2 4" }); });
+      var lista = function (v) { return v.slice(0, 5).map(function (x) { return fmt(x, 2); }).join(" · ") + (v.length > 5 ? " …" : "") + " m"; };
+      lectura.innerHTML =
+        lec("Ecuación de la onda estacionaria", st.fijo ? "y = 2A·sen(kx)·cos(ωt) = " + fmt(2 * A, 2) + "·sen(" + f3(k) + "·x)·cos(" + f3(w) + "·t)" : "y = 2A·cos(kx)·sen(ωt) = " + fmt(2 * A, 2) + "·cos(" + f3(k) + "·x)·sen(" + f3(w) + "·t)", "ancho") +
+        lec("Amplitud en los vientres 2A", fmt(2 * A, 3) + " m", "red") +
+        lec("Nodos (puntos negros), x =", lista(nodos), "") +
+        lec("Vientres (líneas de puntos), x =", lista(vientres), "") +
+        lec("Distancia entre nodos (o vientres) consecutivos", fmt(d, 2) + " m = λ/2", "ok") +
+        lec("Onda viajera de cada una · v = λ/T", fmt(st.lam / st.T, 2) + " m/s · f = 0,5 Hz (T = 2 s)", "pen");
+      pie.innerHTML = "Azul: onda incidente (viaja hacia el extremo, a la izquierda). Verde: onda reflejada. <b>Rojo: su suma</b>, que no avanza: los nodos no se mueven nunca y todos los demás puntos vibran en fase o en oposición, cada uno con su amplitud <b>2A·|sen kx|</b>. Con extremo <b>fijo</b> hay un nodo en la pared; con extremo <b>libre</b>, un vientre.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_ARMONICOS: cuerdas y tubos
+  // ============================================================
+  var MODOS = {
+    cuerda: { t: "Cuerda, extremos fijos", v: 100, etq: "cuerda de longitud L con los dos extremos fijos", imp: false },
+    abierto: { t: "Tubo abierto por los dos extremos", v: 340, etq: "tubo abierto en ambos extremos", imp: false },
+    cerrado: { t: "Tubo cerrado por un extremo", v: 340, etq: "tubo cerrado por la izquierda y abierto por la derecha", imp: true }
+  };
+  B.w.f2_armonicos = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Armónicos de una cuerda y de un tubo");
+    cuerpo.innerHTML = '<div data-sen></div><div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { tipo: "cuerda", L: 1, v: 100, m: 1, t: 0 }, sl = {}, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -0.1, xmax: 1.1, ymin: -1.4, ymax: 1.4, w: 600, h: 260, etx: "x (m)", ety: "desplazamiento", etiqueta: "Modo de vibración" });
+    U.fichas(cuerpo.querySelector("[data-sen]"), Object.keys(MODOS).map(function (k) { return { k: k, t: MODOS[k].t }; }), "cuerda", function (k) { st.tipo = k; st.v = MODOS[k].v; sl.v.set(st.v); pinta(); });
+    sl.L = U.slider(ctl, { et: "Longitud L", min: 0.2, max: 2, step: 0.05, val: st.L, on: function (v) { st.L = v; pinta(); }, fmt: function (v) { return fmt(v, 2) + " m"; } });
+    sl.v = U.slider(ctl, { et: "Velocidad v", min: 50, max: 400, step: 10, val: st.v, on: function (v) { st.v = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " m/s"; } });
+    sl.m = U.slider(ctl, { et: "Modo (1.º, 2.º …)", min: 1, max: 6, step: 1, val: 1, on: function (v) { st.m = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + "º"; } });
+    U.animar(ctl, function (t) { st.t = t; pinta(); }, { auto: true });
+    function pinta() {
+      var M = MODOS[st.tipo], L = st.L, n = M.imp ? 2 * st.m - 1 : st.m, lam = M.imp ? 4 * L / n : 2 * L / n, f = st.v / lam, f1 = M.imp ? st.v / (4 * L) : st.v / (2 * L);
+      var forma = function (x) { return st.tipo === "cuerda" ? Math.sin(n * PI * x / L) : st.tipo === "abierto" ? Math.cos(n * PI * x / L) : Math.sin(n * PI * x / (2 * L)); };
+      var c = Math.cos(2 * PI * 0.5 * st.t), i, N = 240, p = [], e1 = [], e2 = [], nodos = [], vientres = [], j;
+      g.rango(-0.1 * L, 1.1 * L, -1.4, 1.4); g.limpiar();
+      g.horizontal(0, { clase: "c-faint" });
+      for (i = 0; i <= N; i++) { var x = L * i / N; p.push([x, forma(x) * c]); e1.push([x, forma(x)]); e2.push([x, -forma(x)]); }
+      g.polilinea(e1, { clase: "c-faint", dash: "4 4" }); g.polilinea(e2, { clase: "c-faint", dash: "4 4" });
+      g.polilinea(p, { clase: "c-pen" }).setAttribute("stroke-width", 4);
+      var izqCerrado = st.tipo !== "abierto";
+      g.segmento(0, -1.25, 0, 1.25, { clase: izqCerrado ? "c-ink" : "c-faint", dash: izqCerrado ? null : "3 4" }).setAttribute("stroke-width", izqCerrado ? 5 : 2);
+      var derCerrado = st.tipo === "cuerda";
+      g.segmento(L, -1.25, L, 1.25, { clase: derCerrado ? "c-ink" : "c-faint", dash: derCerrado ? null : "3 4" }).setAttribute("stroke-width", derCerrado ? 5 : 2);
+      if (st.tipo === "cuerda") { for (j = 0; j <= n; j++) nodos.push(j * L / n); for (j = 0; j < n; j++) vientres.push((2 * j + 1) * L / (2 * n)); }
+      else if (st.tipo === "abierto") { for (j = 0; j < n; j++) nodos.push((2 * j + 1) * L / (2 * n)); for (j = 0; j <= n; j++) vientres.push(j * L / n); }
+      else { for (j = 0; 2 * j * L / n <= L + 1e-9; j++) nodos.push(2 * j * L / n); for (j = 0; (2 * j + 1) * L / n <= L + 1e-9; j++) vientres.push((2 * j + 1) * L / n); }
+      nodos.forEach(function (x) { g.punto(x, 0, { r: 5, clase: "c-ink" }); });
+      var fl = [], q;
+      for (q = 1; q <= 4; q++) fl.push(fmt(M.imp ? (2 * q - 1) * f1 : q * f1, 1));
+      lectura.innerHTML =
+        lec("Armónico n.º", fmt(n, 0) + (M.imp ? "  (solo impares: 1, 3, 5 …)" : "  (todos: 1, 2, 3 …)"), "pen") +
+        lec("Long. de onda λ", fmt(lam, 3) + " m  = " + (M.imp ? "4L/" + n : "2L/" + n), "ok") +
+        lec("Frecuencia f = v/λ", fmt(f, 1) + " Hz  = " + n + "·f₁", "red") +
+        lec("Fundamental f₁", fmt(f1, 2) + " Hz  = v/(" + (M.imp ? "4L" : "2L") + ")", "pen") +
+        lec("Nodos (puntos negros): " + nodos.length + " · vientres: " + vientres.length, "L = " + (M.imp ? n + "·λ/4" : n + "·λ/2") + " = " + fmt(L, 2) + " m", "") +
+        lec("Cuatro primeras frecuencias permitidas", fl.join(" · ") + " Hz", "ancho");
+      pie.innerHTML = "<b>Cuerda fija y tubo abierto</b>: L = n·λ/2, f<sub>n</sub> = n·v/(2L), todos los armónicos. <b>Tubo cerrado por un extremo</b>: nodo en el cerrado y vientre en el abierto, L = (2n−1)·λ/4, f<sub>n</sub> = (2n−1)·v/(4L): sólo impares y una octava más grave que el abierto de la misma longitud. Los puntos negros son nodos de desplazamiento.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_DOPPLER: efecto Doppler con frentes de onda
+  // ============================================================
+  B.w.f2_doppler = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Efecto Doppler: frentes de onda y frecuencia percibida");
+    cuerpo.innerHTML = '<div class="w-plot"></div><div data-ctl></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { f: 500, vs: 100, vo: 0, t: 4 }, sl = {}, an, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie");
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -9, xmax: 9, ymin: -3.2, ymax: 3.2, w: 600, h: 230, limpio: true, etiqueta: "Frentes de onda emitidos por una fuente en movimiento" });
+    sl.f = U.slider(ctl, { et: "Frecuencia f", min: 200, max: 1000, step: 10, val: st.f, on: function (v) { st.f = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " Hz"; } });
+    sl.vs = U.slider(ctl, { et: "Fuente v<sub>s</sub>", etq: "Velocidad de la fuente", min: -200, max: 200, step: 10, val: st.vs, on: function (v) { st.vs = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " m/s"; } });
+    sl.vo = U.slider(ctl, { et: "Observ. v<sub>o</sub>", etq: "Velocidad del observador", min: -100, max: 100, step: 10, val: st.vo, on: function (v) { st.vo = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " m/s"; } });
+    an = U.animar(ctl, function (t, dt, reinicio) { if (t > 8) { an.t = t = t - 8; } st.t = t; pinta(); }, { auto: true });
+    function pinta() {
+      var u = st.vs / VS, uo = st.vo / VS, t = st.t, tau = 0.9, xc = -4, xo = 6;
+      var xs = function (te) { return xc + u * (te - 4); };
+      var k0 = Math.ceil((t - 11) / tau), k;
+      g.limpiar();
+      g.horizontal(0, { clase: "c-faint", dash: "2 6" });
+      for (k = k0; k * tau < t; k++) {
+        var te = k * tau, r = t - te;
+        if (r > 0.05) g.arco(xs(te), 0, r, 0, 360, { clase: "c-pen" });
+      }
+      var xso = xs(t), xob = xo - uo * (t - 4);
+      g.punto(xso, 0, { r: 8, clase: "c-red" }); g.texto(xso, 0, "fuente", { ancla: "middle", dy: 26, clase: "red" });
+      g.punto(xob, 0, { r: 8, clase: "c-ok" }); g.texto(xob, 0, "observador", { ancla: "middle", dy: 26, clase: "ok" });
+      if (Math.abs(u) > 0.01) U.flecha(g, xso, 0.9, xso + u * 4, 0.9, { clase: "c-red", grosor: 3 });
+      if (Math.abs(uo) > 0.01) U.flecha(g, xob, 0.9, xob - uo * 4, 0.9, { clase: "c-ok", grosor: 3 });
+      var fp = st.f * (VS + st.vo) / (VS - st.vs), lamD = (VS - st.vs) / st.f, lamT = (VS + st.vs) / st.f;
+      var txt = Math.abs(fp - st.f) < 0.5 ? "igual que la emitida (sin movimiento relativo)" : fp > st.f ? "más <b>aguda</b> (se acercan)" : "más <b>grave</b> (se alejan)";
+      lectura.innerHTML =
+        lec("f′ = f·(v + v<sub>o</sub>)/(v − v<sub>s</sub>)", fmt(fp, 1) + " Hz  (v = 340 m/s)", "red") +
+        lec("Variación respecto a la emitida", fmt(fp - st.f, 1) + " Hz · se oye " + txt, "ok") +
+        lec("λ delante de la fuente · detrás", fmt(lamD, 3) + " m · " + fmt(lamT, 3) + " m  (λ = " + fmt(VS / st.f, 3) + " m en reposo)", "pen") +
+        lec("v<sub>s</sub> / v (Mach)", fmt(Math.abs(st.vs) / VS, 2), "");
+      pie.innerHTML = "<b>Convenio de signos:</b> v<sub>s</sub> &gt; 0 si la fuente se acerca al observador, v<sub>o</sub> &gt; 0 si el observador se acerca a la fuente (acercarse = más agudo). Cada circunferencia es un frente emitido en un instante, con centro en el punto donde estaba la fuente entonces. Delante de la fuente se <b>amontonan</b> (λ menor, f′ mayor); detrás se <b>separan</b>. Si el que se mueve es el observador, la longitud de onda no cambia, pero recibe los frentes más o menos deprisa. La velocidad del sonido <b>v depende del medio</b>, no del movimiento de la fuente.";
+    }
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · motor de formulación y nomenclatura inorgánica (Física y Química I, tema 3)
    B.lab.formulacion: tablas de elementos y números de oxidación, y un catálogo de compuestos
    (óxidos, peróxidos, hidróxidos, hidruros, hidrácidos, oxoácidos, sales binarias, oxisales, sales
@@ -44301,6 +44605,502 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis4a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 5: Ondas. El sonido
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t05b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t5.js: f2_onda, f2_fase, f2_intensidad, f2_estacionaria, f2_armonicos, f2_doppler.
+   Constantes (las de los exámenes de Madrid): v(sonido en el aire) = 340 m/s; I₀ = 1,0·10⁻¹² W/m².
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Sacar A, ω, k, λ, T, f, v de una ecuación y(x,t) (signo de kx, fase inicial, pasar cos a sen) → sección 2 + f2_onda + problema 1.
+   2. Velocidad de propagación (constante, v = λ/T) frente a velocidad de vibración (varía, máx. Aω) → sección 2 + f2_onda.
+   3. Diferencia de fase entre dos puntos (Δφ = kΔx) o dos instantes (ωΔt); concordancia y oposición → sección 2 + f2_fase.
+   4. Leer gráficas y–x (λ) e y–t (T) y no confundirlas → sección 2 y errores del test.
+   5. Intensidad I = P/(4πr²): al doblar r, I/4; la amplitud baja como 1/r → sección 3 + f2_intensidad + problema 2.
+   6. Nivel de intensidad en dB: logaritmo, +3 dB al doblar I, −6 dB al doblar r, sumar fuentes sumando I → sección 3 + problema 2.
+   7. Ondas estacionarias: ecuación 2A·sen(kx)·cos(ωt), nodos, vientres, extremo fijo/libre → sección 6 + f2_estacionaria + problema 4.
+   8. Armónicos de cuerda y tubos (abierto, cerrado: solo impares) → sección 6 + f2_armonicos + problema 4.
+   9. Doppler: signos de v_s y v_o (acercarse = más agudo) → sección 4 + f2_doppler + problema 3.
+   10. Reflexión, refracción (f constante, λ cambia), difracción e interferencia → sección 5.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t5/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Conceptos básicos
+  secciones[0] = env(
+    "<h5>Las constantes de este tema (las que dan los exámenes de Madrid)</h5>" +
+    tabla(["Constante", "Valor (SI)"], [
+      ["Velocidad del sonido en el aire, <i>v</i>", "340 m/s"],
+      ["Intensidad umbral de audición, <i>I</i><sub>0</sub>", "1,0·10<sup>−12</sup> W/m²"],
+      ["Umbral del dolor", "1 W/m² (120 dB)"]
+    ], "q3t") +
+    "<p>Todos los ejemplos y ejercicios usan estos valores. Algunos libros toman 343 m/s (aire a 20 °C): con un 1 % de diferencia, la corrección acepta ambos donde el redondeo lo permite.</p>" +
+    "<h5>Qué es una onda y cómo se clasifican</h5>" +
+    "<p>Una onda es una <b>perturbación que se propaga</b> transportando <b>energía y cantidad de movimiento sin transportar materia</b>. Piensa en una ola de estadio: cada persona se levanta y se sienta en su sitio, pero la «ola» recorre el campo. Se clasifican de tres formas que conviene tener a mano:</p>" +
+    tabla(["Criterio", "Tipos"], [
+      ["Medio de propagación", "<b>Mecánicas</b> (necesitan medio: sonido, cuerda, olas) · <b>electromagnéticas</b> (viajan también en el vacío: luz, radio)"],
+      ["Dirección de vibración", "<b>Transversales</b> (vibra ⊥ a la propagación: cuerda, luz) · <b>longitudinales</b> (vibra ∥: sonido, muelle)"],
+      ["Dimensiones", "Una (cuerda), dos (superficie del agua), tres (sonido, luz de una bombilla)"],
+      ["Forma de la perturbación", "<b>Pulso</b> (una sacudida) · <b>periódica</b> (se repite) · <b>armónica</b> (senoidal: la más importante)"]
+    ], "q3t") +
+    "<p>Un <b>frente de onda</b> es el conjunto de puntos que vibran en fase; el <b>rayo</b> es la línea perpendicular al frente que indica por dónde viaja la energía. En una onda esférica, los frentes son esferas y los rayos salen radiales.</p>" +
+    "<h5>Magnitudes: qué manda la fuente y qué manda el medio</h5>" +
+    "<p>La <b>frecuencia f</b> (y por tanto T = 1/f y ω = 2πf) la fija <b>la fuente</b>: es la del foco que vibra y no cambia cuando la onda pasa de un medio a otro. La <b>velocidad de propagación v</b> la fija <b>el medio</b>: en una cuerda tensa <i>v</i> = √(<i>T</i>/<i>μ</i>) (tensión entre masa por unidad de longitud); el sonido va a unos 340 m/s en el aire, 1 500 m/s en el agua y 5 000 m/s en el acero. La longitud de onda sale de la relación <b>λ = v·T = v/f</b>: si cambia el medio, v y λ cambian en la misma proporción y f no.</p>" +
+    ojo("<b>Velocidad de propagación y velocidad de vibración son cosas distintas</b>. La primera (v = λ·f) es la velocidad de la <i>forma</i> de la onda: constante y en la dirección de avance. La segunda es la de cada partícula, que oscila sobre su posición de equilibrio con un MAS: varía con el tiempo y su máximo es A·ω. Confundirlas es el error más frecuente del tema.") +
+    "<p>Cada partícula del medio realiza un <b>movimiento armónico simple</b> (el del tema 13 de Física y Química I) con la misma amplitud y frecuencia que la fuente, pero <b>con retraso</b>: el punto situado a una distancia <i>x</i> de la fuente repite lo que hizo la fuente un tiempo <i>x/v</i> antes. De ahí sale la ecuación de onda.</p>");
+
+  // ---------------------------------------------------------------- 2. Ecuación
+  secciones[1] = env(
+    "<h5>De dónde sale la ecuación</h5>" +
+    "<p>Si el foco (en x = 0) vibra según <i>y</i>(0,<i>t</i>) = <i>A</i>·sen(<i>ωt</i>), el punto de abscisa <i>x</i> vibra igual pero con un retraso <i>x/v</i>: <i>y</i>(<i>x</i>,<i>t</i>) = <i>A</i>·sen[<i>ω</i>(<i>t</i> − <i>x/v</i>)] = <i>A</i>·sen(<i>ωt</i> − <i>kx</i>), porque <i>ω/v</i> = 2π<i>f</i>/(<i>λf</i>) = 2π/<i>λ</i> = <i>k</i>. Con fase inicial:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>y</i>(<i>x</i>,<i>t</i>) = <i>A</i>·sen(<i>ωt</i> ∓ <i>kx</i> + <i>φ</i><sub>0</sub>) &nbsp; · &nbsp; <i>ω</i> = 2π/<i>T</i> = 2π<i>f</i> &nbsp; · &nbsp; <i>k</i> = 2π/<i>λ</i> &nbsp; · &nbsp; <i>v</i> = <i>ω</i>/<i>k</i> = <i>λ</i>/<i>T</i> = <i>λf</i></div></div>" +
+    "<ul><li><b>ωt − kx</b>: la onda viaja hacia <b>+x</b> (si aumentas t, para mantener la fase hay que aumentar x).</li><li><b>ωt + kx</b>: viaja hacia <b>−x</b>.</li><li>La <b>fase</b> es el argumento completo <i>θ</i> = <i>ωt</i> ∓ <i>kx</i> + <i>φ</i><sub>0</sub>; <i>φ</i><sub>0</sub> es la fase en <i>x</i> = 0, <i>t</i> = 0.</li><li>Otra forma muy usada: <i>y</i> = <i>A</i>·sen 2π(<i>t/T</i> − <i>x/λ</i>).</li></ul>" +
+    "<p>En los exámenes de Madrid se usa casi siempre el seno. Si te dan un coseno, pásalo a seno con cos θ = sen(θ + π/2).</p>" +
+    w("f2_onda") +
+    "<h5>Cómo sacar los datos de una ecuación (método en cuatro pasos)</h5>" +
+    "<ol><li><b>Escribe la ecuación en la forma estándar</b> con <i>A</i> positiva, seno y términos en el orden ωt, kx, φ₀.</li><li><b>Compara</b>: el número que multiplica a t es <i>ω</i>, el que multiplica a x es <i>k</i>, el factor de delante es <i>A</i> y la constante es <i>φ</i><sub>0</sub>.</li><li><b>Deduce</b>: <i>T</i> = 2π/<i>ω</i>, <i>f</i> = <i>ω</i>/2π, <i>λ</i> = 2π/<i>k</i>, <i>v</i> = <i>ω</i>/<i>k</i>. El signo entre ωt y kx da el sentido.</li><li><b>Sustituye</b> los valores pedidos de x y t.</li></ol>" +
+    ojo("Si te dan <i>y</i> = 0,1·sen(<i>kx</i> − <i>ωt</i>), no es la forma estándar: sen(<i>kx</i> − <i>ωt</i>) = −sen(<i>ωt</i> − <i>kx</i>) = sen(<i>ωt</i> − <i>kx</i> + π). Se propaga igualmente hacia +x, pero con <i>φ</i><sub>0</sub> = π. Y si el coeficiente de delante es negativo, no es una amplitud negativa: añade π a la fase. La amplitud siempre es positiva.") +
+    "<h5>Velocidad y aceleración de vibración</h5>" +
+    "<p>Para ver cómo se mueve <b>un punto concreto</b> (x fija) derivamos respecto al tiempo: <i>v</i><sub>y</sub> = ∂<i>y</i>/∂<i>t</i> = <i>Aω</i>·cos(<i>ωt</i> ∓ <i>kx</i> + <i>φ</i><sub>0</sub>) y <i>a</i><sub>y</sub> = −<i>ω</i>²·<i>y</i>. Sus máximos son <i>v</i><sub>máx</sub> = <i>Aω</i> y <i>a</i><sub>máx</sub> = <i>Aω</i>². Fíjate en que no aparece <i>λ</i> en la velocidad máxima de vibración: depende de A y de la frecuencia, no de lo rápido que viaje la onda. Una cuerda puede transmitir una onda lenta y agitarse con rapidez, o al revés.</p>" +
+    "<h5>Dos gráficas, dos preguntas distintas</h5>" +
+    tabla(["Gráfica", "Qué es", "Qué se lee"], [
+      ["<i>y</i> frente a <i>x</i> (a <i>t</i> fijo)", "una <b>foto</b> de toda la onda", "amplitud y <b>longitud de onda</b> (distancia entre dos crestas)"],
+      ["<i>y</i> frente a <i>t</i> (a <i>x</i> fijo)", "el <b>vídeo</b> de un solo punto", "amplitud y <b>periodo</b> (tiempo entre dos crestas)"]
+    ], "q3t") +
+    "<p>Con las dos gráficas calculas <i>v</i> = <i>λ/T</i>. Un truco: en la foto, para saber si un punto sube o baja, <b>desplaza mentalmente la onda un poquito en el sentido de avance</b>: lo que había detrás de ese punto es lo que va a tener enseguida.</p>" +
+    "<h5>Diferencia de fase entre dos puntos o dos instantes</h5>" +
+    "<p>Entre dos puntos a distancias <i>x</i><sub>1</sub> y <i>x</i><sub>2</sub> (mismo instante) la diferencia de fase es <b>Δ<i>φ</i> = <i>k</i>·Δ<i>x</i> = 2π·Δ<i>x</i>/<i>λ</i></b>; para el mismo punto en dos instantes, <b>Δ<i>φ</i> = <i>ω</i>·Δ<i>t</i> = 2π·Δ<i>t</i>/<i>T</i></b>. Dos puntos están <b>en fase</b> (concordancia) si Δ<i>x</i> = <i>nλ</i> (Δφ = 2π<i>n</i>) y <b>en oposición de fase</b> si Δ<i>x</i> = (2<i>n</i>+1)<i>λ</i>/2 (Δφ = (2<i>n</i>+1)π): suben y bajan siempre al revés.</p>" +
+    w("f2_fase") +
+    "<h5>Energía que transporta una onda</h5>" +
+    "<p>Cada partícula de masa <i>m</i> tiene la energía de un MAS, <i>E</i> = ½<i>m</i>·<i>ω</i>²·<i>A</i>² = 2π²<i>m</i>·<i>f</i>²·<i>A</i>². Por eso <b>la energía de una onda es proporcional al cuadrado de la amplitud y al cuadrado de la frecuencia</b>: duplicar la amplitud cuadruplica la energía (¡y la potencia!). La onda no arrastra materia: lo que viaja es esa energía de unas partículas a las siguientes.</p>");
+
+  // ---------------------------------------------------------------- 3. Sonido
+  secciones[2] = env(
+    "<h5>Cómo se produce y se propaga</h5>" +
+    "<p>Un altavoz, una cuerda vocal o una cuerda de guitarra empujan el aire y crean zonas de <b>compresión</b> (más presión) y de <b>rarefacción</b> (menos) que se propagan: una onda longitudinal. Las moléculas sólo oscilan unos micrómetros hacia delante y hacia atrás. Necesita medio material: <b>en el vacío no hay sonido</b> (por eso en el espacio, «nadie puede oírte gritar»). Va más rápido cuanto más rígido y menos denso es el medio: ~340 m/s en el aire, ~1 500 m/s en el agua, ~5 000 m/s en el acero. En el aire, la velocidad sube unos 0,6 m/s por cada grado de temperatura.</p>" +
+    "<p>El oído humano percibe entre unos <b>20 Hz y 20 000 Hz</b>: por debajo, <b>infrasonidos</b> (elefantes, terremotos); por encima, <b>ultrasonidos</b> (murciélagos, ecografía). Con v = 340 m/s, la longitud de onda audible va de 17 m (20 Hz) a 1,7 cm (20 000 Hz); eso explica por qué los graves rodean las esquinas (difracción) y los agudos no.</p>" +
+    "<h5>Intensidad: cuánta energía llega por segundo y metro cuadrado</h5>" +
+    "<p>La <b>intensidad</b> es la energía que atraviesa una superficie perpendicular a la propagación por unidad de tiempo y de superficie, es decir, la potencia por metro cuadrado: <b><i>I</i> = <i>P</i>/<i>S</i></b> (W/m²). Para un foco puntual en un medio que no absorbe, la energía se reparte sobre una esfera de área 4π<i>r</i>²:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>I</i> = <i>P</i>/(4π<i>r</i>²) &nbsp; ⇒ &nbsp; <i>I</i><sub>1</sub>/<i>I</i><sub>2</sub> = (<i>r</i><sub>2</sub>/<i>r</i><sub>1</sub>)² &nbsp; · &nbsp; <i>I</i> ∝ <i>A</i>² ⇒ <i>A</i> ∝ 1/<i>r</i></div></div>" +
+    "<p>Al <b>doblar la distancia</b>, la intensidad se reduce a la <b>cuarta parte</b> y la amplitud a la mitad. Esta es la <b>atenuación geométrica</b>; la <i>absorción</i> del medio añade una pérdida extra que estos problemas no consideran.</p>" +
+    "<h5>Nivel de intensidad: los decibelios</h5>" +
+    "<p>El oído responde de forma logarítmica: de 10⁻¹² a 1 W/m² hay un factor de un billón entre lo mínimo audible y lo doloroso. Por eso se mide con el <b>nivel de intensidad</b>:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>β</i> = 10·log(<i>I</i>/<i>I</i><sub>0</sub>) dB &nbsp; ⇔ &nbsp; <i>I</i> = <i>I</i><sub>0</sub>·10<sup><i>β</i>/10</sup> &nbsp; · &nbsp; <i>I</i><sub>0</sub> = 10<sup>−12</sup> W/m²</div></div>" +
+    tabla(["Fuente", "β (dB)", "I (W/m²)"], [
+      ["Umbral de audición", "0", "10<sup>−12</sup>"],
+      ["Susurro en una biblioteca", "30", "10<sup>−9</sup>"],
+      ["Conversación", "60", "10<sup>−6</sup>"],
+      ["Tráfico intenso", "80", "10<sup>−4</sup>"],
+      ["Discoteca / concierto", "110", "10<sup>−1</sup>"],
+      ["Umbral del dolor", "120", "1"]
+    ], "q3t") +
+    "<p>Reglas de oro que ahorran cuentas: cada <b>+10 dB</b> multiplica por 10 la intensidad; <b>+3 dB</b> la multiplican por 2 (10·log 2 = 3,01); doblar la distancia a un foco puntual da <b>−6 dB</b> (10·log 4 = 6,02). La diferencia entre dos niveles depende sólo del cociente: <i>β</i><sub>2</sub> − <i>β</i><sub>1</sub> = 10·log(<i>I</i><sub>2</sub>/<i>I</i><sub>1</sub>).</p>" +
+    ojo("<b>Los decibelios no se suman</b>: 60 dB + 60 dB no son 120 dB. Se suman las <i>intensidades</i> (en W/m²) y luego se calcula β: dos fuentes iguales de 60 dB dan 63 dB; diez, 70 dB.") +
+    w("f2_intensidad") +
+    "<h5>Las tres cualidades del sonido, con sus números</h5>" +
+    "<p>La <b>intensidad</b> (sonoridad) depende de la amplitud (I ∝ A²); el <b>tono</b> (grave/agudo) depende de la frecuencia; el <b>timbre</b> depende de la forma de la onda, es decir, de los armónicos que acompañan a la frecuencia fundamental. Un la de 440 Hz tocado por un violín y por una flauta tiene la misma frecuencia y la misma altura de tono, pero la mezcla de armónicos es distinta. Y cuidado: sonoridad (lo que el oído nota) y nivel en dB no son lo mismo que intensidad: el oído es más sensible a unas frecuencias (2–4 kHz) que a otras.</p>");
+
+  // ---------------------------------------------------------------- 4. Doppler
+  secciones[3] = env(
+    "<h5>El caso general: se mueven la fuente y el observador</h5>" +
+    "<p>El <b>efecto Doppler</b> es el cambio de la frecuencia percibida cuando hay movimiento relativo entre fuente y observador. Con una fuente que se acerca, los frentes se emiten «cada vez más cerca» unos de otros (λ menor) y se oye más agudo; con un observador que se acerca, recibe los frentes con más frecuencia. La fórmula general, con velocidades medidas respecto al aire:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>f</i>′ = <i>f</i>·(<i>v</i> + <i>v</i><sub>o</sub>)/(<i>v</i> − <i>v</i><sub>s</sub>) &nbsp; · &nbsp; <i>v</i><sub>s</sub> &gt; 0 si la fuente <b>se acerca</b> al observador; <i>v</i><sub>o</sub> &gt; 0 si el observador <b>se acerca</b> a la fuente</div></div>" +
+    "<p>Regla para no equivocarse: <b>acercarse siempre sube la frecuencia</b>. El numerador sube si el observador se acerca (+); el denominador baja si la fuente se acerca (−). Si se alejan, se cambia el signo: −<i>v</i><sub>o</sub> arriba y +<i>v</i><sub>s</sub> abajo. El original lo escribe sólo para la fuente que se acerca: <i>f</i>′ = <i>f</i>·<i>v</i>/(<i>v</i> − <i>v</i><sub>s</sub>).</p>" +
+    w("f2_doppler") +
+    "<h5>Detalles que se preguntan</h5>" +
+    "<ul><li>La <b>velocidad del sonido no cambia</b> con el movimiento de la fuente: sólo depende del medio. Lo que cambia es <i>λ</i> (delante de la fuente, <i>λ</i> = (<i>v</i> − <i>v</i><sub>s</sub>)/<i>f</i>) y, con ella, la frecuencia recibida.</li><li>La frecuencia <b>emitida</b> no cambia: <i>f</i> sigue siendo la del foco. Lo que cambia es la <b>percibida</b>.</li><li>Si la fuente se mueve más rápido que el sonido (<i>v</i><sub>s</sub> &gt; <i>v</i>), los frentes se solapan en un cono y se produce una <b>onda de choque</b> (el «estampido sónico» de los aviones supersónicos); la fórmula de arriba ya no vale.</li><li>También se da en la luz (corrimiento al rojo de las galaxias que se alejan, radar de velocidad, ecografía Doppler de la sangre).</li></ul>");
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "5. Fenómenos ondulatorios: reflexión, refracción, difracción e interferencia", html: env(
+    "<p>Las ondas se comportan de formas que las partículas no: éstas son las propiedades que las caracterizan.</p>" +
+    tabla(["Fenómeno", "Qué ocurre", "Qué se conserva / cambia"], [
+      ["<b>Reflexión</b>", "la onda rebota en una superficie; ángulo de incidencia = ángulo de reflexión", "mismo medio: v, f y λ iguales. En un extremo <b>fijo</b> la onda reflejada se invierte (Δφ = π); en un extremo <b>libre</b>, no"],
+      ["<b>Refracción</b>", "al pasar a otro medio cambia de dirección: sen <i>i</i>/<i>v</i><sub>1</sub> = sen <i>r</i>/<i>v</i><sub>2</sub>", "<b>f no cambia</b>; v y λ cambian en la misma proporción: <i>λ</i><sub>1</sub>/<i>λ</i><sub>2</sub> = <i>v</i><sub>1</sub>/<i>v</i><sub>2</sub>. Si v disminuye, la onda se acerca a la normal"],
+      ["<b>Difracción</b>", "la onda rodea obstáculos o se abre al pasar por una rendija", "es apreciable cuando el tamaño de la abertura es del orden de λ o menor: los graves (λ grande) rodean un muro; la luz (λ pequeñísima) apenas"],
+      ["<b>Interferencia</b>", "dos ondas coherentes se suman (principio de superposición)", "constructiva si la diferencia de caminos <i>Δr</i> = <i>nλ</i> (en fase); destructiva si <i>Δr</i> = (2<i>n</i>+1)<i>λ</i>/2 (en oposición)"]
+    ], "q3t") +
+    "<p><b>Principio de superposición</b>: cuando dos ondas coinciden en un punto, el desplazamiento resultante es la <b>suma</b> de los desplazamientos que producirían por separado, y después cada una sigue su camino como si nada. Con dos altavoces iguales y en fase, un punto a distancias <i>r</i><sub>1</sub> y <i>r</i><sub>2</sub> recibe sonido máximo si |<i>r</i><sub>2</sub> − <i>r</i><sub>1</sub>| = <i>nλ</i> y silencio si es un número impar de semilongitudes de onda: el sonido <i>más</i> el sonido puede dar silencio, eso es lo que usan los auriculares con cancelación de ruido.</p>" +
+    ojo("Al refractarse, la que <b>no</b> cambia es la frecuencia (la impone la fuente). Un error típico es decir que «λ se mantiene». Si el sonido pasa del aire (340 m/s) al agua (1 500 m/s), con f = 500 Hz, λ pasa de 0,68 m a 3,0 m.")) });
+
+  nuevas.push({ h: "6. Ondas estacionarias: nodos, vientres y armónicos", html: env(
+    "<p>Cuando una onda armónica se refleja en un extremo y vuelve sobre sí misma, la incidente y la reflejada (de igual A, f y λ, y sentidos opuestos) se superponen. Con un <b>extremo fijo en x = 0</b>, la reflejada se invierte (Δφ = π) y la suma es</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>y</i> = <i>A</i>·sen(<i>ωt</i> + <i>kx</i>) − <i>A</i>·sen(<i>ωt</i> − <i>kx</i>) = <b>2<i>A</i>·sen(<i>kx</i>)·cos(<i>ωt</i>)</b></div></div>" +
+    "<p>No es una onda que avanza: <b>cada punto vibra con su propia amplitud</b> 2<i>A</i>·|sen <i>kx</i>|, todos a la vez en fase o en oposición. Hay puntos que no se mueven nunca (<b>nodos</b>) y otros con la máxima amplitud 2<i>A</i> (<b>vientres</b>).</p>" +
+    tabla(["", "Extremo fijo en x = 0", "Extremo libre en x = 0"], [
+      ["Ecuación", "2<i>A</i>·sen(<i>kx</i>)·cos(<i>ωt</i>)", "2<i>A</i>·cos(<i>kx</i>)·sen(<i>ωt</i>)"],
+      ["Nodos (<i>y</i> = 0 siempre)", "<i>x</i> = <i>nλ</i>/2 (en el extremo hay un nodo)", "<i>x</i> = (2<i>n</i>+1)<i>λ</i>/4"],
+      ["Vientres (amplitud 2<i>A</i>)", "<i>x</i> = (2<i>n</i>+1)<i>λ</i>/4", "<i>x</i> = <i>nλ</i>/2 (en el extremo hay un vientre)"]
+    ], "q3t") +
+    "<p>En los dos casos, <b>entre dos nodos consecutivos (o dos vientres) hay λ/2</b> y entre un nodo y un vientre, λ/4. Todos los puntos entre dos nodos vibran en fase; a un lado y otro de un nodo, en oposición.</p>" +
+    w("f2_estacionaria") +
+    "<h5>Armónicos: sólo caben algunas ondas</h5>" +
+    "<p>Si el medio está limitado (cuerda atada por los dos extremos, tubo de órgano), sólo se mantienen las ondas estacionarias que cumplen las condiciones de contorno en los extremos: nodo en un extremo fijo o cerrado, vientre (de desplazamiento) en uno abierto o libre. Eso <b>cuantiza</b> las frecuencias.</p>" +
+    tabla(["Sistema", "Condición", "Longitudes de onda y frecuencias"], [
+      ["Cuerda de longitud <i>L</i>, <b>dos extremos fijos</b>", "<i>L</i> = <i>n</i>·<i>λ</i>/2", "<i>λ</i><sub>n</sub> = 2<i>L</i>/<i>n</i>; <i>f</i><sub>n</sub> = <i>n·v</i>/(2<i>L</i>) = <i>n·f</i><sub>1</sub> (n = 1, 2, 3 …)"],
+      ["Tubo <b>abierto</b> por los dos extremos", "<i>L</i> = <i>n</i>·<i>λ</i>/2", "igual que la cuerda: todos los armónicos"],
+      ["Tubo <b>cerrado</b> por un extremo", "<i>L</i> = (2<i>n</i>−1)·<i>λ</i>/4", "<i>λ</i><sub>n</sub> = 4<i>L</i>/(2<i>n</i>−1); <i>f</i> = (2<i>n</i>−1)·<i>v</i>/(4<i>L</i>): sólo los impares (<i>f</i><sub>1</sub>, 3<i>f</i><sub>1</sub>, 5<i>f</i><sub>1</sub> …)"]
+    ], "q3t") +
+    "<p>El <b>armónico fundamental</b> (n = 1, <i>f</i><sub>1</sub>) es el más grave; los demás son múltiplos. La mezcla de armónicos de cada instrumento es su timbre. Un tubo cerrado suena una octava más grave que uno abierto de la misma longitud (λ<sub>1</sub> = 4<i>L</i> frente a 2<i>L</i>). En una cuerda, <i>v</i> = √(<i>T</i>/<i>μ</i>): más tensión, más agudo; más gruesa, más grave; más corta (el dedo del guitarrista), más aguda.</p>" +
+    w("f2_armonicos") +
+    ojo("<b>Onda viajera frente a estacionaria.</b> En la viajera todos los puntos tienen la misma amplitud y la fase avanza (ωt − kx); en la estacionaria la amplitud depende de x (2A·sen kx) y la fase no avanza: x y t están <i>separados</i> en dos factores. No transporta energía neta: la energía queda «encerrada» entre nodos.")) });
+
+  nuevas.push({ h: "7. Del laboratorio a la calle: aplicaciones del sonido", html: env(
+    "<h5>Sonar y ecografía: medir con el eco</h5>" +
+    "<p>Un <b>sonar</b> emite un pulso, espera el eco y calcula la distancia con <i>d</i> = <i>v·t</i>/2 (el tiempo incluye la ida y la vuelta). Con <i>v</i> = 1 500 m/s en el agua y un eco a 0,80 s, el fondo está a 600 m (ejercicio d6). La <b>ecografía</b> hace lo mismo con ultrasonidos de varios MHz: cada tejido refleja una parte del pulso, y el tiempo de vuelta da la profundidad. Se usan ultrasonidos porque su longitud de onda es pequeña (a 3 MHz en tejido blando, λ ≈ 0,5 mm) y permite distinguir detalles; con un sonido grave, la difracción lo emborronaría todo. Si el tejido se mueve (la sangre, el corazón), el eco vuelve con otra frecuencia por el efecto Doppler: es la <b>ecografía Doppler</b>.</p>" +
+    "<h5>Ruido y salud</h5>" +
+    "<p>Como la escala de decibelios es logarítmica, una pequeña diferencia de nivel es una gran diferencia de energía: 85 dB, el nivel a partir del cual la exposición prolongada daña el oído, ya es 100 000 veces más intensidad que un susurro de 35 dB. Por eso las normas limitan el tiempo de exposición: cada +3 dB se reduce a la mitad el tiempo seguro. Un buen ejercicio de sentido común: unos auriculares a tope (≈ 100 dB) superan en 15 dB, es decir, unas 30 veces en intensidad, al umbral de riesgo.</p>" +
+    "<h5>Instrumentos musicales: ondas estacionarias con nombre propio</h5>" +
+    "<p>En una <b>guitarra</b> o un violín la cuerda fija la frecuencia (<i>f</i> = <i>v</i>/2<i>L</i>) y la caja de resonancia amplifica y da el timbre. Al pisar un traste se acorta la cuerda y sube el tono. En una <b>flauta</b> (tubo abierto) tapar agujeros alarga la columna de aire efectiva y baja el tono; el <b>clarinete</b> se comporta como un tubo cerrado en un extremo y por eso suena una octava más grave que una flauta de la misma longitud y con un timbre «hueco» de armónicos impares. Un <b>órgano</b> tiene un tubo por cada nota. Y el <b>vaso de cristal que se rompe con la voz</b> es resonancia: si la frecuencia de la fuente coincide con una frecuencia propia del vaso, la amplitud crece hasta la rotura.</p>" +
+    "<h5>Velocidad del sonido y temperatura</h5>" +
+    "<p>La velocidad del sonido en el aire sube con la temperatura (≈ 331 m/s a 0 °C y +0,6 m/s por grado). En un día de verano a 30 °C, <i>v</i> ≈ 349 m/s. Por eso un tubo de órgano «se afina» según la temperatura de la sala: con <i>L</i> fija, <i>f</i> = <i>v</i>/2<i>L</i> aumenta cuando el aire se calienta. En los problemas de Madrid se da <i>v</i> como dato; si no, usa 340 m/s.</p>") });
+
+  nuevas.push({ h: "8. Problema PAU 1: analizar una ecuación de onda", html: env(
+    ejemplo("De la ecuación a todas las magnitudes",
+      "Una onda transversal se propaga por una cuerda según <i>y</i>(<i>x</i>,<i>t</i>) = 0,04·sen(10π<i>t</i> − 5π<i>x</i> + π/3) (SI). Calcula: a) amplitud, frecuencia, periodo, longitud de onda, velocidad y sentido de propagación; b) la elongación y la velocidad de vibración del punto <i>x</i> = 0,10 m en <i>t</i> = 0,05 s; c) la velocidad máxima de vibración; d) la diferencia de fase entre los puntos <i>x</i><sub>1</sub> = 0,10 m y <i>x</i><sub>2</sub> = 0,30 m; ¿cómo vibran uno respecto al otro?",
+      ["<b>Datos:</b> comparamos con <i>y</i> = <i>A</i>·sen(<i>ωt</i> − <i>kx</i> + <i>φ</i><sub>0</sub>): ya está en forma estándar. <b>Esquema:</b> una cuerda horizontal con la onda moviéndose a la derecha.",
+       "<b>a)</b> <i>A</i> = <b>0,04 m</b>; <i>ω</i> = 10π rad/s ⇒ <i>f</i> = <i>ω</i>/2π = <b>5 Hz</b>, <i>T</i> = 1/<i>f</i> = <b>0,2 s</b>; <i>k</i> = 5π rad/m ⇒ <i>λ</i> = 2π/<i>k</i> = <b>0,4 m</b>; <i>v</i> = <i>λf</i> = 0,4·5 = <b>2 m/s</b> (= <i>ω</i>/<i>k</i> = 10π/5π ✓). El signo es «−»: se propaga hacia <b>+x</b>.",
+       "<b>b)</b> Fase: <i>θ</i> = 10π·0,05 − 5π·0,10 + π/3 = π/2 − π/2 + π/3 = π/3. <i>y</i> = 0,04·sen(π/3) = <b>0,0346 m</b>. Velocidad de vibración: <i>v</i><sub>y</sub> = <i>Aω</i>·cos θ = 0,04·10π·cos(π/3) = 0,4π·0,5 = <b>0,628 m/s</b> (hacia arriba).",
+       "<b>c)</b> <i>v</i><sub>máx</sub> = <i>Aω</i> = 0,04·10π = 0,4π = <b>1,26 m/s</b>. Obsérvalo: es distinta de la velocidad de propagación, 2 m/s.",
+       "<b>d)</b> Δ<i>φ</i> = <i>k</i>·Δ<i>x</i> = 5π·0,20 = <b>π rad</b> (180°). Δ<i>x</i> = 0,20 m = <i>λ</i>/2: los puntos están <b>en oposición de fase</b>: cuando uno está en una cresta, el otro está en un valle. (El punto 2, más lejos de la fuente, va retrasado Δ<i>t</i> = Δ<i>x</i>/<i>v</i> = 0,1 s = <i>T</i>/2.)",
+       "<b>Interpretación:</b> un tren de ondas de 5 Hz y 40 cm que avanza a 2 m/s, mientras cada punto de la cuerda se agita arriba y abajo con una velocidad máxima de 1,26 m/s."])) });
+
+  nuevas.push({ h: "9. Problema PAU 2: intensidad y nivel de intensidad", html: env(
+    ejemplo("Una fuente sonora puntual y varios oyentes",
+      "Una fuente sonora puntual emite con potencia de 0,50 W en un medio que no absorbe. Calcula: a) la intensidad a 2,0 m; b) el nivel de intensidad en ese punto; c) la distancia a la que el nivel es de 60 dB; d) el nivel de intensidad a 2,0 m si funcionan a la vez dos fuentes iguales.",
+      ["<b>Datos:</b> <i>P</i> = 0,50 W; <i>r</i> = 2,0 m; <i>I</i><sub>0</sub> = 1,0·10<sup>−12</sup> W/m². <b>Esquema:</b> ondas esféricas que se reparten la potencia sobre esferas crecientes.",
+       "<b>a)</b> <i>I</i> = <i>P</i>/(4π<i>r</i>²) = 0,50/(4π·2,0²) = 0,50/50,3 = <b>9,95·10<sup>−3</sup> W/m²</b>.",
+       "<b>b)</b> <i>β</i> = 10·log(<i>I</i>/<i>I</i><sub>0</sub>) = 10·log(9,95·10<sup>−3</sup>/10<sup>−12</sup>) = 10·log(9,95·10<sup>9</sup>) = 10·(9,998) = <b>99,98 ≈ 100 dB</b>.",
+       "<b>c)</b> 60 dB ⇒ <i>I</i> = <i>I</i><sub>0</sub>·10<sup>6</sup> = 10<sup>−6</sup> W/m². <i>r</i> = √(<i>P</i>/(4π<i>I</i>)) = √(0,50/(4π·10<sup>−6</sup>)) = <b>199,5 m ≈ 2,0·10² m</b>.",
+       "<b>d)</b> Dos fuentes: se suman las <b>intensidades</b>, <i>I</i>′ = 2<i>I</i> = 1,99·10<sup>−2</sup> W/m²; <i>β</i>′ = 10·log(1,99·10<sup>10</sup>) = <b>102,99 ≈ 103 dB</b>. (Comprobación: 100 + 10·log 2 = 103 dB.)",
+       "<b>Interpretación:</b> 100 dB a dos metros de medio vatio es un volumen de discoteca; basta alejarse 200 m (100 veces más lejos) para bajar 40 dB, hasta el nivel de una conversación. Duplicar las fuentes sólo añade 3 dB: por eso hace falta mucha potencia para que se note."])) });
+
+  nuevas.push({ h: "10. Problema PAU 3: efecto Doppler", html: env(
+    ejemplo("La sirena de una ambulancia",
+      "Una ambulancia emite una sirena de 700 Hz. Calcula la frecuencia que percibe un peatón en reposo cuando: a) la ambulancia se acerca a 25 m/s; b) se aleja a 25 m/s; c) ¿qué frecuencia percibiría el peatón si, con la ambulancia parada, él caminara hacia ella a 10 m/s? d) ¿Y si se mueven los dos acercándose? Usa v = 340 m/s.",
+      ["<b>Datos:</b> <i>f</i> = 700 Hz; <i>v</i> = 340 m/s. <b>Criterio:</b> acercarse eleva la frecuencia: <i>f</i>′ = <i>f</i>(<i>v</i> + <i>v</i><sub>o</sub>)/(<i>v</i> − <i>v</i><sub>s</sub>), con <i>v</i><sub>s</sub> &gt; 0 si la fuente se acerca y <i>v</i><sub>o</sub> &gt; 0 si el observador se acerca.",
+       "<b>a)</b> <i>f</i>′ = 700·340/(340 − 25) = 700·340/315 = <b>755,6 Hz</b> (más aguda).",
+       "<b>b)</b> Se aleja: <i>v</i><sub>s</sub> = −25 m/s. <i>f</i>′ = 700·340/(340 + 25) = 700·340/365 = <b>652,1 Hz</b> (más grave).",
+       "<b>c)</b> Observador que se acerca, fuente en reposo: <i>f</i>′ = 700·(340 + 10)/340 = <b>720,6 Hz</b>.",
+       "<b>d)</b> Ambos: <i>f</i>′ = 700·(340 + 10)/(340 − 25) = 700·350/315 = <b>777,8 Hz</b>.",
+       "<b>Interpretación:</b> al pasar la ambulancia el tono cae de 756 a 652 Hz (≈ 100 Hz): ese «uiiiuuu» es el efecto Doppler. Observa que a) y c) no dan lo mismo aunque la velocidad relativa sea parecida: la fórmula no es simétrica porque lo que se mueve respecto al aire es distinto."])) });
+
+  nuevas.push({ h: "11. Problema PAU 4: cuerda y tubo", html: env(
+    ejemplo("Armónicos de una cuerda y de un tubo cerrado",
+      "Una cuerda de 0,80 m, sujeta por ambos extremos, transporta ondas a 100 m/s. a) Calcula la longitud de onda y la frecuencia del modo fundamental y del tercer armónico; b) escribe la posición de los nodos del segundo armónico; c) un tubo de 0,50 m cerrado por un extremo contiene aire (v = 340 m/s): calcula las tres frecuencias más bajas con que puede resonar.",
+      ["<b>Datos:</b> <i>L</i> = 0,80 m, <i>v</i> = 100 m/s (cuerda); <i>L</i> = 0,50 m, <i>v</i> = 340 m/s (tubo). <b>Esquema:</b> cuerda con nodos en los extremos; tubo con nodo en el cerrado y vientre en el abierto.",
+       "<b>a)</b> <i>L</i> = <i>n</i>·<i>λ</i>/2 ⇒ <i>λ</i><sub>1</sub> = 2<i>L</i> = <b>1,6 m</b>, <i>f</i><sub>1</sub> = <i>v</i>/<i>λ</i><sub>1</sub> = 100/1,6 = <b>62,5 Hz</b>. Tercer armónico: <i>λ</i><sub>3</sub> = 2<i>L</i>/3 = 0,533 m, <i>f</i><sub>3</sub> = 3<i>f</i><sub>1</sub> = <b>187,5 Hz</b>.",
+       "<b>b)</b> Segundo armónico: <i>λ</i><sub>2</sub> = <i>L</i> = 0,80 m. Los nodos están cada <i>λ</i>/2 = 0,40 m: en <b><i>x</i> = 0, 0,40 m y 0,80 m</b> (los dos extremos y el centro); el vientre, en 0,20 m y 0,60 m.",
+       "<b>c)</b> Tubo cerrado: <i>f</i> = (2<i>n</i>−1)·<i>v</i>/(4<i>L</i>) = (2<i>n</i>−1)·340/2,0 = (2<i>n</i>−1)·170 Hz: <b>170 Hz, 510 Hz y 850 Hz</b> (sólo impares).",
+       "<b>Interpretación:</b> la cuerda tiene todos los múltiplos (62,5; 125; 187,5 …); el tubo cerrado sólo 1, 3, 5 veces la fundamental. Para tocar un la de 440 Hz con un tubo cerrado en su fundamental haría falta L = 340/(4·440) = 19 cm."])) });
+
+  nuevas.push({ h: "12. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid, ondas y sonido aparece como una <b>cuestión</b> «razone» o como un <b>problema</b> que parte de una ecuación o de una gráfica. Patrones más repetidos:</p>" +
+    tabla(["Pregunta típica", "Lo que hay que decir"], [
+      ["Dada y(x,t), calcula A, f, λ, v, sentido", "Forma estándar y comparar: <i>ω</i> = 2π<i>f</i>, <i>k</i> = 2π/<i>λ</i>, <i>v</i> = <i>ω/k</i>; el signo da el sentido."],
+      ["Velocidad de vibración de un punto", "Derivar respecto a <i>t</i>: <i>Aω</i>·cos(fase). Máximo <i>Aω</i>. No es <i>v</i>."],
+      ["Diferencia de fase entre dos puntos", "Δφ = <i>k</i>Δ<i>x</i>; si Δx = λ/2, oposición de fase."],
+      ["¿Qué pasa con la intensidad al duplicar la distancia?", "I/4 (I ∝ 1/r²); A/2; −6 dB."],
+      ["Nivel de intensidad con dos fuentes", "Se suman intensidades; dos iguales: +3 dB."],
+      ["¿Qué cambia al pasar la onda a otro medio?", "v y λ cambian (en proporción); f y T no."],
+      ["Onda estacionaria: nodos y vientres", "Nodos cada λ/2; con extremo fijo hay un nodo en él."],
+      ["Frecuencia de un tubo o cuerda", "Fijar la condición de contorno, escribir L en función de λ y despejar f = v/λ."],
+      ["Doppler", "Fórmula con signos: acercarse sube f. La velocidad del sonido no cambia."]
+    ], "q3t") +
+    "<h5>Plantilla para responder bien</h5>" +
+    "<ol><li><b>Datos y unidades</b> en el SI (cm → m, Hz, rad).</li><li><b>Identifica</b> qué te piden: foto (x) o vídeo (t), onda viajera o estacionaria, intensidad o nivel.</li><li><b>Fórmula literal</b>, luego números con unidades.</li><li><b>Calculadora en radianes</b> cuando evalúes un seno de la ecuación.</li><li><b>Una frase</b> que interprete el resultado.</li></ol>" +
+    "<h5>Comprueba lo aprendido</h5>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")) });
+
+  B.parte.fis5a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 5 (parte B): Ondas. El sonido
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes (las de los exámenes de Madrid): v(sonido) = 340 m/s; I₀ = 1,0·10⁻¹² W/m².
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t5.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t5/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "Una onda transporta <b>energía sin transportar materia</b>. La frecuencia la fija la fuente; la velocidad, el medio: <b>v = λ·f = λ/T</b>. Cambiar de medio cambia v y λ, no f.",
+    "Onda armónica: <b>y = A·sen(ωt ∓ kx + φ₀)</b>, con ω = 2π/T, k = 2π/λ, v = ω/k. «−» viaja hacia +x; «+», hacia −x. La velocidad de vibración (máx. <b>Aω</b>) no es la de propagación.",
+    "Diferencia de fase entre dos puntos: <b>Δφ = k·Δx</b>. En fase si Δx = nλ; en oposición si Δx = (2n+1)·λ/2.",
+    "Sonido: onda mecánica longitudinal. <b>I = P/(4πr²)</b> (I/4 al doblar r), <b>β = 10·log(I/I₀)</b> (+3 dB al doblar I, −6 dB al doblar r). Se suman intensidades, no decibelios.",
+    "Onda estacionaria: <b>y = 2A·sen(kx)·cos(ωt)</b>; nodos cada λ/2. Cuerda y tubo abierto: f = n·v/2L; tubo cerrado: f = (2n−1)·v/4L. Doppler: <b>f′ = f(v+v_o)/(v−v_s)</b>; acercarse sube la frecuencia."
+  ];
+
+  var vistazo = {
+    titulo: "Ondas. El sonido",
+    autores: [
+      { n: "Qué estudia", f: "cómo se propaga una perturbación con energía, sin transporte de materia, y el caso del sonido", l: "A (m) · λ (m) · T (s) · f (Hz) · v (m/s) · I (W/m²) · β (dB)" },
+      { n: "Christian Doppler", f: "1842", l: "cambio de frecuencia por movimiento relativo" },
+      { n: "Buys Ballot", f: "1845", l: "lo comprueba con una locomotora y trompetistas" },
+      { n: "Bell", f: "1876", l: "el decibelio se llama así en su honor" }
+    ],
+    obras: ["v(sonido) = 340 m/s", "I₀ = 1,0·10⁻¹² W/m²"],
+    bloques: [
+      { t: "Magnitudes de una onda", frases: ["<b>v = λ·f = λ/T</b>; ω = 2πf; k = 2π/λ.", "La fuente fija f; el medio fija v.", "Transversal: vibra ⊥ a v. Longitudinal: vibra ∥."],
+        tabla: { cab: ["Propagación", "Vibración"], filas: [["v = λ/T, constante", "máx. A·ω, variable"], ["de la onda entera", "de cada partícula (MAS)"]] } },
+      { t: "Ecuación de onda", frases: ["<b>y = A·sen(ωt ∓ kx + φ₀)</b>.", "ωt − kx: hacia +x. ωt + kx: hacia −x.", "Δφ = k·Δx; en oposición si Δx = λ/2."],
+        tabla: { cab: ["y frente a x", "y frente a t"], filas: [["foto: se lee λ", "vídeo de un punto: se lee T"]] } },
+      { t: "Sonido", frases: ["Onda mecánica y longitudinal; no existe en el vacío.", "Audible: 20 Hz a 20 000 Hz.", "Tono ↔ f; intensidad ↔ A²; timbre ↔ armónicos."] },
+      { t: "Intensidad y decibelios", frases: ["<b>I = P/(4πr²)</b>; I ∝ A² ∝ 1/r².", "<b>β = 10·log(I/I₀)</b>, I₀ = 10⁻¹² W/m².", "Doblar r: I/4, −6 dB. Doblar I: +3 dB."],
+        tabla: { cab: ["β (dB)", "I (W/m²)"], filas: [["0 (umbral)", "10⁻¹²"], ["60", "10⁻⁶"], ["120 (dolor)", "1"]] } },
+      { t: "Estacionarias y armónicos", frases: ["<b>y = 2A·sen(kx)·cos(ωt)</b> (extremo fijo).", "Nodos y vientres cada λ/2.", "Cuerda y tubo abierto: f = n·v/2L; cerrado: f = (2n−1)·v/4L."],
+        tabla: { cab: ["Extremo fijo / cerrado", "Extremo libre / abierto"], filas: [["nodo", "vientre"]] } },
+      { t: "Doppler y fenómenos", frases: ["<b>f′ = f·(v + v_o)/(v − v_s)</b>; acercarse ⇒ f′ &gt; f.", "Refracción: f no cambia; v y λ sí.", "Interferencia constructiva: Δr = nλ."] }
+    ],
+    resumen: [
+      "La <b>velocidad de propagación</b> es constante; la <b>de vibración</b> oscila y vale como máximo Aω.",
+      "Doblar la distancia a un foco: <b>I/4</b>, amplitud/2, <b>−6 dB</b>.",
+      "Estacionaria: <b>sin transporte de energía</b>; nodos cada λ/2.",
+      "Al cambiar de medio, <b>f se conserva</b>; cambian v y λ."
+    ],
+    conecta: [
+      { con: "Física y Química I, tema 13 (MAS):", rel: "cada partícula del medio hace un MAS; ω = 2πf." },
+      { con: "Tema 6 (óptica física):", rel: "reflexión, refracción, interferencia: las mismas ideas con luz." },
+      { con: "Matemáticas II (trigonometría y derivadas):", rel: "v_y = ∂y/∂t, sen/cos y desfases; logaritmos de los dB." }
+    ],
+    claves: [
+      ["Longitud de onda", "distancia entre dos puntos consecutivos en fase"],
+      ["Número de ondas k", "k = 2π/λ: ciclos de fase por metro (rad/m)"],
+      ["Fase", "argumento del seno: ωt ∓ kx + φ₀"],
+      ["Intensidad", "potencia por unidad de superficie, I = P/S (W/m²)"],
+      ["Nivel de intensidad", "β = 10·log(I/I₀) en decibelios"],
+      ["Onda estacionaria", "superposición de dos ondas opuestas: nodos y vientres fijos"],
+      ["Nodo / vientre", "punto de amplitud nula / máxima (2A)"],
+      ["Armónico", "modo de vibración permitido: f = n·f₁"],
+      ["Efecto Doppler", "cambio de la frecuencia percibida por movimiento relativo"],
+      ["Interferencia", "suma de ondas: constructiva en fase, destructiva en oposición"]
+    ],
+    cita: { txt: "La onda viaja; el medio sólo vibra en su sitio.", autor: "Dato para recordar", obra: "v = λ·f es de la onda; Aω es de cada partícula" }
+  };
+
+  var datos = {
+    quiz1: { titulo: "Test: ondas y sonido", preguntas: [
+      { q: "En y = 0,2·sen(6t − 3x) (SI), la onda se propaga…", op: ["hacia +x a 2 m/s", "hacia −x a 2 m/s", "hacia +x a 18 m/s", "hacia −x a 0,5 m/s"], ok: 0, porque: "El signo «−» entre ωt y kx indica +x; v = ω/k = 6/3 = 2 m/s." },
+      { q: "La velocidad de vibración de una partícula del medio…", op: ["varía con el tiempo y su máximo es Aω", "es siempre λ·f", "es constante", "es igual a la de propagación"], ok: 0, porque: "Cada partícula hace un MAS: v_y = Aω cos(fase)." },
+      { q: "Una onda pasa del aire al agua. ¿Qué magnitud no cambia?", op: ["la frecuencia", "la longitud de onda", "la velocidad", "la amplitud siempre"], ok: 0, porque: "La frecuencia la impone la fuente. v y λ cambian en la misma proporción." },
+      { q: "Si doblas la distancia a una fuente sonora puntual, la intensidad…", op: ["se reduce a la cuarta parte", "se reduce a la mitad", "se duplica", "no cambia"], ok: 0, porque: "I = P/(4πr²) ∝ 1/r²." },
+      { q: "Dos fuentes iguales de 60 dB funcionan a la vez en un punto. El nivel es…", op: ["63 dB", "120 dB", "66 dB", "60 dB"], ok: 0, porque: "Se suman intensidades: 2I ⇒ +10·log 2 = +3 dB." },
+      { q: "Entre dos nodos consecutivos de una onda estacionaria hay una distancia…", op: ["λ/2", "λ", "λ/4", "2λ"], ok: 0, porque: "Nodos (y vientres) cada media longitud de onda." },
+      { q: "Un tubo cerrado por un extremo puede resonar con…", op: ["f₁, 3f₁, 5f₁…", "f₁, 2f₁, 3f₁…", "sólo f₁", "sólo con múltiplos de 4f₁"], ok: 0, porque: "L = (2n−1)λ/4: sólo armónicos impares." },
+      { q: "Una ambulancia con la sirena encendida se acerca. El peatón percibe…", op: ["una frecuencia mayor que la emitida", "una menor", "la misma", "una mayor sólo si el sonido va más rápido"], ok: 0, porque: "f′ = f·v/(v − v_s) > f." },
+      { q: "Dos puntos de una onda separados λ/2 están…", op: ["en oposición de fase", "en fase", "en cuadratura", "con desfase nulo"], ok: 0, porque: "Δφ = 2π·(λ/2)/λ = π." },
+      { q: "El sonido es una onda…", op: ["mecánica y longitudinal", "electromagnética y transversal", "mecánica y transversal", "electromagnética y longitudinal"], ok: 0, porque: "Necesita medio material y las moléculas vibran en la dirección de avance." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«En y = 0,05·sen(10πt − 4πx), la velocidad de propagación es v = A·ω = 0,5π m/s».", op: ["v = ω/k = 2,5 m/s; Aω es la velocidad máxima de vibración", "Es correcto", "v = k/ω", "v = A·k"], ok: 0, porque: "La propagación es ω/k = 10π/4π = 2,5 m/s." },
+      { q: "«De 40 dB a 80 dB la intensidad se duplica».", op: ["Se multiplica por 10⁴: cada 10 dB, ×10", "Es correcto", "Se multiplica por 40", "Se multiplica por 2⁴"], ok: 0, porque: "ΔI/I = 10^(40/10) = 10 000." },
+      { q: "«Dos altavoces de 70 dB dan 140 dB».", op: ["Se suman intensidades: 73 dB", "Es correcto", "Dan 70 dB", "Dan 35 dB"], ok: 0, porque: "70 + 10·log 2 = 73 dB." },
+      { q: "«Al pasar la luz de un medio a otro se mantiene la longitud de onda».", op: ["Lo que se mantiene es la frecuencia; v y λ cambian", "Es correcto", "Cambian f y v, no λ", "No cambia nada"], ok: 0, porque: "f la fija la fuente." },
+      { q: "«y = 0,1·sen(kx − ωt) tiene fase inicial 0».", op: ["sen(kx − ωt) = sen(ωt − kx + π): φ₀ = π", "Es correcto", "φ₀ = π/2", "La amplitud es −0,1"], ok: 0, porque: "Se pasa a la forma estándar con ωt primero." },
+      { q: "«Al doblar la distancia a la fuente, la intensidad se divide entre 2».", op: ["Se divide entre 4 (I ∝ 1/r²)", "Es correcto", "Se divide entre 8", "No cambia"], ok: 0, porque: "El área de la esfera crece como r²." },
+      { q: "«Una onda estacionaria transporta energía hacia el extremo».", op: ["No transporta energía neta: nodos y vientres fijos", "Es correcto", "Sólo en los vientres", "Sólo en los nodos"], ok: 0, porque: "Las dos ondas llevan energías opuestas." },
+      { q: "«Fuente que se aleja a 20 m/s: f′ = f·v/(v − 20)».", op: ["Si se aleja, f′ = f·v/(v + 20)", "Es correcto", "f′ = f·(v + 20)/v", "f′ = f"], ok: 0, porque: "Alejarse baja la frecuencia." }
+    ] },
+    tj1: { titulo: "Tarjetas: ondas y sonido", cartas: [
+      { a: "Velocidad de una onda", b: "v = λ·f = λ/T = ω/k" },
+      { a: "Onda armónica hacia +x", b: "y = A·sen(ωt − kx + φ₀)" },
+      { a: "Número de ondas", b: "k = 2π/λ (rad/m)" },
+      { a: "Velocidad de vibración", b: "v_y = Aω·cos(ωt − kx + φ₀); máx. Aω" },
+      { a: "Diferencia de fase entre dos puntos", b: "Δφ = k·Δx = 2πΔx/λ" },
+      { a: "Intensidad de una fuente puntual", b: "I = P/(4πr²)" },
+      { a: "Nivel de intensidad", b: "β = 10·log(I/I₀), I₀ = 10⁻¹² W/m²" },
+      { a: "Doblar la distancia a la fuente", b: "I/4, A/2, −6 dB" },
+      { a: "Onda estacionaria (extremo fijo)", b: "y = 2A·sen(kx)·cos(ωt); nodos en x = nλ/2" },
+      { a: "Cuerda fija o tubo abierto", b: "f_n = n·v/(2L)" },
+      { a: "Tubo cerrado", b: "f_n = (2n−1)·v/(4L)" },
+      { a: "Efecto Doppler", b: "f′ = f·(v + v_o)/(v − v_s); acercarse ⇒ f′ mayor" },
+      { a: "Refracción", b: "f constante; λ₁/λ₂ = v₁/v₂" },
+      { a: "Interferencia constructiva", b: "Δr = nλ; destructiva: (2n+1)λ/2" }
+    ] },
+    emp1: { titulo: "Magnitud, símbolo y unidad", consigna: "Une cada magnitud con su unidad en el SI.", pares: [
+      ["Frecuencia f", "Hz = s⁻¹"],
+      ["Número de ondas k", "rad/m"],
+      ["Frecuencia angular ω", "rad/s"],
+      ["Intensidad I", "W/m²"],
+      ["Nivel de intensidad β", "dB"],
+      ["Velocidad de vibración", "m/s"]
+    ] },
+    cla1: { titulo: "¿Viajera o estacionaria?", consigna: "Clasifica cada afirmación según el tipo de onda.", categorias: ["Onda viajera", "Onda estacionaria"], items: [
+      { t: "y = A·sen(ωt − kx)", c: 0 }, { t: "Todos los puntos tienen la misma amplitud", c: 0 }, { t: "Transporta energía", c: 0 },
+      { t: "y = 2A·sen(kx)·cos(ωt)", c: 1 }, { t: "Tiene nodos que nunca se mueven", c: 1 }, { t: "Se forma por reflexión e interferencia", c: 1 }
+    ] },
+    orden1: { titulo: "Problema de nivel de intensidad: los pasos", consigna: "Ordena el método.", items: [
+      { t: "Pasa los datos al SI (potencia en W, distancia en m)." },
+      { t: "Calcula la intensidad I = P/(4πr²)." },
+      { t: "Si hay varias fuentes, suma las intensidades." },
+      { t: "Aplica β = 10·log(I/I₀) con I₀ = 10⁻¹² W/m²." },
+      { t: "Comprueba el orden de magnitud con las reglas +3 dB y −6 dB." },
+      { t: "Interpreta el resultado con una frase." }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function M(id, nv, enun, campos, pasos, res) { N.push({ id: id, nivel: nv, enunciado: enun, check: campos, pasos: pasos, resultado: res }); }
+  function Nn(et, valor, unidad, extra) { var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad }; if (extra) for (var k in extra) c[k] = extra[k]; return c; }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CTE = " (v<sub>sonido</sub> = 340 m/s; I<sub>0</sub> = 10<sup>−12</sup> W/m²)";
+
+  // ---- nivel 1
+  M("a1", 1, "Una onda armónica tiene amplitud 0,05 m, periodo 2 s y longitud de onda 4 m. Calcula su frecuencia y su velocidad de propagación.",
+    [Nn("f =", 0.5, "Hz", { ph: "0,5" }), Nn("v =", 2, "m/s", { ph: "2" })], ["f = 1/T = 1/2.", "v = λ/T = 4/2."], "f = 0,5 Hz · v = 2 m/s");
+  M("a2", 1, "Una onda tiene frecuencia 5 Hz y longitud de onda 2 m. Calcula su número de ondas k y su frecuencia angular ω.",
+    [Nn("k =", 3.14159265, "rad/m", { ph: "3,14" }), Nn("ω =", 31.4159265, "rad/s", { ph: "31,4" })], ["k = 2π/λ = 2π/2 = π.", "ω = 2πf = 2π·5 = 10π."], "k = π ≈ 3,14 rad/m · ω = 10π ≈ 31,4 rad/s");
+  X("a3", 1, "La ecuación de una onda es y = 0,02·sen(4πt − 2πx) (SI). ¿Cuál es su frecuencia?", "f =", 2, "Hz", ["ω = 4π rad/s.", "f = ω/2π = 4π/2π."], "f = 2 Hz", { ph: "2" });
+  X("a4", 1, "En la misma onda, y = 0,02·sen(4πt − 2πx), calcula la velocidad de propagación.", "v =", 2, "m/s", ["k = 2π rad/m ⇒ λ = 1 m.", "v = ω/k = 4π/2π = 2 m/s."], "v = 2 m/s (hacia +x)", { ph: "2" });
+  X("a5", 1, "Un sonido de 680 Hz se propaga por el aire." + CTE + " Calcula su longitud de onda.", "λ =", 0.5, "m", ["λ = v/f.", "= 340/680."], "λ = 0,5 m", { ph: "0,5" });
+  X("a6", 1, "Calcula la longitud de onda de un sonido de 20 Hz (el más grave audible)." + CTE, "λ =", 17, "m", ["λ = v/f = 340/20."], "λ = 17 m", { ph: "17" });
+  X("a7", 1, "Un foco sonoro puntual emite con 3 W. Calcula la intensidad a 1,5 m de distancia.", "I =", 0.1061033, "W/m²", ["I = P/(4πr²).", "= 3/(4π·1,5²) = 3/28,27."], "I ≈ 0,106 W/m²", { ph: "0,106" });
+  X("a8", 1, "Un sonido tiene intensidad 10⁻⁶ W/m². Calcula su nivel de intensidad." + CTE, "β =", 60, "dB", ["β = 10·log(I/I₀) = 10·log(10⁻⁶/10⁻¹²).", "= 10·log 10⁶ = 60."], "β = 60 dB", { ph: "60" });
+  X("a9", 1, "Calcula el nivel de intensidad de un sonido de 2,0·10⁻⁶ W/m²." + CTE, "β =", 63.0103, "dB", ["β = 10·log(2·10⁻⁶/10⁻¹²) = 10·log(2·10⁶).", "= 10·(0,301 + 6)."], "β ≈ 63,0 dB", { ph: "63,0" });
+  X("a10", 1, "Un ruido tiene un nivel de 80 dB. Calcula su intensidad." + CTE, "I =", 1e-4, "W/m²", ["I = I₀·10^(β/10) = 10⁻¹²·10⁸."], "I = 10⁻⁴ W/m²", { ph: "10^-4" });
+  X("a11", 1, "Una ambulancia emite 500 Hz y se acerca a un observador en reposo a 20 m/s." + CTE + " Calcula la frecuencia percibida.", "f′ =", 531.25, "Hz", ["f′ = f·v/(v − v_s).", "= 500·340/320."], "f′ = 531,25 Hz (más aguda)", { ph: "531,25" });
+  X("a12", 1, "Una cuerda de 0,60 m, fija por los dos extremos, transmite ondas a 120 m/s. Calcula la frecuencia del modo fundamental.", "f₁ =", 100, "Hz", ["λ₁ = 2L = 1,2 m.", "f₁ = v/λ₁ = 120/1,2."], "f₁ = 100 Hz", { ph: "100" });
+  O("b1", 1, "El sonido en el aire es una onda…", ["longitudinal y mecánica", "transversal y mecánica", "longitudinal y electromagnética", "transversal y electromagnética"], 0, ["Las moléculas vibran en la dirección de avance y hace falta medio."]);
+  O("b2", 1, "Al refractarse una onda en otro medio, permanece constante…", ["la frecuencia", "la longitud de onda", "la velocidad", "el número de ondas"], 0, ["La frecuencia la fija la fuente."]);
+  O("b3", 1, "La onda y = A·sen(ωt + kx) se propaga hacia…", ["−x", "+x", "arriba", "no se propaga"], 0, ["El signo «+» entre ωt y kx indica sentido −x."]);
+  O("b4", 1, "Si la amplitud de una onda sonora se duplica, su intensidad…", ["se cuadruplica", "se duplica", "se reduce a la mitad", "no cambia"], 0, ["I ∝ A²."]);
+  V("v1", 1, "El sonido puede propagarse en el vacío.", false, ["necesita un medio material", "viaja a 3·10⁸ m/s", "sólo si es agudo", "las ondas electromagnéticas lo transportan"], 0, ["Es una onda mecánica."]);
+  V("v2", 1, "Al pasar una onda de un medio a otro cambia su frecuencia.", false, ["la frecuencia la impone la fuente y no cambia", "cambia siempre", "cambia sólo si baja la velocidad", "cambia sólo la amplitud"], 0, ["Cambian v y λ."]);
+  V("v3", 1, "La velocidad de vibración de una partícula es igual a la velocidad de propagación de la onda.", false, ["son distintas: una varía y es transversal en la cuerda; la otra es constante", "son iguales por ser v = λf", "son iguales sólo en los máximos", "depende de la amplitud únicamente"], 0, ["v_y = Aω cos θ frente a v = λ/T."]);
+  V("v4", 1, "Dos puntos de una onda separados una longitud de onda vibran en fase.", true, ["Δφ = 2π", "Δφ = π", "Δφ = π/2", "no tienen relación"], 0, ["Δφ = kΔx = 2π."]);
+
+  // ---- nivel 2
+  M("p1", 2, "Una onda viene dada por y = 0,03·cos(50t − 2x) (SI). Calcula: a) su frecuencia; b) su longitud de onda; c) su velocidad de propagación.",
+    [Nn("a) f =", 7.957747, "Hz", { ph: "7,96" }), Nn("b) λ =", 3.141593, "m", { ph: "3,14" }), Nn("c) v =", 25, "m/s", { ph: "25" })],
+    ["ω = 50 rad/s ⇒ f = 50/2π = 7,96 Hz.", "k = 2 rad/m ⇒ λ = 2π/2 = π m.", "v = ω/k = 50/2 = 25 m/s."], "f = 7,96 Hz · λ = 3,14 m · v = 25 m/s");
+  X("p2", 2, "Una onda es y = 0,05·sen(4πt − 2πx + π/6) (SI). Calcula la elongación del punto x = 0,25 m en t = 0,10 s (¡calculadora en radianes!).", "y =", 0.0103956, "m", ["θ = 4π·0,10 − 2π·0,25 + π/6 = 0,4π − 0,5π + π/6 = π/15.", "y = 0,05·sen(π/15) = 0,05·0,2079."], "y ≈ 0,0104 m", { ph: "0,0104", tol: 0.01 });
+  M("p3", 2, "Un punto de una cuerda vibra con amplitud 2 cm y frecuencia 50 Hz. Calcula: a) su velocidad máxima de vibración; b) su aceleración máxima.",
+    [Nn("a) v<sub>máx</sub> =", 6.283185, "m/s", { ph: "6,28" }), Nn("b) a<sub>máx</sub> =", 1973.92, "m/s²", { ph: "1,97*10^3" })],
+    ["ω = 2π·50 = 100π rad/s.", "a) v = Aω = 0,02·100π = 2π.", "b) a = Aω² = 0,02·(100π)²."], "v_máx = 6,28 m/s · a_máx = 1 974 m/s²");
+  X("p4", 2, "En una onda de longitud de onda 2 m, calcula la diferencia de fase entre dos puntos separados 0,50 m en el mismo instante.", "Δφ =", 1.570796, "rad", ["Δφ = 2π·Δx/λ = 2π·0,5/2.", "= π/2 (cuadratura)."], "Δφ = π/2 ≈ 1,57 rad", { ph: "1,57" });
+  X("p5", 2, "El periodo de una onda es 0,40 s. Calcula la diferencia de fase de un mismo punto entre dos instantes separados 0,30 s.", "Δφ =", 4.712389, "rad", ["Δφ = 2π·Δt/T = 2π·0,3/0,4.", "= 3π/2."], "Δφ = 3π/2 ≈ 4,71 rad", { ph: "4,71" });
+  M("p6", 2, "Un sonido de 500 Hz pasa del aire (340 m/s) al agua (1 500 m/s). Calcula: a) su longitud de onda en el aire; b) su longitud de onda en el agua; c) su frecuencia en el agua.",
+    [Nn("a) λ aire =", 0.68, "m", { ph: "0,68" }), Nn("b) λ agua =", 3, "m", { ph: "3,0" }), Nn("c) f agua =", 500, "Hz", { ph: "500" })],
+    ["a) λ = 340/500.", "b) λ = 1500/500.", "c) f no cambia."], "0,68 m · 3,0 m · 500 Hz");
+  X("p7", 2, "Una fuente puntual de 100 W emite sonido en todas las direcciones. Calcula el nivel de intensidad a 10 m." + CTE, "β =", 109.0079, "dB", ["I = 100/(4π·100) = 0,0796 W/m².", "β = 10·log(0,0796/10⁻¹²) = 10·log(7,96·10¹⁰)."], "β ≈ 109 dB", { ph: "109" });
+  X("p8", 2, "A 3 m de un foco sonoro la intensidad es 4·10⁻⁵ W/m². Calcula la intensidad a 12 m.", "I =", 2.5e-6, "W/m²", ["r se multiplica por 4 ⇒ I se divide entre 16.", "4·10⁻⁵/16."], "I = 2,5·10⁻⁶ W/m²", { ph: "2,5*10^-6" });
+  X("p9", 2, "Dos fuentes iguales producen cada una 70 dB en un punto. Calcula el nivel cuando funcionan a la vez." + CTE, "β =", 73.0103, "dB", ["I = 10⁻⁵ W/m² cada una; total 2·10⁻⁵.", "β = 10·log(2·10⁷) = 73,0."], "β ≈ 73,0 dB", { ph: "73,0" });
+  X("p10", 2, "Un coche emite una bocina de 400 Hz y se aleja de un peatón en reposo a 30 m/s." + CTE + " Calcula la frecuencia percibida.", "f′ =", 367.5676, "Hz", ["Se aleja: f′ = f·v/(v + v_s).", "= 400·340/370."], "f′ ≈ 367,6 Hz (más grave)", { ph: "367,6" });
+  X("p11", 2, "Un observador se aleja a 15 m/s de una fuente en reposo que emite 600 Hz." + CTE + " ¿Qué frecuencia percibe?", "f′ =", 573.5294, "Hz", ["Observador que se aleja: (v − v_o).", "f′ = 600·(340 − 15)/340."], "f′ ≈ 573,5 Hz", { ph: "573,5" });
+  M("p12", 2, "Una cuerda fija por ambos extremos mide 1 m, con tensión de 64 N y densidad lineal 0,01 kg/m. Calcula: a) la velocidad de las ondas; b) la frecuencia fundamental.",
+    [Nn("a) v =", 80, "m/s", { ph: "80" }), Nn("b) f₁ =", 40, "Hz", { ph: "40" })],
+    ["a) v = √(T/μ) = √(64/0,01) = √6400.", "b) f₁ = v/(2L) = 80/2."], "v = 80 m/s · f₁ = 40 Hz");
+  M("p13", 2, "Un tubo abierto por los dos extremos mide 0,85 m." + CTE + " Calcula las dos frecuencias más bajas con las que resuena.",
+    [Nn("f₁ =", 200, "Hz", { ph: "200" }), Nn("f₂ =", 400, "Hz", { ph: "400" })], ["f_n = n·v/(2L) = n·340/1,7."], "200 Hz y 400 Hz");
+  M("p14", 2, "Un tubo cerrado por un extremo mide 0,425 m." + CTE + " Calcula la frecuencia fundamental y la del siguiente armónico permitido.",
+    [Nn("f₁ =", 200, "Hz", { ph: "200" }), Nn("siguiente =", 600, "Hz", { ph: "600" })], ["f = (2n−1)·v/(4L) = (2n−1)·340/1,7.", "n = 1: 200; n = 2: 3·200."], "200 Hz y 600 Hz");
+  X("p15", 2, "En una cuerda con ondas estacionarias de longitud de onda 0,60 m, ¿qué distancia hay entre dos nodos consecutivos?", "d =", 0.3, "m", ["Entre nodos consecutivos hay λ/2.", "= 0,60/2."], "d = 0,30 m", { ph: "0,30" });
+  M("p16", 2, "Una onda estacionaria es y = 0,02·sen(5πx)·cos(100πt) (SI). Calcula: a) la longitud de onda; b) la velocidad de las ondas que la forman; c) la amplitud de cada una de ellas.",
+    [Nn("a) λ =", 0.4, "m", { ph: "0,4" }), Nn("b) v =", 20, "m/s", { ph: "20" }), Nn("c) A =", 0.01, "m", { ph: "0,01" })],
+    ["k = 5π ⇒ λ = 2π/5π = 0,4 m.", "ω = 100π ⇒ v = ω/k = 20 m/s.", "2A = 0,02 ⇒ A = 0,01 m."], "λ = 0,4 m · v = 20 m/s · A = 0,01 m");
+  O("d1", 2, "Si se triplica la distancia a un foco puntual, la intensidad se multiplica por…", ["1/9", "1/3", "9", "3"], 0, ["I ∝ 1/r²."]);
+  O("d2", 2, "La onda y = 0,1·sen(kx − ωt) equivale a y = 0,1·sen(ωt − kx + φ₀) con φ₀ =", ["π", "0", "π/2", "−π/2"], 0, ["sen(−θ) = sen(θ + π)."]);
+  V("d3", 2, "Una onda estacionaria transporta energía de un extremo al otro.", false, ["no hay transporte neto de energía: nodos y vientres fijos", "transporta la misma que la viajera", "sólo la transporta en los vientres", "la transporta el doble"], 0, ["Las dos ondas componentes llevan energía en sentidos opuestos."]);
+  O("d4", 2, "Dos altavoces iguales y en fase emiten 170 Hz (λ = 2 m). Un punto está a 5 m de uno y a 6 m del otro. Allí hay…", ["interferencia destructiva (silencio)", "interferencia constructiva", "el doble de intensidad", "ningún efecto"], 0, ["Δr = 1 m = λ/2 ⇒ oposición de fase."]);
+  X("d5", 2, "Oyes un trueno 3,0 s después de ver el relámpago." + CTE + " ¿A qué distancia ha caído el rayo? (Desprecia el tiempo de la luz.)", "d =", 1020, "m", ["d = v·t = 340·3."], "d = 1 020 m", { ph: "1020" });
+  X("d6", 2, "Un sonar emite un pulso y recibe el eco del fondo 0,80 s después. Si v = 1 500 m/s en el agua, calcula la profundidad.", "h =", 600, "m", ["El sonido recorre ida y vuelta: 2h = v·t.", "h = 1500·0,8/2."], "h = 600 m", { ph: "600" });
+
+  // ---- nivel 3
+  M("q1", 3, "Una onda es y = 0,2·cos(100πt + 4πx) (SI). Escríbela en la forma A·sen(ωt ∓ kx + φ₀) y calcula: a) la velocidad de propagación; b) la fase inicial φ₀ (en rad); c) el sentido de avance.",
+    [Nn("a) v =", 25, "m/s", { ph: "25" }), Nn("b) φ₀ =", 1.570796, "rad", { ph: "1,57" }), C("c) Se propaga hacia…", ["−x", "+x", "arriba", "no se propaga"], 0)],
+    ["cos θ = sen(θ + π/2) ⇒ y = 0,2·sen(100πt + 4πx + π/2).", "v = ω/k = 100π/4π = 25 m/s.", "El signo «+» entre ωt y kx: sentido −x."], "v = 25 m/s · φ₀ = π/2 · hacia −x");
+  X("q2", 3, "A 5 m de un altavoz el nivel es de 90 dB. ¿A qué distancia es de 70 dB?" + CTE, "r =", 50, "m", ["Bajar 20 dB = dividir I entre 100.", "I ∝ 1/r² ⇒ r se multiplica por 10: 5·10 = 50 m."], "r = 50 m", { ph: "50" });
+  X("q3", 3, "Diez máquinas iguales producen cada una 80 dB en un punto. ¿Qué nivel se mide con todas funcionando?" + CTE, "β =", 90, "dB", ["10 veces la intensidad de una.", "β = 80 + 10·log 10 = 90."], "β = 90 dB", { ph: "90" });
+  X("q4", 3, "Una fuente puntual de 0,20 W emite sonido sin absorción. ¿A qué distancia se haría inaudible (β = 0 dB)?" + CTE, "r =", 126156.6, "m", ["I = I₀ = 10⁻¹² W/m².", "r = √(P/(4πI₀)) = √(0,2/(4π·10⁻¹²)) = 1,26·10⁵ m."], "r ≈ 1,26·10⁵ m (126 km: en la práctica la absorción lo impide antes)", { ph: "1,26*10^5", tol: 0.01 });
+  M("q5", 3, "Un tren que se mueve a 30 m/s hace sonar un silbato de 1 000 Hz." + CTE + " Un viajero en reposo en el andén percibe: a) ¿qué frecuencia mientras el tren se acerca?; b) ¿y cuando ya se aleja?",
+    [Nn("a) acercándose f′ =", 1096.774, "Hz", { ph: "1097" }), Nn("b) alejándose f′ =", 918.919, "Hz", { ph: "919" })], ["a) f′ = 1000·340/(340 − 30) = 1096,8.", "b) f′ = 1000·340/(340 + 30) = 918,9."], "1 097 Hz y 919 Hz");
+  X("q6", 3, "Una fuente emite 800 Hz. Un observador en reposo percibe 880 Hz porque la fuente se acerca. ¿A qué velocidad?" + CTE, "v<sub>s</sub> =", 30.909, "m/s", ["880 = 800·340/(340 − v_s).", "340 − v_s = 800·340/880 = 309,09 ⇒ v_s = 30,9 m/s."], "v_s ≈ 30,9 m/s", { ph: "30,9" });
+  X("q7", 3, "Un tubo abierto por los dos extremos debe tener como fundamental el la de 440 Hz." + CTE + " ¿Qué longitud necesita?", "L =", 0.386364, "m", ["f₁ = v/(2L) ⇒ L = v/(2f₁).", "= 340/880."], "L ≈ 0,386 m", { ph: "0,386" });
+  M("q8", 3, "Una cuerda de guitarra de 0,65 m, atada por los dos extremos, suena a 110 Hz en su fundamental. a) Calcula la velocidad de las ondas en ella. b) El guitarrista pisa un traste, y la parte que vibra queda reducida; ¿qué longitud debe tener para que suene a 165 Hz?",
+    [Nn("a) v =", 143, "m/s", { ph: "143" }), Nn("b) L′ =", 0.433333, "m", { ph: "0,433" })],
+    ["a) v = 2L·f₁ = 2·0,65·110 = 143 m/s.", "b) L′ = v/(2f) = 143/330."], "v = 143 m/s · L′ = 0,433 m");
+  M("q9", 3, "De una onda se sabe: en una foto, dos crestas consecutivas están en x = 0,20 m y x = 1,00 m; en el vídeo de un punto, dos crestas consecutivas están en t = 0,10 s y t = 0,50 s. Calcula: a) λ; b) T; c) v.",
+    [Nn("a) λ =", 0.8, "m", { ph: "0,8" }), Nn("b) T =", 0.4, "s", { ph: "0,4" }), Nn("c) v =", 2, "m/s", { ph: "2" })],
+    ["λ = distancia entre crestas en la foto = 0,80 m.", "T = tiempo entre crestas en el vídeo = 0,40 s.", "v = λ/T = 2 m/s."], "λ = 0,80 m · T = 0,40 s · v = 2 m/s");
+  X("q10", 3, "La amplitud de una onda esférica a 2 m del foco es de 4 mm. ¿Qué amplitud tiene a 8 m? (La amplitud es proporcional a 1/r.)", "A =", 0.001, "m", ["r × 4 ⇒ A ÷ 4.", "4 mm/4 = 1 mm."], "A = 1 mm = 1·10⁻³ m", { ph: "10^-3" });
+  X("q11", 3, "La energía de una onda es proporcional a f²·A². Si se duplica la frecuencia y se reduce la amplitud a la mitad, ¿cuál es el cociente E₂/E₁?", "E₂/E₁ =", 1, undefined, ["(2)²·(1/2)² = 4·1/4."], "E₂/E₁ = 1: la energía no cambia");
+  R("c1", "Razone la diferencia entre velocidad de propagación y velocidad de vibración en una onda armónica transversal, y diga cómo se calcula cada una.",
+    [{ t: "La propagación es de la onda (la forma); la vibración, de cada partícula", p: 0.25 }, { t: "v = λ/T = ω/k, constante en un medio dado", p: 0.25 }, { t: "v_y = ∂y/∂t = Aω·cos(ωt − kx + φ₀): MAS, varía con el tiempo", p: 0.25 }, { t: "Máximo Aω; perpendicular a la propagación en una onda transversal", p: 0.25 }],
+    ["Derivar y respecto a t."], "La onda avanza con v = λ/T = ω/k, constante, sin transportar materia. Cada partícula oscila con MAS: v_y = Aω·cos(ωt − kx + φ₀), máxima en Aω al pasar por el equilibrio, y perpendicular a la propagación si la onda es transversal.");
+  R("c2", "Explique qué es el nivel de intensidad sonora, por qué se mide en decibelios y qué ocurre con él si se duplica la distancia a un foco puntual.",
+    [{ t: "β = 10·log(I/I₀), I₀ = 10⁻¹² W/m²", p: 0.25 }, { t: "Escala logarítmica: la respuesta del oído abarca un rango enorme", p: 0.25 }, { t: "I = P/(4πr²): doblar r divide I entre 4", p: 0.25 }, { t: "β disminuye 10·log 4 ≈ 6 dB", p: 0.25 }],
+    ["Aplica la definición."], "β = 10·log(I/I₀) con I₀ = 10⁻¹² W/m². Es logarítmica porque el oído percibe un rango de 12 órdenes de magnitud. Para un foco puntual I ∝ 1/r²: al doblar r, I/4 y β baja 6 dB.");
+  R("c3", "Describa cómo se forma una onda estacionaria en una cuerda sujeta por ambos extremos y explique por qué sólo existen ciertas frecuencias.",
+    [{ t: "Superposición de la incidente y la reflejada (misma A, f y λ, sentidos opuestos)", p: 0.25 }, { t: "Nodos (amplitud nula) y vientres (2A) fijos, a λ/2 entre sí", p: 0.25 }, { t: "Los extremos fijos son nodos: L = n·λ/2", p: 0.25 }, { t: "Frecuencias f_n = n·v/(2L): fundamental y armónicos", p: 0.25 }],
+    ["Condiciones de contorno."], "La onda incidente y la reflejada se superponen y dan y = 2A·sen(kx)·cos(ωt): nodos y vientres fijos. Como los extremos son nodos, L = nλ/2 y sólo son posibles f_n = n·v/2L.");
+  R("c4", "Explique el efecto Doppler y razone qué ocurre con la frecuencia percibida cuando una fuente sonora se acerca o se aleja de un observador en reposo. ¿Cambia la velocidad del sonido?",
+    [{ t: "Cambio de la frecuencia percibida por el movimiento relativo", p: 0.25 }, { t: "Fuente que se acerca: frentes más juntos, λ menor, f′ = f·v/(v − v_s) > f", p: 0.25 }, { t: "Fuente que se aleja: f′ = f·v/(v + v_s) < f", p: 0.25 }, { t: "La velocidad del sonido depende sólo del medio: no cambia", p: 0.25 }],
+    ["Dibuja los frentes de onda."], "Al acercarse la fuente, los frentes se comprimen delante de ella (λ menor), el observador oye f′ = f·v/(v − v_s), mayor que f; al alejarse, f′ = f·v/(v + v_s), menor. La velocidad del sonido la fija el medio y no cambia.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Ondas y sonido: las fórmulas", ancha: true,
+      tabla: { cab: ["Situación", "Expresión"], filas: [
+        ["Velocidad de la onda", "v = λ·f = λ/T = ω/k"], ["Ecuación armónica", "y = A·sen(ωt ∓ kx + φ₀)"], ["Vibración", "v_y = Aω·cos(fase) · máx. Aω"],
+        ["Desfase entre puntos", "Δφ = k·Δx = 2πΔx/λ"], ["Intensidad", "I = P/(4πr²)"], ["Nivel", "β = 10·log(I/I₀)"],
+        ["Estacionaria", "y = 2A·sen(kx)·cos(ωt)"], ["Cuerda / tubo abierto", "f_n = n·v/(2L)"], ["Tubo cerrado", "f_n = (2n−1)·v/(4L)"], ["Doppler", "f′ = f·(v+v_o)/(v−v_s)"]
+      ] } },
+    { titulo: "Dos gráficas", ancha: true,
+      tabla: { cab: ["Gráfica", "Se lee"], filas: [["y–x (foto)", "A y λ"], ["y–t (un punto)", "A y T"], ["Con ambas", "v = λ/T"]] } },
+    { titulo: "Analizar una ecuación de onda",
+      pasos: ["Forma estándar: A·sen(ωt ∓ kx + φ₀).", "ω → f = ω/2π, T = 1/f.", "k → λ = 2π/k.", "v = ω/k; el signo da el sentido.", "Sustituye con la calculadora en radianes."],
+      nota: "Amplitud siempre positiva: si sale negativa, suma π a la fase." },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "v = A·ω es la velocidad de la onda", bien: "v = λ·f; Aω es la máxima de vibración", por: "Dos velocidades distintas." },
+        { mal: "Doblar r: I/2", bien: "I/4", por: "I ∝ 1/r²." },
+        { mal: "60 dB + 60 dB = 120 dB", bien: "63 dB", por: "Se suman intensidades." },
+        { mal: "Al refractarse se mantiene λ", bien: "se mantiene f", por: "La impone la fuente." },
+        { mal: "Tubo cerrado: todos los armónicos", bien: "sólo los impares", por: "L = (2n−1)λ/4." },
+        { mal: "Calculadora en grados con ωt − kx", bien: "radianes", por: "La fase está en rad." }
+      ] }
+  ];
+
+  var nuevas = B.parte.fis5a.nuevas;
+  nuevas.push({ h: "13. Practica con actividades", html: env(
+    "<p>Tres actividades cortas para fijar unidades, distinguir onda viajera y estacionaria y recordar el método con decibelios.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t5", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis5a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
