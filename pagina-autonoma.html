@@ -12165,6 +12165,201 @@
 })(typeof window !== "undefined" ? window : this);
 
 /* ============================================================
+   Bachi para Firu · Física II, tema 12: historia del universo (widgets nuevos)
+   f2_hubble     → calculadora Hubble-z: v = H₀·d, z, longitud de onda observada y edad ≈ 1/H₀ (con la «tensión de Hubble»)
+   f2_cronologia → línea del tiempo cósmica en escala logarítmica: era, temperatura, qué ocurre y cuántas interacciones están separadas
+   f2_estrellas  → vida y final de una estrella según su masa (t ≈ 10¹⁰ años·M^−2,5) y hasta qué elemento llega su fusión
+   f2_agujero    → radio de Schwarzschild Rs = 2GM/c² de la Tierra a un agujero negro supermasivo
+   Constantes de Madrid: c = 3·10⁸ m/s; G = 6,67·10⁻¹¹; 1 Mpc = 3,09·10²² m; 1 año = 3,15·10⁷ s; M☉ = 1,99·10³⁰ kg; M⊕ = 5,97·10²⁴ kg.
+   Los datos cuelgan de B.dat12 para que el verificador de Python los compruebe. Sin estilos nuevos.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, U = B.ui, fmt = B.fmt;
+  var C = 3e8, G = 6.67e-11, MPC = 3.09e22, AN = 3.15e7, MSOL = 1.99e30, MTIE = 5.97e24, LAMHA = 656;
+  function lec(r, v, c) { return U.lec(r, v, c); }
+  function ci(x, d) { if (x === 0) return "0"; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (Math.abs(m) >= 9.995) { m = 1; e++; } return fmt(m, d == null ? 2 : d) + "·10" + U.sup(e); }
+  function num(x, d) { var a = Math.abs(x); return (a !== 0 && (a >= 1e5 || a < 1e-2)) ? ci(x, d == null ? 2 : d) : fmt(x, d == null ? 3 : d); }
+  function tiempo(s) {                                  // segundos → texto legible
+    if (s < 1e-3) return ci(s, 1) + " s";
+    if (s < 60) return num(s, 3) + " s";
+    if (s < 3600 * 24) return fmt(s / 60, 1) + " min";
+    var a = s / AN;
+    if (a < 1e4) return fmt(a, a < 10 ? 2 : 0) + " años";
+    if (a < 1e6) return fmt(a, 0) + " años";
+    if (a < 1e9) return fmt(a / 1e6, a < 1e7 ? 1 : 0) + " millones de años";
+    return fmt(a / 1e9, 2) + " miles de millones de años";
+  }
+
+  // ---------------------------------------------------------------- datos compartidos (cronología)
+  // t0, t1: segundos desde el Big Bang (la era termina en t1); nint: interacciones ya separadas.
+  var EPOCAS = [
+    { k: "planck", t0: 0, t1: 1e-43, nombre: "Era de Planck", nint: 1, ev: "Todo está unificado, también la gravedad. No tenemos una teoría cuántica de la gravedad que la describa: es el límite de la física actual." },
+    { k: "gut", t0: 1e-43, t1: 1e-36, nombre: "Gran unificación (hipótesis)", nint: 2, ev: "La gravedad se separa. Fuerte, débil y electromagnética seguirían unificadas en una sola fuerza (teorías de gran unificación, sin confirmar)." },
+    { k: "inflacion", t0: 1e-36, t1: 1e-32, nombre: "Inflación", nint: 3, ev: "Se separa la fuerte. El espacio se expande a un ritmo vertiginoso (al menos 10²⁶ veces en una fracción de segundo) y explica que el universo sea tan uniforme y plano." },
+    { k: "electrodebil", t0: 1e-32, t1: 1e-12, nombre: "Era electrodébil", nint: 3, ev: "Plasma de quarks, leptones, gluones y fotones. La electromagnética y la débil siguen unificadas." },
+    { k: "quarks", t0: 1e-12, t1: 1e-5, nombre: "Sopa de quarks y gluones", nint: 4, ev: "A 10¹⁵ K (≈ 100 GeV) el campo de Higgs da masa a W y Z: la débil y la electromagnética se separan. Ya hay cuatro interacciones. Los quarks aún están libres." },
+    { k: "hadrones", t0: 1e-5, t1: 1, nombre: "Formación de hadrones", nint: 4, ev: "Al enfriarse por debajo de ≈ 10¹² K los quarks se confinan en protones y neutrones. Quedan casi 7 protones por cada neutrón; la mayoría de las partículas se aniquilan con sus antipartículas." },
+    { k: "nucleo", t0: 1, t1: 180, nombre: "Nucleosíntesis primordial", nint: 4, ev: "Entre 10¹⁰ y 10⁹ K los protones y neutrones se fusionan en núcleos: ≈ 75 % de H y ≈ 25 % de He en masa, y trazas de D y Li. Después hace demasiado frío para fusionar." },
+    { k: "plasma", t0: 180, t1: 1.2e13, nombre: "Plasma opaco", nint: 4, ev: "Núcleos y electrones sueltos, y fotones que chocan una y otra vez contra los electrones: el universo es una niebla luminosa, opaca." },
+    { k: "recomb", t0: 1.2e13, t1: 3e15, nombre: "Recombinación y edades oscuras", nint: 4, ev: "A ≈ 3000 K (380 000 años) los electrones se unen a los núcleos: átomos neutros. La luz queda libre: es el fondo cósmico de microondas. Luego, edades oscuras sin estrellas." },
+    { k: "estrellas", t0: 3e15, t1: 1e17, nombre: "Primeras estrellas y galaxias", nint: 4, ev: "Hacia los 100–200 millones de años la gravedad reúne el gas en las primeras estrellas, que fabrican elementos más pesados y reionizan el gas." },
+    { k: "hoy", t0: 1e17, t1: 4.35e17, nombre: "Galaxias, Sol y energía oscura", nint: 4, ev: "El Sol y la Tierra nacen hace ≈ 4600 millones de años; hace ≈ 4000 millones de años la energía oscura empieza a dominar y la expansión se acelera." }
+  ];
+  // Anclas (log₁₀ t en s, log₁₀ T en K): orden de magnitud, interpolación lineal en log-log.
+  var ANCLAS = [[-43, 32], [-36, 28], [-12, 15], [-5, 12], [0, 10], [2.26, 9], [13.08, 3.48], [17.64, 0.435]];
+  var PRESETS = [{ k: "-43.5", t: "Planck" }, { k: "-36", t: "Inflación" }, { k: "-12", t: "Electrodébil" }, { k: "-5", t: "Hadrones" }, { k: "1", t: "3 min" }, { k: "13.08", t: "380 000 años" }, { k: "15.8", t: "Primeras estrellas" }, { k: "17.64", t: "Hoy" }];
+  function logT(lt) {
+    if (lt <= ANCLAS[0][0]) return ANCLAS[0][1];
+    for (var i = 1; i < ANCLAS.length; i++) if (lt <= ANCLAS[i][0]) { var a = ANCLAS[i - 1], b = ANCLAS[i]; return a[1] + (b[1] - a[1]) * (lt - a[0]) / (b[0] - a[0]); }
+    return ANCLAS[ANCLAS.length - 1][1];
+  }
+  function epocaDe(t) { for (var i = 0; i < EPOCAS.length; i++) if (t < EPOCAS[i].t1 * (1 - 1e-9)) return EPOCAS[i]; return EPOCAS[EPOCAS.length - 1]; }
+
+  // ---------------------------------------------------------------- datos compartidos (estrellas)
+  var DESTINOS = [
+    { lo: 0, hi: 0.08, n: "Enana marrón («estrella fallida»)", fus: "No llega a fusionar hidrógeno normal; solo deuterio un tiempo.", fin: "Se enfría lentamente.", clase: "pen" },
+    { lo: 0.08, hi: 8, n: "Estrella de baja masa", fus: "H → He y, al final, He → C y O. No alcanza para fusionar más.", fin: "Gigante roja → nebulosa planetaria + enana blanca (C y O).", clase: "ok" },
+    { lo: 8, hi: 25, n: "Estrella masiva", fus: "H → He → C → O → … → Fe (capas de «cebolla»). El hierro no libera energía al fusionar.", fin: "Supernova (colapso del núcleo) + estrella de neutrones.", clase: "red" },
+    { lo: 25, hi: 1e9, n: "Estrella muy masiva", fus: "H → He → C → O → … → Fe, muy deprisa.", fin: "Supernova o colapso directo + agujero negro.", clase: "red" }
+  ];
+  function vidaAn(m) { return 1e10 * Math.pow(m, -2.5); }
+  function lumin(m) { return Math.pow(m, 3.5); }
+  function destino(m) { for (var i = 0; i < DESTINOS.length; i++) if (m < DESTINOS[i].hi) return DESTINOS[i]; return DESTINOS[DESTINOS.length - 1]; }
+
+  function rs(m) { return 2 * G * m / (C * C); }
+  var OBJ = [{ k: "tierra", t: "Tierra", m: MTIE, r: 6.37e6 }, { k: "sol", t: "Sol", m: MSOL, r: 6.96e8 }, { k: "bh30", t: "30 M☉ (estelar)", m: 30 * MSOL, r: null },
+    { k: "sgr", t: "Sgr A* (4·10⁶ M☉)", m: 4e6 * MSOL, r: null }, { k: "m87", t: "M87* (6,5·10⁹ M☉)", m: 6.5e9 * MSOL, r: null }];
+
+  B.dat12 = { EPOCAS: EPOCAS, ANCLAS: ANCLAS, DESTINOS: DESTINOS, OBJ: OBJ, C: C, G: G, MPC: MPC, AN: AN, MSOL: MSOL, MTIE: MTIE, logT: logT, vidaAn: vidaAn, lumin: lumin, rs: rs, epocaDe: epocaDe };
+
+  // ============================================================
+  // F2_HUBBLE
+  // ============================================================
+  B.w.f2_hubble = function (host) {
+    var cuerpo = B.caja(host, "Calculadora", "Ley de Hubble-Lemaître y corrimiento al rojo");
+    cuerpo.innerHTML = '<div data-f></div><div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { ld: Math.log10(100), H: 70 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sd, sh;
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 0, xmax: 5000, ymin: 0, ymax: 400000, w: 600, h: 230, etx: "distancia d (Mpc)", ety: "v (km/s)", etiqueta: "Velocidad de recesión frente a la distancia: v = H₀·d" });
+    U.fichas(cuerpo.querySelector("[data-f]"), [{ k: "70", t: "H₀ = 70" }, { k: "67", t: "Planck: 67" }, { k: "73", t: "Cefeidas: 73" }], "70", function (k) { st.H = +k; sh.set(st.H); pinta(); });
+    sd = U.slider(ctl, { et: "d", etq: "Distancia a la galaxia (escala logarítmica)", min: 0, max: 3.6, step: 0.01, val: st.ld, on: function (v) { st.ld = v; pinta(); }, fmt: function (v) { var d = Math.pow(10, v); return fmt(d, d < 10 ? 1 : 0) + " Mpc"; } });
+    sh = U.slider(ctl, { et: "H₀", etq: "Constante de Hubble", min: 60, max: 80, step: 1, val: st.H, on: function (v) { st.H = v; pinta(); }, fmt: function (v) { return fmt(v, 0) + " km/s/Mpc"; } });
+    function pinta() {
+      var d = Math.pow(10, st.ld), v = st.H * d, z = v * 1e3 / C, beta = z, zr = Math.sqrt((1 + beta) / (1 - beta)) - 1, edad = MPC / (st.H * 1e3) / AN, dH = C / 1e3 / st.H, ml = d * MPC / C / AN / 1e6;   // millones de años
+      g.limpiar();
+      g.horizontal(300000, { clase: "c-red", dash: "4 4" });
+      g.texto(60, 300000, "v = c", { clase: "red", dy: -5 });
+      g.polilinea([[0, 0], [5000, 5000 * st.H]], { clase: "c-pen" });
+      g.punto(d, Math.min(v, 399000), { clase: "c-ok", r: 6 });
+      lectura.innerHTML =
+        lec("Velocidad de recesión v = H₀·d", (v >= 1e5 ? ci(v, 3) : fmt(v, 0)) + " km/s", "pen") +
+        lec("Corrimiento al rojo z ≈ v/c", z < 1 ? fmt(z, 4) : fmt(z, 2), z < 0.1 ? "ok" : "red") +
+        lec("Hα (656 nm) se observa en", fmt(LAMHA * (1 + z), 1) + " nm", "") +
+        lec("La luz salió hace (≈ d/c)", (ml < 1e3 ? fmt(ml, 0) + " millones de años" : fmt(ml / 1e3, 2) + " miles de millones de años") + (z >= 0.1 ? " (burda)" : ""), "") +
+        lec("Edad estimada 1/H₀", fmt(edad / 1e9, 2) + " miles de millones de años", "ok") +
+        lec("Radio de Hubble c/H₀", fmt(dH, 0) + " Mpc", "");
+      pie.innerHTML = (z >= 0.1 ? "<b>Aviso:</b> con z ≥ 0,1 las fórmulas v = H₀d y v ≈ cz son aproximaciones cada vez peores (en cosmología seria se usa la relatividad general). " : "Para galaxias cercanas (z &lt; 0,1) v = H₀d y v ≈ c·z funcionan bien. ") +
+        (v > C / 1e3 ? "Más allá de c/H₀ la «velocidad» supera a c: no viola la relatividad porque es el espacio el que se estira, no la galaxia la que se mueve por él. " : "") +
+        "H₀ vale 67 (fondo de microondas) o 73 (cefeidas y supernovas): es la «tensión de Hubble» y aún no se sabe por qué no coinciden.";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_CRONOLOGIA
+  // ============================================================
+  B.w.f2_cronologia = function (host) {
+    var cuerpo = B.caja(host, "Línea del tiempo", "Historia del universo en escala logarítmica");
+    cuerpo.innerHTML = '<div data-f></div><div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { lt: 13.08 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sl;
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -44.6, xmax: 18.5, ymin: 0, ymax: 34, w: 600, h: 230, etx: "log₁₀ t (s)", ety: "log₁₀ T (K)", etiqueta: "Temperatura del universo frente al tiempo (escala logarítmica en los dos ejes)" });
+    U.fichas(cuerpo.querySelector("[data-f]"), PRESETS, "13.08", function (k) { st.lt = +k; sl.set(st.lt); pinta(); });
+    sl = U.slider(ctl, { et: "t", etq: "Tiempo desde el Big Bang (escala logarítmica)", min: -44, max: 17.64, step: 0.01, val: st.lt, on: function (v) { st.lt = v; pinta(); }, fmt: function (v) { return tiempo(Math.pow(10, v)); } });
+    function pinta() {
+      var t = Math.pow(10, st.lt), ep = epocaDe(t), lT = logT(st.lt), T = Math.pow(10, lT);
+      g.limpiar();
+      EPOCAS.forEach(function (e, i) {
+        var a = e.t0 > 0 ? Math.log10(e.t0) : -44.6, b = Math.log10(e.t1);
+        g.rect(a, 0, b, 34, { clase: e === ep ? "z-ok" : "z-hl" });
+        if (i > 0) g.vertical(a, { clase: "c-faint" });
+      });
+      g.polilinea(ANCLAS.map(function (p) { return [p[0], p[1]]; }), { clase: "c-pen" });
+      g.vertical(st.lt, { clase: "c-red" });
+      g.punto(st.lt, lT, { clase: "c-red", r: 5 });
+      var Tt = T >= 1e4 ? ci(T, 1) : T >= 100 ? fmt(T, 0) : fmt(T, 2);
+      lectura.innerHTML =
+        lec("Tiempo desde el Big Bang", tiempo(t), "pen") +
+        lec("Era", ep.nombre, "ok") +
+        lec("Temperatura (orden de magnitud)", "≈ " + Tt + " K", "red") +
+        lec("Energía típica kB·T", (function () { var E = 1.38e-23 * T / 1.6e-19; return E >= 1e9 ? num(E / 1e9, 2) + " GeV" : E >= 1e6 ? fmt(E / 1e6, 1) + " MeV" : E >= 1e3 ? fmt(E / 1e3, 1) + " keV" : fmt(E, E < 1 ? 4 : 2) + " eV"; })(), "") +
+        lec("Interacciones ya separadas", ep.nint + " de 4", ep.nint === 4 ? "ok" : "");
+      pie.innerHTML = "<b>Qué ocurre:</b> " + ep.ev + " <i>Las temperaturas son órdenes de magnitud y las eras anteriores a 10⁻¹² s son teorías sin confirmar.</i>";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_ESTRELLAS
+  // ============================================================
+  B.w.f2_estrellas = function (host) {
+    var cuerpo = B.caja(host, "Simulador", "Vida y final de una estrella según su masa");
+    cuerpo.innerHTML = '<div data-f></div><div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { lm: 0 }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sl;
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: -1.2, xmax: 1.85, ymin: 5, ymax: 13, w: 600, h: 230, etx: "log₁₀ (M/M☉)", ety: "log₁₀ vida (años)", etiqueta: "Vida de una estrella en la secuencia principal: t ≈ 10¹⁰ años · (M/M☉)⁻²ʼ⁵" });
+    var PM = [{ k: "0.2", t: "Enana roja 0,2" }, { k: "1", t: "Sol 1" }, { k: "5", t: "5" }, { k: "15", t: "15" }, { k: "40", t: "40" }];
+    U.fichas(cuerpo.querySelector("[data-f]"), PM, "1", function (k) { st.lm = Math.log10(+k); sl.set(st.lm); pinta(); });
+    sl = U.slider(ctl, { et: "M", etq: "Masa de la estrella en masas solares (escala logarítmica)", min: -1.1, max: 1.7, step: 0.01, val: st.lm, on: function (v) { st.lm = v; pinta(); }, fmt: function (v) { var m = Math.pow(10, v); return fmt(m, m < 10 ? 2 : 1) + " M☉"; } });
+    function pinta() {
+      var m = Math.pow(10, st.lm), d = destino(m), t = vidaAn(m);
+      g.limpiar();
+      g.rect(-1.2, 5, Math.log10(0.08), 13, { clase: "z-hl" });
+      g.rect(Math.log10(8), 5, Math.log10(25), 13, { clase: "z-pen" });
+      g.rect(Math.log10(25), 5, 1.85, 13, { clase: "z-ok" });
+      g.curva(function (x) { return 10 + (-2.5) * x; }, { clase: "c-pen" });
+      g.texto(Math.log10(8) + 0.02, 12.3, "SN + E. n.", { clase: "faint" });
+      g.texto(Math.log10(25) + 0.02, 12.3, "SN + A. n.", { clase: "faint" });
+      g.vertical(st.lm, { clase: "c-red", dash: "3 4" });
+      g.punto(st.lm, Math.max(5.1, Math.min(12.9, 10 - 2.5 * st.lm)), { clase: "c-red", r: 6 });
+      lectura.innerHTML =
+        lec("Vida en la secuencia principal", m < 0.08 ? "no es una estrella" : t >= 1e9 ? fmt(t / 1e9, 2) + " miles de millones de años" : fmt(t / 1e6, t < 1e7 ? 1 : 0) + " millones de años", "pen") +
+        lec("Luminosidad ≈ M³ʼ⁵", num(lumin(m), 3) + " L☉", "") +
+        lec("Tipo", d.n, d.clase) +
+        lec("Fusión", d.fus, "") +
+        lec("Final", d.fin, "red");
+      pie.innerHTML = "Cuanta más masa, más presión y temperatura en el núcleo, más deprisa gasta el combustible y <b>menos vive</b>. Los umbrales (8 y 25 M☉) son orientativos y la fórmula es un modelo simple (SN = supernova; E. n. = estrella de neutrones; A. n. = agujero negro).";
+    }
+    pinta();
+  };
+
+  // ============================================================
+  // F2_AGUJERO
+  // ============================================================
+  B.w.f2_agujero = function (host) {
+    var cuerpo = B.caja(host, "Calculadora", "Agujeros negros: el radio de Schwarzschild");
+    cuerpo.innerHTML = '<div data-f></div><div data-ctl></div><div class="w-plot"></div><div class="lectura anch"></div><p class="w-pie"></p>';
+    var st = { lm: Math.log10(MSOL) }, ctl = U.ctl(cuerpo.querySelector("[data-ctl]")), lectura = cuerpo.querySelector(".lectura"), pie = cuerpo.querySelector(".w-pie"), sl;
+    var g = new B.Plot(cuerpo.querySelector(".w-plot"), { xmin: 24, xmax: 41, ymin: -3, ymax: 14, w: 600, h: 230, etx: "log₁₀ M (kg)", ety: "log₁₀ Rs (m)", etiqueta: "Radio de Schwarzschild frente a la masa: Rs = 2GM/c²" });
+    U.fichas(cuerpo.querySelector("[data-f]"), OBJ.map(function (o) { return { k: o.k, t: o.t }; }), "sol", function (k) { var o = OBJ.filter(function (x) { return x.k === k; })[0]; st.lm = Math.log10(o.m); sl.set(st.lm); pinta(); });
+    sl = U.slider(ctl, { et: "M", etq: "Masa del objeto (escala logarítmica)", min: 24, max: 40.2, step: 0.01, val: st.lm, on: function (v) { st.lm = v; pinta(); }, fmt: function (v) { var m = Math.pow(10, v), x = m / MSOL; return (x >= 1e4 ? ci(x, 2) : fmt(x, x < 1 ? 4 : x < 100 ? 2 : 0)) + " M☉"; } });
+    function pinta() {
+      var m = Math.pow(10, st.lm), r = rs(m), rho = m / (4 / 3 * Math.PI * Math.pow(r, 3));
+      g.limpiar();
+      g.polilinea([[24, Math.log10(rs(1e24))], [41, Math.log10(rs(1e41))]], { clase: "c-pen" });
+      OBJ.forEach(function (o) { g.punto(Math.log10(o.m), Math.log10(rs(o.m)), { clase: "c-faint", r: 3 }); });
+      g.punto(st.lm, Math.log10(r), { clase: "c-red", r: 6 });
+      lectura.innerHTML =
+        lec("Masa", num(m, 3) + " kg  (" + (m / MSOL < 1e-2 || m / MSOL >= 1e4 ? ci(m / MSOL, 2) : fmt(m / MSOL, m / MSOL < 10 ? 3 : 0)) + " M☉)", "pen") +
+        lec("Radio de Schwarzschild Rs = 2GM/c²", r < 1 ? num(r * 1000, 3) + " mm" : r < 1e4 ? fmt(r, 0) + " m" : r < 1e9 ? fmt(r / 1000, 1) + " km" : num(r, 2) + " m", "red") +
+        lec("Densidad media dentro de Rs", num(rho, 2) + " kg/m³", "") +
+        lec("Velocidad de escape en Rs", "c = 3·10⁸ m/s", "ok") +
+        lec("Relación Rs / M", fmt(r / m * MSOL / 1000, 3) + " km por cada M☉", "");
+      pie.innerHTML = "Si toda la masa cabe dentro de su Rs, ni la luz escapa: es un agujero negro. Rs es <b>proporcional a M</b>; cuanto más masivo, <b>menos denso</b> (el de M87* es menos denso que el agua). El Sol <b>no</b> se convertirá en agujero negro: es muy poco masivo.";
+    }
+    pinta();
+  };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
    Bachi para Firu · Física II, tema 2: campo eléctrico (widgets nuevos)
    f2e_superpos → principio de superposición con cargas de distinto signo: E (vector) y V (escalar con signo) en un punto P
    f2e_lineas   → líneas de campo y superficies equipotenciales de una o dos cargas (positivas y negativas)
@@ -51212,6 +51407,485 @@
     resumen: resumen,
     vistazo: vistazo,
     secciones: B.parte.fis11a.secciones,
+    nuevas: nuevas,
+    datos: datos,
+    ejercicios: N,
+    lamina: lamina
+  });
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 12: Historia del universo
+   (parte A: teoría y problemas resueltos. Parte B, fisica2_t12b.js: ficha, actividades, ejercicios, lámina y registro.)
+   Widgets nuevos en ampliaciones/lab_fis2_t12.js: f2_hubble, f2_cronologia, f2_estrellas, f2_agujero.
+   Constantes que se declaran en el tema: c = 3·10⁸ m/s; G = 6,67·10⁻¹¹ N·m²/kg²; h = 6,63·10⁻³⁴ J·s; e = 1,6·10⁻¹⁹ C;
+   k_B = 1,38·10⁻²³ J/K; b (Wien) = 2,898·10⁻³ m·K; 1 Mpc = 3,09·10²² m; 1 año = 3,15·10⁷ s; H₀ = 70 km/s/Mpc;
+   M☉ = 1,99·10³⁰ kg; M⊕ = 5,97·10²⁴ kg; L☉ = 3,8·10²⁶ W; 1 u = 931,5 MeV/c².
+
+   IDEAS QUE MÁS CUESTAN / MÁS CAEN EN LA PAU DE MADRID EN ESTE TEMA, Y QUÉ SE HIZO CON CADA UNA
+   1. Ley de Hubble-Lemaître v = H₀·d: unidades (km/s/Mpc) y por qué no hay «centro» → sección 1 + f2_hubble + problema 1.
+   2. Edad del universo ≈ 1/H₀ y cambio de unidades (Mpc→m, s→años); tensión de Hubble → sección 1 + problema 1.
+   3. Corrimiento al rojo z = (λ_obs − λ_emi)/λ_emi, Doppler y expansión del espacio (enlaza con temas 5 y 6) → sección 2.
+   4. Fondo cósmico de microondas: T ≈ 2,7 K, λ_máx por Wien (tema 9), por qué es de microondas → sección 2 + problema 2.
+   5. Evidencias del Big Bang (expansión, CMB, H y He) y qué NO explican → sección 2.
+   6. Cronología: qué ocurre cuándo (Planck, inflación, quarks→hadrones, nucleosíntesis, recombinación) → sección 4 + f2_cronologia.
+   7. Interacciones que se separan al enfriarse (T ↔ E = k_B·T; enlaza con el tema 11) → sección 5.
+   8. Nucleosíntesis primordial (75 % H, 25 % He) y recombinación a 3000 K, no a 13,6 eV → sección 6.
+   9. Materia y energía oscuras (5, 27, 68 %): qué pruebas hay y por qué «oscura» → sección 3.
+   10. Vida de las estrellas, fusión hasta el hierro y curva B/A (enlaza con el tema 10) → sección 7 + f2_estrellas.
+   11. Agujeros negros (R_s = 2GM/c²) y ondas gravitacionales (LIGO 2015) → sección 8 + f2_agujero + problema 3.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h, ejemplo = H.ejemplo, ojo = H.ojo, tabla = H.tabla;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t12/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+  B.parte = B.parte || {};
+  var secciones = {};
+
+  // ---------------------------------------------------------------- 1. Big Bang y expansión
+  secciones[0] = env(
+    "<h5>Las constantes de este tema</h5>" +
+    tabla(["Constante", "Valor (SI)"], [
+      ["Velocidad de la luz, <i>c</i>", "3·10<sup>8</sup> m/s"],
+      ["Constante de gravitación, <i>G</i>", "6,67·10<sup>−11</sup> N·m²/kg²"],
+      ["Constante de Planck, <i>h</i> · carga elemental, <i>e</i>", "6,63·10<sup>−34</sup> J·s · 1,6·10<sup>−19</sup> C"],
+      ["Constante de Boltzmann, <i>k</i><sub>B</sub>", "1,38·10<sup>−23</sup> J/K (así, 1 eV ↔ 11 600 K)"],
+      ["Constante de Wien, <i>b</i>", "2,898·10<sup>−3</sup> m·K"],
+      ["Constante de Hubble que usaremos, <i>H</i><sub>0</sub>", "70 km/s/Mpc (los libros dan entre 67 y 73)"],
+      ["1 megapársec (Mpc) · 1 año", "3,09·10<sup>22</sup> m (≈ 3,26 millones de años luz) · 3,15·10<sup>7</sup> s"],
+      ["Masa del Sol · de la Tierra · luminosidad del Sol", "1,99·10<sup>30</sup> kg · 5,97·10<sup>24</sup> kg · 3,8·10<sup>26</sup> W"]
+    ], "q3t") +
+    "<p>Este tema es el más <b>descriptivo</b> de Física: casi todo se pregunta con «razone» o «explique». Los cálculos que caen son pocos y sencillos (Hubble, Wien, Schwarzschild, <i>E</i> = <i>mc</i>²), pero hay que dominar bien los <b>órdenes de magnitud</b> y las <b>unidades</b>.</p>" +
+    "<h5>El universo se expande: la ley de Hubble-Lemaître</h5>" +
+    "<p>En 1929 Edwin Hubble (con datos anteriores de Georges Lemaître, que ya lo había deducido en 1927 desde la relatividad general) midió la distancia y la velocidad de muchas galaxias y encontró algo asombroso: <b>casi todas se alejan de nosotros, y cuanto más lejos están, más deprisa se alejan</b>. La relación es lineal:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>v</i> = <i>H</i><sub>0</sub> · <i>d</i></div></div>" +
+    "<p>donde <i>v</i> es la velocidad de recesión, <i>d</i> la distancia y <i>H</i><sub>0</sub> la <b>constante de Hubble-Lemaître</b>. Su unidad habitual es <b>km/s por megapársec</b>: con <i>H</i><sub>0</sub> = 70 km/s/Mpc, una galaxia a 1 Mpc se aleja a 70 km/s, una a 100 Mpc a 7000 km/s y una a 1000 Mpc a 70 000 km/s. En unidades del SI, <i>H</i><sub>0</sub> = 7·10⁴ m/s / 3,09·10²² m = 2,27·10⁻¹⁸ s⁻¹: <b>una frecuencia muy pequeña</b>, es decir, el inverso de un tiempo enorme.</p>" +
+    "<h5>¿Alrededor de quién se expande? De nadie</h5>" +
+    "<p>Que todas las galaxias se alejen <b>de nosotros</b> no nos coloca en el centro. Imagina un bizcocho con pasas que crece en el horno: desde <i>cualquier</i> pasa, todas las demás se alejan, y las más lejanas lo hacen más deprisa (hay más masa de bizcocho estirándose entre medias). Lo que crece es <b>el espacio entre las galaxias</b>, no las galaxias (que las mantiene unidas la gravedad). El Big Bang <b>no fue una explosión en un punto de un espacio vacío</b>: fue el comienzo de la expansión del propio espacio, en todos sus puntos a la vez.</p>" +
+    "<h5>La edad del universo: 1/<i>H</i><sub>0</sub></h5>" +
+    "<p>Si las galaxias se alejaran a velocidad constante, la que hoy está a <i>d</i> con velocidad <i>v</i> = <i>H</i><sub>0</sub><i>d</i> habría partido de nuestro lado hace un tiempo <i>t</i> = <i>d</i>/<i>v</i> = 1/<i>H</i><sub>0</sub>, <b>igual para todas</b>. Es una estimación de la edad: 1/<i>H</i><sub>0</sub> = 3,09·10²² m / 7·10⁴ m/s = 4,41·10¹⁷ s = <b>1,40·10¹⁰ años</b> (14 000 millones de años), muy cerca de los 13 800 millones de años de los modelos precisos. Esa coincidencia es una buena señal; que no sea exacta se debe a que la expansión no ha sido a velocidad constante (frenó por la gravedad y ahora se acelera).</p>" +
+    ojo("<b>Unidades: el error clásico.</b> Para calcular 1/<i>H</i><sub>0</sub> hay que poner los megapársecs en kilómetros (o los km en Mpc) para que se «simplifiquen»: 1 Mpc = 3,09·10¹⁹ km. Si dejas km/s/Mpc y haces 1/70 obtienes «0,0143 Mpc·s/km», que no es un tiempo.") +
+    "<h5>La «tensión de Hubble»</h5>" +
+    "<p>El valor de <i>H</i><sub>0</sub> <b>no está cerrado</b>: midiendo la radiación de fondo con el satélite Planck y suponiendo el modelo estándar sale <b>≈ 67 km/s/Mpc</b>; midiendo distancias a galaxias cercanas con cefeidas y supernovas sale <b>≈ 73 km/s/Mpc</b>. Cada método dice tener errores pequeños y no coinciden: es la <b>tensión de Hubble</b>, y es uno de los problemas abiertos de la cosmología (¿errores en las medidas o física nueva?). Con 67 la edad 1/<i>H</i><sub>0</sub> sale de 14 600 millones de años y con 73 de 13 400. Por eso en la PAU te darán <i>H</i><sub>0</sub> en el enunciado: <b>usa el que te den</b>.</p>" +
+    "<p>Calcula con la calculadora: cambia la distancia y la <i>H</i><sub>0</sub> y mira cómo cambian <i>v</i>, el corrimiento al rojo <i>z</i> (de la sección siguiente) y la edad 1/<i>H</i><sub>0</sub>.</p>" +
+    w("f2_hubble")
+  );
+
+  // ---------------------------------------------------------------- 2. Evidencias
+  secciones[1] = env(
+    "<h5>Corrimiento al rojo: Doppler y expansión del espacio</h5>" +
+    "<p>En el tema 5 viste el efecto Doppler: si la fuente se aleja, la onda llega con mayor longitud de onda. Con la luz pasa lo mismo: la luz de una galaxia que se aleja llega <b>desplazada hacia el rojo</b>. Se mide con el <b>corrimiento al rojo</b> <i>z</i>:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>z</i> = (λ<sub>obs</sub> − λ<sub>emi</sub>) / λ<sub>emi</sub> &nbsp;&nbsp;⇒&nbsp;&nbsp; λ<sub>obs</sub> = λ<sub>emi</sub>·(1 + <i>z</i>)</div></div>" +
+    "<p>Se sabe cuál es λ<sub>emi</sub> porque cada elemento tiene sus <b>líneas espectrales</b> (tema 9): por ejemplo, la línea Hα del hidrógeno está en el laboratorio en 656 nm. Si en una galaxia aparece en 689 nm, <i>z</i> = 33/656 = 0,050. Para velocidades pequeñas frente a <i>c</i>, <b><i>z</i> ≈ <i>v</i>/<i>c</i></b>; si <i>v</i> se acerca a <i>c</i> hay que usar el Doppler relativista, <i>z</i> = √[(1 + β)/(1 − β)] − 1 con β = <i>v</i>/<i>c</i> (tema 8). Combinando las dos ideas: <b><i>v</i> ≈ <i>c</i>·<i>z</i> = <i>H</i><sub>0</sub>·<i>d</i></b>, de donde <i>d</i> = <i>cz</i>/<i>H</i><sub>0</sub>. Así se mide la distancia de las galaxias lejanas: ¡con un espectro!</p>" +
+    ojo("<b>Matiz importante (nivel alto).</b> En rigor, el corrimiento al rojo cosmológico <b>no es un Doppler</b> clásico: la galaxia casi no se mueve por el espacio, sino que <b>el espacio se estira mientras la luz viaja</b> y estira con él la longitud de onda: 1 + <i>z</i> = (tamaño del universo hoy)/(tamaño cuando se emitió). Para <i>z</i> pequeños el resultado coincide con el Doppler; para <i>z</i> grandes no. Si un enunciado te dice «aplica el efecto Doppler», hazlo; si te pregunta qué causa el corrimiento, di que es la expansión del espacio.") +
+    "<p>Compara con lo que ya sabes de tema 6: el corrimiento al rojo es un fenómeno ondulatorio general (cambia λ y la frecuencia <i>f</i> = <i>c</i>/λ), no una absorción de colores. Y no hay rojo «de verdad»: una galaxia con <i>z</i> = 2 emite luz azul-ultravioleta que llegará como infrarrojo.</p>" +
+    "<h5>Las tres evidencias del Big Bang</h5>" +
+    tabla(["Evidencia", "Qué se observa", "Qué dice del pasado"], [
+      ["<b>1. La expansión</b>", "Todas las galaxias lejanas se alejan, con <i>v</i> = <i>H</i><sub>0</sub><i>d</i> (corrimiento al rojo)", "Si hoy se alejan, ayer estaban más juntas: hubo un origen caliente y denso hace ≈ 13 800 millones de años"],
+      ["<b>2. El fondo cósmico de microondas</b>", "Radiación que llega de todas las direcciones con espectro de cuerpo negro a <b>2,725 K</b>, igual en todos los sitios salvo diferencias de una parte entre 10⁵", "Es la luz liberada en la recombinación (380 000 años), enfriada por la expansión"],
+      ["<b>3. Abundancia de elementos ligeros</b>", "≈ 75 % de H y ≈ 25 % de He en masa, con trazas de D y Li, en las nubes de gas más antiguas", "Coincide con lo que predice la nucleosíntesis primordial de los primeros minutos"]
+    ], "q3t") +
+    "<h5>El fondo cósmico de microondas</h5>" +
+    "<p>Durante los primeros 380 000 años el universo fue un plasma opaco: los fotones chocaban sin parar con los electrones libres. Al enfriarse hasta ≈ 3000 K se formaron átomos neutros y <b>los fotones quedaron libres</b>: fue el «primer destello» del universo. Desde entonces esa luz viaja y la expansión ha estirado su longitud de onda en un factor ≈ 1100 (por eso <i>z</i> ≈ 1100): hoy llega como <b>radiación de cuerpo negro de 2,725 K</b>. Fue predicha en 1948 (Gamow, Alpher y Herman) y descubierta por casualidad en 1964–65 por Penzias y Wilson, que buscaban la causa de un «ruido» molesto en una antena y recibieron el Nobel en 1978.</p>" +
+    "<p><b>¿Por qué microondas?</b> Con la <b>ley de Wien</b> (tema 9), λ<sub>máx</sub> · <i>T</i> = <i>b</i>: λ<sub>máx</sub> = 2,898·10⁻³ / 2,725 = <b>1,06·10⁻³ m ≈ 1 mm</b>, justo en la banda de las microondas. A 3000 K, en la recombinación, λ<sub>máx</sub> = 966 nm (infrarrojo cercano), 1100 veces menos: el factor de estiramiento. La energía de un fotón típico del fondo es <i>hc</i>/λ ≈ 1,9·10⁻²² J ≈ 1,2 meV, millones de veces menor que la de un fotón visible. Cada centímetro cúbico del espacio contiene ≈ 400 de estos fotones.</p>" +
+    ojo("<b>La temperatura del fondo sube al mirar atrás.</b> Si el universo era 1 + <i>z</i> veces más pequeño, la radiación estaba 1 + <i>z</i> veces más caliente: <i>T</i> = 2,725·(1 + <i>z</i>) K. Para <i>z</i> = 1100: 2,725·1101 ≈ 3000 K, justo la temperatura de la recombinación. No es casualidad: es la misma historia.") +
+    "<h5>Qué <i>no</i> explican (y las críticas típicas)</h5>" +
+    "<ul><li><b>«El Big Bang fue una explosión»</b>: no; fue una expansión del espacio, en todas partes a la vez, desde un estado muy denso y caliente. No hay «centro» ni «fuera».</li>" +
+    "<li><b>«El modelo dice cómo empezó todo»</b>: no. Describe bien la evolución <i>desde</i> una fracción de segundo; el instante «cero» (singularidad) está fuera del alcance de la física actual.</li>" +
+    "<li><b>«Las galaxias van más rápido que la luz»</b>: las muy lejanas tienen velocidad de recesión superior a <i>c</i>, pero no se mueven por el espacio: el espacio entre ellas se estira. La relatividad especial limita el movimiento <i>a través</i> del espacio.</li></ul>"
+  );
+
+  // ---------------------------------------------------------------- 3. Evolución y futuro
+  secciones[2] = env(
+    "<h5>De qué está hecho el universo: materia oscura y energía oscura</h5>" +
+    "<p>Hoy sabemos que la materia «normal» (la que forma las estrellas, el gas, tú y yo, descrita por el modelo estándar del tema 11) es solo un <b>≈ 5 %</b> del contenido del universo. El resto es de naturaleza desconocida:</p>" +
+    tabla(["Componente", "Porcentaje", "Qué se sabe", "Pruebas"], [
+      ["Materia ordinaria (bariónica)", "≈ 5 %", "Átomos: casi todo H y He; las estrellas son solo un 0,5 %", "Se ve y se mide"],
+      ["<b>Materia oscura</b>", "≈ 27 %", "Atrae por gravedad, pero no emite ni absorbe luz", "Curvas de rotación de galaxias, lentes gravitacionales, cúmulos, fondo de microondas"],
+      ["<b>Energía oscura</b>", "≈ 68 %", "Hace que la expansión se <b>acelere</b>; su densidad se mantiene casi constante al expandirse", "Supernovas lejanas (1998; Nobel 2011) y fondo de microondas"]
+    ], "q3t") +
+    "<p><b>La prueba de la materia oscura que más cae</b> (enlaza con los temas 1 y 2): en una galaxia, las estrellas del borde giran con velocidad orbital <i>v</i> = √(<i>GM</i>/<i>r</i>) (tema 2), así que si casi toda la masa estuviera en el centro luminoso, <i>v</i> debería <b>disminuir</b> al alejarse. Se observa que <b>se mantiene casi constante</b>: hay mucha más masa de la que se ve, repartida en un halo que no emite luz. Otra prueba: la luz de galaxias lejanas se curva más de lo que corresponde a la masa visible de los cúmulos que atraviesa.</p>" +
+    ojo("<b>«Oscura» no es «negra».</b> La materia oscura no es gas frío ni agujeros negros normales: es algo que <b>no interacciona con la luz</b> (ni electromagnéticamente) y solo se nota por su gravedad. Y la energía oscura no es materia oscura: una <b>atrae</b> (frena la expansión) y la otra <b>repele</b> (la acelera).") +
+    "<h5>El futuro</h5>" +
+    "<p>Con la energía oscura dominando, el escenario más probable es una <b>expansión acelerada para siempre</b>: las galaxias lejanas se alejarán tanto que dejarán de ser visibles; las estrellas se irán apagando (dentro de ≈ 10¹⁴ años) y el universo se hará frío, oscuro y vacío. Alternativas teóricas, hoy poco probables según los datos: un «Big Crunch» (si la gravedad acabara frenando y revirtiendo la expansión) o un «Big Rip» (si la energía oscura creciera). Lo que es seguro es que depende de la <b>naturaleza de la energía oscura</b>, que se sigue investigando.</p>"
+  );
+
+  // ---------------------------------------------------------------- nuevas
+  var nuevas = [];
+
+  nuevas.push({ h: "4. Cronología del universo", html: env(
+    "<p>Para ordenar la historia del universo conviene usar una escala <b>logarítmica</b>: pasan 10⁻⁴³ s del primer instante al último segundo antes de la nucleosíntesis, pero 4·10¹⁷ s hasta hoy. En cada etapa mandan procesos distintos y a un <b>enfriamiento</b> casi continuo: al expandirse, la temperatura baja (≈ ∝ 1/√<i>t</i> mientras domina la radiación) y la energía típica de las partículas, <i>k</i><sub>B</sub><i>T</i>, deja de ser suficiente para ciertos procesos.</p>" +
+    tabla(["Cuándo", "Temperatura", "Qué pasa"], [
+      ["&lt; 10⁻⁴³ s (era de Planck)", "&gt; 10³² K", "Límite de la física actual: no hay teoría cuántica de la gravedad."],
+      ["10⁻³⁶ – 10⁻³² s", "≈ 10²⁸ K", "<b>Inflación</b>: expansión brutal (≥ 10²⁶ veces)."],
+      ["10⁻¹² s", "≈ 10¹⁵ K", "Se separan la electromagnética y la débil (Higgs). Cuatro interacciones."],
+      ["10⁻⁵ s", "≈ 10¹² K", "<b>Quarks → hadrones</b>: se forman protones y neutrones."],
+      ["1 s – 3 min", "10¹⁰ – 10⁹ K", "<b>Nucleosíntesis primordial</b>: núcleos de H, D, He y Li."],
+      ["380 000 años (1,2·10¹³ s)", "≈ 3000 K", "<b>Recombinación</b>: átomos neutros; la luz se libera (fondo de microondas)."],
+      ["≈ 100–200 millones de años", "≈ 50 K", "Edades oscuras terminan: <b>primeras estrellas</b> y galaxias."],
+      ["≈ 9000 millones de años", "≈ 4 K", "Nacen el Sol y el sistema solar (hace 4600 millones de años)."],
+      ["13 800 millones de años (4,35·10¹⁷ s)", "2,725 K", "Hoy: galaxias, vida y expansión acelerada por la energía oscura."]
+    ], "q3t") +
+    "<p>Recorre la línea del tiempo con el deslizador: te dice en qué era estás, la temperatura aproximada, la energía típica de las partículas y cuántas de las cuatro interacciones ya están separadas.</p>" +
+    w("f2_cronologia") +
+    ojo("<b>Tres precauciones.</b> (1) Las cifras de las primeras fracciones de segundo son <b>hipótesis</b> (inflación, gran unificación): no se han podido comprobar en el laboratorio. (2) Hay desfases entre libros (10⁻³⁶ o 10⁻³⁵ s…): importa el orden y la idea, no la cifra exacta; en la PAU puntúa el <b>orden correcto</b> de los hitos. (3) «Hace 13 800 millones de años» es la <b>edad del universo</b>, no el tamaño ni la distancia a nada: el universo observable mide ≈ 46 000 millones de años luz de radio, mayor que 13 800, precisamente porque el espacio se ha estirado mientras la luz viajaba.")
+  ) });
+
+  nuevas.push({ h: "5. Las interacciones se van separando", html: env(
+    "<p>En el tema 11 viste que hay cuatro interacciones con intensidades muy distintas. En el universo primitivo, con energías enormes, <b>no eran distintas</b>: eran aspectos de una sola fuerza. Al enfriarse el universo cada una se fue «congelando» y separando de las demás, igual que el agua líquida homogénea forma, al enfriarse, hielo con estructura propia (una <b>transición de fase</b>).</p>" +
+    "<p>La temperatura y la energía se relacionan con la constante de Boltzmann: <b><i>E</i> ≈ <i>k</i><sub>B</sub><i>T</i></b>. Para pasar de kelvin a eV: <i>T</i> = 10¹⁰ K ⇒ <i>E</i> = 1,38·10⁻²³·10¹⁰ = 1,38·10⁻¹³ J = 0,86 MeV. A la inversa, 100 GeV = 1,6·10⁻⁸ J ⇒ <i>T</i> = <i>E</i>/<i>k</i><sub>B</sub> = 1,2·10¹⁵ K. Un acelerador como el LHC (tema 11) logra choques equivalentes a las energías de hace 10⁻¹² s: por eso se llama «máquina del tiempo» a un acelerador.</p>" +
+    tabla(["Cuándo (t)", "Energía", "Qué se separa", "Quedan unidas"], [
+      ["&lt; 10⁻⁴³ s", "&gt; 10¹⁹ GeV", "—", "Las cuatro (hipótesis)"],
+      ["≈ 10⁻⁴³ s", "≈ 10¹⁹ GeV", "<b>Gravedad</b>", "Fuerte + débil + electromagnética (gran unificación)"],
+      ["≈ 10⁻³⁶ s", "≈ 10¹⁶ GeV", "<b>Fuerte</b>", "Débil + electromagnética = electrodébil"],
+      ["≈ 10⁻¹² s", "≈ 100 GeV", "<b>Débil</b> y <b>electromagnética</b> (mecanismo de Higgs)", "—"],
+      ["≈ 10⁻⁵ s", "≈ 150 MeV", "No es una interacción nueva: los quarks quedan <b>confinados</b> en hadrones por la fuerte", "—"]
+    ], "q3t") +
+    "<p>La separación electrodébil es la única confirmada en el laboratorio: en 1983 el CERN descubrió los bosones W y Z (≈ 80 y 91 GeV/<i>c</i>²) y el Higgs (2012) completa la historia. La <b>gran unificación</b> y la unificación con la gravedad siguen siendo hipótesis. El orden de separación a recordar para la PAU es: <b>gravedad → fuerte → (débil y electromagnética)</b>.</p>" +
+    ojo("<b>Ojo con la confusión de siempre:</b> «las cuatro fuerzas estaban unificadas» no significa que fueran iguales ahora; significa que a esas energías no se distinguen. Hoy son tan distintas (la gravitatoria es 10³⁶ veces más débil que la eléctrica entre dos protones, tema 11) porque los mediadores W y Z tienen masa y la fuerte se confina.")
+  ) });
+
+  nuevas.push({ h: "6. Nucleosíntesis primordial y recombinación", html: env(
+    "<h5>Los primeros núcleos (1 s – 3 min)</h5>" +
+    "<p>Cuando el universo tenía menos de 1 s había protones y neutrones en equilibrio. Como el neutrón es un poco más pesado que el protón (tema 11), al enfriarse había <b>más protones que neutrones</b>: cuando comenzó la formación de núcleos, la proporción era ≈ <b>1 neutrón por cada 7 protones</b> (los neutrones libres también se desintegran, n → p + e⁻ + ν̄ₑ, con vida media de ≈ 15 min, tema 10). Al bajar a ≈ 10⁹ K, los neutrones se unen a protones y forman deuterio y, finalmente, helio-4; casi todos los neutrones acaban dentro de núcleos de helio.</p>" +
+    "<p><b>Cuenta clave:</b> con 2 neutrones por cada 14 protones, los 2 neutrones se unen con 2 protones y forman 1 núcleo de He-4 (4 nucleones). Quedan 12 protones libres, es decir, núcleos de H. Masa total ∝ 16 nucleones, de los cuales 4 están en helio: fracción de masa de helio = 4/16 = <b>25 %</b>, y el 75 % restante es hidrógeno. ¡Y es lo que se observa!, con trazas de deuterio y litio. No hay elementos más pesados porque no existen núcleos estables de masa 5 ni 8, que bloquean el camino, y cuando se podría seguir ya hace demasiado frío y el universo se ha expandido demasiado (la densidad es baja).</p>" +
+    "<p>Todo lo que hay en la Tierra de carbono, oxígeno, hierro… <b>no</b> viene del Big Bang: lo fabricaron las estrellas (sección 7).</p>" +
+    "<h5>La recombinación (380 000 años)</h5>" +
+    "<p>Tras la nucleosíntesis el universo es un plasma de núcleos (p y He), electrones y fotones. Mientras haya electrones libres, los fotones chocan con ellos y no pueden viajar lejos: <b>opaco</b>. Cuando la temperatura baja a ≈ 3000 K, los electrones se unen a los núcleos formando <b>átomos neutros</b> (se llama «recombinación», aunque es la primera vez que se combinan) y la luz, sin nada con qué chocar, queda libre: el universo se vuelve <b>transparente</b>. Esa luz es la que llega hoy como fondo de microondas (<i>z</i> ≈ 1100).</p>" +
+    ojo("<b>¿Por qué a 3000 K y no a 13,6 eV?</b> La energía de ionización del hidrógeno es 13,6 eV, que equivale a <i>T</i> ≈ 1,6·10⁵ K. Pero hay <b>mil millones de fotones por cada átomo</b>, y basta con que una pequeña fracción de la cola de alta energía de los fotones pueda ionizar para impedir los átomos; por eso hay que enfriar hasta ≈ 3000 K. En la PAU basta con saber que ocurre a ≈ 3000 K, 380 000 años.")
+  ) });
+
+  nuevas.push({ h: "7. Las estrellas: nacimiento, vida y nucleosíntesis estelar", html: env(
+    "<p>Las nubes de gas (casi todo H y He) se contraen por gravedad (tema 2); al contraerse se calientan. Cuando el núcleo alcanza ≈ 10⁷ K, los protones vencen la repulsión eléctrica (tema 3) y empieza la <b>fusión nuclear</b> (tema 10): nace una estrella. Mientras dure el combustible, la <b>presión</b> de la fusión equilibra la gravedad y la estrella es estable: es la <b>secuencia principal</b>, donde pasa el 90 % de su vida.</p>" +
+    "<h5>La fusión del hidrógeno</h5>" +
+    "<p>En el Sol se fusionan 4 protones en un núcleo de helio (cadena protón-protón): 4 ¹H → ⁴He + 2 e⁺ + 2 νₑ + energía. Con masas atómicas: 4·1,0073 u − 4,0015 u = 0,0277 u, y 0,0277 u · 931,5 MeV/u = <b>25,8 MeV</b> por reacción (≈ 0,7 % de la masa se convierte en energía). El Sol tiene una luminosidad de 3,8·10²⁶ W, así que cada segundo convierte en energía <i>m</i> = <i>L</i>/<i>c</i>² = 3,8·10²⁶/9·10¹⁶ = <b>4,2·10⁹ kg</b> (¡4 millones de toneladas por segundo!) y fusiona ≈ 9·10³⁷ núcleos de helio. Aun así, el Sol dura ≈ 10 000 millones de años porque su masa es enorme (2·10³⁰ kg).</p>" +
+    "<h5>Cuanto más masiva, menos vive</h5>" +
+    "<p>Una estrella más masiva tiene más combustible, pero lo gasta mucho más deprisa: su luminosidad crece como <i>L</i> ∝ <i>M</i>³ʼ⁵ y su vida como <i>t</i> ≈ <i>M</i>/<i>L</i>, es decir, <b><i>t</i> ≈ 10¹⁰ años · (<i>M</i>/<i>M</i><sub>☉</sub>)<sup>−2,5</sup></b> (modelo sencillo, válido como orden de magnitud). Una estrella 10 veces más masiva que el Sol vive ≈ 30 millones de años; una de 0,2 <i>M</i><sub>☉</sub> (enana roja), billones de años.</p>" +
+    "<h5>Cómo termina</h5>" +
+    tabla(["Masa inicial", "Fusión", "Final"], [
+      ["&lt; 0,08 <i>M</i><sub>☉</sub>", "No llega a fusionar H", "Enana marrón"],
+      ["0,08 – 8 <i>M</i><sub>☉</sub> (el Sol)", "H → He y, al final, He → C y O", "Gigante roja → nebulosa planetaria + <b>enana blanca</b>"],
+      ["8 – 25 <i>M</i><sub>☉</sub>", "Sigue: C, Ne, O, Si… hasta el <b>hierro</b>", "<b>Supernova</b> + <b>estrella de neutrones</b>"],
+      ["&gt; 25 <i>M</i><sub>☉</sub> (aprox.)", "Igual, muy deprisa", "Supernova + <b>agujero negro</b>"]
+    ], "q3t") +
+    "<h5>¿Por qué se detiene en el hierro?</h5>" +
+    "<p>Recuerda la <b>curva de energía de enlace por nucleón</b> del tema 10: sube desde el hidrógeno hasta un máximo en el <b>hierro-56 (≈ 8,8 MeV por nucleón)</b> y baja lentamente después. Fusionar núcleos más ligeros que el hierro <b>libera</b> energía (la masa del producto es menor, tema 8); fusionar hierro <b>consume</b> energía. Cuando el núcleo de una estrella masiva se llena de hierro ya no puede producir energía que sostenga la presión, y se hunde en menos de un segundo: el rebote es la <b>supernova</b>. En ella y en la <b>fusión de estrellas de neutrones</b> se fabrican, con muchos neutrones, los elementos más pesados que el hierro (oro, plata, uranio).</p>" +
+    ojo("<b>Somos polvo de estrellas.</b> El hidrógeno de tu cuerpo viene del Big Bang; el carbono, el oxígeno, el calcio y el hierro, de estrellas que vivieron y murieron antes del Sol y esparcieron esos elementos al explotar. Es el sentido físico de la frase de Carl Sagan: «somos material estelar».") +
+    "<p>Mueve la masa y mira la vida, la luminosidad y el final de la estrella:</p>" +
+    w("f2_estrellas")
+  ) });
+
+  nuevas.push({ h: "8. Agujeros negros y ondas gravitacionales", html: env(
+    "<h5>Agujeros negros</h5>" +
+    "<p>Un <b>agujero negro</b> es una región del espacio donde la gravedad es tan intensa que <b>ni la luz puede escapar</b>. Se forma cuando una masa <i>M</i> se comprime dentro de su <b>radio de Schwarzschild</b>:</p>" +
+    "<div class='formula-wrap'><div class='formula'><i>R</i><sub>s</sub> = 2<i>GM</i> / <i>c</i>²</div></div>" +
+    "<p>Se deduce igualando la velocidad de escape del tema 2, <i>v</i><sub>esc</sub> = √(2<i>GM</i>/<i>R</i>), con <i>c</i> (el cálculo exacto lo da la relatividad general, pero el resultado coincide). Para el Sol, <i>R</i><sub>s</sub> = 2·6,67·10⁻¹¹·1,99·10³⁰/(9·10¹⁶) ≈ <b>2,95 km</b>; para la Tierra, <b>8,8 mm</b> (¡una canica!). La superficie esférica de radio <i>R</i><sub>s</sub> se llama <b>horizonte de sucesos</b>: lo que lo cruza no vuelve. En el centro, la relatividad general predice una <b>singularidad</b> (densidad enorme) que no sabemos describir.</p>" +
+    "<p><b>Tipos:</b> de <b>masa estelar</b> (5–100 <i>M</i><sub>☉</sub>), restos de estrellas muy masivas; <b>supermasivos</b> (10⁶–10¹⁰ <i>M</i><sub>☉</sub>) en el centro de casi todas las galaxias: el de la Vía Láctea (Sgr A*) tiene 4·10⁶ <i>M</i><sub>☉</sub> y <i>R</i><sub>s</sub> ≈ 1,2·10¹⁰ m. En 2019 se obtuvo la primera «imagen» de la sombra de uno (M87*, de 6,5·10⁹ <i>M</i><sub>☉</sub>) y en 2022 la de Sgr A*. Los agujeros negros no se ven, pero se detectan por su efecto: las órbitas de las estrellas cercanas y el gas que cae a ellos, que se calienta y emite rayos X.</p>" +
+    ojo("<b>Un agujero negro no es una aspiradora cósmica.</b> A distancia grande, su campo gravitatorio es el de cualquier otra masa igual (tema 1): si el Sol se sustituyera por un agujero negro de 1 <i>M</i><sub>☉</sub>, la Tierra seguiría en su órbita (sin luz ni calor, eso sí). Solo cerca del horizonte la gravedad se vuelve extrema. Y el Sol <b>nunca</b> será un agujero negro: no tiene masa suficiente, acabará como enana blanca.") +
+    "<p>Prueba con objetos conocidos para sentir el orden de magnitud: desde la Tierra hasta M87*:</p>" +
+    w("f2_agujero") +
+    "<h5>Ondas gravitacionales</h5>" +
+    "<p>Einstein predijo en 1916 que cuando una masa se acelera (como cuando dos agujeros negros se orbitan y se fusionan) se emiten <b>ondas gravitacionales</b>: pequeñísimas <b>deformaciones del propio espacio-tiempo</b> que viajan a la velocidad de la luz (enlaza con las ondas del tema 5). El 14 de septiembre de 2015 el detector <b>LIGO</b> (EE. UU.) registró la primera, <b>GW150914</b>, producida hace 1300 millones de años por la fusión de dos agujeros negros de ≈ 36 y 29 <i>M</i><sub>☉</sub>. El resultado fue uno de ≈ 62 <i>M</i><sub>☉</sub>: faltaban ≈ 3 <i>M</i><sub>☉</sub> que se emitieron como ondas, con <i>E</i> = <i>mc</i>² = 3·1,99·10³⁰·9·10¹⁶ ≈ <b>5,4·10⁴⁷ J</b> en una fracción de segundo (más potencia que toda la luz de las estrellas del universo visible juntas).</p>" +
+    "<p>La deformación que produce la onda al llegar a la Tierra es ridícula: Δ<i>L</i>/<i>L</i> ≈ 10⁻²¹ (como cambiar la distancia a la estrella más cercana, a 4 años luz, en el grosor de un cabello; en los 4 km de un brazo de LIGO son 4·10⁻¹⁸ m). Se mide con un <b>interferómetro de Michelson</b> de brazos de 4 km (tema 7): la onda alarga un brazo y acorta el otro, y cambia la figura de interferencia. Weiss, Thorne y Barish recibieron el Nobel en 2017. Las ondas gravitacionales abren una <b>nueva ventana</b> a un universo que no emite luz (agujeros negros y estrellas de neutrones que se fusionan), con el mismo papel que tuvo el telescopio.</p>"
+  ) });
+
+  nuevas.push({ h: "9. Problema PAU 1: la ley de Hubble y la edad del universo", html: env(
+    ejemplo("Problema 1 · una galaxia lejana", "En el espectro de una galaxia, la línea Hα del hidrógeno, que en el laboratorio tiene λ = 656 nm, se observa en 689 nm. Datos: <i>c</i> = 3·10⁸ m/s; <i>H</i><sub>0</sub> = 70 km/s/Mpc; 1 Mpc = 3,09·10²² m; 1 año = 3,15·10⁷ s. a) Calcula el corrimiento al rojo <i>z</i> y la velocidad de recesión. b) ¿A qué distancia está? c) Estima la edad del universo con 1/<i>H</i><sub>0</sub>. d) Explica qué ocurriría si <i>H</i><sub>0</sub> fuese 73 km/s/Mpc.", [
+      "<b>a) Corrimiento al rojo.</b> <i>z</i> = (λ<sub>obs</sub> − λ<sub>emi</sub>)/λ<sub>emi</sub> = (689 − 656)/656 = <b>0,0503</b>. Como <i>z</i> ≪ 1: <i>v</i> ≈ <i>cz</i> = 3·10⁸·0,0503 = 1,51·10⁷ m/s = <b>15 100 km/s</b> (≈ 5 % de <i>c</i>).",
+      "<b>b) Distancia.</b> Ley de Hubble: <i>d</i> = <i>v</i>/<i>H</i><sub>0</sub> = 15 100 km/s / 70 km/s/Mpc = <b>216 Mpc</b>. En metros: 216·3,09·10²² = 6,7·10²⁴ m, unos 700 millones de años luz (216 · 3,26).",
+      "<b>c) Edad.</b> 1/<i>H</i><sub>0</sub> = 3,09·10²² m / (7·10⁴ m/s) = 4,41·10¹⁷ s; dividido entre 3,15·10⁷ s/año: <b>1,40·10¹⁰ años</b> (14 000 millones de años).",
+      "<b>d) Con 73.</b> Más expansión por unidad de distancia, menos tiempo de viaje: 1/73 → 1,34·10¹⁰ años, y la misma galaxia tendría <i>d</i> = 15 100/73 = 207 Mpc. Cuanto mayor sea <i>H</i><sub>0</sub>, más joven y más compacto sale el universo.",
+      "<b>Interpretación:</b> la luz de esa galaxia salió hace ≈ 700 millones de años (cuando en la Tierra aparecían los primeros animales pluricelulares) y llega desplazada solo 33 nm hacia el rojo: <i>z</i> pequeño, fórmulas sencillas válidas."
+    ]) +
+    "<p><b>Truco para la PAU:</b> escribe siempre <i>H</i><sub>0</sub> en km/s/Mpc cuando te piden distancias y en s⁻¹ (pasando Mpc a m) cuando te piden la edad.</p>"
+  ) });
+
+  nuevas.push({ h: "10. Problema PAU 2: el fondo cósmico de microondas", html: env(
+    ejemplo("Problema 2 · luz fósil", "El fondo cósmico de microondas se comporta como un cuerpo negro de 2,725 K. Datos: <i>b</i> = 2,898·10⁻³ m·K; <i>h</i> = 6,63·10⁻³⁴ J·s; <i>c</i> = 3·10⁸ m/s. a) Calcula la longitud de onda del máximo de emisión y su frecuencia. b) Calcula la energía de un fotón de esa longitud de onda. c) En la recombinación la temperatura era de 3000 K: ¿cuál era λ<sub>máx</sub> y cuánto se ha estirado el universo desde entonces?", [
+      "<b>a) Ley de Wien:</b> λ<sub>máx</sub> = <i>b</i>/<i>T</i> = 2,898·10⁻³ / 2,725 = <b>1,06·10⁻³ m</b> (1,06 mm: microondas). Frecuencia: <i>f</i> = <i>c</i>/λ = 3·10⁸ / 1,063·10⁻³ = <b>2,82·10¹¹ Hz</b> (282 GHz).",
+      "<b>b) Energía:</b> <i>E</i> = <i>hf</i> = 6,63·10⁻³⁴·2,82·10¹¹ = <b>1,87·10⁻²² J</b>, es decir, 1,87·10⁻²²/1,6·10⁻¹⁹ = 1,17·10⁻³ eV ≈ 1,2 meV.",
+      "<b>c) En la recombinación:</b> λ<sub>máx</sub> = 2,898·10⁻³/3000 = <b>9,66·10⁻⁷ m</b> (966 nm, infrarrojo cercano). El factor de estiramiento es 1 + <i>z</i> = λ<sub>hoy</sub>/λ<sub>entonces</sub> = 1,063·10⁻³ / 9,66·10⁻⁷ = <b>1100</b> (el mismo que <i>T</i><sub>entonces</sub>/<i>T</i><sub>hoy</sub> = 3000/2,725 = 1101): el universo es hoy ≈ 1100 veces más grande.",
+      "<b>Interpretación:</b> la luz que salió en el infrarrojo cercano llega hoy como microondas porque la expansión ha estirado su longitud de onda 1100 veces. Es la imagen del universo a los 380 000 años."
+    ])
+  ) });
+
+  nuevas.push({ h: "11. Problema PAU 3: un agujero negro y una onda gravitacional", html: env(
+    ejemplo("Problema 3 · de una estrella a un agujero negro", "Una estrella de 30 <i>M</i><sub>☉</sub> colapsa y forma un agujero negro. Datos: <i>M</i><sub>☉</sub> = 1,99·10³⁰ kg; <i>G</i> = 6,67·10⁻¹¹ N·m²/kg²; <i>c</i> = 3·10⁸ m/s. a) Calcula su radio de Schwarzschild. b) Calcula la densidad media dentro del horizonte y compárala con la del agua (10³ kg/m³). c) Dos agujeros negros se fusionan y convierten 3 <i>M</i><sub>☉</sub> en ondas gravitacionales: ¿qué energía se radia?", [
+      "<b>a)</b> <i>M</i> = 30·1,99·10³⁰ = 5,97·10³¹ kg. <i>R</i><sub>s</sub> = 2<i>GM</i>/<i>c</i>² = 2·6,67·10⁻¹¹·5,97·10³¹ / (9·10¹⁶) = <b>8,85·10⁴ m ≈ 88,5 km</b>.",
+      "<b>b)</b> Volumen: (4/3)π<i>R</i><sub>s</sub>³ = 4,19·(8,85·10⁴)³ = 2,90·10¹⁵ m³. Densidad: 5,97·10³¹ / 2,90·10¹⁵ = <b>2,06·10¹⁶ kg/m³</b>, unos 2·10¹³ veces la del agua (una cucharadita de café pesaría ≈ 10¹¹ kg).",
+      "<b>c)</b> <i>E</i> = <i>mc</i>² = 3·1,99·10³⁰·(3·10⁸)² = <b>5,37·10⁴⁷ J</b>.",
+      "<b>Interpretación:</b> una estrella de 30 veces la masa del Sol cabría en una ciudad grande si fuera un agujero negro. Y en la fusión una parte pequeña (≈ 5 %) de la masa de los dos agujeros se irradia en forma de ondas gravitacionales: <i>E</i> = <i>mc</i>² a escala astronómica."
+    ]) +
+    "<p><b>Truco para la PAU:</b> memoriza <b><i>R</i><sub>s</sub> ≈ 3 km por cada masa solar</b>. Con eso, 30 <i>M</i><sub>☉</sub> → 90 km, y comprobarás que el resultado tiene el orden de magnitud correcto.</p>"
+  ) });
+
+  nuevas.push({ h: "12. Cómo se pregunta en la PAU y cómo responder", html: env(
+    "<p>En Madrid este tema aparece como <b>cuestión teórica corta</b> («razone», «explique», «cite»), a veces con un cálculo sencillo:</p>" +
+    "<ul><li><b>Evidencias del Big Bang</b>: «cite y explique dos evidencias experimentales de la expansión del universo».</li>" +
+    "<li><b>Hubble</b>: calcular velocidad o distancia con <i>v</i> = <i>H</i><sub>0</sub><i>d</i>, o la edad ≈ 1/<i>H</i><sub>0</sub>; explicar el corrimiento al rojo.</li>" +
+    "<li><b>Fondo de microondas</b>: temperatura, origen (380 000 años) y por qué está en microondas (Wien).</li>" +
+    "<li><b>Cronología</b>: ordenar hitos y decir cuándo se separan las interacciones.</li>" +
+    "<li><b>Materia y energía oscuras</b>: qué son y qué pruebas hay.</li>" +
+    "<li><b>Estrellas y agujeros negros</b>: nucleosíntesis hasta el hierro, <i>R</i><sub>s</sub> = 2<i>GM</i>/<i>c</i>² y ondas gravitacionales.</li></ul>" +
+    ojo("<b>Plantilla para «razone»:</b> 1) enuncia la ley o la observación (v = H₀d, z, Wien…); 2) dilo con tus palabras y la causa física (el espacio se estira, la luz se enfría…); 3) da una cifra con unidades (13 800 millones de años, 2,7 K, 380 000 años, 75 %/25 %); 4) conecta con otro tema (Doppler del tema 5, Wien del tema 9, fusión del tema 10, interacciones del tema 11).") +
+    "<p>Practica con un test de diez preguntas, otro de «¿qué falla aquí?» con errores de examen y tarjetas con lo esencial.</p>" +
+    w("quiz", "quiz1") + w("quiz", "errores") + w("tarjetas", "tj1")
+  ) });
+
+  B.parte.fis12a = { secciones: secciones, nuevas: nuevas };
+})(typeof window !== "undefined" ? window : this);
+
+/* ============================================================
+   Física II · ampliaciones · Tema 12 (parte B): Historia del universo
+   Ficha de un vistazo, datos de actividades, ejercicios, lámina y registro.
+   Constantes: c = 3·10⁸ m/s; G = 6,67·10⁻¹¹; h = 6,63·10⁻³⁴; e = 1,6·10⁻¹⁹; k_B = 1,38·10⁻²³; b = 2,898·10⁻³ m·K;
+   H₀ = 70 km/s/Mpc; 1 Mpc = 3,09·10²² m; 1 año = 3,15·10⁷ s; M☉ = 1,99·10³⁰ kg; M⊕ = 5,97·10²⁴ kg.
+   Cada ejercicio tiene UNA respuesta correcta y las cifras las recalcula herramientas/verificar_fisica2_t12.py.
+   ============================================================ */
+(function (global) {
+  "use strict";
+  var B = global.BACHI, H = B.h;
+  function w(n, ref) { return H.w(n, ref && "fisica2/t12/" + ref); }
+  function env(h) { return "<div class='mv q3f'>" + h + "</div>"; }
+
+  var resumen = [
+    "<b>Hubble-Lemaître</b>: <i>v</i> = <i>H</i><sub>0</sub>·<i>d</i> (km/s/Mpc). Las galaxias lejanas se alejan más deprisa porque <b>el espacio se expande</b> (sin centro). Edad ≈ 1/<i>H</i><sub>0</sub> ≈ 14 000 millones de años. <i>H</i><sub>0</sub> = 67 (Planck) o 73 (cefeidas): tensión de Hubble.",
+    "<b>Corrimiento al rojo</b>: <i>z</i> = (λ<sub>obs</sub> − λ<sub>emi</sub>)/λ<sub>emi</sub>; <i>z</i> ≈ <i>v</i>/<i>c</i> si <i>v</i> ≪ <i>c</i>. Doppler (temas 5 y 8) para <i>z</i> pequeño; en rigor, estiramiento del espacio.",
+    "<b>Tres evidencias</b>: expansión (z), <b>fondo cósmico de microondas</b> (2,725 K; λ<sub>máx</sub> = <i>b</i>/<i>T</i> ≈ 1 mm; luz de la recombinación a 380 000 años, <i>z</i> ≈ 1100) y abundancia de elementos ligeros (75 % H, 25 % He).",
+    "<b>Cronología</b>: Planck (10⁻⁴³ s) → inflación (10⁻³⁶–10⁻³² s) → electrodébil se separa (10⁻¹² s) → quarks→hadrones (10⁻⁵ s) → nucleosíntesis (1 s–3 min) → recombinación (380 000 años, 3000 K) → primeras estrellas (100–200 millones de años). Las interacciones se separan: gravedad → fuerte → débil y electromagnética.",
+    "<b>Contenido</b>: ≈ 5 % materia ordinaria, ≈ 27 % materia oscura (atrae; curvas de rotación), ≈ 68 % energía oscura (acelera la expansión).",
+    "<b>Estrellas</b>: fusión de H (25,8 MeV por He), vida <i>t</i> ≈ 10¹⁰ años·<i>M</i>⁻²ʼ⁵; la fusión libera energía hasta el hierro (máximo de B/A). Masivas → supernova + estrella de neutrones o agujero negro. <b>Agujero negro</b>: <i>R</i><sub>s</sub> = 2<i>GM</i>/<i>c</i>² (≈ 3 km por <i>M</i><sub>☉</sub>). <b>Ondas gravitacionales</b>: LIGO, 14-9-2015."
+  ];
+
+  var vistazo = {
+    titulo: "Historia del universo",
+    autores: [
+      { n: "Qué estudia", f: "origen, evolución y contenido del universo, de las estrellas a los agujeros negros", l: "z · H₀ (km/s/Mpc) · T (K) · λ (nm, mm) · t (s, años) · M (M☉)" },
+      { n: "Lemaître / Hubble", f: "1927 / 1929", l: "ley de la expansión: v = H₀·d" },
+      { n: "Penzias y Wilson", f: "1964–65", l: "descubren el fondo cósmico de microondas (2,7 K)" },
+      { n: "Supernovas lejanas / LIGO", f: "1998 / 2015", l: "expansión acelerada (energía oscura) / primera onda gravitacional" }
+    ],
+    obras: ["H₀ ≈ 70 km/s/Mpc", "1 Mpc = 3,09·10²² m", "T<sub>CMB</sub> = 2,725 K", "13 800 millones de años"],
+    bloques: [
+      { t: "La expansión", frases: ["<b>v = H₀·d</b>: más lejos, más deprisa.", "El <b>espacio</b> se estira: no hay centro ni explosión.", "Edad ≈ 1/H₀ ≈ 14 000 millones de años."],
+        tabla: { cab: ["H₀ (km/s/Mpc)", "1/H₀"], filas: [["67 (Planck)", "1,46·10¹⁰ años"], ["70", "1,40·10¹⁰ años"], ["73 (cefeidas)", "1,34·10¹⁰ años"]] } },
+      { t: "Corrimiento al rojo", frases: ["<b>z = (λ_obs − λ_emi)/λ_emi</b>.", "z ≈ v/c si v ≪ c; luego Doppler relativista.", "Hα: 656 nm → 689 nm ⇒ z = 0,05, v = 15 100 km/s."] },
+      { t: "Tres evidencias", frases: ["Expansión de las galaxias (z).", "Fondo cósmico de microondas.", "Abundancia: 75 % H y 25 % He."],
+        tabla: { cab: ["Fondo de microondas", "Valor"], filas: [["temperatura hoy", "2,725 K"], ["λ máx (Wien)", "1,06 mm"], ["emitido a / z", "3000 K / ≈ 1100"]] } },
+      { t: "Cronología", frases: ["Las interacciones se separan al enfriarse: gravedad → fuerte → débil y electromagnética.", "<b>Nucleosíntesis</b> (1 s–3 min): H y He.", "<b>Recombinación</b> (380 000 años): la luz queda libre."],
+        tabla: { cab: ["Tiempo", "Hito"], filas: [["10⁻⁴³ s", "Planck; se separa la gravedad"], ["10⁻³⁶ – 10⁻³² s", "inflación"], ["10⁻¹² s", "débil y electromagnética se separan"], ["10⁻⁵ s", "quarks → hadrones"], ["380 000 años", "recombinación (3000 K)"]] } },
+      { t: "Materia y energía oscuras", frases: ["Materia oscura (27 %): <b>atrae</b>; curvas de rotación planas.", "Energía oscura (68 %): <b>acelera</b> la expansión.", "Materia ordinaria: solo ≈ 5 %."],
+        tabla: { cab: ["Componente", "%"], filas: [["ordinaria", "≈ 5"], ["materia oscura", "≈ 27"], ["energía oscura", "≈ 68"]] } },
+      { t: "Estrellas y agujeros negros", frases: ["Fusión hasta el <b>hierro</b> (máximo de B/A, tema 10).", "<i>t</i> ≈ 10¹⁰ años·(M/M☉)⁻²ʼ⁵: más masa, menos vida.", "<b>R_s = 2GM/c²</b>; ondas gravitacionales (LIGO, 2015)."],
+        tabla: { cab: ["Masa", "Final"], filas: [["&lt; 8 M☉", "enana blanca"], ["8–25 M☉", "supernova + estrella de neutrones"], ["&gt; 25 M☉", "supernova + agujero negro"]] } }
+    ],
+    resumen: [
+      "<b>v = H₀·d</b> y edad ≈ <b>1/H₀</b> (pasa Mpc a km y s a años).",
+      "Fondo de microondas: <b>2,725 K</b>, λ<sub>máx</sub> = <i>b</i>/<i>T</i> ≈ 1 mm; liberado a 380 000 años.",
+      "Nucleosíntesis: 1 neutrón por 7 protones → <b>25 % de He</b> en masa.",
+      "<b>R<sub>s</sub> = 2GM/c²</b> ≈ 3 km por masa solar; la fusión se detiene en el <b>hierro</b>."
+    ],
+    conecta: [
+      { con: "Temas 1 y 2 (gravitación):", rel: "formación de estrellas, velocidad de escape y órbitas (materia oscura)." },
+      { con: "Tema 5 y 8 (ondas y relatividad):", rel: "efecto Doppler, corrimiento al rojo y ondas gravitacionales; E = mc²." },
+      { con: "Tema 9 (cuántica):", rel: "ley de Wien y cuerpo negro del fondo de microondas; líneas espectrales." },
+      { con: "Temas 10 y 11 (nuclear y partículas):", rel: "fusión y curva B/A; separación de las interacciones y Higgs." },
+      { con: "Física y Química I:", rel: "espectros, átomo e isótopos (H, D, He)." }
+    ],
+    claves: [
+      ["Ley de Hubble-Lemaître", "v = H₀·d: la velocidad de recesión crece con la distancia"],
+      ["Corrimiento al rojo (z)", "(λ_obs − λ_emi)/λ_emi: alargamiento de la luz por la expansión"],
+      ["Fondo cósmico de microondas", "luz liberada a 380 000 años; cuerpo negro de 2,725 K"],
+      ["Nucleosíntesis primordial", "formación de H, D, He y Li en los primeros 3 minutos"],
+      ["Recombinación", "formación de átomos neutros a ≈ 3000 K; universo transparente"],
+      ["Inflación", "expansión brutal (≥ 10²⁶) hacia 10⁻³⁶–10⁻³² s"],
+      ["Materia oscura", "atrae pero no emite luz (≈ 27 %)"],
+      ["Energía oscura", "acelera la expansión (≈ 68 %)"],
+      ["Radio de Schwarzschild", "R_s = 2GM/c²: de él no escapa ni la luz"],
+      ["Ondas gravitacionales", "ondulaciones del espacio-tiempo; LIGO 2015"]
+    ],
+    cita: { txt: "Lo único incomprensible del universo es que sea comprensible… y que desde fuera de la Tierra lo hayamos medido casi todo con luz que ya tiene 13 800 millones de años.", autor: "Dato para recordar", obra: "El fondo de microondas es la foto más antigua que existe" }
+  };
+  // la cita larga se acorta: una sola idea
+  vistazo.cita = { txt: "Cada fotón del fondo de microondas lleva viajando unos 13 800 millones de años: es la foto más antigua del universo.", autor: "Dato para recordar", obra: "380 000 años después del Big Bang" };
+
+  // ---------------------------------------------------------------- actividades
+  var datos = {
+    quiz1: { titulo: "Test: historia del universo", preguntas: [
+      { q: "La ley de Hubble-Lemaître dice que…", op: ["las galaxias se alejan con velocidad proporcional a su distancia", "las galaxias se acercan con velocidad proporcional a su distancia", "todas las galaxias se alejan con la misma velocidad", "la velocidad es inversamente proporcional a la distancia"], ok: 0, porque: "v = H₀·d." },
+      { q: "El fondo cósmico de microondas tiene hoy una temperatura de…", op: ["2,7 K", "270 K", "3000 K", "0 K"], ok: 0, porque: "2,725 K: la luz de la recombinación (3000 K), enfriada ≈ 1100 veces por la expansión." },
+      { q: "La recombinación (átomos neutros) ocurre…", op: ["≈ 380 000 años después del Big Bang", "≈ 1 s después", "≈ 3 minutos después", "≈ 1000 millones de años después"], ok: 0, porque: "A ≈ 3000 K los electrones se unen a los núcleos y la luz queda libre." },
+      { q: "En la nucleosíntesis primordial se forman sobre todo…", op: ["hidrógeno y helio (≈ 75 % y 25 % en masa)", "carbono y oxígeno", "hierro y níquel", "uranio y plutonio"], ok: 0, porque: "Los elementos pesados los fabrican después las estrellas." },
+      { q: "Si la línea de un elemento llega con mayor longitud de onda que en el laboratorio, la galaxia…", op: ["se aleja", "se acerca", "está parada", "no se puede saber"], ok: 0, porque: "Corrimiento al rojo: z > 0." },
+      { q: "Cuál de estas interacciones se separó la primera, hacia 10⁻⁴³ s:", op: ["la gravitatoria", "la fuerte", "la débil", "la electromagnética"], ok: 0, porque: "Orden: gravedad → fuerte → débil y electromagnética." },
+      { q: "La materia oscura se deduce principalmente de…", op: ["las curvas de rotación de galaxias y las lentes gravitacionales", "su luz infrarroja", "su emisión de rayos X", "su desintegración β"], ok: 0, porque: "Se nota por su gravedad; no emite ni absorbe luz." },
+      { q: "La energía oscura se invoca para explicar…", op: ["la aceleración de la expansión del universo", "la rotación plana de las galaxias", "el fondo de microondas", "la abundancia de helio"], ok: 0, porque: "Supernovas lejanas (1998)." },
+      { q: "La fusión nuclear en el interior de las estrellas libera energía hasta formar…", op: ["hierro", "uranio", "oro", "plomo"], ok: 0, porque: "El hierro-56 está en el máximo de la curva de energía de enlace por nucleón." },
+      { q: "Una estrella de 30 masas solares terminará probablemente como…", op: ["agujero negro", "enana blanca", "enana marrón", "nebulosa planetaria sin núcleo"], ok: 0, porque: "Supernova y colapso del núcleo; más de ≈ 25 M☉." },
+      { q: "LIGO detectó en 2015…", op: ["ondas gravitacionales de dos agujeros negros que se fusionaron", "el bosón de Higgs", "el fondo de microondas", "una supernova"], ok: 0, porque: "GW150914, 14 de septiembre de 2015." },
+      { q: "El radio de Schwarzschild de un objeto de masa M es…", op: ["2GM/c²", "GM/c²", "2GM/c", "GM²/c"], ok: 0, porque: "Es la R para la que la velocidad de escape vale c." }
+    ] },
+    errores: { titulo: "¿Qué falla aquí?", preguntas: [
+      { q: "«El Big Bang fue una explosión en un punto del espacio, y las galaxias salieron despedidas».", op: ["Fue la expansión del propio espacio en todos sus puntos, sin centro", "Es correcto", "Fue una explosión, pero no en un punto", "No hay expansión"], ok: 0, porque: "Las galaxias se alejan porque el espacio entre ellas se estira." },
+      { q: "«Calculo la edad con 1/H₀ = 1/70 = 0,0143, así que el universo tiene 0,0143 años».", op: ["Hay que pasar Mpc a km: 3,09·10¹⁹ km/(70 km/s) = 4,4·10¹⁷ s ≈ 1,4·10¹⁰ años", "Es correcto", "Hay que multiplicar por 70", "Hay que dividir entre c"], ok: 0, porque: "Las unidades km/s/Mpc deben simplificarse (km con km) para obtener un tiempo." },
+      { q: "«El fondo de microondas tiene 2,7 K, luego λ_máx = b·T = 2,898·10⁻³·2,7 m».", op: ["Wien es λ_máx = b/T = 1,07·10⁻³ m", "Es correcto", "λ_máx = T/b", "λ_máx = b·T²"], ok: 0, porque: "A mayor temperatura, menor longitud de onda: es una división." },
+      { q: "«Las galaxias muy lejanas se alejan más rápido que la luz, lo que viola la relatividad».", op: ["No: es el espacio el que se estira; nada se mueve por él a más de c", "Es correcto", "Es imposible que haya galaxias tan lejanas", "La relatividad no vale en cosmología"], ok: 0, porque: "La relatividad limita el movimiento a través del espacio, no la expansión de este." },
+      { q: "«La energía oscura es la materia oscura, solo que a mayor escala».", op: ["Son distintas: una atrae (materia oscura) y la otra acelera la expansión", "Es correcto", "Ninguna existe", "La energía oscura atrae y la materia oscura repele"], ok: 0, porque: "27 % que atrae frente a 68 % que acelera la expansión." },
+      { q: "«El Sol acabará como agujero negro porque es una estrella».", op: ["No: tiene poca masa y acabará como enana blanca", "Es correcto", "Acabará como estrella de neutrones", "Acabará en supernova"], ok: 0, porque: "Hace falta más de ≈ 25 M☉ para un agujero negro." }
+    ] },
+    tj1: { titulo: "Tarjetas: historia del universo", cartas: [
+      { a: "Ley de Hubble-Lemaître", b: "v = H₀·d; H₀ ≈ 70 km/s/Mpc (67–73)" },
+      { a: "Edad del universo", b: "≈ 1/H₀ ≈ 1,4·10¹⁰ años (13 800 millones)" },
+      { a: "Corrimiento al rojo", b: "z = (λ_obs − λ_emi)/λ_emi ≈ v/c" },
+      { a: "Fondo de microondas", b: "2,725 K; λ_máx = b/T ≈ 1 mm; 380 000 años; z ≈ 1100" },
+      { a: "Nucleosíntesis primordial", b: "1 s–3 min; ≈ 75 % H y 25 % He" },
+      { a: "Orden de separación de las interacciones", b: "gravedad → fuerte → débil y electromagnética" },
+      { a: "Componentes del universo", b: "5 % ordinaria · 27 % materia oscura · 68 % energía oscura" },
+      { a: "Vida de una estrella", b: "t ≈ 10¹⁰ años·(M/M☉)⁻²ʼ⁵: más masa, menos vida" },
+      { a: "Por qué se para la fusión en Fe", b: "máximo de B/A (8,8 MeV/nucleón): fusionar más consume energía" },
+      { a: "Radio de Schwarzschild", b: "R_s = 2GM/c² ≈ 3 km por M☉" },
+      { a: "GW150914", b: "14-9-2015; dos agujeros negros de 36 y 29 M☉; 3 M☉c² ≈ 5,4·10⁴⁷ J" },
+      { a: "Tensión de Hubble", b: "H₀ = 67 (fondo) frente a 73 (cefeidas): sin resolver" }
+    ] },
+    emp1: { titulo: "Hito y momento", consigna: "Une cada hito con el momento en que ocurre.", pares: [
+      ["Fin de la era de Planck", "10⁻⁴³ s"], ["Inflación", "10⁻³⁶ – 10⁻³² s"], ["Se separan débil y electromagnética", "10⁻¹² s"], ["Quarks → protones y neutrones", "10⁻⁵ s"],
+      ["Nucleosíntesis primordial", "1 s – 3 min"], ["Recombinación", "380 000 años"]
+    ] },
+    cla1: { titulo: "Evidencia, componente o final estelar", consigna: "Clasifica cada elemento.", categorias: ["Evidencia del Big Bang", "Contenido del universo", "Final de una estrella"], items: [
+      { t: "corrimiento al rojo de las galaxias", c: 0 }, { t: "fondo cósmico de microondas", c: 0 }, { t: "abundancia de H y He", c: 0 },
+      { t: "materia oscura", c: 1 }, { t: "energía oscura", c: 1 }, { t: "materia ordinaria", c: 1 },
+      { t: "enana blanca", c: 2 }, { t: "estrella de neutrones", c: 2 }, { t: "agujero negro", c: 2 }
+    ] },
+    orden1: { titulo: "Ordena la historia del universo", consigna: "Del más antiguo al más reciente.", items: [
+      { t: "Era de Planck: la gravedad se separa" }, { t: "Inflación" }, { t: "Se separan la débil y la electromagnética" },
+      { t: "Los quarks se confinan en protones y neutrones" }, { t: "Nucleosíntesis primordial: H y He" }, { t: "Recombinación: átomos neutros y fondo de microondas" },
+      { t: "Primeras estrellas y galaxias" }, { t: "Nace el Sol" }
+    ] }
+  };
+
+  // ---------------------------------------------------------------- ejercicios
+  var N = [];
+  function O(id, nv, enun, ops, ok, pasos, res) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: { tipo: "opcion", etiqueta: "Tu respuesta", opciones: ops, ok: ok }, pasos: pasos, resultado: res || ops[ok] });
+  }
+  function C(et, ops, ok) { return { tipo: "opcion", etiqueta: et, opciones: ops, ok: ok }; }
+  var VF = ["Verdadero", "Falso"];
+  function V(id, nv, enun, ver, justif, ok, pasos) {
+    N.push({ id: id, nivel: nv, enunciado: enun, check: [C("¿Verdadero o falso?", VF, ver ? 0 : 1), C("Justificación", justif, ok)], pasos: pasos, resultado: (ver ? "Verdadero: " : "Falso: ") + justif[ok] });
+  }
+  function X(id, nv, enun, et, valor, unidad, pasos, res, extra) {
+    var c = { tipo: "num", etiqueta: et, valor: valor, unidad: unidad };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    N.push({ id: id, nivel: nv, enunciado: enun, check: c, pasos: pasos, resultado: res });
+  }
+  function R(id, enun, items, pasos, res) { N.push({ id: id, nivel: 3, enunciado: enun, check: { tipo: "rubrica", etiqueta: "Tu respuesta", filas: 8, items: items }, pasos: pasos, resultado: res }); }
+  var CH = " (<i>H</i><sub>0</sub> = 70 km/s/Mpc; <i>c</i> = 3·10<sup>8</sup> m/s)";
+  var CHU = " (<i>H</i><sub>0</sub> en km/s/Mpc; 1 Mpc = 3,09·10<sup>22</sup> m; 1 año = 3,15·10<sup>7</sup> s)";
+  var CW = " (<i>b</i> = 2,898·10<sup>−3</sup> m·K)";
+  var CS = " (<i>G</i> = 6,67·10<sup>−11</sup> N·m²/kg²; <i>c</i> = 3·10<sup>8</sup> m/s; <i>M</i><sub>☉</sub> = 1,99·10<sup>30</sup> kg)";
+  // ---- nivel 1
+  O("a1", 1, "La ley de Hubble-Lemaître afirma que…", ["la velocidad de recesión de una galaxia es proporcional a su distancia", "la velocidad de recesión es inversamente proporcional a la distancia", "todas las galaxias se alejan con la misma velocidad", "las galaxias lejanas se acercan"], 0, ["v = H₀·d."]);
+  O("a2", 1, "¿En qué unidades se suele dar la constante de Hubble?", ["km/s/Mpc", "km/s", "Mpc/km", "m/s²"], 0, ["v (km/s) dividido entre d (Mpc)."]);
+  X("a3", 1, "Una galaxia está a 200 Mpc. Calcula su velocidad de recesión con la ley de Hubble." + CH, "v =", 14000, "km/s", ["v = H₀·d = 70·200."], "v = 14 000 km/s", { ph: "1,4*10^4" });
+  X("a4", 1, "Una galaxia se aleja a 21 000 km/s. Calcula su distancia." + CH, "d =", 300, "Mpc", ["d = v/H₀ = 21 000/70."], "d = 300 Mpc", { ph: "300" });
+  X("a5", 1, "La línea Hβ del hidrógeno (486 nm en el laboratorio) se observa en una galaxia en 510 nm. Calcula el corrimiento al rojo <i>z</i>.", "z =", 0.0493827, "", ["z = (510 − 486)/486."], "z = 0,0494", { ph: "0,0494" });
+  O("a6", 1, "Un corrimiento al rojo <i>z</i> &gt; 0 significa que…", ["la longitud de onda observada es mayor que la emitida (la fuente se aleja)", "la longitud de onda observada es menor que la emitida", "la fuente está parada", "la luz ha perdido energía por rozamiento"], 0, ["z = (λ_obs − λ_emi)/λ_emi > 0 ⇒ λ_obs > λ_emi."]);
+  X("a7", 1, "Una estrella roja tiene una superficie a ≈ 2900 K. Calcula la longitud de onda del máximo de emisión con la ley de Wien." + CW, "λ<sub>máx</sub> =", 9.9931e-7, "m", ["λ<sub>máx</sub> = <i>b</i>/<i>T</i> = 2,898·10⁻³/2900."], "λ ≈ 1,0·10⁻⁶ m (infrarrojo)", { ph: "1,0*10^-6", tol: 0.01 });
+  O("a8", 1, "La temperatura actual del fondo cósmico de microondas es de…", ["2,7 K", "270 K", "300 K", "3000 K"], 0, ["2,725 K."]);
+  V("a9", 1, "El Big Bang fue una explosión que ocurrió en un punto concreto del espacio vacío.", false, ["fue la expansión del propio espacio, en todos sus puntos a la vez, sin centro", "fue una explosión, pero ocurrió fuera de la galaxia", "es una explosión, pero no emitió luz", "es verdadero: se ve el punto en las observaciones"], 0, ["Todas las galaxias se alejan unas de otras, vistas desde cualquiera."]);
+  O("a10", 1, "Tras la nucleosíntesis primordial la composición del universo era aproximadamente…", ["75 % de H y 25 % de He en masa", "50 % de H y 50 % de He", "100 % de H", "25 % de H y 75 % de He"], 0, ["1 neutrón por cada 7 protones ⇒ 25 % de He en masa."]);
+  O("a11", 1, "La recombinación (formación de átomos neutros) ocurrió…", ["≈ 380 000 años después del Big Bang", "≈ 1 s después", "≈ 3 minutos después", "≈ 13 800 millones de años después"], 0, ["A ≈ 3000 K."]);
+  V("a12", 1, "La gravedad fue la primera de las cuatro interacciones en separarse de las demás.", true, ["hacia 10⁻⁴³ s; luego la fuerte y, hacia 10⁻¹² s, la débil y la electromagnética", "fue la última en separarse", "nunca estuvo unificada", "se separó junto con la fuerte"], 0, ["Orden: gravedad → fuerte → débil y electromagnética."]);
+  O("a13", 1, "La fusión nuclear en el interior de una estrella libera energía hasta formar núcleos de…", ["hierro", "carbono", "uranio", "oro"], 0, ["Máximo de la curva B/A: hierro-56."]);
+  O("a14", 1, "En 2015 el observatorio LIGO detectó por primera vez…", ["ondas gravitacionales de la fusión de dos agujeros negros", "el bosón de Higgs", "un agujero negro con un telescopio óptico", "la radiación de fondo de microondas"], 0, ["GW150914."]);
+  O("a15", 1, "¿Qué porcentaje del contenido del universo es materia ordinaria (la del modelo estándar)?", ["≈ 5 %", "≈ 27 %", "≈ 68 %", "≈ 100 %"], 0, ["5 % materia ordinaria, 27 % materia oscura, 68 % energía oscura."]);
+  V("a16", 1, "Como todas las galaxias se alejan de la Vía Láctea, esta está en el centro del universo.", false, ["desde cualquier galaxia se vería lo mismo: el espacio se expande en todas partes", "la Vía Láctea es la galaxia más antigua", "las galaxias no se alejan", "el universo es una esfera con la Vía Láctea en el centro"], 0, ["Bizcocho con pasas: desde cada pasa, las demás se alejan."]);
+
+  // ---- nivel 2
+  X("b1", 2, "Estima la edad del universo como 1/<i>H</i><sub>0</sub> con <i>H</i><sub>0</sub> = 70 km/s/Mpc. Da el resultado en años." + CHU, "t =", 1.40136e10, "años", ["1/H₀ = 3,09·10²² m / 7·10⁴ m/s = 4,414·10¹⁷ s.", "Dividir entre 3,15·10⁷ s/año."], "t ≈ 1,40·10¹⁰ años", { ph: "1,40*10^10" });
+  X("b2", 2, "Repite el cálculo con <i>H</i><sub>0</sub> = 67 km/s/Mpc, el valor que da el fondo de microondas (Planck). Da el resultado en años." + CHU, "t =", 1.46411e10, "años", ["1/H₀ = 3,09·10²² / 6,7·10⁴ = 4,612·10¹⁷ s.", "÷ 3,15·10⁷."], "t ≈ 1,46·10¹⁰ años", { ph: "1,46*10^10" });
+  X("b3", 2, "Una galaxia tiene <i>z</i> = 0,02. Con <i>v</i> ≈ <i>cz</i>, calcula su velocidad y su distancia." + CH, "d =", 85.7143, "Mpc", ["v = cz = 3·10⁵ km/s · 0,02 = 6000 km/s.", "d = v/H₀ = 6000/70."], "v = 6000 km/s; d ≈ 85,7 Mpc", { ph: "85,7" });
+  X("b4", 2, "Expresa en metros la distancia de 500 Mpc (1 Mpc = 3,09·10²² m).", "d =", 1.545e25, "m", ["500·3,09·10²²."], "d = 1,545·10²⁵ m", { ph: "1,545*10^25" });
+  X("b5", 2, "La línea Hα (656 nm) llega desde una galaxia con <i>z</i> = 0,05. ¿En qué longitud de onda se observa?", "λ<sub>obs</sub> =", 688.8, "nm", ["λ_obs = λ_emi·(1 + z) = 656·1,05."], "λ_obs = 688,8 nm", { ph: "688,8" });
+  X("b6", 2, "El fondo de microondas se liberó a 3000 K y hoy mide 2,725 K. Calcula el corrimiento al rojo <i>z</i> de aquella época (1 + <i>z</i> = <i>T</i><sub>antes</sub>/<i>T</i><sub>hoy</sub>).", "z =", 1099.917, "", ["1 + z = 3000/2,725 = 1100,9.", "z = 1099,9."], "z ≈ 1100", { ph: "1,10*10^3", tol: 0.01 });
+  X("b7", 2, "Calcula la longitud de onda del máximo del fondo cósmico de microondas (2,725 K) con la ley de Wien." + CW, "λ<sub>máx</sub> =", 1.063486e-3, "m", ["λ_máx = 2,898·10⁻³/2,725."], "λ_máx = 1,06·10⁻³ m (≈ 1 mm)", { ph: "1,06*10^-3", tol: 0.01 });
+  X("b8", 2, "Calcula la energía de un fotón de 1,063·10⁻³ m (el máximo del fondo de microondas) en julios (<i>h</i> = 6,63·10<sup>−34</sup> J·s; <i>c</i> = 3·10<sup>8</sup> m/s).", "E =", 1.87026e-22, "J", ["E = hc/λ = 6,63·10⁻³⁴·3·10⁸ / 1,063·10⁻³."], "E ≈ 1,87·10⁻²² J (≈ 1,2 meV)", { ph: "1,87*10^-22", tol: 0.01 });
+  X("b9", 2, "En la nucleosíntesis había 1 neutrón por cada 7 protones. Imagina 2 neutrones y 14 protones: todos los neutrones forman He-4 (2 n + 2 p). Calcula la fracción de masa en forma de helio (4 nucleones en cada He sobre 16 nucleones totales).", "Y =", 0.25, "", ["He: 4 nucleones; total: 2 + 14 = 16.", "Y = 4/16."], "Y = 0,25 (25 %)", { ph: "0,25" });
+  X("b10", 2, "Calcula la energía típica <i>k</i><sub>B</sub><i>T</i> en MeV del universo a 10¹⁰ K (<i>k</i><sub>B</sub> = 1,38·10<sup>−23</sup> J/K; 1 MeV = 1,6·10<sup>−13</sup> J).", "E =", 0.8625, "MeV", ["E = 1,38·10⁻²³·10¹⁰ = 1,38·10⁻¹³ J.", "÷ 1,6·10⁻¹³ J/MeV."], "E ≈ 0,86 MeV", { ph: "0,86", tol: 0.01 });
+  X("b11", 2, "¿A qué temperatura corresponde una energía <i>k</i><sub>B</sub><i>T</i> = 100 GeV (1 GeV = 1,6·10<sup>−10</sup> J; <i>k</i><sub>B</sub> = 1,38·10<sup>−23</sup> J/K)? Es la de la separación electrodébil.", "T =", 1.15942e15, "K", ["E = 1,6·10⁻⁸ J.", "T = E/k_B = 1,6·10⁻⁸/1,38·10⁻²³."], "T ≈ 1,2·10¹⁵ K", { ph: "1,16*10^15", tol: 0.01 });
+  X("b12", 2, "El Sol emite 3,8·10²⁶ W. ¿Qué masa convierte en energía cada segundo? (<i>c</i> = 3·10⁸ m/s)", "m =", 4.22222e9, "kg", ["E = L·1 s = 3,8·10²⁶ J.", "m = E/c² = 3,8·10²⁶/9·10¹⁶."], "m ≈ 4,2·10⁹ kg cada segundo", { ph: "4,2*10^9", tol: 0.01 });
+  X("b13", 2, "Calcula la energía que libera la fusión de 4 protones (4·1,0073 u) en un núcleo de helio-4 (4,0015 u) (1 u = 931,5 MeV/<i>c</i>²). Ignora los positrones.", "E =", 25.8026, "MeV", ["Δm = 4,0292 − 4,0015 = 0,0277 u.", "E = 0,0277·931,5."], "E ≈ 25,8 MeV", { ph: "25,8", tol: 0.01 });
+  X("b14", 2, "Calcula el radio de Schwarzschild del Sol." + CS, "R<sub>s</sub> =", 2949.62, "m", ["R_s = 2GM/c² = 2·6,67·10⁻¹¹·1,99·10³⁰ / 9·10¹⁶."], "R_s ≈ 2,95·10³ m", { ph: "2,95*10^3" });
+  X("b15", 2, "¿Cuántos milímetros tendría el radio de Schwarzschild de la Tierra (<i>M</i> = 5,97·10²⁴ kg)? (<i>G</i> = 6,67·10<sup>−11</sup> N·m²/kg²; <i>c</i> = 3·10<sup>8</sup> m/s)", "R<sub>s</sub> =", 8.84887, "mm", ["R_s = 2·6,67·10⁻¹¹·5,97·10²⁴/9·10¹⁶ = 8,85·10⁻³ m."], "R_s ≈ 8,85 mm", { ph: "8,85" });
+  V("b16", 2, "En el universo cercano (<i>z</i> pequeño), las galaxias con mayor corrimiento al rojo están más lejos.", true, ["z ≈ v/c = H₀d/c: crece con la distancia", "z no depende de la distancia", "las más lejanas tienen z menor", "z solo depende de la masa de la galaxia"], 0, ["z ≈ H₀·d/c."]);
+  O("b17", 2, "¿Por qué la fusión estelar se detiene en el hierro?", ["porque el hierro está en el máximo de la curva de energía de enlace por nucleón y fusionarlo consume energía", "porque no hay más hidrógeno en el universo", "porque el hierro es radiactivo", "porque la temperatura baja siempre a 10⁶ K"], 0, ["B/A máxima en el Fe-56 (≈ 8,8 MeV/nucleón)."]);
+  X("b18", 2, "¿Cuál sería la temperatura del fondo de microondas si lo observáramos desde una época con <i>z</i> = 3? (<i>T</i> = 2,725·(1 + <i>z</i>))", "T =", 10.9, "K", ["T = 2,725·4."], "T ≈ 10,9 K", { ph: "10,9" });
+
+  // ---- nivel 3
+  X("c1", 3, "Una galaxia tiene <i>z</i> = 0,08. Calcula su distancia en Mpc con <i>v</i> ≈ <i>cz</i> y <i>H</i><sub>0</sub> = 70 km/s/Mpc (<i>c</i> = 3·10⁵ km/s).", "d =", 342.857, "Mpc", ["v = 3·10⁵·0,08 = 24 000 km/s.", "d = 24 000/70."], "d ≈ 343 Mpc", { ph: "343" });
+  X("c2", 3, "¿Hace cuántos millones de años salió la luz de esa galaxia a 342,86 Mpc? Usa <i>t</i> ≈ <i>d</i>/<i>c</i> (1 Mpc = 3,09·10²² m; <i>c</i> = 3·10⁸ m/s; 1 año = 3,15·10⁷ s).", "t =", 1121.09, "millones de años", ["d = 342,86·3,09·10²² = 1,0594·10²⁵ m.", "t = d/c = 3,531·10¹⁶ s.", "÷ 3,15·10⁷ = 1,121·10⁹ años."], "t ≈ 1,12·10⁹ años (≈ 1120 millones)", { ph: "1121" });
+  X("c3", 3, "Si un corrimiento al rojo se interpretase como Doppler relativista con β = 0,3, calcula <i>z</i> = √[(1 + β)/(1 − β)] − 1. (La aproximación <i>z</i> ≈ β daría 0,3.)", "z =", 0.362770, "", ["√(1,3/0,7) = √1,857 = 1,3628.", "z = 0,3628."], "z ≈ 0,363", { ph: "0,363" });
+  X("c4", 3, "Si un corrimiento <i>z</i> = 1 se interpretase como Doppler relativista, ¿cuál sería la velocidad de la fuente? Usa β = [(1 + <i>z</i>)² − 1]/[(1 + <i>z</i>)² + 1] y <i>c</i> = 3·10⁸ m/s.", "v =", 1.8e8, "m/s", ["(1 + z)² = 4.", "β = 3/5 = 0,6.", "v = 0,6·3·10⁸."], "v = 1,8·10⁸ m/s (0,6 c)", { ph: "1,8*10^8" });
+  X("c5", 3, "¿Cuántos millones de años de diferencia hay entre la edad 1/<i>H</i><sub>0</sub> con <i>H</i><sub>0</sub> = 67 y con 73 km/s/Mpc?" + CHU, "Δt =", 1203.38, "millones de años", ["1/67 → 1,4641·10¹⁰ años.", "1/73 → 1,3438·10¹⁰ años.", "Diferencia: 1,203·10⁹ años."], "Δt ≈ 1200 millones de años (la tensión de Hubble cambia la edad un 9 %)", { ph: "1203" });
+  X("c6", 3, "La radiación del Sol tiene su máximo en λ = 500 nm. Estima la temperatura de su superficie con la ley de Wien." + CW, "T =", 5796, "K", ["T = b/λ_máx = 2,898·10⁻³/5·10⁻⁷."], "T ≈ 5800 K", { ph: "5,8*10^3", tol: 0.01 });
+  X("c7", 3, "En GW150914 se radiaron 3 masas solares en ondas gravitacionales. Calcula la energía (<i>M</i><sub>☉</sub> = 1,99·10³⁰ kg; <i>c</i> = 3·10⁸ m/s).", "E =", 5.373e47, "J", ["E = mc² = 3·1,99·10³⁰·9·10¹⁶."], "E ≈ 5,4·10⁴⁷ J", { ph: "5,4*10^47" });
+  X("c8", 3, "El agujero negro del centro de la Vía Láctea (Sgr A*) tiene 4·10⁶ <i>M</i><sub>☉</sub>. Calcula su radio de Schwarzschild en metros." + CS, "R<sub>s</sub> =", 1.179849e10, "m", ["M = 4·10⁶·1,99·10³⁰ = 7,96·10³⁶ kg.", "R_s = 2GM/c²."], "R_s ≈ 1,18·10¹⁰ m (≈ 17 radios del Sol)", { ph: "1,18*10^10" });
+  X("c9", 3, "Con 25,8 MeV por cada fusión de 4 H en un He y una luminosidad de 3,8·10²⁶ W, calcula cuántos núcleos de He fabrica el Sol por segundo (1 MeV = 1,6·10<sup>−13</sup> J).", "n =", 9.2054e37, "núcleos/s", ["E por fusión: 25,8·1,6·10⁻¹³ = 4,128·10⁻¹² J.", "n = 3,8·10²⁶/4,128·10⁻¹²."], "n ≈ 9,2·10³⁷ por segundo", { ph: "9,2*10^37" });
+  X("c10", 3, "Con <i>t</i> ≈ 10¹⁰ años·(<i>M</i>/<i>M</i><sub>☉</sub>)<sup>−2,5</sup>, calcula la vida de una estrella de 20 <i>M</i><sub>☉</sub> en millones de años.", "t =", 5.59017, "millones de años", ["20^2,5 = 1788,9.", "t = 10¹⁰/1788,9 = 5,59·10⁶ años."], "t ≈ 5,6 millones de años", { ph: "5,6", tol: 0.01 });
+  X("c11", 3, "Si <i>L</i> ∝ <i>M</i><sup>3,5</sup>, ¿cuántas veces más luminosa que el Sol es una estrella de 2 <i>M</i><sub>☉</sub>?", "L/L<sub>☉</sub> =", 11.3137, "", ["2^3,5 = 2³·√2 = 11,31."], "≈ 11 veces", { ph: "11,3", tol: 0.01 });
+  X("c12", 3, "Calcula la densidad media dentro del radio de Schwarzschild de un agujero negro de 30 <i>M</i><sub>☉</sub> (R<sub>s</sub> = 8,85·10⁴ m).", "ρ =", 2.057e16, "kg/m³", ["M = 5,97·10³¹ kg.", "V = (4/3)π(8,85·10⁴)³ = 2,90·10¹⁵ m³.", "ρ = M/V."], "ρ ≈ 2,1·10¹⁶ kg/m³", { ph: "2,06*10^16", tol: 0.02 });
+  O("c13", 3, "¿Podría el Sol convertirse en un agujero negro al final de su vida?", ["no: su masa es insuficiente; acabará como enana blanca", "sí: todas las estrellas acaban en agujero negro", "sí, si se enfría lo suficiente", "no, porque los agujeros negros no existen"], 0, ["Hacen falta > ≈ 25 M☉."]);
+  V("c14", 3, "La energía oscura frena la expansión del universo.", false, ["la acelera (efecto repulsivo, observado en supernovas lejanas)", "la frena igual que la materia oscura", "no tiene ningún efecto sobre la expansión", "solo actúa en el interior de las galaxias"], 0, ["Las supernovas Ia lejanas son más tenues de lo esperado: expansión acelerada."]);
+  O("c15", 3, "Si el universo se enfría al expandirse, ¿cuál es el orden correcto de los hitos?", ["recombinación → primeras estrellas → Sol", "Sol → recombinación → primeras estrellas", "primeras estrellas → recombinación → Sol", "recombinación → Sol → primeras estrellas"], 0, ["380 000 años → 100–200 millones de años → 9000 millones de años."]);
+  O("c16", 3, "Si la temperatura de un cuerpo negro se duplica, su λ<sub>máx</sub> (ley de Wien)…", ["se reduce a la mitad", "se duplica", "no cambia", "se reduce a la cuarta parte"], 0, ["λ_máx = b/T."]);
+  R("r1", "Cite y explique dos evidencias experimentales de la expansión del universo y del Big Bang.",
+    [{ t: "Corrimiento al rojo: las galaxias se alejan con v = H₀·d (efecto Doppler/expansión del espacio)", p: 0.25 }, { t: "Fondo cósmico de microondas: radiación de 2,7 K que llega de todas partes, luz de la recombinación (380 000 años)", p: 0.25 }, { t: "Abundancia de H y He (≈ 75 % y 25 %) acorde con la nucleosíntesis primordial", p: 0.25 }, { t: "Razona la consecuencia: el universo fue más denso y caliente (≈ 13 800 millones de años)", p: 0.25 }],
+    ["Elige dos y di qué se mide y qué implica."], "Corrimiento al rojo (z > 0 en las galaxias lejanas, v = H₀d): el universo se expande, luego fue más pequeño y denso. Fondo de microondas (2,725 K): luz liberada en la recombinación a 380 000 años y enfriada por la expansión. También: 75 % H y 25 % He.");
+  R("r2", "Explique el origen del fondo cósmico de microondas y por qué hoy está a 2,7 K y se detecta como microondas.",
+    [{ t: "Hasta ≈ 380 000 años el universo era un plasma opaco (fotones atrapados por electrones libres)", p: 0.25 }, { t: "Recombinación a ≈ 3000 K: átomos neutros y la luz queda libre", p: 0.25 }, { t: "La expansión estira la longitud de onda ≈ 1100 veces: 3000 K → 2,725 K", p: 0.25 }, { t: "Wien: λ_máx = b/T ≈ 1 mm (microondas)", p: 0.25 }],
+    ["Plasma → átomos → luz libre → expansión → Wien."], "La luz salió a ≈ 3000 K (λ_máx ≈ 1 μm) y la expansión ha multiplicado por ≈ 1100 su longitud de onda: hoy T = 2,725 K y λ_máx ≈ 1,06 mm: microondas.");
+  R("r3", "¿Qué significa que las interacciones se separaron durante el enfriamiento del universo? Indique el orden y el momento aproximado.",
+    [{ t: "A energías muy altas las cuatro interacciones serían una sola; al enfriarse se «congelan» como transiciones de fase", p: 0.25 }, { t: "Primero la gravedad (≈ 10⁻⁴³ s)", p: 0.25 }, { t: "Después la fuerte (≈ 10⁻³⁶ s)", p: 0.25 }, { t: "Por último la débil y la electromagnética (≈ 10⁻¹² s, Higgs)", p: 0.25 }],
+    ["Orden y tiempos."], "Gravedad (10⁻⁴³ s) → fuerte (10⁻³⁶ s) → débil y electromagnética (10⁻¹² s). Solo la última está comprobada (W, Z y Higgs).");
+  R("r4", "Explique por qué la fusión nuclear estelar solo libera energía hasta el hierro y cómo acaba una estrella masiva.",
+    [{ t: "Curva de energía de enlace por nucleón con máximo en Fe-56 (≈ 8,8 MeV/nucleón)", p: 0.25 }, { t: "Fusionar núcleos más ligeros que el Fe libera energía (Δm < 0, E = mc²)", p: 0.25 }, { t: "El núcleo de hierro no produce energía: se colapsa y se produce una supernova", p: 0.25 }, { t: "El resto: estrella de neutrones o agujero negro según la masa", p: 0.25 }],
+    ["Usa la curva de B/A del tema 10."], "El Fe-56 tiene la mayor B/A: fusionar hierro consume energía. El núcleo de una estrella masiva se llena de hierro, no sostiene la presión, colapsa y explota (supernova) dejando una estrella de neutrones o un agujero negro.");
+  R("r5", "¿Qué son la materia oscura y la energía oscura y qué pruebas hay de ellas?",
+    [{ t: "Materia oscura: ≈ 27 %, gravita pero no emite ni absorbe luz", p: 0.25 }, { t: "Pruebas: curvas de rotación planas, lentes gravitacionales, cúmulos", p: 0.25 }, { t: "Energía oscura: ≈ 68 %, acelera la expansión (supernovas, 1998)", p: 0.25 }, { t: "Materia ordinaria: solo ≈ 5 %", p: 0.25 }],
+    ["Distingue qué hace cada una."], "Materia oscura: atrae, se detecta por su gravedad (curvas de rotación, lentes). Energía oscura: acelera la expansión (supernovas Ia lejanas). 5 % ordinaria, 27 % oscura, 68 % energía oscura.");
+
+  // ---------------------------------------------------------------- lámina
+  var lamina = [
+    { titulo: "Cronología del universo", ancha: true,
+      tabla: { cab: ["Tiempo", "T", "Hito"], filas: [["10⁻⁴³ s", "10³² K", "Planck; se separa la gravedad"], ["10⁻³⁶–10⁻³² s", "10²⁸ K", "se separa la fuerte; inflación"], ["10⁻¹² s", "10¹⁵ K", "débil y electromagnética se separan"], ["10⁻⁵ s", "10¹² K", "quarks → hadrones"], ["1 s–3 min", "10¹⁰–10⁹ K", "nucleosíntesis: 75 % H, 25 % He"], ["380 000 años", "3000 K", "recombinación; fondo de microondas"], ["≈ 150 millones de años", "≈ 50 K", "primeras estrellas"], ["13 800 millones de años", "2,725 K", "hoy"]] } },
+    { titulo: "Fórmulas del tema", ancha: true,
+      tabla: { cab: ["Qué", "Fórmula"], filas: [["Ley de Hubble-Lemaître", "v = H₀·d (km/s/Mpc)"], ["Edad aproximada", "t ≈ 1/H₀ ≈ 1,4·10¹⁰ años"], ["Corrimiento al rojo", "z = (λ_obs − λ_emi)/λ_emi ≈ v/c"], ["Wien", "λ_máx·T = 2,898·10⁻³ m·K"], ["Temperatura y z", "T = 2,725·(1 + z) K"], ["Energía térmica", "E ≈ k_B·T (1 eV ↔ 11 600 K)"], ["Radio de Schwarzschild", "R_s = 2GM/c² ≈ 3 km·(M/M☉)"], ["Vida de una estrella", "t ≈ 10¹⁰ años·(M/M☉)⁻²ʼ⁵"]] } },
+    { titulo: "Las tres evidencias del Big Bang",
+      pasos: ["Expansión: v = H₀·d (corrimiento al rojo de las galaxias).", "Fondo de microondas: 2,725 K, luz de la recombinación (380 000 años).", "Abundancia: 75 % H, 25 % He (nucleosíntesis primordial)."],
+      nota: "El Big Bang no es una explosión en un punto: es la expansión del espacio." },
+    { titulo: "Final de una estrella según su masa", ancha: true,
+      tabla: { cab: ["Masa", "Fusión hasta", "Final"], filas: [["&lt; 0,08 M☉", "—", "enana marrón"], ["0,08–8 M☉", "C y O", "enana blanca"], ["8–25 M☉", "hierro", "supernova + estrella de neutrones"], ["&gt; 25 M☉", "hierro", "supernova + agujero negro"]] } },
+    { titulo: "Errores típicos", ancha: true,
+      errores: [
+        { mal: "H₀ = 70 → t = 1/70 = 0,014", bien: "pasar Mpc a km: t = 3,09·10¹⁹ km/(70 km/s) ≈ 4,4·10¹⁷ s ≈ 1,4·10¹⁰ años", por: "Las unidades deben simplificarse." },
+        { mal: "λ_máx = b·T", bien: "λ_máx = b/T", por: "Wien: a más temperatura, menos longitud de onda." },
+        { mal: "El Big Bang fue una explosión en un punto", bien: "fue la expansión del espacio en todos sus puntos", por: "No hay centro ni exterior." },
+        { mal: "Las galaxias lejanas violan la relatividad al superar c", bien: "el espacio se estira; nada se mueve por él a más de c", por: "La relatividad limita el movimiento a través del espacio." },
+        { mal: "Materia oscura = energía oscura", bien: "la primera atrae (27 %), la segunda acelera la expansión (68 %)", por: "Efectos opuestos." },
+        { mal: "El Sol acabará como agujero negro", bien: "acabará como enana blanca (masa insuficiente)", por: "Hace falta > ≈ 25 M☉." }
+      ] }
+  ];
+
+  var nuevas = B.parte.fis12a.nuevas;
+  nuevas.push({ h: "13. Practica con actividades", html: env(
+    "<p>Tres actividades cortas: ordena los hitos de la historia del universo, une cada hito con su momento y clasifica evidencias, contenido y finales estelares.</p>" +
+    w("emparejar", "emp1") + w("clasificar", "cla1") + w("orden", "orden1")) });
+
+  B.registrar("fisica2", "t12", {
+    resumen: resumen,
+    vistazo: vistazo,
+    secciones: B.parte.fis12a.secciones,
     nuevas: nuevas,
     datos: datos,
     ejercicios: N,
