@@ -151,7 +151,7 @@
   X("a4", 1, "El flujo que atraviesa una espira baja de 0,06 Wb a 0,02 Wb en 0,2 s. Calcula el módulo de la fem media inducida.", "|ε| =", 0.2, "V", ["ΔΦ = 0,02 − 0,06 = −0,04 Wb.", "|ε| = |ΔΦ|/Δt = 0,04/0,2."], "|ε| = 0,2 V", { ph: "0,2" });
   X("a5", 1, "Una bobina de 200 espiras ve cómo el flujo por espira varía 5 mWb en 0,1 s. Calcula el módulo de la fem inducida.", "|ε| =", 10, "V", ["ΔΦ = 5·10⁻³ Wb por espira.", "|ε| = N·ΔΦ/Δt = 200·5·10⁻³/0,1."], "|ε| = 10 V", { ph: "10" });
   X("a6", 1, "Una varilla de 0,5 m se mueve a 4 m/s perpendicularmente a un campo de 0,3 T (y a sí misma). Calcula la fem entre sus extremos.", "ε =", 0.6, "V", ["ε = B·L·v.", "= 0,3·0,5·4."], "ε = 0,6 V", { ph: "0,6" });
-  X("a7", 1, "La varilla anterior forma parte de un circuito cerrado de resistencia total 2 Ω. Calcula la intensidad.", "I =", 0.3, "A", ["ε = 0,6 V.", "I = ε/R = 0,6/2."], "I = 0,3 A", { ph: "0,3" });
+  X("a7", 1, "La varilla del ejercicio anterior (0,5 m, 4 m/s, perpendicular a un campo de 0,3 T) forma parte de un circuito cerrado de resistencia total 2 Ω. Calcula la intensidad.", "I =", 0.3, "A", ["ε = 0,6 V.", "I = ε/R = 0,6/2."], "I = 0,3 A", { ph: "0,3" });
   X("a8", 1, "Una bobina de 100 espiras y 0,05 m² gira a ω = 100 rad/s en un campo de 0,2 T. Calcula la fem máxima.", "ε₀ =", 100, "V", ["ε₀ = N·B·S·ω.", "= 100·0,2·0,05·100."], "ε₀ = 100 V", { ph: "100" });
   X("a9", 1, "Un alternador gira a 50 Hz. Calcula su velocidad angular.", "ω =", 314.159, "rad/s", ["ω = 2π·f = 2π·50."], "ω = 100π ≈ 314 rad/s", { ph: "314" });
   X("a10", 1, "Una tensión alterna tiene un valor máximo de 311 V. Calcula su valor eficaz.", "ε_ef =", 219.91, "V", ["ε_ef = ε₀/√2.", "= 311/1,414."], "ε_ef ≈ 220 V", { ph: "220" });
