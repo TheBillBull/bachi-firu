@@ -2,7 +2,7 @@
 
 ## 0. ESTADO AL PARAR — LEER PRIMERO
 
-**Revisado el 10-dic-2026.** Último cambio en la web: **10-dic-2026, ~07:15 UTC** (Historia de España completa: 15 temas con ficha «de un vistazo» y 3 simulacros PAU nuevos). Estas fechas son las mismas que lleva la nota del vault (`Documentación-IT/05-Proyectos/Bachi Firu.md`); si cambias una, cambia la otra.
+**Revisado el 11-dic-2026.** Último cambio en la web: **11-dic-2026, ~03:10 UTC** (Física II completa: 12 temas con ficha «de un vistazo» y 3 simulacros PAU nuevos). Estas fechas son las mismas que lleva la nota del vault (`Documentación-IT/05-Proyectos/Bachi Firu.md`); si cambias una, cambia la otra.
 
 **Cronología (todas en UTC):**
 | Fecha | Qué |
@@ -20,22 +20,23 @@
 | 9-dic-2026 23:55 | Empieza Historia de España (14 temas + refuerzo del t7), encargo `herramientas/ENCARGO_COMUN_HISTORIA_ESP.txt`, con ficha «de un vistazo». Primera prueba de «obrero» (IA local de Nodriza) como segunda revisión. |
 | 10-dic-2026 ~07:15 | **Historia de España cerrada** (15 temas, t7 reforzado; 728 ejercicios; 3 simulacros nuevos sim8–sim10 en formato PAU Madrid 2026; contraste con fuentes de ≈120 datos, 3 corregidos). TODO CUADRA (98 grupos, 39.251 comprobaciones de cifras, 0 fallos). `main` actualizado. Artefacto privado NO republicado (exige releer la página entera desde esta conversación). |
 | 10-dic-2026 18:45 | Empieza Física II (12 temas), encargo `herramientas/ENCARGO_COMUN_FISICA2.txt`, con ficha «de un vistazo». «Obrero» como alumna que prueba los ejercicios. |
+| 11-dic-2026 ~03:10 | **Física II cerrada** (12 temas con ficha «de un vistazo»; 635 ejercicios; 60 interactivos nuevos; 3 simulacros nuevos sim6–sim8 en formato PAU Madrid 2026; 3.436 comprobaciones). «Obrero» como alumna en t1–t3: 15 avisos, 1 real (t1 m15, corregido); t4–t12 en curso en Nodriza. Arreglado un desborde de 18 px en móvil de la lista de temas (`pagina.html`, `minmax(0,1fr)`). TODO CUADRA (112 grupos, 42.687 comprobaciones de cifras, 0 fallos). `main` actualizado. Artefacto privado NO republicado (exige leer la página entera). |
 
 
-- **7 asignaturas listas** (desde el 10-dic-2026) — **Historia de España** (15 temas con ficha «de un vistazo»; 728 ejercicios; 22 interactivos; 10 simulacros, 3 nuevos en formato PAU Madrid 2026; 5.944 comprobaciones). Bill pidió PARAR al acabarla. Antes: Mates I, FyQ I, Química II, Matemáticas II, Historia de la Filosofía (707 ejercicios) y **Biología II** (16 temas con ficha «de un vistazo»; 756 ejercicios, 4.949 comprobaciones, ≈45 interactivos). `comprobar_todo.sh` → TODO CUADRA (81 grupos, 32.796 comprobaciones de cifras, 0 fallos). Publicado en el artefacto (versión 13, 17-nov) y en `main` (Pages). Bill pidió PARAR tras Filosofía. Pendiente menor: cotejar con una edición las citas marcadas «traducción habitual».
-- **Siguiente (cuando Bill diga «continuamos» y qué asignatura)**: quedan Física II (12) y Lengua (22). Ver §1b para el método exacto y el coste esperado.
+- **8 asignaturas listas** (desde el 11-dic-2026) — **Física II** (12 temas con ficha «de un vistazo»; 635 ejercicios; 60 interactivos nuevos; 8 simulacros, 3 nuevos en formato PAU Madrid 2026; 3.436 comprobaciones). Antes: Mates I, FyQ I, Química II, Matemáticas II, Historia de la Filosofía, Biología II e **Historia de España** (15 temas, 728 ejercicios). `comprobar_todo.sh` → TODO CUADRA (112 grupos, 42.687 comprobaciones de cifras, 0 fallos). Publicado en `main` (Pages); el artefacto se quedó en Biología II (versión 14). Pendiente menor: cotejar con una edición las citas marcadas «traducción habitual».
+- **Siguiente (cuando Bill diga «continuamos»)**: queda Lengua (22); encargo modelo: `ENCARGO_COMUN_HISTORIA_ESP.txt` (letras) y `obrero/revisar_alumna.py` vale para cualquier asignatura. Ver §1b para el método exacto y el coste esperado.
 
 - **Parado por el usuario** («por ahora paramos»). No empezar nada nuevo hasta que diga «continuamos» y qué asignatura.
-- **Hecho y verificado**: Mates I, FyQ I, **Química II (11 temas + 8 simulacros, 3 nuevos en formato oficial PAU Madrid 2025-26)**, **Matemáticas II (14 temas)**, **Historia de la Filosofía (16 temas)** y **Biología II (16 temas)**. Todo commiteado y subido a `claude/admiring-keller-1be6ou` y a `main`.
+- **Hecho y verificado**: Mates I, FyQ I, **Química II (11 temas + 8 simulacros, 3 nuevos en formato oficial PAU Madrid 2025-26)**, **Matemáticas II (14 temas)**, **Historia de la Filosofía (16 temas)** **Biología II (16 temas)**, **Historia de España (15)** y **Física II (12 temas + 3 simulacros)**. Todo commiteado y subido a `claude/admiring-keller-1be6ou` y a `main`.
 - **DOS publicaciones (no confundir)**:
   1. **Web PÚBLICA = GitHub Pages**: https://thebillbull.github.io/bachi-firu/ — se sirve desde la rama `main` (raíz, `index.html`). Para actualizarla: `git push origin claude/admiring-keller-1be6ou:main` (avance rápido; Bill lo autorizó el 28-oct-2026, sin PR). Si el permiso se deniega, PR hacia `main` y que la fusione el usuario. Pages se actualiza en 1–2 min. **No lleva corrección con Claude** (es normal: fuera de claude.ai no existe `window.claude`); la página lo detecta sola (`EN_CLAUDE` en `pagina.html`): guarda el progreso en el navegador y, si se pulsa «corregir con Claude», muestra un aviso (`SIN_IA`). No hay que quitar nada a mano para la versión pública.
   2. **Artefacto privado de claude.ai** (con corrección de Claude en Comentario de texto e Inglés): https://claude.ai/artifact/PBj2wEg4PKUru2SyFq2T2c (versión 13 = Biología II completa), capacidades `sample` y `db`.
 - **Republicar desde una conversación NUEVA** exige que esa conversación lea la página entera (≈6 MB): inviable. Opciones: publicar en una dirección nueva (pasando `capabilities: {sample:{}, db:{}}`) y anotarla aquí, avisando de que el progreso guardado en el navegador no se traslada; o seguir siempre desde la misma conversación.
-- **Pendiente sin empezar**: Física II (12), Lengua (22); simulacros nuevos de Mates II. Pegas menores: 1 px de desborde en móvil en Química II t10–t11; `q7_reacciones` abre siempre en «Adición»; en Mates «2e-1» se lee como 0,2 (escribir «2*e-1»).
+- **Pendiente sin empezar**: Lengua (22); simulacros nuevos de Mates II. Pegas menores: 1 px de desborde en móvil en Química II t10–t11; `q7_reacciones` abre siempre en «Adición»; en Mates «2e-1» se lee como 0,2 (escribir «2*e-1»).
 - **Cómo se trabajó (funciona bien)**: sesión principal solo orquesta; 2 agentes nuevos a la vez (modelo Sonnet, `isolation: worktree`), un tema cada uno, con el encargo común `herramientas/ENCARGO_COMUN_FILOSOFIA.txt` (letras) o `ENCARGO_COMUN_MATES2.txt` (ciencias) adaptado a la asignatura + 5–8 ideas EvAU del tema; al acabar cada uno: `sh herramientas/validar_tema.sh <id> <asig> <N>` (fusiona, prueba y verifica; el índice debe estar limpio antes), apuntar coste en §7, lanzar el siguiente, publicar cada 2–3 temas. Coste medido: ≈200.000–300.000 tokens por tema en ciencias; ≈157.000 por tema en Filosofía. Ajuste previo necesario en un contenedor nuevo: `~/.claude/settings.json` con `{"worktree":{"baseRef":"head"}}` (si no, los worktrees fallan) y `pip install sympy scipy rdkit py2opsin mendeleev`.
 - **Prompt para retomar**: `herramientas/PROMPT_RETOMAR.md`.
 
-Última revisión: 11-nov-2026 (ver la cronología de arriba). Si algo de aquí no coincide con el repositorio, **manda el repositorio**: dilo y corrige este archivo.
+Última revisión: 11-dic-2026 (ver la cronología de arriba). Si algo de aquí no coincide con el repositorio, **manda el repositorio**: dilo y corrige este archivo.
 
 ## 1. Cómo retomar (3 pasos)
 1. El usuario dice **«continuamos»** (el protocolo está en `CLAUDE.md`).
@@ -60,7 +61,8 @@
 | Matemáticas II (14 temas) | **Cerrada (28-oct-2026)**, estándar «con cariño» | 14 temas ampliados (≈98.000 palabras) · 660 ejercicios · 53 interactivos nuevos, todos probados pulsándolos · 2.896 comprobaciones de cifras sin fallos · sin simulacros nuevos |
 | Historia de la Filosofía (16) | **Cerrada 29-oct**: 16 temas ampliados, cada uno con ficha «de un vistazo» (componente `vistazo`, lab_0vistazo.js); 707 ejercicios, 3.747 comprobaciones sin fallos | ≈2,5 M tokens (≈157k/tema) |
 | Biología II (16) | **Cerrada 17-nov-2026**: 16 temas con ficha «de un vistazo»; 8 simulacros (3 nuevos en formato PAU Madrid 2026); 756 ejercicios; 4.949 comprobaciones sin fallos; ≈45 interactivos (ósmosis, Punnett, traductor de ADN, PCR, Hardy-Weinberg…) | ≈3,2 M tokens (≈200k/tema) + ≈0,3 M de intentos cortados |
-| Física II (12), Lengua (22) | Sin empezar (solo el contenido original) | — |
+| Física II (12) | **Cerrada 11-dic-2026**: 12 temas con ficha «de un vistazo»; ≈71.000 palabras; 635 ejercicios; 60 interactivos nuevos (líneas de campo, Lorentz, alternador, ondas, trazador de rayos, fotoeléctrico, desintegración, hadrones, Hubble…); 8 simulacros (3 nuevos sim6–sim8, formato PAU Madrid 2026: 7 preguntas de 2,5 p., se contestan 4); 3.436 comprobaciones sin fallos | ≈2,6 M tokens de agentes (≈200k/tema, simulacros y arreglos incluidos) |
+| Lengua (22) | Sin empezar (solo el contenido original) | — |
 
 «A medias a propósito» = no hay nada roto ni sin terminar en el código: esos dos temas funcionan y están verificados; simplemente se ampliarán más cuando toque su asignatura.
 
@@ -192,6 +194,8 @@ Química II es la **asignatura prioritaria**: la hija del usuario es quien más 
 | Física II t11 completo (≈5.760 palabras, 54 ejercicios, 5 interactivos nuevos, 238 comprobaciones) | 184.802 (38 herramientas) | 17 min |
 | Física II t12 completo (≈5.200 palabras, 55 ejercicios, 4 interactivos nuevos, 222 comprobaciones) | 205.543 (39 herramientas) | 14 min |
 | Física II simulacros sim6–sim8 (formato PAU Madrid 2026, 400 comprobaciones) | 132.819 (25 herramientas) | 9 min |
+| Física II: arreglo del desborde en móvil de la lista de temas | 48.668 (15 herramientas) | 3 min |
+| **Física II completa (12 temas + simulacros + arreglo), total agentes** | **≈2.593.000** (+ un intento cortado sin cifra) | ≈3 h 20 min de agentes |
 | *(añadir aquí cada tanda nueva)* | | |
 
 **Obrero (10-dic-2026)**: `herramientas/obrero/` (`preparar_entrada.py` aquí, `revisar_historia.py` en Nodriza por Remote Control; Ollama, modelo `obrero` = gpt-oss:20b con 64k). Resultado en t1–t3: como «alumna» acertó 158 de 162 preguntas autocorregibles (las 4 discrepancias eran fallos suyos); como revisor de fechas dio 37 avisos y **ninguno era un error real** (confunde actividades de «encuentra el error» con teoría, inventa fechas). Conclusión: útil para confirmar que los ejercicios no son ambiguos; no sirve como verificador de datos históricos, y es lento (≈30–90 min por tema). El contraste real de datos lo hizo un agente con fuentes web.
